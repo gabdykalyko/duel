@@ -1,0 +1,52 @@
+source "https://rubygems.org"
+
+gem "rails", "~> 8.1.3"
+gem "pg", "~> 1.1"
+gem "puma", ">= 5.0"
+gem "redis", ">= 4.0.1"
+
+gem "tzinfo-data", platforms: %i[ windows jruby ]
+gem "bootsnap", require: false
+gem "thruster", require: false
+
+# Image processing for Active Storage variants
+gem "image_processing", "~> 1.2"
+
+# CORS for web + mobile clients
+gem "rack-cors"
+
+# Auth
+gem "devise"
+gem "devise-jwt"
+
+# JSON serialization
+gem "alba"
+
+# Pagination (pinned to ~> 8 for Avo compatibility)
+gem "pagy", "~> 8.6"
+
+# Rating algorithm
+gem "glicko2"
+
+# Background jobs
+gem "sidekiq"
+
+# Admin
+gem "avo"
+
+# Cloudinary for production photo storage
+gem "cloudinary"
+
+group :development, :test do
+  gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+  gem "bundler-audit", require: false
+  gem "brakeman", require: false
+  gem "rubocop-rails-omakase", require: false
+
+  gem "rspec-rails"
+  gem "factory_bot_rails"
+  gem "faker"
+  gem "shoulda-matchers"
+
+  gem "dotenv-rails"
+end

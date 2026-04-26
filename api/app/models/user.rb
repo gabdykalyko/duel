@@ -1,0 +1,20 @@
+class User < ApplicationRecord
+  devise :database_authenticatable,
+         :registerable,
+         :recoverable,
+         :rememberable,
+         :validatable,
+         :jwt_authenticatable,
+         jwt_revocation_strategy: JwtDenylist
+
+  enum :gender, { male: 0, female: 1, other: 2, prefer_not_to_say: 3 }, prefix: true
+
+  AVAILABLE_LOCALES = %w[ru kk en].freeze
+  validates :locale, inclusion: { in: AVAILABLE_LOCALES }
+
+  has_one_attached :photo
+
+  def full_name
+    [first_name, last_name].compact.join(" ").presence
+  end
+end
