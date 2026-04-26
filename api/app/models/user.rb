@@ -25,6 +25,8 @@ class User < ApplicationRecord
   has_many :blocked_users,       through: :blocks_made,     source: :blocked
   has_many :users_blocking_me,   through: :blocks_received, source: :blocker
 
+  after_create :seed_default_ratings
+
   def rating_for(sport)
     ratings.find_or_create_by!(sport: sport)
   end
@@ -49,5 +51,15 @@ class User < ApplicationRecord
 
   def full_name
     [first_name, last_name].compact.join(" ").presence
+  end
+
+  private
+
+  # Every new user gets a default rating in every active sport so they show up
+  # in the leaderboard at 1500 from day one. Multi-sport-ready.
+  def seed_default_ratings
+    Sport.where(active: true).find_each do |sport|
+      ratings.find_or_create_by!(sport: sport)
+    end
   end
 end
