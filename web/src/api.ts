@@ -1,0 +1,281 @@
+import axios, { AxiosError } from "axios"
+
+export type Locale = "ru" | "kk" | "en"
+export type Gender = "male" | "female" | "other" | "prefer_not_to_say"
+export type Level = "beginner" | "intermediate" | "advanced" | "pro"
+
+export interface User {
+  id: number
+  email: string
+  first_name: string | null
+  last_name: string | null
+  full_name: string | null
+  locale: Locale
+  city: string | null
+  district: string | null
+  gender: Gender | null
+  dob: string | null
+  bio: string | null
+  phone: string | null
+  admin: boolean
+  created_at: string
+  photo_url: string | null
+  ratings: Rating[]
+}
+
+export interface PublicUser {
+  id: number
+  first_name: string | null
+  last_name: string | null
+  full_name: string | null
+  city: string | null
+  district: string | null
+  photo_url: string | null
+}
+
+export interface Sport {
+  id: number
+  slug: string
+  active: boolean
+  name: string
+  name_translations: Record<Locale, string>
+}
+
+export interface Rating {
+  id: number
+  matches_played: number
+  sport_slug: string
+  sport_name: string
+  level: Level | null
+  score: number
+}
+
+export interface Challenge {
+  id: number
+  status: "pending" | "accepted" | "declined" | "cancelled" | "played" | "expired"
+  proposed_at: string
+  scheduled_for: string | null
+  message: string | null
+  created_at: string
+  sport: Sport
+  challenger: PublicUser
+  opponent: PublicUser
+}
+
+export interface Match {
+  id: number
+  status: "reported" | "confirmed" | "disputed"
+  played_at: string
+  reported_at: string
+  confirmed_at: string | null
+  score_data: { sets?: [number, number][] }
+  winner_id: number
+  sport: Sport
+  player1: PublicUser
+  player2: PublicUser
+  auto_confirm_at: string | null
+}
+
+export interface PlayerListItem {
+  rank: number
+  score: number
+  matches_played: number
+  level: Level | null
+  user: PublicUser
+}
+
+const TOKEN_KEY = "duel.token"
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY)
+}
+
+export function setToken(token: string | null) {
+  if (token) localStorage.setItem(TOKEN_KEY, token)
+  else localStorage.removeItem(TOKEN_KEY)
+}
+
+export const api = axios.create({
+  baseURL: "/api",
+})
+
+api.interceptors.request.use((config) => {
+  const token = getToken()
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+function tokenFromHeaders(headers: any): string | null {
+  const auth = headers?.authorization || headers?.Authorization
+  if (!auth) return null
+  return auth.toString().replace(/^Bearer\s+/i, "")
+}
+
+export interface ApiError {
+  message: string
+  status?: number
+  errors?: string[]
+}
+
+export function unwrapError(err: unknown): ApiError {
+  const e = err as AxiosError<{ error?: string; errors?: string[] }>
+  if (e.response) {
+    return {
+      status: e.response.status,
+      errors: e.response.data?.errors,
+      message: e.response.data?.error || e.response.data?.errors?.join(", ") || `HTTP ${e.response.status}`,
+    }
+  }
+  return { message: e.message || "Network error" }
+}
+
+// --- Auth ---
+
+export async function signup(input: {
+  email: string
+  password: string
+  first_name?: string
+  last_name?: string
+  locale?: Locale
+  city?: string
+}): Promise<{ user: User; token: string }> {
+  const res = await api.post("/signup", { user: input })
+  const token = tokenFromHeaders(res.headers)
+  if (!token) throw new Error("No token in signup response")
+  setToken(token)
+  return { user: res.data.user, token }
+}
+
+export async function login(email: string, password: string): Promise<{ user: User; token: string }> {
+  const res = await api.post("/login", { user: { email, password } })
+  const token = tokenFromHeaders(res.headers)
+  if (!token) throw new Error("No token in login response")
+  setToken(token)
+  return { user: res.data.user, token }
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await api.delete("/logout")
+  } finally {
+    setToken(null)
+  }
+}
+
+// --- Profile ---
+
+export async function getMe(): Promise<User> {
+  const res = await api.get("/me")
+  return res.data.user
+}
+
+export async function updateMe(patch: Partial<User>): Promise<User> {
+  const res = await api.patch("/me", { user: patch })
+  return res.data.user
+}
+
+export async function uploadPhoto(file: File): Promise<User> {
+  const fd = new FormData()
+  fd.append("photo", file)
+  const res = await api.post("/me/photo", fd, {
+    headers: { "Content-Type": "multipart/form-data" },
+  })
+  return res.data.user
+}
+
+export async function deletePhoto(): Promise<User> {
+  const res = await api.delete("/me/photo")
+  return res.data.user
+}
+
+// --- Sports ---
+
+export async function listSports(): Promise<Sport[]> {
+  const res = await api.get("/sports")
+  return res.data.sports
+}
+
+// --- Players (leaderboard) ---
+
+export interface PlayerListResponse {
+  players: PlayerListItem[]
+  meta: {
+    page: number
+    per_page: number
+    total: number
+    total_pages: number
+    sport: Sport
+  }
+}
+
+export async function listPlayers(params: {
+  sport?: string
+  city?: string
+  district?: string
+  level?: Level
+  page?: number
+  per_page?: number
+} = {}): Promise<PlayerListResponse> {
+  const res = await api.get("/players", { params })
+  return res.data
+}
+
+// --- Challenges ---
+
+export async function listChallenges(params: {
+  status?: Challenge["status"]
+  role?: "incoming" | "outgoing"
+} = {}): Promise<Challenge[]> {
+  const res = await api.get("/challenges", { params })
+  return res.data.challenges
+}
+
+export async function createChallenge(input: {
+  opponent_id: number
+  sport_id: number
+  scheduled_for?: string | null
+  message?: string | null
+}): Promise<Challenge> {
+  const res = await api.post("/challenges", { challenge: input })
+  return res.data.challenge
+}
+
+export async function acceptChallenge(id: number): Promise<Challenge> {
+  const res = await api.patch(`/challenges/${id}/accept`)
+  return res.data.challenge
+}
+
+export async function declineChallenge(id: number): Promise<Challenge> {
+  const res = await api.patch(`/challenges/${id}/decline`)
+  return res.data.challenge
+}
+
+export async function cancelChallenge(id: number): Promise<Challenge> {
+  const res = await api.patch(`/challenges/${id}/cancel`)
+  return res.data.challenge
+}
+
+// --- Matches ---
+
+export async function reportMatch(
+  challengeId: number,
+  input: { winner_id: number; played_at?: string; score_data: Match["score_data"] },
+): Promise<Match> {
+  const res = await api.post(`/challenges/${challengeId}/matches`, { match: input })
+  return res.data.match
+}
+
+export async function listMatches(): Promise<Match[]> {
+  const res = await api.get("/matches")
+  return res.data.matches
+}
+
+export async function confirmMatch(id: number): Promise<Match> {
+  const res = await api.patch(`/matches/${id}/confirm`)
+  return res.data.match
+}
+
+export async function disputeMatch(id: number): Promise<Match> {
+  const res = await api.patch(`/matches/${id}/dispute`)
+  return res.data.match
+}

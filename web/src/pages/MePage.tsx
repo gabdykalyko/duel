@@ -1,0 +1,130 @@
+import { ChangeEvent, FormEvent, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { useAuth } from "../auth"
+import { deletePhoto, unwrapError, updateMe, uploadPhoto } from "../api"
+import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
+
+export default function MePage() {
+  const { t, i18n } = useTranslation()
+  const { user, refresh } = useAuth()
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState({
+    first_name: user?.first_name || "",
+    last_name: user?.last_name || "",
+    city: user?.city || "",
+    district: user?.district || "",
+    bio: user?.bio || "",
+    phone: user?.phone || "",
+    locale: user?.locale || "ru",
+  })
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  if (!user) return null
+
+  const onSave = async (e: FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    setError(null)
+    try {
+      await updateMe(form)
+      await refresh()
+      if (form.locale !== i18n.resolvedLanguage) i18n.changeLanguage(form.locale)
+      setEditing(false)
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const onPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      await uploadPhoto(file)
+      await refresh()
+    } catch (err) {
+      setError(unwrapError(err).message)
+    }
+  }
+
+  const onRemovePhoto = async () => {
+    await deletePhoto()
+    await refresh()
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-4">
+      <Card>
+        <div className="flex items-start gap-4">
+          {user.photo_url ? (
+            <img src={user.photo_url} alt="" className="w-24 h-24 rounded-full object-cover" />
+          ) : (
+            <div className="w-24 h-24 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-2xl font-bold">
+              {(user.first_name?.[0] || user.email[0]).toUpperCase()}
+            </div>
+          )}
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold">{user.full_name || user.email}</h1>
+            <p className="text-zinc-500 text-sm">{user.email}</p>
+            {user.city && <p className="text-sm text-zinc-500 mt-1">{user.city}{user.district && `, ${user.district}`}</p>}
+            <div className="mt-3 flex gap-2">
+              <label className="text-sm px-3 py-1.5 rounded bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer">
+                {t("me.upload_photo")}
+                <input type="file" accept="image/*" onChange={onPhoto} className="hidden" />
+              </label>
+              {user.photo_url && (
+                <Button variant="ghost" onClick={onRemovePhoto}>
+                  {t("me.remove_photo")}
+                </Button>
+              )}
+              <Button variant="ghost" onClick={() => setEditing(!editing)}>
+                {editing ? t("me.cancel") : t("me.edit")}
+              </Button>
+            </div>
+          </div>
+        </div>
+        {user.bio && !editing && <p className="mt-4 text-sm whitespace-pre-wrap">{user.bio}</p>}
+      </Card>
+
+      {editing && (
+        <Card>
+          <form onSubmit={onSave} className="space-y-3">
+            <Input label={t("auth.first_name")} value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} />
+            <Input label={t("auth.last_name")} value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} />
+            <Input label={t("auth.city")} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+            <Input label={t("me.district")} value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} />
+            <Input label={t("me.phone")} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            <Textarea label={t("me.bio")} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+            <ErrorBanner message={error} />
+            <Button type="submit" disabled={saving}>
+              {saving ? t("common.loading") : t("me.save")}
+            </Button>
+          </form>
+        </Card>
+      )}
+
+      <Card>
+        <h2 className="text-lg font-bold mb-3">{t("me.ratings")}</h2>
+        {user.ratings.length === 0 ? (
+          <p className="text-zinc-500 text-sm">{t("me.no_ratings")}</p>
+        ) : (
+          <div className="space-y-2">
+            {user.ratings.map((r) => (
+              <div key={r.id} className="flex justify-between items-center py-2 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+                <div>
+                  <div className="font-medium">{r.sport_name}</div>
+                  <div className="text-xs text-zinc-500">
+                    {r.matches_played} {t("leaderboard.matches").toLowerCase()}
+                  </div>
+                </div>
+                <div className="text-2xl font-bold tabular-nums">{r.score}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
+  )
+}

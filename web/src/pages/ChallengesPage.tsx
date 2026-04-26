@@ -1,0 +1,267 @@
+import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
+import {
+  acceptChallenge,
+  cancelChallenge,
+  type Challenge,
+  declineChallenge,
+  listChallenges,
+  listMatches,
+  reportMatch,
+  confirmMatch,
+  disputeMatch,
+  type Match,
+  unwrapError,
+} from "../api"
+import { useAuth } from "../auth"
+import { Button, Card, ErrorBanner, Input } from "../components/ui"
+
+type Tab = "incoming" | "outgoing"
+
+export default function ChallengesPage() {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const [tab, setTab] = useState<Tab>("incoming")
+  const [challenges, setChallenges] = useState<Challenge[]>([])
+  const [matches, setMatches] = useState<Match[]>([])
+  const [loading, setLoading] = useState(true)
+  const [reportingFor, setReportingFor] = useState<Challenge | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const refresh = async () => {
+    setLoading(true)
+    try {
+      const [c, m] = await Promise.all([listChallenges({ role: tab }), listMatches()])
+      setChallenges(c)
+      setMatches(m)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    refresh()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab])
+
+  if (!user) return null
+
+  const matchForChallenge = (cid: number) => matches.find((m) => m.id && challenges.find((c) => c.id === cid))
+
+  const onAccept = async (id: number) => {
+    try { await acceptChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
+  }
+  const onDecline = async (id: number) => {
+    try { await declineChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
+  }
+  const onCancel = async (id: number) => {
+    try { await cancelChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
+  }
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-4">{t("challenges.title")}</h1>
+
+      <div className="flex gap-1 mb-4">
+        {(["incoming", "outgoing"] as Tab[]).map((tk) => (
+          <button
+            key={tk}
+            onClick={() => setTab(tk)}
+            className={`px-3 py-1.5 rounded text-sm font-medium ${
+              tab === tk
+                ? "bg-violet-600 text-white"
+                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+            }`}
+          >
+            {t(`challenges.${tk}`)}
+          </button>
+        ))}
+      </div>
+
+      <ErrorBanner message={error} />
+
+      {loading ? (
+        <p className="text-zinc-500">{t("common.loading")}</p>
+      ) : challenges.length === 0 ? (
+        <p className="text-zinc-500">{t("challenges.empty")}</p>
+      ) : (
+        <div className="space-y-3">
+          {challenges.map((c) => {
+            const opp = c.challenger.id === user.id ? c.opponent : c.challenger
+            const isChallenger = c.challenger.id === user.id
+            const myMatch = matches.find(
+              (m) => (m.player1.id === c.challenger.id && m.player2.id === c.opponent.id) || (m.player2.id === c.challenger.id && m.player1.id === c.opponent.id),
+            )
+            return (
+              <Card key={c.id}>
+                <div className="flex justify-between items-start gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3">
+                      {opp.photo_url ? (
+                        <img src={opp.photo_url} alt="" className="w-10 h-10 rounded-full object-cover" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-sm font-bold">
+                          {(opp.first_name?.[0] || "?").toUpperCase()}
+                        </div>
+                      )}
+                      <div>
+                        <div className="font-medium">{opp.full_name || "—"}</div>
+                        <div className="text-xs text-zinc-500">
+                          {c.sport.name} · <span className={`status-${c.status}`}>{c.status}</span>
+                        </div>
+                      </div>
+                    </div>
+                    {c.message && <p className="text-sm mt-2 text-zinc-600 dark:text-zinc-400">{c.message}</p>}
+                    {myMatch && (
+                      <MatchBlock match={myMatch} currentUserId={user.id} onChange={refresh} setError={setError} />
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {c.status === "pending" && !isChallenger && (
+                      <>
+                        <Button onClick={() => onAccept(c.id)}>{t("challenges.accept")}</Button>
+                        <Button variant="ghost" onClick={() => onDecline(c.id)}>{t("challenges.decline")}</Button>
+                      </>
+                    )}
+                    {(c.status === "pending" || c.status === "accepted") && isChallenger && (
+                      <Button variant="ghost" onClick={() => onCancel(c.id)}>{t("challenges.cancel")}</Button>
+                    )}
+                    {c.status === "accepted" && !myMatch && (
+                      <Button onClick={() => setReportingFor(c)}>{t("challenges.report_match")}</Button>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            )
+          })}
+        </div>
+      )}
+
+      {reportingFor && (
+        <ReportMatchModal
+          challenge={reportingFor}
+          currentUserId={user.id}
+          onClose={() => setReportingFor(null)}
+          onReported={() => {
+            setReportingFor(null)
+            refresh()
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+function MatchBlock({ match, currentUserId, onChange, setError }: { match: Match; currentUserId: number; onChange: () => void; setError: (e: string) => void }) {
+  const { t } = useTranslation()
+  const winner = match.winner_id === match.player1.id ? match.player1 : match.player2
+  const isReporter = false // controller blocks self-confirm; we infer via status
+  const canAct = match.status === "reported"
+
+  const onConfirm = async () => {
+    try { await confirmMatch(match.id); onChange() } catch (e) { setError(unwrapError(e).message) }
+  }
+  const onDispute = async () => {
+    try { await disputeMatch(match.id); onChange() } catch (e) { setError(unwrapError(e).message) }
+  }
+
+  return (
+    <div className="mt-3 p-3 rounded bg-zinc-50 dark:bg-zinc-800/50 text-sm">
+      <div className="flex justify-between items-center">
+        <div>
+          <span className="text-zinc-500">{t(`matches.${match.status}`)}</span> ·{" "}
+          <strong>{winner.full_name || "?"}</strong> {t("matches.winner").toLowerCase()}
+        </div>
+        {match.score_data?.sets && (
+          <div className="font-mono">
+            {match.score_data.sets.map(([a, b], i) => (
+              <span key={i} className="mx-1">{a}-{b}</span>
+            ))}
+          </div>
+        )}
+      </div>
+      {canAct && (
+        <div className="flex gap-2 mt-2">
+          <Button onClick={onConfirm}>{t("matches.confirm")}</Button>
+          <Button variant="danger" onClick={onDispute}>{t("matches.dispute")}</Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { challenge: Challenge; currentUserId: number; onClose: () => void; onReported: () => void }) {
+  const { t } = useTranslation()
+  const [winnerId, setWinnerId] = useState<number>(currentUserId)
+  const [sets, setSets] = useState<[string, string][]>([["6", "0"]])
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const addSet = () => setSets([...sets, ["", ""]])
+  const removeSet = (i: number) => setSets(sets.filter((_, idx) => idx !== i))
+  const updateSet = (i: number, idx: 0 | 1, v: string) => setSets(sets.map((s, j) => (j === i ? (idx === 0 ? [v, s[1]] : [s[0], v]) : s)))
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setSubmitting(true)
+    try {
+      const score_data = {
+        sets: sets.map(([a, b]) => [parseInt(a, 10), parseInt(b, 10)] as [number, number]),
+      }
+      await reportMatch(challenge.id, { winner_id: winnerId, score_data })
+      onReported()
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const players = [challenge.challenger, challenge.opponent]
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <Card className="max-w-md w-full">
+        <h2 className="text-xl font-bold mb-4">{t("matches.report_title")}</h2>
+        <form onSubmit={onSubmit} className="space-y-3">
+          <label className="block">
+            <span className="block text-sm font-medium mb-1">{t("matches.winner")}</span>
+            <select
+              value={winnerId}
+              onChange={(e) => setWinnerId(parseInt(e.target.value, 10))}
+              className="w-full px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+            >
+              {players.map((p) => (
+                <option key={p.id} value={p.id}>{p.full_name || `Player ${p.id}`}</option>
+              ))}
+            </select>
+          </label>
+
+          <div>
+            <span className="block text-sm font-medium mb-1">{t("matches.score")}</span>
+            <div className="space-y-2">
+              {sets.map((s, i) => (
+                <div key={i} className="flex gap-2 items-center">
+                  <Input className="w-20" type="number" min={0} max={20} value={s[0]} onChange={(e) => updateSet(i, 0, e.target.value)} />
+                  <span>-</span>
+                  <Input className="w-20" type="number" min={0} max={20} value={s[1]} onChange={(e) => updateSet(i, 1, e.target.value)} />
+                  {sets.length > 1 && (
+                    <button type="button" onClick={() => removeSet(i)} className="text-red-500 text-sm">×</button>
+                  )}
+                </div>
+              ))}
+              <button type="button" onClick={addSet} className="text-sm text-violet-600">+ set</button>
+            </div>
+          </div>
+
+          <ErrorBanner message={error} />
+          <div className="flex gap-2 justify-end">
+            <Button variant="ghost" type="button" onClick={onClose}>{t("common.cancel")}</Button>
+            <Button type="submit" disabled={submitting}>{submitting ? t("common.loading") : t("common.save")}</Button>
+          </div>
+        </form>
+      </Card>
+    </div>
+  )
+}
