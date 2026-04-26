@@ -1,0 +1,20 @@
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS
+Thumbs.db
+
+# Node
+node_modules/
+
+# Misc
+/tmp/
