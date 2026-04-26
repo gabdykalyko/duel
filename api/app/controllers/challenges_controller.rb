@@ -1,0 +1,70 @@
+class ChallengesController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_challenge, only: [:show, :accept, :decline, :cancel]
+
+  def index
+    challenges = current_user.challenges
+    challenges = challenges.where(status: params[:status]) if params[:status].present?
+
+    case params[:role]
+    when "incoming" then challenges = challenges.where(opponent_id: current_user.id)
+    when "outgoing" then challenges = challenges.where(challenger_id: current_user.id)
+    end
+
+    challenges = challenges.includes(:challenger, :opponent, :sport).order(created_at: :desc)
+    render json: { challenges: challenges.map { |c| ChallengeSerializer.new(c).serializable_hash } }
+  end
+
+  def show
+    render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
+  end
+
+  def create
+    challenge = current_user.challenges_sent.build(challenge_params)
+    challenge.proposed_at = Time.current
+    if challenge.save
+      render json: { challenge: ChallengeSerializer.new(challenge).serializable_hash }, status: :created
+    else
+      render json: { errors: challenge.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
+  def accept
+    return render_forbidden unless @challenge.opponent_id == current_user.id
+    return render_invalid_state unless @challenge.status_pending?
+    @challenge.update!(status: :accepted)
+    render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
+  end
+
+  def decline
+    return render_forbidden unless @challenge.opponent_id == current_user.id
+    return render_invalid_state unless @challenge.status_pending?
+    @challenge.update!(status: :declined)
+    render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
+  end
+
+  def cancel
+    return render_forbidden unless @challenge.challenger_id == current_user.id
+    return render_invalid_state unless @challenge.status_pending? || @challenge.status_accepted?
+    @challenge.update!(status: :cancelled)
+    render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
+  end
+
+  private
+
+  def set_challenge
+    @challenge = Challenge.involving(current_user).find(params[:id])
+  end
+
+  def challenge_params
+    params.require(:challenge).permit(:opponent_id, :sport_id, :scheduled_for, :message)
+  end
+
+  def render_forbidden
+    render json: { error: I18n.t("errors.forbidden", default: "Forbidden") }, status: :forbidden
+  end
+
+  def render_invalid_state
+    render json: { error: I18n.t("errors.invalid_state", default: "Invalid state for this action") }, status: :unprocessable_entity
+  end
+end

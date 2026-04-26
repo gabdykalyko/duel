@@ -19,4 +19,20 @@ Rails.application.routes.draw do
   delete "me/photo", to: "me#remove_photo"
 
   resources :sports, only: [:index]
+
+  resources :challenges, only: [:index, :show, :create] do
+    member do
+      patch :accept
+      patch :decline
+      patch :cancel
+    end
+    resources :matches, only: [:create]
+  end
+
+  resources :matches, only: [:index, :show] do
+    member do
+      patch :confirm
+      patch :dispute
+    end
+  end
 end
