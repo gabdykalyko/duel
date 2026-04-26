@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { createChallenge, listPlayers, listSports, openConversation, type PlayerListItem, type Sport, unwrapError } from "../api"
+import { blockUser, createChallenge, listBlocks, listPlayers, listSports, openConversation, type PlayerListItem, type Sport, unblockUser, unwrapError } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Textarea } from "../components/ui"
 
@@ -20,10 +20,16 @@ export default function PlayerPage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [isBlocked, setIsBlocked] = useState(false)
 
   useEffect(() => {
     listSports().then(setSports)
   }, [])
+
+  useEffect(() => {
+    if (!user) return
+    listBlocks().then((bs) => setIsBlocked(bs.some((b) => b.id === Number(id))))
+  }, [user, id])
 
   useEffect(() => {
     listPlayers({ sport: activeSport, per_page: 100 }).then((res) => {
@@ -82,21 +88,44 @@ export default function PlayerPage() {
           </div>
           {user && !isMe && (
             <div className="flex flex-col gap-2">
-              <Button onClick={() => setShowChallenge(!showChallenge)}>
-                {t("challenges.propose_challenge")}
-              </Button>
+              {!isBlocked && (
+                <>
+                  <Button onClick={() => setShowChallenge(!showChallenge)}>
+                    {t("challenges.propose_challenge")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={async () => {
+                      try {
+                        const c = await openConversation(player.user.id)
+                        navigate(`/chat/${c.id}`)
+                      } catch (err) {
+                        setError(unwrapError(err).message)
+                      }
+                    }}
+                  >
+                    {t("chat.message_button")}
+                  </Button>
+                </>
+              )}
               <Button
-                variant="ghost"
+                variant={isBlocked ? "ghost" : "danger"}
                 onClick={async () => {
+                  if (!isBlocked && !confirm(t("block.confirm"))) return
                   try {
-                    const c = await openConversation(player.user.id)
-                    navigate(`/chat/${c.id}`)
+                    if (isBlocked) {
+                      await unblockUser(player.user.id)
+                      setIsBlocked(false)
+                    } else {
+                      await blockUser(player.user.id)
+                      setIsBlocked(true)
+                    }
                   } catch (err) {
                     setError(unwrapError(err).message)
                   }
                 }}
               >
-                {t("chat.message_button")}
+                {isBlocked ? t("block.unblock") : t("block.block")}
               </Button>
             </div>
           )}

@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../auth"
-import { deletePhoto, unwrapError, updateMe, uploadPhoto } from "../api"
+import { deletePhoto, unwrapError, updateMe, uploadPhoto, type User } from "../api"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 
 export default function MePage() {
@@ -105,6 +105,8 @@ export default function MePage() {
         </Card>
       )}
 
+      <PrivacyCard user={user} onChange={refresh} />
+
       <Card>
         <h2 className="text-lg font-bold mb-3">{t("me.ratings")}</h2>
         {user.ratings.length === 0 ? (
@@ -126,5 +128,37 @@ export default function MePage() {
         )}
       </Card>
     </div>
+  )
+}
+
+function PrivacyCard({ user, onChange }: { user: User; onChange: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const toggle = async (field: keyof User, value: boolean) => {
+    await updateMe({ [field]: value } as Partial<User>)
+    await onChange()
+  }
+  const Row = ({ field, label, hint }: { field: keyof User; label: string; hint?: string }) => (
+    <label className="flex items-start justify-between gap-4 py-2">
+      <div className="flex-1">
+        <div className="text-sm font-medium">{label}</div>
+        {hint && <div className="text-xs text-zinc-500 mt-0.5">{hint}</div>}
+      </div>
+      <input
+        type="checkbox"
+        checked={Boolean(user[field])}
+        onChange={(e) => toggle(field, e.target.checked)}
+        className="mt-1 w-5 h-5 accent-violet-600"
+      />
+    </label>
+  )
+  return (
+    <Card>
+      <h2 className="text-lg font-bold mb-2">{t("privacy.title")}</h2>
+      <Row field="show_in_leaderboard" label={t("privacy.show_in_leaderboard")} />
+      <Row field="show_full_name" label={t("privacy.show_full_name")} hint={t("privacy.show_full_name_hint")} />
+      <Row field="show_city" label={t("privacy.show_city")} />
+      <Row field="show_district" label={t("privacy.show_district")} />
+      <Row field="show_phone_to_opponents" label={t("privacy.show_phone_to_opponents")} />
+    </Card>
   )
 }

@@ -21,6 +21,11 @@ export interface User {
   created_at: string
   photo_url: string | null
   ratings: Rating[]
+  show_in_leaderboard: boolean
+  show_full_name: boolean
+  show_phone_to_opponents: boolean
+  show_city: boolean
+  show_district: boolean
 }
 
 export interface PublicUser {
@@ -284,9 +289,12 @@ export async function disputeMatch(id: number): Promise<Match> {
 
 export interface Conversation {
   id: number
+  status: "requested" | "accepted" | "declined"
+  requester_id: number
   last_message_at: string | null
   unread_count: number
   other_user: PublicUser
+  can_send: boolean
   last_message: { id: number; body: string; sender_id: number; created_at: string } | null
 }
 
@@ -299,9 +307,35 @@ export interface ChatMessage {
   is_mine: boolean
 }
 
-export async function listConversations(): Promise<Conversation[]> {
-  const res = await api.get("/conversations")
+export async function listConversations(status?: Conversation["status"]): Promise<Conversation[]> {
+  const res = await api.get("/conversations", { params: status ? { status } : {} })
   return res.data.conversations
+}
+
+export async function acceptConversation(id: number): Promise<Conversation> {
+  const res = await api.patch(`/conversations/${id}/accept`)
+  return res.data.conversation
+}
+
+export async function declineConversation(id: number): Promise<Conversation> {
+  const res = await api.patch(`/conversations/${id}/decline`)
+  return res.data.conversation
+}
+
+// --- Blocks ---
+
+export async function listBlocks(): Promise<PublicUser[]> {
+  const res = await api.get("/blocks")
+  return res.data.blocked
+}
+
+export async function blockUser(userId: number): Promise<PublicUser> {
+  const res = await api.post("/blocks", { user_id: userId })
+  return res.data.blocked
+}
+
+export async function unblockUser(userId: number): Promise<void> {
+  await api.delete(`/blocks/${userId}`)
 }
 
 export async function openConversation(userId: number): Promise<Conversation> {

@@ -2,20 +2,24 @@ import { FormEvent, useEffect, useRef, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import {
+  acceptConversation,
   type ChatMessage,
   type Conversation,
+  declineConversation,
   getConversation,
   listMessages,
   markConversationRead,
   sendMessage,
   unwrapError,
 } from "../api"
+import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner } from "../components/ui"
 
 export default function ChatPage() {
   const { id } = useParams()
   const conversationId = Number(id)
   const { t, i18n } = useTranslation()
+  const { user } = useAuth()
   const [convo, setConvo] = useState<Conversation | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [body, setBody] = useState("")
@@ -82,6 +86,19 @@ export default function ChatPage() {
 
   if (!convo) return <p className="text-zinc-500">{t("common.loading")}</p>
 
+  const isPending = convo.status === "requested"
+  const isRecipient = user?.id !== convo.requester_id
+  const canSend = convo.can_send
+
+  const onAccept = async () => {
+    const c = await acceptConversation(conversationId)
+    setConvo(c)
+  }
+  const onDecline = async () => {
+    const c = await declineConversation(conversationId)
+    setConvo(c)
+  }
+
   return (
     <div className="max-w-2xl mx-auto">
       <Link to="/chat" className="text-sm text-violet-600 hover:underline">← {t("chat.title")}</Link>
@@ -119,16 +136,33 @@ export default function ChatPage() {
           <div ref={bottomRef} />
         </div>
 
+        {isPending && isRecipient ? (
+          <div className="px-5 py-4 border-t border-zinc-200 dark:border-zinc-800 bg-violet-50 dark:bg-violet-950/30">
+            <p className="text-sm mb-3">
+              <strong>{convo.other_user.full_name || "—"}</strong> {t("chat.request_received")}
+            </p>
+            <div className="flex gap-2">
+              <Button onClick={onAccept}>{t("chat.accept")}</Button>
+              <Button variant="ghost" onClick={onDecline}>{t("chat.decline")}</Button>
+            </div>
+          </div>
+        ) : isPending ? (
+          <div className="px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 text-sm text-zinc-500 italic">
+            {t("chat.request_pending")}
+          </div>
+        ) : null}
+
         <form onSubmit={onSend} className="px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 flex gap-2">
           <input
             type="text"
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder={t("chat.write_placeholder")}
-            className="flex-1 px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
-            autoFocus
+            disabled={!canSend}
+            className="flex-1 px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:bg-zinc-100 dark:disabled:bg-zinc-800 disabled:text-zinc-400"
+            autoFocus={canSend}
           />
-          <Button type="submit" disabled={sending || !body.trim()}>{t("chat.send")}</Button>
+          <Button type="submit" disabled={sending || !body.trim() || !canSend}>{t("chat.send")}</Button>
         </form>
         {error && <div className="px-5 pb-3"><ErrorBanner message={error} /></div>}
       </Card>
