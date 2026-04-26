@@ -1,0 +1,256 @@
+import axios, { AxiosError } from "axios"
+import * as SecureStore from "expo-secure-store"
+import { Platform } from "react-native"
+
+// Where the Rails API lives. EXPO_PUBLIC_API_BASE wins (for prod builds).
+// Default to localhost:3030 (works for web target + same-machine simulator).
+export const API_BASE = process.env.EXPO_PUBLIC_API_BASE || "http://localhost:3030"
+
+export type Locale = "ru" | "kk" | "en"
+export type Gender = "male" | "female" | "other" | "prefer_not_to_say"
+export type Level = "beginner" | "intermediate" | "advanced" | "pro"
+
+export interface User {
+  id: number
+  email: string
+  first_name: string | null
+  last_name: string | null
+  full_name: string | null
+  locale: Locale
+  city: string | null
+  district: string | null
+  gender: Gender | null
+  dob: string | null
+  bio: string | null
+  phone: string | null
+  admin: boolean
+  created_at: string
+  photo_url: string | null
+  ratings: Rating[]
+  show_in_leaderboard: boolean
+  show_full_name: boolean
+  show_phone_to_opponents: boolean
+  show_city: boolean
+  show_district: boolean
+}
+
+export interface PublicUser {
+  id: number
+  first_name: string | null
+  last_name: string | null
+  full_name: string | null
+  city: string | null
+  district: string | null
+  photo_url: string | null
+}
+
+export interface Sport {
+  id: number
+  slug: string
+  active: boolean
+  name: string
+  name_translations: Record<Locale, string>
+}
+
+export interface Rating {
+  id: number
+  matches_played: number
+  sport_slug: string
+  sport_name: string
+  level: Level | null
+  score: number
+}
+
+export interface Challenge {
+  id: number
+  status: "pending" | "accepted" | "declined" | "cancelled" | "played" | "expired"
+  proposed_at: string
+  scheduled_for: string | null
+  message: string | null
+  created_at: string
+  sport: Sport
+  challenger: PublicUser
+  opponent: PublicUser
+}
+
+export interface Conversation {
+  id: number
+  status: "requested" | "accepted" | "declined"
+  requester_id: number
+  last_message_at: string | null
+  unread_count: number
+  other_user: PublicUser
+  can_send: boolean
+  last_message: { id: number; body: string; sender_id: number; created_at: string } | null
+}
+
+export interface ChatMessage {
+  id: number
+  body: string
+  sender_id: number
+  read_at: string | null
+  created_at: string
+  is_mine: boolean
+}
+
+export interface PlayerListItem {
+  rank: number
+  score: number
+  matches_played: number
+  level: Level | null
+  user: PublicUser
+}
+
+const TOKEN_KEY = "duel.token"
+
+// Cross-platform token storage: SecureStore on native, localStorage on web.
+async function getStoredToken(): Promise<string | null> {
+  if (Platform.OS === "web") return localStorage.getItem(TOKEN_KEY)
+  return SecureStore.getItemAsync(TOKEN_KEY)
+}
+async function setStoredToken(token: string | null) {
+  if (Platform.OS === "web") {
+    if (token) localStorage.setItem(TOKEN_KEY, token)
+    else localStorage.removeItem(TOKEN_KEY)
+    return
+  }
+  if (token) await SecureStore.setItemAsync(TOKEN_KEY, token)
+  else await SecureStore.deleteItemAsync(TOKEN_KEY)
+}
+
+let memoToken: string | null = null
+export async function loadToken(): Promise<string | null> {
+  memoToken = await getStoredToken()
+  return memoToken
+}
+export function getTokenSync(): string | null {
+  return memoToken
+}
+export async function setToken(token: string | null) {
+  memoToken = token
+  await setStoredToken(token)
+}
+
+export const api = axios.create({ baseURL: API_BASE })
+
+api.interceptors.request.use((config) => {
+  if (memoToken) config.headers.Authorization = `Bearer ${memoToken}`
+  return config
+})
+
+function tokenFromHeaders(headers: any): string | null {
+  const auth = headers?.authorization || headers?.Authorization
+  if (!auth) return null
+  return auth.toString().replace(/^Bearer\s+/i, "")
+}
+
+export interface ApiError {
+  message: string
+  status?: number
+  errors?: string[]
+}
+
+export function unwrapError(err: unknown): ApiError {
+  const e = err as AxiosError<{ error?: string; errors?: string[] }>
+  if (e.response) {
+    return {
+      status: e.response.status,
+      errors: e.response.data?.errors,
+      message: e.response.data?.error || e.response.data?.errors?.join(", ") || `HTTP ${e.response.status}`,
+    }
+  }
+  return { message: e.message || "Network error" }
+}
+
+// --- Auth ---
+
+export async function signup(input: {
+  email: string
+  password: string
+  first_name?: string
+  last_name?: string
+  locale?: Locale
+  city?: string
+}): Promise<{ user: User; token: string }> {
+  const res = await api.post("/signup", { user: input })
+  const token = tokenFromHeaders(res.headers)
+  if (!token) throw new Error("No token in signup response")
+  await setToken(token)
+  return { user: res.data.user, token }
+}
+
+export async function login(email: string, password: string): Promise<{ user: User; token: string }> {
+  const res = await api.post("/login", { user: { email, password } })
+  const token = tokenFromHeaders(res.headers)
+  if (!token) throw new Error("No token in login response")
+  await setToken(token)
+  return { user: res.data.user, token }
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await api.delete("/logout")
+  } finally {
+    await setToken(null)
+  }
+}
+
+// --- Profile ---
+export async function getMe(): Promise<User> {
+  const res = await api.get("/me")
+  return res.data.user
+}
+export async function updateMe(patch: Partial<User>): Promise<User> {
+  const res = await api.patch("/me", { user: patch })
+  return res.data.user
+}
+
+// --- Sports ---
+export async function listSports(): Promise<Sport[]> {
+  const res = await api.get("/sports")
+  return res.data.sports
+}
+
+// --- Players ---
+export interface PlayerListResponse {
+  players: PlayerListItem[]
+  meta: { page: number; per_page: number; total: number; total_pages: number; sport: Sport }
+}
+export async function listPlayers(params: { sport?: string; city?: string; district?: string; level?: Level; page?: number; per_page?: number } = {}): Promise<PlayerListResponse> {
+  const res = await api.get("/players", { params })
+  return res.data
+}
+
+// --- Challenges ---
+export async function listChallenges(params: { status?: Challenge["status"]; role?: "incoming" | "outgoing" } = {}): Promise<Challenge[]> {
+  const res = await api.get("/challenges", { params })
+  return res.data.challenges
+}
+export async function createChallenge(input: { opponent_id: number; sport_id: number; scheduled_for?: string | null; message?: string | null }): Promise<Challenge> {
+  const res = await api.post("/challenges", { challenge: input })
+  return res.data.challenge
+}
+export async function acceptChallenge(id: number) { return (await api.patch(`/challenges/${id}/accept`)).data.challenge as Challenge }
+export async function declineChallenge(id: number) { return (await api.patch(`/challenges/${id}/decline`)).data.challenge as Challenge }
+export async function cancelChallenge(id: number)  { return (await api.patch(`/challenges/${id}/cancel`)).data.challenge as Challenge }
+
+// --- Chat ---
+export async function listConversations(status?: Conversation["status"]): Promise<Conversation[]> {
+  const res = await api.get("/conversations", { params: status ? { status } : {} })
+  return res.data.conversations
+}
+export async function openConversation(userId: number): Promise<Conversation> {
+  const res = await api.post(`/conversations/with/${userId}`)
+  return res.data.conversation
+}
+export async function listMessages(id: number, afterId?: number): Promise<ChatMessage[]> {
+  const res = await api.get(`/conversations/${id}/messages`, { params: afterId ? { after_id: afterId } : {} })
+  return res.data.messages
+}
+export async function sendMessage(id: number, body: string): Promise<ChatMessage> {
+  const res = await api.post(`/conversations/${id}/messages`, { message: { body } })
+  return res.data.message
+}
+export async function acceptConversation(id: number) { return (await api.patch(`/conversations/${id}/accept`)).data.conversation as Conversation }
+export async function declineConversation(id: number) { return (await api.patch(`/conversations/${id}/decline`)).data.conversation as Conversation }
+export async function markRead(id: number) { await api.post(`/conversations/${id}/read`) }
