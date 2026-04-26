@@ -5,7 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5173,
+    port: 5180,
+    strictPort: true,
     proxy: {
       // Proxy API calls to the Rails backend during dev so we don't need CORS.
       '/api': {

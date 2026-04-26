@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from "react"
-import { User, getMe, getToken, login as apiLogin, logout as apiLogout, signup as apiSignup, setToken, Locale } from "./api"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import type { ReactNode } from "react"
+import { getMe, getToken, login as apiLogin, logout as apiLogout, signup as apiSignup, setToken } from "./api"
+import type { User, Locale } from "./api"
 
 interface AuthState {
   user: User | null
