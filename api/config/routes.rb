@@ -35,4 +35,6 @@ Rails.application.routes.draw do
       patch :dispute
     end
   end
+
+  resources :players, only: [:index]
 end
