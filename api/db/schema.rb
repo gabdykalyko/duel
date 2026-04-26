@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_26_132517) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_26_134402) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -20,6 +20,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_132517) do
     t.string "jti"
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylists_on_jti"
+  end
+
+  create_table "ratings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "matches_played", default: 0, null: false
+    t.float "mu", default: 1500.0, null: false
+    t.float "rd", default: 350.0, null: false
+    t.integer "self_declared_level"
+    t.bigint "sport_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.float "volatility", default: 0.06, null: false
+    t.index ["sport_id"], name: "index_ratings_on_sport_id"
+    t.index ["user_id", "sport_id"], name: "index_ratings_on_user_id_and_sport_id", unique: true
+    t.index ["user_id"], name: "index_ratings_on_user_id"
+  end
+
+  create_table "sports", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.jsonb "name_translations", default: {}, null: false
+    t.string "slug", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_sports_on_slug", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -43,4 +67,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_132517) do
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "ratings", "sports"
+  add_foreign_key "ratings", "users"
 end

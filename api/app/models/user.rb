@@ -14,6 +14,13 @@ class User < ApplicationRecord
 
   has_one_attached :photo
 
+  has_many :ratings, dependent: :destroy
+  has_many :sports, through: :ratings
+
+  def rating_for(sport)
+    ratings.find_or_create_by!(sport: sport)
+  end
+
   def full_name
     [first_name, last_name].compact.join(" ").presence
   end
