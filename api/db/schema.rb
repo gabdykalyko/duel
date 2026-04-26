@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_26_141658) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_26_142031) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,12 +42,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_141658) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "challenges", force: :cascade do |t|
+    t.bigint "challenger_id", null: false
+    t.datetime "created_at", null: false
+    t.text "message"
+    t.bigint "opponent_id", null: false
+    t.datetime "proposed_at", null: false
+    t.datetime "scheduled_for"
+    t.bigint "sport_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["challenger_id"], name: "index_challenges_on_challenger_id"
+    t.index ["opponent_id"], name: "index_challenges_on_opponent_id"
+    t.index ["sport_id"], name: "index_challenges_on_sport_id"
+    t.index ["status"], name: "index_challenges_on_status"
+  end
+
   create_table "jwt_denylists", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "exp"
     t.string "jti"
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylists_on_jti"
+  end
+
+  create_table "matches", force: :cascade do |t|
+    t.bigint "challenge_id"
+    t.datetime "confirmed_at"
+    t.datetime "created_at", null: false
+    t.datetime "played_at", null: false
+    t.bigint "player1_id", null: false
+    t.bigint "player2_id", null: false
+    t.datetime "reported_at", null: false
+    t.bigint "reporter_id", null: false
+    t.jsonb "score_data", default: {}, null: false
+    t.bigint "sport_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "winner_id", null: false
+    t.index ["challenge_id"], name: "index_matches_on_challenge_id"
+    t.index ["played_at"], name: "index_matches_on_played_at"
+    t.index ["player1_id"], name: "index_matches_on_player1_id"
+    t.index ["player2_id"], name: "index_matches_on_player2_id"
+    t.index ["reporter_id"], name: "index_matches_on_reporter_id"
+    t.index ["sport_id"], name: "index_matches_on_sport_id"
+    t.index ["status"], name: "index_matches_on_status"
+    t.index ["winner_id"], name: "index_matches_on_winner_id"
   end
 
   create_table "ratings", force: :cascade do |t|
@@ -98,6 +138,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_141658) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "challenges", "sports"
+  add_foreign_key "challenges", "users", column: "challenger_id"
+  add_foreign_key "challenges", "users", column: "opponent_id"
+  add_foreign_key "matches", "challenges"
+  add_foreign_key "matches", "sports"
+  add_foreign_key "matches", "users", column: "player1_id"
+  add_foreign_key "matches", "users", column: "player2_id"
+  add_foreign_key "matches", "users", column: "reporter_id"
+  add_foreign_key "matches", "users", column: "winner_id"
   add_foreign_key "ratings", "sports"
   add_foreign_key "ratings", "users"
 end
