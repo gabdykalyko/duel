@@ -251,6 +251,48 @@ export async function sendMessage(id: number, body: string): Promise<ChatMessage
   const res = await api.post(`/conversations/${id}/messages`, { message: { body } })
   return res.data.message
 }
+export async function getConversation(id: number): Promise<Conversation> {
+  const res = await api.get(`/conversations/${id}`)
+  return res.data.conversation
+}
 export async function acceptConversation(id: number) { return (await api.patch(`/conversations/${id}/accept`)).data.conversation as Conversation }
 export async function declineConversation(id: number) { return (await api.patch(`/conversations/${id}/decline`)).data.conversation as Conversation }
 export async function markRead(id: number) { await api.post(`/conversations/${id}/read`) }
+
+// --- Matches ---
+export interface Match {
+  id: number
+  status: "reported" | "confirmed" | "disputed"
+  played_at: string
+  reported_at: string
+  confirmed_at: string | null
+  score_data: { sets?: [number, number][] }
+  winner_id: number
+  sport: Sport
+  player1: PublicUser
+  player2: PublicUser
+  auto_confirm_at: string | null
+}
+export async function reportMatch(challengeId: number, input: { winner_id: number; played_at?: string; score_data: Match["score_data"] }): Promise<Match> {
+  const res = await api.post(`/challenges/${challengeId}/matches`, { match: input })
+  return res.data.match
+}
+export async function listMatches(): Promise<Match[]> {
+  const res = await api.get("/matches")
+  return res.data.matches
+}
+export async function confirmMatch(id: number) { return (await api.patch(`/matches/${id}/confirm`)).data.match as Match }
+export async function disputeMatch(id: number) { return (await api.patch(`/matches/${id}/dispute`)).data.match as Match }
+
+// --- Blocks ---
+export async function listBlocks(): Promise<PublicUser[]> {
+  const res = await api.get("/blocks")
+  return res.data.blocked
+}
+export async function blockUser(userId: number): Promise<PublicUser> {
+  const res = await api.post("/blocks", { user_id: userId })
+  return res.data.blocked
+}
+export async function unblockUser(userId: number): Promise<void> {
+  await api.delete(`/blocks/${userId}`)
+}

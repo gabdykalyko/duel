@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { FlatList, StyleSheet, Text, View } from "react-native"
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native"
+import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { listConversations, type Conversation } from "../../lib/api"
 
@@ -23,7 +24,7 @@ export default function Chat() {
       data={convos}
       keyExtractor={(c) => String(c.id)}
       renderItem={({ item }) => (
-        <View style={styles.row}>
+        <Pressable style={styles.row} onPress={() => router.push(`/chat/${item.id}`)}>
           <View style={styles.avatar}><Text>{(item.other_user.first_name?.[0] || "?").toUpperCase()}</Text></View>
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{item.other_user.full_name || "—"}</Text>
@@ -32,7 +33,7 @@ export default function Chat() {
           {item.unread_count > 0 && (
             <View style={styles.badge}><Text style={styles.badgeText}>{item.unread_count}</Text></View>
           )}
-        </View>
+        </Pressable>
       )}
       ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: "#f4f4f5" }} />}
     />

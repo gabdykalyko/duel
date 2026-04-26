@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
-import { FlatList, Image, RefreshControl, StyleSheet, Text, View } from "react-native"
+import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native"
+import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { listPlayers, type PlayerListItem } from "../../lib/api"
 
@@ -37,7 +38,7 @@ export default function Leaderboard() {
       keyExtractor={(p) => String(p.user.id)}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       renderItem={({ item }) => (
-        <View style={styles.row}>
+        <Pressable style={styles.row} onPress={() => router.push(`/players/${item.user.id}`)}>
           <Text style={styles.rank}>{item.rank}</Text>
           {item.user.photo_url ? (
             <Image source={{ uri: item.user.photo_url }} style={styles.avatar} />
@@ -54,7 +55,7 @@ export default function Leaderboard() {
             <Text style={styles.score}>{item.score}</Text>
             <Text style={styles.matches}>{item.matches_played} {t("leaderboard.matches")}</Text>
           </View>
-        </View>
+        </Pressable>
       )}
       ItemSeparatorComponent={() => <View style={styles.sep} />}
     />

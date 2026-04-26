@@ -1,0 +1,239 @@
+import { useCallback, useEffect, useState } from "react"
+import { Alert, FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native"
+import { useTranslation } from "react-i18next"
+import {
+  acceptChallenge,
+  cancelChallenge,
+  type Challenge,
+  confirmMatch,
+  declineChallenge,
+  disputeMatch,
+  listChallenges,
+  listMatches,
+  type Match,
+  reportMatch,
+  unwrapError,
+} from "../../lib/api"
+import { useAuth } from "../../lib/auth"
+
+type Tab = "incoming" | "outgoing"
+
+export default function ChallengesScreen() {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const [tab, setTab] = useState<Tab>("incoming")
+  const [challenges, setChallenges] = useState<Challenge[]>([])
+  const [matches, setMatches] = useState<Match[]>([])
+  const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [reportingFor, setReportingFor] = useState<Challenge | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    const [c, m] = await Promise.all([listChallenges({ role: tab }), listMatches()])
+    setChallenges(c)
+    setMatches(m)
+  }, [tab])
+
+  useEffect(() => {
+    setLoading(true)
+    load().finally(() => setLoading(false))
+  }, [load])
+
+  const onRefresh = async () => {
+    setRefreshing(true)
+    try { await load() } finally { setRefreshing(false) }
+  }
+
+  const wrap = async (fn: () => Promise<unknown>) => {
+    try { await fn(); await load() } catch (e) { setError(unwrapError(e).message) }
+  }
+
+  if (loading) return <View style={styles.center}><Text>{t("common.loading")}</Text></View>
+  if (!user) return null
+
+  const matchFor = (c: Challenge) =>
+    matches.find((m) => (m.player1.id === c.challenger.id && m.player2.id === c.opponent.id) || (m.player2.id === c.challenger.id && m.player1.id === c.opponent.id))
+
+  return (
+    <View style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View style={styles.tabs}>
+        {(["incoming", "outgoing"] as Tab[]).map((tk) => (
+          <Pressable key={tk} onPress={() => setTab(tk)} style={[styles.tab, tab === tk && styles.tabActive]}>
+            <Text style={tab === tk ? styles.tabActiveText : styles.tabText}>{t(`challenges.${tk}`, { defaultValue: tk })}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {error && <Text style={styles.errorBanner}>{error}</Text>}
+      <FlatList
+        data={challenges}
+        keyExtractor={(c) => String(c.id)}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        ListEmptyComponent={<View style={styles.center}><Text style={{ color: "#71717a" }}>{t("challenges.empty", { defaultValue: "No challenges" })}</Text></View>}
+        contentContainerStyle={challenges.length === 0 ? { flex: 1 } : { padding: 12, gap: 8 }}
+        renderItem={({ item }) => {
+          const opp = item.challenger.id === user.id ? item.opponent : item.challenger
+          const isChallenger = item.challenger.id === user.id
+          const m = matchFor(item)
+          return (
+            <View style={styles.card}>
+              <Text style={{ fontSize: 16, fontWeight: "600" }}>{opp.full_name || "—"}</Text>
+              <Text style={{ color: "#71717a", fontSize: 12 }}>{item.sport.name} · {item.status}</Text>
+              {item.message && <Text style={{ marginTop: 6, color: "#52525b" }}>{item.message}</Text>}
+
+              {m && (
+                <View style={styles.matchBlock}>
+                  <Text style={{ fontWeight: "600", fontSize: 13 }}>
+                    {(m.winner_id === m.player1.id ? m.player1 : m.player2).full_name || "?"} {t("matches.winner", { defaultValue: "won" })}
+                  </Text>
+                  {m.score_data?.sets && (
+                    <Text style={{ marginTop: 2, fontFamily: "monospace" }}>
+                      {m.score_data.sets.map(([a, b], i) => `${a}-${b}`).join(" · ")}
+                    </Text>
+                  )}
+                  <Text style={{ color: "#71717a", fontSize: 11, marginTop: 2 }}>{t(`matches.${m.status}`, { defaultValue: m.status })}</Text>
+                  {m.status === "reported" && (
+                    <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+                      <Pressable style={styles.primaryBtn} onPress={() => wrap(() => confirmMatch(m.id))}>
+                        <Text style={styles.primaryBtnText}>{t("matches.confirm", { defaultValue: "Confirm" })}</Text>
+                      </Pressable>
+                      <Pressable style={styles.dangerBtn} onPress={() => wrap(() => disputeMatch(m.id))}>
+                        <Text style={styles.dangerBtnText}>{t("matches.dispute", { defaultValue: "Dispute" })}</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </View>
+              )}
+
+              <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+                {item.status === "pending" && !isChallenger && (
+                  <>
+                    <Pressable style={styles.primaryBtn} onPress={() => wrap(() => acceptChallenge(item.id))}>
+                      <Text style={styles.primaryBtnText}>{t("challenges.accept", { defaultValue: "Accept" })}</Text>
+                    </Pressable>
+                    <Pressable style={styles.secondaryBtn} onPress={() => wrap(() => declineChallenge(item.id))}>
+                      <Text style={styles.secondaryBtnText}>{t("challenges.decline", { defaultValue: "Decline" })}</Text>
+                    </Pressable>
+                  </>
+                )}
+                {(item.status === "pending" || item.status === "accepted") && isChallenger && (
+                  <Pressable style={styles.secondaryBtn} onPress={() => wrap(() => cancelChallenge(item.id))}>
+                    <Text style={styles.secondaryBtnText}>{t("challenges.cancel", { defaultValue: "Cancel" })}</Text>
+                  </Pressable>
+                )}
+                {item.status === "accepted" && !m && (
+                  <Pressable style={styles.primaryBtn} onPress={() => setReportingFor(item)}>
+                    <Text style={styles.primaryBtnText}>{t("challenges.report_match", { defaultValue: "Report match" })}</Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          )
+        }}
+      />
+
+      {reportingFor && (
+        <ReportMatchModal
+          challenge={reportingFor}
+          currentUserId={user.id}
+          onClose={() => setReportingFor(null)}
+          onReported={() => { setReportingFor(null); load() }}
+        />
+      )}
+    </View>
+  )
+}
+
+function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { challenge: Challenge; currentUserId: number; onClose: () => void; onReported: () => void }) {
+  const { t } = useTranslation()
+  const [winnerId, setWinnerId] = useState<number>(currentUserId)
+  const [sets, setSets] = useState<[string, string][]>([["6", "0"]])
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const players = [challenge.challenger, challenge.opponent]
+
+  const submit = async () => {
+    setError(null); setSubmitting(true)
+    try {
+      const score_data = { sets: sets.map(([a, b]) => [parseInt(a, 10), parseInt(b, 10)] as [number, number]) }
+      await reportMatch(challenge.id, { winner_id: winnerId, score_data })
+      onReported()
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally { setSubmitting(false) }
+  }
+
+  return (
+    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+      <View style={modalStyles.backdrop}>
+        <View style={modalStyles.sheet}>
+          <Text style={modalStyles.title}>{t("matches.report_title", { defaultValue: "Report match" })}</Text>
+
+          <Text style={modalStyles.label}>{t("matches.winner", { defaultValue: "Winner" })}</Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {players.map((p) => (
+              <Pressable
+                key={p.id}
+                onPress={() => setWinnerId(p.id)}
+                style={[modalStyles.choice, winnerId === p.id && modalStyles.choiceActive]}
+              >
+                <Text style={winnerId === p.id ? modalStyles.choiceActiveText : modalStyles.choiceText}>{p.full_name || `Player ${p.id}`}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Text style={modalStyles.label}>{t("matches.score", { defaultValue: "Score (sets)" })}</Text>
+          {sets.map((s, i) => (
+            <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 }}>
+              <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" value={s[0]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [v, x[1]] : x))} />
+              <Text>—</Text>
+              <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" value={s[1]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [x[0], v] : x))} />
+              {sets.length > 1 && <Pressable onPress={() => setSets(sets.filter((_, j) => j !== i))}><Text style={{ color: "#dc2626" }}>×</Text></Pressable>}
+            </View>
+          ))}
+          <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: "#7c3aed", marginTop: 4 }}>+ set</Text></Pressable>
+
+          {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
+
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
+            <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>Cancel</Text></Pressable>
+            <Pressable style={[styles.primaryBtn, submitting && { opacity: 0.5 }]} onPress={submit} disabled={submitting}>
+              <Text style={styles.primaryBtnText}>{submitting ? "…" : "Save"}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  )
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, justifyContent: "center", alignItems: "center" },
+  tabs: { flexDirection: "row", padding: 12, gap: 8, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
+  tab: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, backgroundColor: "#f4f4f5" },
+  tabActive: { backgroundColor: "#7c3aed" },
+  tabText: { color: "#52525b", fontWeight: "600" },
+  tabActiveText: { color: "#fff", fontWeight: "600" },
+  card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
+  matchBlock: { marginTop: 10, padding: 10, backgroundColor: "#fafafa", borderRadius: 8 },
+  primaryBtn: { backgroundColor: "#7c3aed", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  primaryBtnText: { color: "#fff", fontWeight: "600" },
+  secondaryBtn: { backgroundColor: "#f4f4f5", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
+  dangerBtn: { backgroundColor: "#dc2626", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  dangerBtnText: { color: "#fff", fontWeight: "600" },
+  errorBanner: { backgroundColor: "#fef2f2", color: "#dc2626", padding: 10, fontSize: 13 },
+})
+
+const modalStyles = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+  sheet: { backgroundColor: "#fff", padding: 20, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  title: { fontSize: 18, fontWeight: "700", marginBottom: 16 },
+  label: { fontSize: 13, fontWeight: "600", color: "#52525b", marginBottom: 6, marginTop: 12 },
+  choice: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6, backgroundColor: "#f4f4f5", flex: 1, alignItems: "center" },
+  choiceActive: { backgroundColor: "#7c3aed" },
+  choiceText: { color: "#52525b", fontWeight: "600" },
+  choiceActiveText: { color: "#fff", fontWeight: "600" },
+  scoreBox: { width: 60, borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 6, padding: 8, textAlign: "center" },
+})
