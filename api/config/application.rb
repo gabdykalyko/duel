@@ -51,5 +51,6 @@ module Api
     # controllers don't blow up on session writes.
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use ActionDispatch::Session::CookieStore, key: "_duel_session"
+    config.middleware.use ActionDispatch::Flash
   end
 end

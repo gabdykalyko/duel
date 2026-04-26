@@ -12,6 +12,9 @@ gem "thruster", require: false
 # Image processing for Active Storage variants
 gem "image_processing", "~> 1.2"
 
+# Asset pipeline (required by Avo admin UI)
+gem "propshaft"
+
 # CORS for web + mobile clients
 gem "rack-cors"
 
