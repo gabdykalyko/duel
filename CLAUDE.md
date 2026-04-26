@@ -1,0 +1,114 @@
+# Duel — project context for Claude Code
+
+A monorepo Rails API + React web client + Expo mobile app for sports
+ratings, peer challenges, and chat. Tennis-first, multi-sport-ready.
+Targeted at the Almaty / Kazakhstan tennis community. UI in ru / kk / en.
+
+## Layout
+
+```
+api/      Rails 8.1 API-only
+web/      React + Vite client (dev: localhost:5180, strict-port)
+mobile/   Expo SDK 54 app (dev: localhost:8081)
+docs/     Architecture, decisions, roadmap
+```
+
+## Stack
+
+- **API**: Rails 8.1, Postgres 16 (port **5433**), Redis, Devise +
+  devise-jwt, Avo admin (Community), alba serializers, glicko2 gem
+- **Web**: Vite + React 19 + TypeScript + Tailwind v4 (`@tailwindcss/vite`)
+- **Mobile**: Expo SDK 54 + React Native 0.81 + expo-router
+- **Job queue**: ActiveJob `:async` adapter in dev; production should
+  switch to Sidekiq (gem already bundled, not yet wired)
+
+## Where things live
+
+| Concern                  | File                                                          |
+| ------------------------ | ------------------------------------------------------------- |
+| Routes                   | `api/config/routes.rb`                                        |
+| Glicko-2                 | `api/app/services/rating_recalculator.rb`                     |
+| Auto-confirm match (48h) | `api/app/jobs/match_auto_confirm_job.rb`                      |
+| Auth controllers         | `api/app/controllers/users/{sessions,registrations}_controller.rb` |
+| Privacy enforcement      | `api/app/serializers/public_user_serializer.rb`               |
+| User model + signup hook | `api/app/models/user.rb` (`seed_default_ratings` after_create)|
+| Conversation gating      | `api/app/models/conversation.rb` (status enum + `can_send_message?`) |
+| Block filtering          | `api/app/controllers/players_controller.rb`, conversation/challenge create paths |
+| Web API client           | `web/src/api.ts`                                              |
+| Web auth context         | `web/src/auth.tsx`                                            |
+| Web i18n bundles         | `web/src/i18n.ts`                                             |
+| Mobile API client        | `mobile/lib/api.ts`                                           |
+| Mobile screens           | `mobile/app/**` (file-based routing via expo-router)          |
+
+## Conventions
+
+- TypeScript with `verbatimModuleSyntax: true` — always `import type` for
+  type-only imports, otherwise Vite fails at runtime (web).
+- Serializers use **alba**, not jsonapi-serializer.
+- API responses wrap entities: `{ user: ... }`, `{ challenges: [...] }`.
+- **Privacy** is enforced inside `PublicUserSerializer`. New endpoints
+  that expose user data should reuse it instead of hand-rolling.
+- Models use `enum :status, ..., prefix: true` so call sites read
+  `match.status_confirmed?` etc.
+- All `app/*` subdirs are auto-loaded by Zeitwerk, including
+  `app/services` and `app/serializers`. New top-level subdirs need a
+  server restart the first time.
+- Rails generates `t.references` migrations with FK to a pluralized
+  table name. For self-referential refs (`challenger`, `opponent`,
+  `player1`, `blocker`, `requester`), always pass
+  `foreign_key: { to_table: :users }`.
+
+## Important decisions (more in `docs/decisions.md`)
+
+- **Glicko-2** for rating, not Elo. Ratings are (mu, rd, volatility);
+  RD encodes confidence and volatility encodes streakiness.
+- **+400 mu gap cap** in `RatingRecalculator`: match still recorded but
+  ratings unchanged when gap is too wide. Anti-sandbag.
+- **Message-first chat** with explicit accept/decline (LinkedIn-style).
+  Block filter applies. The previous "must have past challenge" gate
+  was dropped.
+- **Privacy is opt-out by default**: leaderboard, full name, city,
+  district default on; phone share defaults off.
+- **Devise + JWT requires session middleware** in API mode (added in
+  `api/config/application.rb`). JWT clients ignore the cookie; this is
+  the documented devise-jwt fix.
+- **Avo needs Propshaft + Cookies + Session + Flash** middleware — all
+  present in `api/config/application.rb`. Don't remove without verifying
+  `/avo` still loads.
+
+## Gotchas
+
+- **Port 5432** is occupied (Docker on the dev machine), so the
+  Postgres-16 cluster runs on **5433**. `database.yml` reflects this.
+- **Port 3000** is occupied; web uses **5180** (strictPort) and Expo
+  picks 8081.
+- **Auto-confirm** only fires while the dev server is running because
+  ActiveJob is on the `:async` adapter. Sidekiq + persisted jobs is
+  pending for production.
+- **Match-affecting fields** are validated in the model; controller
+  checks `match.status_confirmed?` before triggering recalc.
+- **WSL2 + Expo Go on phone**: needs cloudflared (or ngrok) for both
+  Metro and the API. Setup docs in `docs/development.md`. Tunnel
+  hostnames are whitelisted in `api/config/environments/development.rb`.
+- **No tests yet** — model factories were generated but no specs
+  written. Adding RSpec coverage on the rating + state machine flows is
+  the highest-leverage next code work.
+
+## Running things
+
+See `docs/development.md` for the full setup. Short version of the
+common loop:
+
+```bash
+# Terminal 1 — API
+cd api && bin/rails server -p 3030 -b 127.0.0.1
+
+# Terminal 2 — Web
+cd web && npm run dev
+
+# Terminal 3 — Mobile
+cd mobile && npx expo start
+```
+
+Avo admin: `http://localhost:3030/avo`, basic auth defaults
+`admin` / `admin` in dev (override via `AVO_USERNAME` / `AVO_PASSWORD`).

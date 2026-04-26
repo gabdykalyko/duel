@@ -1,0 +1,128 @@
+# Design decisions
+
+A log of choices made during build, with the alternatives we rejected.
+The point isn't to argue for them — it's to remember **why** so we
+don't second-guess them later when the reasons fade.
+
+## Stack
+
+### Rails 8.1 API + React/Vite + Expo
+- **Picked**: Rails for the backend (developer is fluent), React/Vite
+  for web (fastest scaffold), Expo for mobile (closest to React for
+  someone with no native experience).
+- **Rejected**: Next.js fullstack (would have added a JS backend the
+  developer didn't want), Flutter mobile (Dart learning curve).
+
+### Monorepo with `api/`, `web/`, `mobile/`
+- **Picked** for solo dev: one PR per cross-cutting change, one git
+  history, less repo overhead. Subdirs are independent npm/Ruby
+  projects.
+- **Rejected**: three separate repos (more friction), Turborepo /
+  Nx (premature for one person).
+
+### `--skip-solid` and `--skip-kamal` on `rails new`
+- **Picked**: classic Sidekiq + Redis queue path, plan to deploy on
+  Render / Vercel rather than Kamal.
+- **Rejected**: Rails 8 defaults (solid_queue, solid_cache,
+  solid_cable). They're great but we already had Redis on the radar;
+  no need to mix paradigms.
+
+## Auth
+
+### Devise + devise-jwt with session middleware re-enabled
+- **Picked** because it's the documented path for API + JWT (devise-jwt
+  README explicitly recommends adding back Cookies + CookieStore for
+  Devise's controllers to work).
+- **Rejected**: rolling our own JWT auth (more code, more bugs around
+  password reset etc.), session-only cookies (poor mobile UX).
+
+### Email signup; phone auth deferred
+- **Picked**: ship email auth now. Phone-OTP is the CIS norm but adds
+  SMS-provider integration cost and complexity.
+- **Rejected**: phone-only signup from day one. Worth revisiting once
+  the product has real users in Almaty.
+
+## Ratings
+
+### Glicko-2
+- **Picked** for: built-in rating-deviation (RD) and volatility,
+  natural handling of new players (high RD = big swings to find their
+  level), well-documented, used by Lichess, USCF, etc.
+- **Library**: `glicko2` gem. ~200 lines of math, rock-solid algorithm,
+  no need to vendor.
+- **Rejected**: Elo (single-number, fixed K-factor — wrong for new
+  players), TrueSkill (better for teams, overkill for 1v1).
+
+### +400 mu gap cap
+- **Picked** as anti-sandbag policy: when `|mu1 − mu2| > 400`, the match
+  is recorded but ratings don't change. Inspired by DUPR's same-tier
+  rule (their cap is 1.0 on a 0–8 scale, equivalent here).
+- **Why 400 specifically**: at 400 points apart, Glicko-2 already gives
+  the favorite a >90% expected win, so the resulting movement is tiny
+  anyway — making the cap explicit removes ambiguity for users.
+- **Rejected**: dual-reporting (DUPR's stricter approach — both players
+  submit, must agree). Too much friction for casual play; revisit if
+  collusion ever shows up.
+
+### Winner reports + 48h auto-confirm
+- **Picked**: same model as UTR's casual flow. Either side reports;
+  opponent has 48h to confirm or dispute, otherwise auto-confirm.
+- **Rejected**: independent dual-report (DUPR), photo-of-scoreboard
+  (high friction). We can add later if the trust assumption breaks.
+
+### No peer-rating ("lower / correct / higher") yet
+- **Considered** Playtomic's pattern of asking players to rate
+  opponent's true level after each match. Powerful, but adds a UI step
+  and a separate signal source. Glicko-2's RD already does most of the
+  work for free.
+
+## Chat
+
+### Message-first with request / accept
+- **Picked**: anyone can request a chat; recipient must accept before
+  bidirectional messaging is allowed. LinkedIn-style.
+- **Rejected**: previous "must have a past challenge" gate (confusing
+  UX — two parallel buttons with implicit ordering), no gate at all
+  (spam-prone).
+- The requester *can* send the opening message before acceptance, so
+  the recipient sees what they're being asked.
+
+### Polling, not real-time
+- **Picked**: 3-second polling for messages with `after_id` for
+  incremental fetch. Works on the dev server with no extra
+  infrastructure.
+- **Deferred**: Action Cable. Worth doing when chat is the main loop
+  and the UX cost of a 3s lag becomes obvious. Backend already runs
+  with the cookies + session middleware Action Cable wants.
+
+## Privacy / safety
+
+### Privacy is opt-out, with one exception
+- Default-on: leaderboard listing, full name, city, district.
+- Default-off: phone shared with confirmed opponents.
+- **Picked** to keep the leaderboard discoverable (the network effect
+  matters for an early product), while keeping phone share strictly
+  opt-in (different sensitivity).
+
+### Bidirectional blocking with leaderboard hide
+- A blocks B → both directions: B doesn't see A in the leaderboard
+  either, can't message, can't challenge. Matches Twitter/IG model.
+
+## Process
+
+### File-based routing on web (react-router-dom v7) and mobile (expo-router)
+- **Picked**: file-based on mobile is the Expo default; we used react-
+  router-dom on web. Web doesn't have file routing but the manual route
+  table is small enough.
+
+### `verbatimModuleSyntax` strict on web
+- **Picked**: catches type-vs-value import bugs at typecheck time
+  instead of at runtime.
+- **Tradeoff**: occasionally annoying — every type-only import needs
+  the `type` keyword.
+
+### No tests yet
+- **Acknowledged debt**. Generators created RSpec scaffolding, factories
+  exist, no specs written. Highest-leverage next code work is RSpec
+  coverage of `RatingRecalculator` and the challenge / match state
+  machine.

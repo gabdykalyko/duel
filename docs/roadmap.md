@@ -1,0 +1,85 @@
+# Roadmap
+
+Status as of late April 2026.
+
+## Done
+
+### Sprint 1 — Auth, profile, leaderboard
+- Rails 8.1 API scaffold; Postgres on 5433
+- Devise + devise-jwt; signup / login / logout / JWT denylist
+- User model with profile fields, locale, photo
+- Sport + Rating models (combined participation + Glicko-2 state)
+- Tennis seeded with ru/kk/en translations
+- i18n with priority resolution (param > user.locale > Accept-Language > default)
+- ActiveStorage + Cloudinary (config-only; local disk in dev)
+- /me, /me/photo, /sports endpoints
+- Avo admin at /avo with HTTP basic auth
+
+### Sprint 2 — Challenges, matches, ratings
+- Challenge model + state machine (pending → accepted → played)
+- Match model with sport-specific score_data jsonb
+- Match reporting + 48h auto-confirm + dispute
+- Glicko-2 rating recalc service + ActiveJob wiring
+- Public leaderboard with sport / city / level filters
+
+### Sprint 3 — Chat
+- Conversation + Message models
+- REST endpoints + polling-based UI on web and mobile
+- Unread counts, mark-as-read, message-first request flow
+
+### Sprint 4 — Safety + research-driven changes
+- Block model + bidirectional filtering in leaderboard / messaging /
+  challenges
+- Privacy toggles (show_in_leaderboard, show_full_name, show_city,
+  show_district, show_phone_to_opponents)
+- +400 mu rating-gap cap in RatingRecalculator
+- Conversation request → accept / decline UI
+- Research on UTR / DUPR / Playtomic informed all of the above
+
+### Sprint 5 — Mobile parity
+- Expo SDK 54 scaffold with expo-router
+- Auth, leaderboard, player profile, challenges, chat, me, privacy,
+  language switcher all on mobile
+- Photo upload via expo-image-picker (cross-platform)
+- CORS opened for dev origins; tunnel hostnames whitelisted for phone
+  testing via Expo Go
+
+## Up next (in roughly this order)
+
+1. **Real-phone testing flow polished** — cloudflared tunnel for the
+   API + Expo `--tunnel` for Metro, all documented (done partially in
+   `docs/development.md`).
+2. **In-app notifications** — `Notification` table + bell icon. New
+   challenge / new chat request / match confirmed. No push, no email
+   yet — just an in-app feed with badges.
+3. **Tests** — RSpec on `RatingRecalculator`, the Challenge state
+   machine, and Conversation gating. We have factories already.
+4. **Action Cable for chat** — drop the 3s polling, push messages
+   live. Server already has the cookies + session middleware Action
+   Cable wants.
+5. **Sidekiq in production** — switch ActiveJob queue adapter to
+   `:sidekiq`, run a worker process. Required for auto-confirm to
+   survive server restarts.
+6. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+   mobile builds. Picked-up later when the product is ready to share
+   with friends.
+
+## Considered but not building yet
+
+- **Phone-OTP signup** — CIS-native, but SMS provider cost and OTP UX
+  complexity. Revisit once we have real users.
+- **Action Cable real-time** — explicit decision in
+  `docs/decisions.md`; polling works.
+- **Independent dual-reporting** of match scores (DUPR-style) — too
+  much friction for casual play.
+- **Peer rating after match** ("lower / correct / higher" Playtomic
+  pattern) — powerful, more UI work; deferred.
+- **Margin-of-victory weighting** for ratings — Glicko-2 is win/loss
+  only; DUPR weights margin. Could add as a multiplier later.
+
+## Won't build
+
+- **Court booking integration** — needs partnerships with Almaty courts.
+  Out of scope until the social layer has traction.
+- **Tournaments and brackets** — different product. If users ask for
+  it, build it then.

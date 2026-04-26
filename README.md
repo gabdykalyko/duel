@@ -1,13 +1,55 @@
 # Duel
 
-Player rating, challenges, and chat for Kazakhstan. Tennis first, multi-sport ready.
+Player ratings, peer challenges, and chat for sports in Kazakhstan.
+Tennis-first, multi-sport-ready. UI in Russian / Kazakh / English.
 
-## Structure
+## What's in here
 
-- `api/` — Rails 7 API (Postgres, Sidekiq, Action Cable)
-- `web/` — React + Vite
-- `mobile/` — Expo / React Native
+```
+api/      Rails 8.1 API + Postgres + Avo admin
+web/      React + Vite client
+mobile/   Expo (React Native) app — runs on iOS, Android, web
+docs/     Setup, design decisions, roadmap
+```
 
-## Languages
+## Stack
 
-ru · kk · en
+| Layer    | Tech                                                  |
+| -------- | ----------------------------------------------------- |
+| API      | Rails 8.1, Postgres 16, Redis, Devise + JWT, Avo      |
+| Web      | React 19, Vite, TypeScript, Tailwind v4               |
+| Mobile   | Expo SDK 54, React Native 0.81, expo-router           |
+| Ratings  | Glicko-2 via the `glicko2` gem + custom +400 gap cap  |
+| i18n     | ru (default) · kk · en                                |
+
+## Quick start
+
+```bash
+# 1. Install Ruby 3.3, Node 20, Postgres 16, Redis (see docs/development.md)
+
+# 2. API → http://localhost:3030
+cd api
+bundle install
+bin/rails db:setup
+bin/rails server -p 3030 -b 127.0.0.1
+
+# 3. Web → http://localhost:5180
+cd web
+npm install
+npm run dev
+
+# 4. Mobile → http://localhost:8081 (web target) or scan QR with Expo Go
+cd mobile
+npm install
+npx expo start
+```
+
+## More docs
+
+- [docs/development.md](docs/development.md) — full setup, ports, common
+  workflows, phone testing
+- [docs/decisions.md](docs/decisions.md) — design log: why Glicko-2, why
+  message-first, why monorepo, etc.
+- [docs/roadmap.md](docs/roadmap.md) — what's done, what's next, what's
+  parked
+- [CLAUDE.md](CLAUDE.md) — project context for Claude Code sessions
