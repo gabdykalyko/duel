@@ -28,6 +28,10 @@ class ConversationsController < ApplicationController
       convo.requester_id = current_user.id
       convo.status = :requested
       convo.save!
+      Notification.create_safely(target, :conversation_requested, {
+        conversation_id: convo.id,
+        actor_full_name: current_user.full_name || current_user.email,
+      })
     end
     render json: { conversation: serialize_conversation(convo) }
   end
@@ -37,6 +41,10 @@ class ConversationsController < ApplicationController
     return render_forbidden unless @conversation.recipient.id == current_user.id
     return render_invalid_state unless @conversation.status_requested?
     @conversation.update!(status: :accepted)
+    Notification.create_safely(@conversation.requester, :conversation_accepted, {
+      conversation_id: @conversation.id,
+      actor_full_name: current_user.full_name || current_user.email,
+    })
     render json: { conversation: serialize_conversation(@conversation) }
   end
 

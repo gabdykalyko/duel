@@ -28,6 +28,12 @@ class ChallengesController < ApplicationController
     challenge = current_user.challenges_sent.build(challenge_params)
     challenge.proposed_at = Time.current
     if challenge.save
+      Notification.create_safely(challenge.opponent, :challenge_received, {
+        challenge_id: challenge.id,
+        actor_full_name: current_user.full_name || current_user.email,
+        sport_name: challenge.sport.name(:en),
+        message: challenge.message,
+      })
       render json: { challenge: ChallengeSerializer.new(challenge).serializable_hash }, status: :created
     else
       render json: { errors: challenge.errors.full_messages }, status: :unprocessable_entity
@@ -38,6 +44,7 @@ class ChallengesController < ApplicationController
     return render_forbidden unless @challenge.opponent_id == current_user.id
     return render_invalid_state unless @challenge.status_pending?
     @challenge.update!(status: :accepted)
+    Notification.create_safely(@challenge.challenger, :challenge_accepted, common_payload)
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
 
@@ -45,6 +52,7 @@ class ChallengesController < ApplicationController
     return render_forbidden unless @challenge.opponent_id == current_user.id
     return render_invalid_state unless @challenge.status_pending?
     @challenge.update!(status: :declined)
+    Notification.create_safely(@challenge.challenger, :challenge_declined, common_payload)
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
 
@@ -52,10 +60,19 @@ class ChallengesController < ApplicationController
     return render_forbidden unless @challenge.challenger_id == current_user.id
     return render_invalid_state unless @challenge.status_pending? || @challenge.status_accepted?
     @challenge.update!(status: :cancelled)
+    Notification.create_safely(@challenge.opponent, :challenge_cancelled, common_payload)
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
 
   private
+
+  def common_payload
+    {
+      challenge_id: @challenge.id,
+      actor_full_name: current_user.full_name || current_user.email,
+      sport_name: @challenge.sport.name(:en),
+    }
+  end
 
   def set_challenge
     @challenge = Challenge.involving(current_user).find(params[:id])

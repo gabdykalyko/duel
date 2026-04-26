@@ -50,4 +50,9 @@ Rails.application.routes.draw do
 
   resources :blocks, only: [:index, :create]
   delete "blocks/:user_id", to: "blocks#destroy"
+
+  resources :notifications, only: [:index] do
+    member { post :read }
+    collection { post :read_all }
+  end
 end

@@ -33,6 +33,13 @@ class MatchesController < ApplicationController
     if match.save
       challenge.update!(status: :played)
       MatchAutoConfirmJob.set(wait_until: match.auto_confirm_at).perform_later(match.id)
+      other = match.opponent_of(current_user)
+      Notification.create_safely(other, :match_reported, {
+        match_id: match.id,
+        challenge_id: challenge.id,
+        actor_full_name: current_user.full_name || current_user.email,
+        you_won: match.winner_id == other.id,
+      })
       render json: { match: MatchSerializer.new(match).serializable_hash }, status: :created
     else
       render json: { errors: match.errors.full_messages }, status: :unprocessable_entity
@@ -45,6 +52,12 @@ class MatchesController < ApplicationController
 
     @match.update!(status: :confirmed, confirmed_at: Time.current)
     RatingRecalculationJob.perform_later(@match.id)
+    Notification.create_safely(@match.reporter, :match_confirmed, {
+      match_id: @match.id,
+      challenge_id: @match.challenge_id,
+      actor_full_name: current_user.full_name || current_user.email,
+      you_won: @match.winner_id == @match.reporter_id,
+    })
     render json: { match: MatchSerializer.new(@match).serializable_hash }
   end
 
@@ -53,6 +66,11 @@ class MatchesController < ApplicationController
     return render_invalid_state unless @match.status_reported?
 
     @match.update!(status: :disputed)
+    Notification.create_safely(@match.reporter, :match_disputed, {
+      match_id: @match.id,
+      challenge_id: @match.challenge_id,
+      actor_full_name: current_user.full_name || current_user.email,
+    })
     render json: { match: MatchSerializer.new(@match).serializable_hash }
   end
 

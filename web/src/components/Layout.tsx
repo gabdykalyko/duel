@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useAuth } from "../auth"
 import { listConversations } from "../api"
 import type { Locale } from "../api"
+import NotificationBell from "./NotificationBell"
 
 export default function Layout() {
   const { t, i18n } = useTranslation()
@@ -71,6 +72,7 @@ export default function Layout() {
             <option value="kk">KK</option>
             <option value="en">EN</option>
           </select>
+          {user && <NotificationBell />}
           {user ? (
             <button onClick={handleLogout} className="text-sm px-3 py-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800">
               {t("nav.logout")}

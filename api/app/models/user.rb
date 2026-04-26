@@ -25,6 +25,8 @@ class User < ApplicationRecord
   has_many :blocked_users,       through: :blocks_made,     source: :blocked
   has_many :users_blocking_me,   through: :blocks_received, source: :blocker
 
+  has_many :notifications, dependent: :destroy
+
   after_create :seed_default_ratings
 
   def rating_for(sport)

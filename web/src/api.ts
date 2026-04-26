@@ -338,6 +338,49 @@ export async function unblockUser(userId: number): Promise<void> {
   await api.delete(`/blocks/${userId}`)
 }
 
+// --- Notifications ---
+
+export type NotificationKind =
+  | "challenge_received"
+  | "challenge_accepted"
+  | "challenge_declined"
+  | "challenge_cancelled"
+  | "match_reported"
+  | "match_confirmed"
+  | "match_disputed"
+  | "conversation_requested"
+  | "conversation_accepted"
+
+export interface Notification {
+  id: number
+  kind: NotificationKind
+  data: {
+    actor_full_name?: string
+    sport_name?: string
+    challenge_id?: number
+    match_id?: number
+    conversation_id?: number
+    message?: string | null
+    you_won?: boolean
+  }
+  read_at: string | null
+  created_at: string
+  href: string | null
+}
+
+export async function listNotifications(unread = false): Promise<{ notifications: Notification[]; unread_count: number }> {
+  const res = await api.get("/notifications", { params: unread ? { unread: "true" } : {} })
+  return res.data
+}
+
+export async function markNotificationRead(id: number): Promise<void> {
+  await api.post(`/notifications/${id}/read`)
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  await api.post("/notifications/read_all")
+}
+
 export async function openConversation(userId: number): Promise<Conversation> {
   const res = await api.post(`/conversations/with/${userId}`)
   return res.data.conversation

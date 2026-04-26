@@ -1,0 +1,17 @@
+class NotificationSerializer
+  include Alba::Resource
+
+  attributes :id, :kind, :data, :read_at, :created_at
+
+  attribute :href do |n|
+    case n.kind
+    when "conversation_requested", "conversation_accepted"
+      cid = n.data["conversation_id"]
+      cid ? "/chat/#{cid}" : "/chat"
+    when "match_reported", "match_confirmed", "match_disputed"
+      "/challenges"
+    when "challenge_received", "challenge_accepted", "challenge_declined", "challenge_cancelled"
+      "/challenges"
+    end
+  end
+end

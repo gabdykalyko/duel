@@ -1,0 +1,27 @@
+class Notification < ApplicationRecord
+  belongs_to :user
+
+  enum :kind, {
+    challenge_received:     0,
+    challenge_accepted:     1,
+    challenge_declined:     2,
+    challenge_cancelled:    3,
+    match_reported:         4,
+    match_confirmed:        5,
+    match_disputed:         6,
+    conversation_requested: 7,
+    conversation_accepted:  8,
+  }, prefix: true
+
+  scope :unread, -> { where(read_at: nil) }
+  scope :recent, -> { order(created_at: :desc) }
+
+  # Convenience for controllers — never raises (notification failure
+  # shouldn't break the action that triggered it).
+  def self.create_safely(user, kind, data = {})
+    user.notifications.create!(kind: kind, data: data)
+  rescue StandardError => e
+    Rails.logger.warn("Notification creation failed: #{e.class}: #{e.message}")
+    nil
+  end
+end
