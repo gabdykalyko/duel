@@ -1,0 +1,4 @@
+ru:
+  auth:
+    logged_out: "Вы вышли из аккаунта"
+    no_active_session: "Активная сессия не найдена"

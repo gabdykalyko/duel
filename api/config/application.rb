@@ -41,6 +41,11 @@ module Api
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # i18n: Russian default; Kazakh and English supported. Fall back to English if a key is missing.
+    config.i18n.available_locales = [:ru, :kk, :en]
+    config.i18n.default_locale = :ru
+    config.i18n.fallbacks = [:en]
+
     # Session middleware re-enabled for Devise compatibility.
     # JWT clients ignore the session cookie; only kept so Devise's
     # controllers don't blow up on session writes.
