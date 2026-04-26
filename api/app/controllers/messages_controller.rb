@@ -10,6 +10,10 @@ class MessagesController < ApplicationController
   end
 
   def create
+    unless @conversation.can_send_message?(current_user)
+      return render json: { error: I18n.t("errors.cant_send_message", default: "Can't send a message in this conversation right now") }, status: :forbidden
+    end
+
     msg = @conversation.messages.build(sender: current_user, body: params.dig(:message, :body))
     if msg.save
       render json: { message: serialize_message(msg) }, status: :created

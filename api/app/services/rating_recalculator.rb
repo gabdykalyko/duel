@@ -1,6 +1,11 @@
 class RatingRecalculator
   TAU = 0.5 # Glicko-2 system constant — controls volatility change rate
 
+  # If the rating gap between players exceeds this many mu-points, the match is
+  # still saved but doesn't change either rating. Anti-sandbag (DUPR-inspired):
+  # a 1500-rated player can't farm rating points off a 2200-rated friend.
+  RATING_GAP_CAP = 400
+
   def self.call(match)
     new(match).call
   end
@@ -14,6 +19,8 @@ class RatingRecalculator
 
     p1_rating = @match.player1.rating_for(@match.sport)
     p2_rating = @match.player2.rating_for(@match.sport)
+
+    return false if (p1_rating.mu - p2_rating.mu).abs > RATING_GAP_CAP
 
     glicko_p1 = build_glicko_player(p1_rating)
     glicko_p2 = build_glicko_player(p2_rating)

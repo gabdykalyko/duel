@@ -40,7 +40,14 @@ Rails.application.routes.draw do
 
   resources :conversations, only: [:index, :show] do
     resources :messages, only: [:index, :create]
-    member { post :read }
+    member do
+      post  :read
+      patch :accept
+      patch :decline
+    end
   end
   post "conversations/with/:user_id", to: "conversations#open"
+
+  resources :blocks, only: [:index, :create]
+  delete "blocks/:user_id", to: "blocks#destroy"
 end

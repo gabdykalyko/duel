@@ -29,7 +29,9 @@ class MeController < ApplicationController
   def me_params
     params.require(:user).permit(
       :first_name, :last_name, :locale, :city, :district,
-      :gender, :dob, :bio, :phone
+      :gender, :dob, :bio, :phone,
+      :show_in_leaderboard, :show_full_name, :show_phone_to_opponents,
+      :show_city, :show_district
     )
   end
 end

@@ -1,10 +1,22 @@
 class PublicUserSerializer
   include Alba::Resource
 
-  attributes :id, :first_name, :last_name, :city, :district
+  attributes :id, :first_name
+
+  attribute :last_name do |user|
+    user.show_full_name ? user.last_name : nil
+  end
 
   attribute :full_name do |user|
-    user.full_name
+    user.show_full_name ? user.full_name : user.first_name
+  end
+
+  attribute :city do |user|
+    user.show_city ? user.city : nil
+  end
+
+  attribute :district do |user|
+    user.show_district ? user.district : nil
   end
 
   attribute :photo_url do |user|

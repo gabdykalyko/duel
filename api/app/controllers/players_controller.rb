@@ -6,9 +6,17 @@ class PlayersController < ApplicationController
     sport = Sport.find_by!(slug: params[:sport] || "tennis")
 
     ratings = Rating.where(sport: sport).joins(:user).includes(:user)
-    ratings = ratings.where(self_declared_level: params[:level])      if params[:level].present?
-    ratings = ratings.where(users: { district: params[:district] })   if params[:district].present?
-    ratings = ratings.where(users: { city: params[:city] })           if params[:city].present?
+    ratings = ratings.where(users: { show_in_leaderboard: true })
+
+    # Hide users blocked in either direction (only when authenticated).
+    if user_signed_in?
+      hidden = current_user.hidden_user_ids
+      ratings = ratings.where.not(users: { id: hidden }) if hidden.any?
+    end
+
+    ratings = ratings.where(self_declared_level: params[:level])    if params[:level].present?
+    ratings = ratings.where(users: { district: params[:district] }) if params[:district].present?
+    ratings = ratings.where(users: { city: params[:city] })         if params[:city].present?
 
     page     = [params.fetch(:page, 1).to_i, 1].max
     per_page = [[params.fetch(:per_page, PER_PAGE).to_i, MAX_PER_PAGE].min, 1].max

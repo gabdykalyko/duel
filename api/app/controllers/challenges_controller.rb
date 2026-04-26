@@ -20,6 +20,11 @@ class ChallengesController < ApplicationController
   end
 
   def create
+    opponent = User.find_by(id: challenge_params[:opponent_id])
+    if opponent && (current_user.blocked?(opponent) || current_user.blocked_by?(opponent))
+      return render json: { error: I18n.t("errors.challenge_blocked", default: "Can't challenge this user") }, status: :forbidden
+    end
+
     challenge = current_user.challenges_sent.build(challenge_params)
     challenge.proposed_at = Time.current
     if challenge.save

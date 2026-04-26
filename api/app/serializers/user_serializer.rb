@@ -13,7 +13,12 @@ class UserSerializer
              :bio,
              :phone,
              :admin,
-             :created_at
+             :created_at,
+             :show_in_leaderboard,
+             :show_full_name,
+             :show_phone_to_opponents,
+             :show_city,
+             :show_district
 
   attribute :full_name do |user|
     user.full_name

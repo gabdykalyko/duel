@@ -15,25 +15,36 @@ class User < ApplicationRecord
   has_one_attached :photo
 
   has_many :ratings, dependent: :destroy
-  has_many :sports, through: :ratings
+  has_many :sports,  through: :ratings
 
   has_many :challenges_sent,     class_name: "Challenge", foreign_key: :challenger_id, dependent: :destroy
   has_many :challenges_received, class_name: "Challenge", foreign_key: :opponent_id,   dependent: :destroy
+
+  has_many :blocks_made,         class_name: "Block", foreign_key: :blocker_id, dependent: :destroy
+  has_many :blocks_received,     class_name: "Block", foreign_key: :blocked_id, dependent: :destroy
+  has_many :blocked_users,       through: :blocks_made,     source: :blocked
+  has_many :users_blocking_me,   through: :blocks_received, source: :blocker
 
   def rating_for(sport)
     ratings.find_or_create_by!(sport: sport)
   end
 
-  def challenges
-    Challenge.involving(self)
+  def challenges;    Challenge.involving(self);    end
+  def matches;       Match.involving(self);        end
+  def conversations; Conversation.involving(self); end
+
+  def blocked?(other)
+    blocks_made.exists?(blocked_id: other.id)
   end
 
-  def matches
-    Match.involving(self)
+  def blocked_by?(other)
+    blocks_received.exists?(blocker_id: other.id)
   end
 
-  def conversations
-    Conversation.involving(self)
+  # Either-direction: ids that should be excluded from leaderboards/search.
+  def hidden_user_ids
+    Block.where(blocker_id: id).pluck(:blocked_id) |
+      Block.where(blocked_id: id).pluck(:blocker_id)
   end
 
   def full_name

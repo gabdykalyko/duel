@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_26_154021) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_26_161106) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_154021) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "blocks", force: :cascade do |t|
+    t.bigint "blocked_id", null: false
+    t.bigint "blocker_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blocked_id"], name: "index_blocks_on_blocked_id"
+    t.index ["blocker_id", "blocked_id"], name: "index_blocks_on_blocker_id_and_blocked_id", unique: true
+    t.index ["blocker_id"], name: "index_blocks_on_blocker_id"
+  end
+
   create_table "challenges", force: :cascade do |t|
     t.bigint "challenger_id", null: false
     t.datetime "created_at", null: false
@@ -61,9 +71,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_154021) do
   create_table "conversations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "last_message_at"
+    t.bigint "requester_id", null: false
+    t.integer "status", default: 1, null: false
     t.datetime "updated_at", null: false
     t.bigint "user1_id", null: false
     t.bigint "user2_id", null: false
+    t.index ["status"], name: "index_conversations_on_status"
     t.index ["user1_id", "user2_id"], name: "index_conversations_on_user1_id_and_user2_id", unique: true
     t.index ["user1_id"], name: "index_conversations_on_user1_id"
     t.index ["user2_id"], name: "index_conversations_on_user2_id"
@@ -154,16 +167,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_154021) do
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
+    t.boolean "show_city", default: true, null: false
+    t.boolean "show_district", default: true, null: false
+    t.boolean "show_full_name", default: true, null: false
+    t.boolean "show_in_leaderboard", default: true, null: false
+    t.boolean "show_phone_to_opponents", default: false, null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["show_in_leaderboard"], name: "index_users_on_show_in_leaderboard"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "blocks", "users", column: "blocked_id"
+  add_foreign_key "blocks", "users", column: "blocker_id"
   add_foreign_key "challenges", "sports"
   add_foreign_key "challenges", "users", column: "challenger_id"
   add_foreign_key "challenges", "users", column: "opponent_id"
+  add_foreign_key "conversations", "users", column: "requester_id"
   add_foreign_key "conversations", "users", column: "user1_id"
   add_foreign_key "conversations", "users", column: "user2_id"
   add_foreign_key "matches", "challenges"
