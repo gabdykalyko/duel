@@ -19,6 +19,12 @@ class UserSerializer
     user.full_name
   end
 
+  attribute :photo_url do |user|
+    next nil unless user.photo.attached?
+    host = ENV.fetch("APP_HOST", "localhost:3030")
+    Rails.application.routes.url_helpers.rails_blob_url(user.photo, host: host)
+  end
+
   attribute :ratings do |user|
     user.ratings.includes(:sport).map do |rating|
       RatingSerializer.new(rating).serializable_hash

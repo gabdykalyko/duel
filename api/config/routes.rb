@@ -15,5 +15,8 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   resource :me, only: [:show, :update], controller: :me
+  post   "me/photo", to: "me#upload_photo"
+  delete "me/photo", to: "me#remove_photo"
+
   resources :sports, only: [:index]
 end
