@@ -205,6 +205,22 @@ export async function updateMe(patch: Partial<User>): Promise<User> {
   return res.data.user
 }
 
+export async function uploadPhotoFromAsset(asset: { uri: string; file?: Blob | File; fileName?: string | null; mimeType?: string | null }): Promise<User> {
+  const fd = new FormData()
+  if (asset.file) {
+    fd.append("photo", asset.file as any, asset.fileName || "photo.jpg")
+  } else {
+    fd.append("photo", { uri: asset.uri, name: asset.fileName || "photo.jpg", type: asset.mimeType || "image/jpeg" } as any)
+  }
+  const res = await api.post("/me/photo", fd, { headers: { "Content-Type": "multipart/form-data" } })
+  return res.data.user
+}
+
+export async function deletePhoto(): Promise<User> {
+  const res = await api.delete("/me/photo")
+  return res.data.user
+}
+
 // --- Sports ---
 export async function listSports(): Promise<Sport[]> {
   const res = await api.get("/sports")

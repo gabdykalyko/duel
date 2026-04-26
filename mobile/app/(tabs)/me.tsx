@@ -1,14 +1,71 @@
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { useState } from "react"
+import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
+import * as ImagePicker from "expo-image-picker"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../lib/auth"
+import { deletePhoto, type Locale, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
 
 export default function Me() {
-  const { t } = useTranslation()
-  const { user, logout } = useAuth()
+  const { t, i18n } = useTranslation()
+  const { user, logout, refresh } = useAuth()
+  const [editing, setEditing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [form, setForm] = useState({
+    first_name: user?.first_name || "",
+    last_name: user?.last_name || "",
+    city: user?.city || "",
+    district: user?.district || "",
+    phone: user?.phone || "",
+    bio: user?.bio || "",
+  })
+
   if (!user) return null
 
+  const onPickPhoto = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync()
+    if (!perm.granted) return
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.85,
+    })
+    if (result.canceled) return
+    try {
+      await uploadPhotoFromAsset(result.assets[0] as any)
+      await refresh()
+    } catch (err) {
+      setError(unwrapError(err).message)
+    }
+  }
+
+  const onSave = async () => {
+    setError(null)
+    try {
+      await updateMe(form)
+      await refresh()
+      setEditing(false)
+    } catch (err) {
+      setError(unwrapError(err).message)
+    }
+  }
+
+  const togglePrivacy = async (field: keyof User, value: boolean) => {
+    try {
+      await updateMe({ [field]: value } as Partial<User>)
+      await refresh()
+    } catch (err) {
+      setError(unwrapError(err).message)
+    }
+  }
+
+  const switchLanguage = (lng: Locale) => {
+    i18n.changeLanguage(lng)
+    updateMe({ locale: lng }).then(refresh).catch(() => {})
+  }
+
   return (
-    <ScrollView style={{ backgroundColor: "#fafafa", flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16 }}>
+    <ScrollView style={{ backgroundColor: "#fafafa", flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }}>
       <View style={styles.card}>
         <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
           {user.photo_url ? (
@@ -18,11 +75,64 @@ export default function Me() {
               <Text style={styles.avatarText}>{(user.first_name?.[0] || user.email[0]).toUpperCase()}</Text>
             </View>
           )}
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.name}>{user.full_name || user.email}</Text>
             <Text style={styles.email}>{user.email}</Text>
             {user.city && <Text style={styles.city}>{user.city}{user.district && `, ${user.district}`}</Text>}
           </View>
+        </View>
+
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+          <Pressable style={styles.smallBtn} onPress={onPickPhoto}>
+            <Text style={styles.smallBtnText}>{t("me.upload_photo")}</Text>
+          </Pressable>
+          {user.photo_url && (
+            <Pressable style={styles.smallBtn} onPress={async () => { await deletePhoto(); await refresh() }}>
+              <Text style={styles.smallBtnText}>{t("me.remove_photo")}</Text>
+            </Pressable>
+          )}
+          <Pressable style={styles.smallBtn} onPress={() => setEditing(!editing)}>
+            <Text style={styles.smallBtnText}>{editing ? t("me.cancel") : t("me.edit")}</Text>
+          </Pressable>
+        </View>
+        {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
+      </View>
+
+      {editing && (
+        <View style={styles.card}>
+          <Field label={t("auth.first_name")} value={form.first_name} onChangeText={(v) => setForm({ ...form, first_name: v })} />
+          <Field label={t("auth.last_name")} value={form.last_name} onChangeText={(v) => setForm({ ...form, last_name: v })} />
+          <Field label={t("auth.city")} value={form.city} onChangeText={(v) => setForm({ ...form, city: v })} />
+          <Field label={t("me.district")} value={form.district} onChangeText={(v) => setForm({ ...form, district: v })} />
+          <Field label={t("me.phone")} value={form.phone} onChangeText={(v) => setForm({ ...form, phone: v })} />
+          <Field label={t("me.bio")} value={form.bio} onChangeText={(v) => setForm({ ...form, bio: v })} multiline />
+          <Pressable style={[styles.saveBtn, { marginTop: 8 }]} onPress={onSave}>
+            <Text style={styles.saveBtnText}>{t("me.save")}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>{t("privacy.title")}</Text>
+        <PrivacyRow user={user} field="show_in_leaderboard" label={t("privacy.show_in_leaderboard")} onToggle={togglePrivacy} />
+        <PrivacyRow user={user} field="show_full_name"      label={t("privacy.show_full_name")}      onToggle={togglePrivacy} />
+        <PrivacyRow user={user} field="show_city"           label={t("privacy.show_city")}           onToggle={togglePrivacy} />
+        <PrivacyRow user={user} field="show_district"       label={t("privacy.show_district")}       onToggle={togglePrivacy} />
+        <PrivacyRow user={user} field="show_phone_to_opponents" label={t("privacy.show_phone_to_opponents")} onToggle={togglePrivacy} />
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>{t("me.language")}</Text>
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+          {(["ru", "kk", "en"] as Locale[]).map((lng) => (
+            <Pressable
+              key={lng}
+              style={[styles.langBtn, i18n.resolvedLanguage === lng && styles.langBtnActive]}
+              onPress={() => switchLanguage(lng)}
+            >
+              <Text style={i18n.resolvedLanguage === lng ? styles.langBtnActiveText : styles.langBtnText}>{lng.toUpperCase()}</Text>
+            </Pressable>
+          ))}
         </View>
       </View>
 
@@ -35,9 +145,7 @@ export default function Me() {
             <View key={r.id} style={styles.ratingRow}>
               <View>
                 <Text style={{ fontWeight: "600" }}>{r.sport_name}</Text>
-                <Text style={{ color: "#71717a", fontSize: 12 }}>
-                  {r.matches_played} {t("leaderboard.matches")}
-                </Text>
+                <Text style={{ color: "#71717a", fontSize: 12 }}>{r.matches_played} {t("leaderboard.matches")}</Text>
               </View>
               <Text style={styles.score}>{r.score}</Text>
             </View>
@@ -45,10 +153,32 @@ export default function Me() {
         )}
       </View>
 
-      <Pressable style={styles.logoutButton} onPress={logout}>
+      <Pressable style={styles.logoutBtn} onPress={logout}>
         <Text style={styles.logoutText}>{t("me.logout")}</Text>
       </Pressable>
     </ScrollView>
+  )
+}
+
+function Field({ label, multiline, ...rest }: { label: string; value: string; onChangeText: (v: string) => void; multiline?: boolean }) {
+  return (
+    <View style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 13, fontWeight: "600", color: "#52525b", marginBottom: 4 }}>{label}</Text>
+      <TextInput
+        style={[styles.input, multiline && { minHeight: 80, textAlignVertical: "top" }]}
+        multiline={multiline}
+        {...rest}
+      />
+    </View>
+  )
+}
+
+function PrivacyRow({ user, field, label, onToggle }: { user: User; field: keyof User; label: string; onToggle: (f: keyof User, v: boolean) => void }) {
+  return (
+    <View style={styles.privacyRow}>
+      <Text style={{ flex: 1, fontSize: 14 }}>{label}</Text>
+      <Switch value={Boolean(user[field])} onValueChange={(v) => onToggle(field, v)} trackColor={{ true: "#7c3aed" }} />
+    </View>
   )
 }
 
@@ -63,6 +193,16 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: "700" },
   ratingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", marginTop: 8 },
   score: { fontSize: 22, fontWeight: "700" },
-  logoutButton: { backgroundColor: "#fff", padding: 14, borderRadius: 8, alignItems: "center", borderWidth: 1, borderColor: "#e5e5e5" },
+  logoutBtn: { backgroundColor: "#fff", padding: 14, borderRadius: 8, alignItems: "center", borderWidth: 1, borderColor: "#e5e5e5" },
   logoutText: { color: "#dc2626", fontWeight: "600" },
+  smallBtn: { backgroundColor: "#f4f4f5", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
+  smallBtnText: { color: "#18181b", fontSize: 13, fontWeight: "600" },
+  saveBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center" },
+  saveBtnText: { color: "#fff", fontWeight: "600" },
+  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 10, fontSize: 14 },
+  privacyRow: { flexDirection: "row", alignItems: "center", paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", marginTop: 4 },
+  langBtn: { flex: 1, padding: 10, borderRadius: 6, backgroundColor: "#f4f4f5", alignItems: "center" },
+  langBtnActive: { backgroundColor: "#7c3aed" },
+  langBtnText: { color: "#52525b", fontWeight: "700" },
+  langBtnActiveText: { color: "#fff", fontWeight: "700" },
 })
