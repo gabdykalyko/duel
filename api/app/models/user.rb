@@ -32,6 +32,10 @@ class User < ApplicationRecord
     Match.involving(self)
   end
 
+  def conversations
+    Conversation.involving(self)
+  end
+
   def full_name
     [first_name, last_name].compact.join(" ").presence
   end

@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { createChallenge, listPlayers, listSports, type PlayerListItem, type Sport, unwrapError } from "../api"
+import { createChallenge, listPlayers, listSports, openConversation, type PlayerListItem, type Sport, unwrapError } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Textarea } from "../components/ui"
 
@@ -11,6 +11,7 @@ export default function PlayerPage() {
   const { id } = useParams()
   const { t } = useTranslation()
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [sports, setSports] = useState<Sport[]>([])
   const [player, setPlayer] = useState<PlayerListItem | null>(null)
   const [activeSport, setActiveSport] = useState<string>("tennis")
@@ -80,9 +81,24 @@ export default function PlayerPage() {
             </div>
           </div>
           {user && !isMe && (
-            <Button onClick={() => setShowChallenge(!showChallenge)}>
-              {t("challenges.propose_challenge")}
-            </Button>
+            <div className="flex flex-col gap-2">
+              <Button onClick={() => setShowChallenge(!showChallenge)}>
+                {t("challenges.propose_challenge")}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={async () => {
+                  try {
+                    const c = await openConversation(player.user.id)
+                    navigate(`/chat/${c.id}`)
+                  } catch (err) {
+                    setError(unwrapError(err).message)
+                  }
+                }}
+              >
+                {t("chat.message_button")}
+              </Button>
+            </div>
           )}
         </div>
 

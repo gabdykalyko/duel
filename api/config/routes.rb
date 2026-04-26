@@ -37,4 +37,10 @@ Rails.application.routes.draw do
   end
 
   resources :players, only: [:index]
+
+  resources :conversations, only: [:index, :show] do
+    resources :messages, only: [:index, :create]
+    member { post :read }
+  end
+  post "conversations/with/:user_id", to: "conversations#open"
 end

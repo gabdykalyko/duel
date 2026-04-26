@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_26_142031) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_26_154021) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -58,6 +58,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_142031) do
     t.index ["status"], name: "index_challenges_on_status"
   end
 
+  create_table "conversations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "last_message_at"
+    t.datetime "updated_at", null: false
+    t.bigint "user1_id", null: false
+    t.bigint "user2_id", null: false
+    t.index ["user1_id", "user2_id"], name: "index_conversations_on_user1_id_and_user2_id", unique: true
+    t.index ["user1_id"], name: "index_conversations_on_user1_id"
+    t.index ["user2_id"], name: "index_conversations_on_user2_id"
+  end
+
   create_table "jwt_denylists", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "exp"
@@ -88,6 +99,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_142031) do
     t.index ["sport_id"], name: "index_matches_on_sport_id"
     t.index ["status"], name: "index_matches_on_status"
     t.index ["winner_id"], name: "index_matches_on_winner_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.text "body", null: false
+    t.bigint "conversation_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "read_at"
+    t.bigint "sender_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
+    t.index ["conversation_id"], name: "index_messages_on_conversation_id"
+    t.index ["sender_id"], name: "index_messages_on_sender_id"
   end
 
   create_table "ratings", force: :cascade do |t|
@@ -141,12 +164,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_142031) do
   add_foreign_key "challenges", "sports"
   add_foreign_key "challenges", "users", column: "challenger_id"
   add_foreign_key "challenges", "users", column: "opponent_id"
+  add_foreign_key "conversations", "users", column: "user1_id"
+  add_foreign_key "conversations", "users", column: "user2_id"
   add_foreign_key "matches", "challenges"
   add_foreign_key "matches", "sports"
   add_foreign_key "matches", "users", column: "player1_id"
   add_foreign_key "matches", "users", column: "player2_id"
   add_foreign_key "matches", "users", column: "reporter_id"
   add_foreign_key "matches", "users", column: "winner_id"
+  add_foreign_key "messages", "conversations"
+  add_foreign_key "messages", "users", column: "sender_id"
   add_foreign_key "ratings", "sports"
   add_foreign_key "ratings", "users"
 end

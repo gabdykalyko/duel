@@ -279,3 +279,54 @@ export async function disputeMatch(id: number): Promise<Match> {
   const res = await api.patch(`/matches/${id}/dispute`)
   return res.data.match
 }
+
+// --- Chat ---
+
+export interface Conversation {
+  id: number
+  last_message_at: string | null
+  unread_count: number
+  other_user: PublicUser
+  last_message: { id: number; body: string; sender_id: number; created_at: string } | null
+}
+
+export interface ChatMessage {
+  id: number
+  body: string
+  sender_id: number
+  read_at: string | null
+  created_at: string
+  is_mine: boolean
+}
+
+export async function listConversations(): Promise<Conversation[]> {
+  const res = await api.get("/conversations")
+  return res.data.conversations
+}
+
+export async function openConversation(userId: number): Promise<Conversation> {
+  const res = await api.post(`/conversations/with/${userId}`)
+  return res.data.conversation
+}
+
+export async function getConversation(id: number): Promise<Conversation> {
+  const res = await api.get(`/conversations/${id}`)
+  return res.data.conversation
+}
+
+export async function listMessages(conversationId: number, afterId?: number): Promise<ChatMessage[]> {
+  const res = await api.get(`/conversations/${conversationId}/messages`, {
+    params: afterId ? { after_id: afterId } : {},
+  })
+  return res.data.messages
+}
+
+export async function sendMessage(conversationId: number, body: string): Promise<ChatMessage> {
+  const res = await api.post(`/conversations/${conversationId}/messages`, { message: { body } })
+  return res.data.message
+}
+
+export async function markConversationRead(conversationId: number): Promise<Conversation> {
+  const res = await api.post(`/conversations/${conversationId}/read`)
+  return res.data.conversation
+}

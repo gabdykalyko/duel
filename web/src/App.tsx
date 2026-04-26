@@ -8,6 +8,8 @@ import LeaderboardPage from "./pages/LeaderboardPage"
 import MePage from "./pages/MePage"
 import ChallengesPage from "./pages/ChallengesPage"
 import PlayerPage from "./pages/PlayerPage"
+import ConversationsPage from "./pages/ConversationsPage"
+import ChatPage from "./pages/ChatPage"
 import "./i18n"
 
 export default function App() {
@@ -24,6 +26,8 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/me" element={<MePage />} />
               <Route path="/challenges" element={<ChallengesPage />} />
+              <Route path="/chat" element={<ConversationsPage />} />
+              <Route path="/chat/:id" element={<ChatPage />} />
             </Route>
           </Route>
         </Routes>
