@@ -13,4 +13,7 @@ Rails.application.routes.draw do
              }
 
   get "up" => "rails/health#show", as: :rails_health_check
+
+  resource :me, only: [:show, :update], controller: :me
+  resources :sports, only: [:index]
 end
