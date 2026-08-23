@@ -34,11 +34,11 @@ jobs:
       DATABASE_PORT: 5432
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
+      # No ruby-version given: the action reads api/.ruby-version.
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version-file: api/.ruby-version
           bundler-cache: true
           working-directory: api
 
@@ -63,9 +63,9 @@ jobs:
         working-directory: web
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '20'
           cache: npm
@@ -87,9 +87,9 @@ jobs:
         working-directory: mobile
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '20'
           cache: npm
