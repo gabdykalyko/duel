@@ -10,7 +10,7 @@ class Notification < ApplicationRecord
     match_confirmed:        5,
     match_disputed:         6,
     conversation_requested: 7,
-    conversation_accepted:  8,
+    conversation_accepted:  8
   }, prefix: true
 
   scope :unread, -> { where(read_at: nil) }

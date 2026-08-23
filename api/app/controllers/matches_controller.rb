@@ -1,6 +1,6 @@
 class MatchesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_match, only: [:show, :confirm, :dispute]
+  before_action :set_match, only: [ :show, :confirm, :dispute ]
 
   def index
     matches = Match.involving(current_user)
@@ -38,7 +38,7 @@ class MatchesController < ApplicationController
         match_id: match.id,
         challenge_id: challenge.id,
         actor_full_name: current_user.full_name || current_user.email,
-        you_won: match.winner_id == other.id,
+        you_won: match.winner_id == other.id
       })
       render json: { match: MatchSerializer.new(match).serializable_hash }, status: :created
     else
@@ -56,7 +56,7 @@ class MatchesController < ApplicationController
       match_id: @match.id,
       challenge_id: @match.challenge_id,
       actor_full_name: current_user.full_name || current_user.email,
-      you_won: @match.winner_id == @match.reporter_id,
+      you_won: @match.winner_id == @match.reporter_id
     })
     render json: { match: MatchSerializer.new(@match).serializable_hash }
   end
@@ -69,7 +69,7 @@ class MatchesController < ApplicationController
     Notification.create_safely(@match.reporter, :match_disputed, {
       match_id: @match.id,
       challenge_id: @match.challenge_id,
-      actor_full_name: current_user.full_name || current_user.email,
+      actor_full_name: current_user.full_name || current_user.email
     })
     render json: { match: MatchSerializer.new(@match).serializable_hash }
   end

@@ -52,7 +52,7 @@ class User < ApplicationRecord
   end
 
   def full_name
-    [first_name, last_name].compact.join(" ").presence
+    [ first_name, last_name ].compact.join(" ").presence
   end
 
   private

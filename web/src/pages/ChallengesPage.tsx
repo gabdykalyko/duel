@@ -46,8 +46,6 @@ export default function ChallengesPage() {
 
   if (!user) return null
 
-  const matchForChallenge = (cid: number) => matches.find((m) => m.id && challenges.find((c) => c.id === cid))
-
   const onAccept = async (id: number) => {
     try { await acceptChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
   }
@@ -113,7 +111,7 @@ export default function ChallengesPage() {
                     </div>
                     {c.message && <p className="text-sm mt-2 text-zinc-600 dark:text-zinc-400">{c.message}</p>}
                     {myMatch && (
-                      <MatchBlock match={myMatch} currentUserId={user.id} onChange={refresh} setError={setError} />
+                      <MatchBlock match={myMatch} onChange={refresh} setError={setError} />
                     )}
                   </div>
                   <div className="flex flex-col gap-2">
@@ -152,10 +150,9 @@ export default function ChallengesPage() {
   )
 }
 
-function MatchBlock({ match, currentUserId, onChange, setError }: { match: Match; currentUserId: number; onChange: () => void; setError: (e: string) => void }) {
+function MatchBlock({ match, onChange, setError }: { match: Match; onChange: () => void; setError: (e: string) => void }) {
   const { t } = useTranslation()
   const winner = match.winner_id === match.player1.id ? match.player1 : match.player2
-  const isReporter = false // controller blocks self-confirm; we infer via status
   const canAct = match.status === "reported"
 
   const onConfirm = async () => {

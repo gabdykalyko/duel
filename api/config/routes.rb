@@ -14,32 +14,32 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resource :me, only: [:show, :update], controller: :me
+  resource :me, only: [ :show, :update ], controller: :me
   post   "me/photo", to: "me#upload_photo"
   delete "me/photo", to: "me#remove_photo"
 
-  resources :sports, only: [:index]
+  resources :sports, only: [ :index ]
 
-  resources :challenges, only: [:index, :show, :create] do
+  resources :challenges, only: [ :index, :show, :create ] do
     member do
       patch :accept
       patch :decline
       patch :cancel
     end
-    resources :matches, only: [:create]
+    resources :matches, only: [ :create ]
   end
 
-  resources :matches, only: [:index, :show] do
+  resources :matches, only: [ :index, :show ] do
     member do
       patch :confirm
       patch :dispute
     end
   end
 
-  resources :players, only: [:index]
+  resources :players, only: [ :index ]
 
-  resources :conversations, only: [:index, :show] do
-    resources :messages, only: [:index, :create]
+  resources :conversations, only: [ :index, :show ] do
+    resources :messages, only: [ :index, :create ]
     member do
       post  :read
       patch :accept
@@ -48,10 +48,10 @@ Rails.application.routes.draw do
   end
   post "conversations/with/:user_id", to: "conversations#open"
 
-  resources :blocks, only: [:index, :create]
+  resources :blocks, only: [ :index, :create ]
   delete "blocks/:user_id", to: "blocks#destroy"
 
-  resources :notifications, only: [:index] do
+  resources :notifications, only: [ :index ] do
     member { post :read }
     collection { post :read_all }
   end

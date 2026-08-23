@@ -19,7 +19,7 @@ class Conversation < ApplicationRecord
   # is unique no matter who initiates.
   def self.between(a, b)
     return nil if a.id == b.id
-    a_id, b_id = [a.id, b.id].minmax
+    a_id, b_id = [ a.id, b.id ].minmax
     find_or_initialize_by(user1_id: a_id, user2_id: b_id)
   end
 
@@ -64,7 +64,7 @@ class Conversation < ApplicationRecord
 
   def requester_is_a_participant
     return unless requester_id
-    return if [user1_id, user2_id].include?(requester_id)
+    return if [ user1_id, user2_id ].include?(requester_id)
     errors.add(:requester, :must_be_a_participant)
   end
 end

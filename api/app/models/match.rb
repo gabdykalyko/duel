@@ -34,7 +34,7 @@ class Match < ApplicationRecord
   private
 
   def winner_is_a_player
-    return if [player1_id, player2_id].include?(winner_id)
+    return if [ player1_id, player2_id ].include?(winner_id)
     errors.add(:winner, :must_be_a_player)
   end
 
@@ -43,7 +43,7 @@ class Match < ApplicationRecord
   end
 
   def reporter_is_a_player
-    return if [player1_id, player2_id].include?(reporter_id)
+    return if [ player1_id, player2_id ].include?(reporter_id)
     errors.add(:reporter, :must_be_a_player)
   end
 end

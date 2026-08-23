@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
+import type { FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { blockUser, createChallenge, listBlocks, listPlayers, listSports, openConversation, type PlayerListItem, type Sport, unblockUser, unwrapError } from "../api"
@@ -14,7 +15,7 @@ export default function PlayerPage() {
   const navigate = useNavigate()
   const [sports, setSports] = useState<Sport[]>([])
   const [player, setPlayer] = useState<PlayerListItem | null>(null)
-  const [activeSport, setActiveSport] = useState<string>("tennis")
+  const [activeSport] = useState<string>("tennis")
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
   const [error, setError] = useState<string | null>(null)

@@ -35,7 +35,7 @@ class MessagesController < ApplicationController
       sender_id:    m.sender_id,
       read_at:      m.read_at,
       created_at:   m.created_at,
-      is_mine:      m.sender_id == current_user.id,
+      is_mine:      m.sender_id == current_user.id
     }
   end
 end

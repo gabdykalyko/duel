@@ -1,4 +1,5 @@
-import { ChangeEvent, FormEvent, useState } from "react"
+import { useState } from "react"
+import type { ChangeEvent, FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../auth"
 import { deletePhoto, unwrapError, updateMe, uploadPhoto, type User } from "../api"

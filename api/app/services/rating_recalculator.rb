@@ -25,8 +25,8 @@ class RatingRecalculator
     glicko_p1 = build_glicko_player(p1_rating)
     glicko_p2 = build_glicko_player(p2_rating)
 
-    period = Glicko2::RatingPeriod.new([glicko_p1, glicko_p2])
-    period.game([p1_rating, p2_rating], ranks_for(p1_rating))
+    period = Glicko2::RatingPeriod.new([ glicko_p1, glicko_p2 ])
+    period.game([ p1_rating, p2_rating ], ranks_for(p1_rating))
 
     next_period = period.generate_next(TAU)
     new_p1 = next_period.player(p1_rating)
@@ -50,7 +50,7 @@ class RatingRecalculator
 
   # Ranks: lower is better. [1, 2] means p1 ranked 1st (winner), p2 ranked 2nd.
   def ranks_for(p1_rating)
-    @match.winner_id == @match.player1_id ? [1, 2] : [2, 1]
+    @match.winner_id == @match.player1_id ? [ 1, 2 ] : [ 2, 1 ]
   end
 
   def apply_new_rating!(rating, glicko_player)

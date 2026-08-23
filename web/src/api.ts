@@ -110,8 +110,9 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-function tokenFromHeaders(headers: any): string | null {
-  const auth = headers?.authorization || headers?.Authorization
+function tokenFromHeaders(headers: unknown): string | null {
+  const record = (headers ?? {}) as Record<string, unknown>
+  const auth = record.authorization ?? record.Authorization
   if (!auth) return null
   return auth.toString().replace(/^Bearer\s+/i, "")
 }

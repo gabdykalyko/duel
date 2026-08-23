@@ -1,6 +1,6 @@
 class ConversationsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_conversation, only: [:show, :read, :accept, :decline]
+  before_action :set_conversation, only: [ :show, :read, :accept, :decline ]
 
   def index
     convos = current_user.conversations.includes(:user1, :user2, messages: :sender)
@@ -30,7 +30,7 @@ class ConversationsController < ApplicationController
       convo.save!
       Notification.create_safely(target, :conversation_requested, {
         conversation_id: convo.id,
-        actor_full_name: current_user.full_name || current_user.email,
+        actor_full_name: current_user.full_name || current_user.email
       })
     end
     render json: { conversation: serialize_conversation(convo) }
@@ -43,7 +43,7 @@ class ConversationsController < ApplicationController
     @conversation.update!(status: :accepted)
     Notification.create_safely(@conversation.requester, :conversation_accepted, {
       conversation_id: @conversation.id,
-      actor_full_name: current_user.full_name || current_user.email,
+      actor_full_name: current_user.full_name || current_user.email
     })
     render json: { conversation: serialize_conversation(@conversation) }
   end
@@ -82,8 +82,8 @@ class ConversationsController < ApplicationController
         id:         last.id,
         body:       last.body.length > 120 ? last.body[0, 120] + "…" : last.body,
         sender_id:  last.sender_id,
-        created_at: last.created_at,
-      },
+        created_at: last.created_at
+      }
     }
   end
 

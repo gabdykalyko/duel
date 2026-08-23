@@ -1,4 +1,4 @@
-import { ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from "react"
+import type { ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from "react"
 
 export function Button({ className = "", variant = "primary", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" }) {
   const base = "px-4 py-2 rounded font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed transition"

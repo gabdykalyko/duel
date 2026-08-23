@@ -18,8 +18,8 @@ class PlayersController < ApplicationController
     ratings = ratings.where(users: { district: params[:district] }) if params[:district].present?
     ratings = ratings.where(users: { city: params[:city] })         if params[:city].present?
 
-    page     = [params.fetch(:page, 1).to_i, 1].max
-    per_page = [[params.fetch(:per_page, PER_PAGE).to_i, MAX_PER_PAGE].min, 1].max
+    page     = [ params.fetch(:page, 1).to_i, 1 ].max
+    per_page = [ [ params.fetch(:per_page, PER_PAGE).to_i, MAX_PER_PAGE ].min, 1 ].max
 
     total   = ratings.count
     ratings = ratings.order(mu: :desc).offset((page - 1) * per_page).limit(per_page)

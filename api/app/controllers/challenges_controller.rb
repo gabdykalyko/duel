@@ -1,6 +1,6 @@
 class ChallengesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_challenge, only: [:show, :accept, :decline, :cancel]
+  before_action :set_challenge, only: [ :show, :accept, :decline, :cancel ]
 
   def index
     challenges = current_user.challenges
@@ -32,7 +32,7 @@ class ChallengesController < ApplicationController
         challenge_id: challenge.id,
         actor_full_name: current_user.full_name || current_user.email,
         sport_name: challenge.sport.name(:en),
-        message: challenge.message,
+        message: challenge.message
       })
       render json: { challenge: ChallengeSerializer.new(challenge).serializable_hash }, status: :created
     else
@@ -70,7 +70,7 @@ class ChallengesController < ApplicationController
     {
       challenge_id: @challenge.id,
       actor_full_name: current_user.full_name || current_user.email,
-      sport_name: @challenge.sport.name(:en),
+      sport_name: @challenge.sport.name(:en)
     }
   end
 

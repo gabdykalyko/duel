@@ -10,7 +10,7 @@ class Message < ApplicationRecord
   private
 
   def sender_is_participant
-    return if conversation && [conversation.user1_id, conversation.user2_id].include?(sender_id)
+    return if conversation && [ conversation.user1_id, conversation.user2_id ].include?(sender_id)
     errors.add(:sender, :must_be_a_participant)
   end
 

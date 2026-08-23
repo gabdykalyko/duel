@@ -14,7 +14,7 @@ class MeController < ApplicationController
   end
 
   def upload_photo
-    return render(json: { errors: ["photo is required"] }, status: :unprocessable_entity) if params[:photo].blank?
+    return render(json: { errors: [ "photo is required" ] }, status: :unprocessable_entity) if params[:photo].blank?
     current_user.photo.attach(params[:photo])
     render json: { user: UserSerializer.new(current_user).serializable_hash }
   end

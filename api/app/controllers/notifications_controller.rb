@@ -7,7 +7,7 @@ class NotificationsController < ApplicationController
     notifs = notifs.limit(50)
     render json: {
       notifications: notifs.map { |n| NotificationSerializer.new(n).serializable_hash },
-      unread_count: current_user.notifications.unread.count,
+      unread_count: current_user.notifications.unread.count
     }
   end
 
