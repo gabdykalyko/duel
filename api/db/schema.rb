@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_26_171628) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_30_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -97,6 +97,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_171628) do
     t.datetime "played_at", null: false
     t.bigint "player1_id", null: false
     t.bigint "player2_id", null: false
+    t.integer "rating_outcome", default: 0, null: false
     t.datetime "reported_at", null: false
     t.bigint "reporter_id", null: false
     t.jsonb "score_data", default: {}, null: false
@@ -104,10 +105,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_171628) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "winner_id", null: false
-    t.index ["challenge_id"], name: "index_matches_on_challenge_id"
+    t.index ["challenge_id"], name: "index_matches_on_challenge_id", unique: true, where: "(challenge_id IS NOT NULL)"
     t.index ["played_at"], name: "index_matches_on_played_at"
     t.index ["player1_id"], name: "index_matches_on_player1_id"
     t.index ["player2_id"], name: "index_matches_on_player2_id"
+    t.index ["rating_outcome"], name: "index_matches_on_rating_outcome"
     t.index ["reporter_id"], name: "index_matches_on_reporter_id"
     t.index ["sport_id"], name: "index_matches_on_sport_id"
     t.index ["status"], name: "index_matches_on_status"
