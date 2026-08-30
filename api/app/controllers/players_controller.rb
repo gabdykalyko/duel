@@ -2,6 +2,28 @@ class PlayersController < ApplicationController
   PER_PAGE = 25
   MAX_PER_PAGE = 100
 
+  def show
+    sport = Sport.find_by!(slug: params[:sport] || "tennis")
+    player = User.with_attached_photo.find(params[:id])
+
+    # Blocked in either direction: same answer the leaderboard gives, which is
+    # to act as though the player is not there.
+    return head :not_found if hidden_ids.include?(player.id)
+
+    rating = player.ratings.find_by(sport: sport)
+
+    render json: {
+      player: {
+        rank:           rank_of(rating, sport, player),
+        score:          rating&.display_score,
+        matches_played: rating&.matches_played || 0,
+        level:          rating&.self_declared_level,
+        user:           PublicUserSerializer.new(player).serializable_hash
+      },
+      meta: { sport: SportSerializer.new(sport).serializable_hash }
+    }
+  end
+
   def index
     sport = Sport.find_by!(slug: params[:sport] || "tennis")
 
@@ -12,10 +34,8 @@ class PlayersController < ApplicationController
     ratings = ratings.where(users: { show_in_leaderboard: true })
 
     # Hide users blocked in either direction (only when authenticated).
-    if user_signed_in?
-      hidden = current_user.hidden_user_ids
-      ratings = ratings.where.not(users: { id: hidden }) if hidden.any?
-    end
+    hidden = hidden_ids
+    ratings = ratings.where.not(users: { id: hidden }) if hidden.any?
 
     ratings = ratings.where(self_declared_level: params[:level])    if params[:level].present?
     ratings = ratings.where(users: { district: params[:district] }) if params[:district].present?
@@ -45,5 +65,24 @@ class PlayersController < ApplicationController
         sport:       SportSerializer.new(sport).serializable_hash
       }
     }
+  end
+
+  private
+
+  def hidden_ids
+    @hidden_ids ||= user_signed_in? ? current_user.hidden_user_ids : []
+  end
+
+  # Opting out of the leaderboard hides you from the list, not from a profile
+  # someone reaches from a challenge or a chat — but it does mean you have no
+  # standing in it, so the rank is simply absent.
+  def rank_of(rating, sport, player)
+    return nil if rating.nil? || !player.show_in_leaderboard
+
+    ahead = Rating.where(sport: sport).joins(:user)
+                  .where(users: { show_in_leaderboard: true })
+                  .where("ratings.mu > ?", rating.mu)
+    ahead = ahead.where.not(users: { id: hidden_ids }) if hidden_ids.any?
+    ahead.count + 1
   end
 end

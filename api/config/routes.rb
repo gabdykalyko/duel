@@ -36,7 +36,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :players, only: [ :index ]
+  resources :players, only: [ :index, :show ]
 
   resources :conversations, only: [ :index, :show ] do
     resources :messages, only: [ :index, :create ]

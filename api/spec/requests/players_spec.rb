@@ -3,6 +3,71 @@ require "rails_helper"
 RSpec.describe "Players (leaderboard)", type: :request do
   let(:sport) { Sport.find_by!(slug: "tennis") }
 
+  describe "GET /players/:id" do
+    it "reaches a player the leaderboard page would never list" do
+      create_list(:user, 3)
+      deep = create(:user).tap { |u| u.rating_for(sport).update!(mu: 900.0) }
+
+      get "/players/#{deep.id}", as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(json["player"]["user"]["id"]).to eq deep.id
+      expect(json["player"]["score"]).to eq 900
+    end
+
+    it "reports the player's standing" do
+      create(:user).rating_for(sport).update!(mu: 1800.0)
+      second = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1700.0) }
+
+      get "/players/#{second.id}", as: :json
+
+      expect(json["player"]["rank"]).to eq 2
+    end
+
+    # Opting out hides you from the list, not from a profile someone reaches
+    # from a challenge or a chat they already share with you.
+    it "still serves a player who opted out of the leaderboard, without a rank" do
+      hidden = create(:user, show_in_leaderboard: false)
+
+      get "/players/#{hidden.id}", as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(json["player"]["rank"]).to be_nil
+    end
+
+    it "honours the privacy toggles" do
+      shy = create(:user, first_name: "Айгуль", last_name: "Серикова", city: "Алматы",
+                          show_full_name: false, show_city: false)
+
+      get "/players/#{shy.id}", as: :json
+
+      expect(json["player"]["user"]["full_name"]).to eq "Айгуль"
+      expect(json["player"]["user"]["city"]).to be_nil
+    end
+
+    it "acts as though a blocked player is not there" do
+      viewer = create(:user)
+      other  = create(:user)
+      create(:block, blocker: other, blocked: viewer)
+
+      get "/players/#{other.id}", headers: auth_headers_for(viewer), as: :json
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "is readable by anonymous visitors" do
+      get "/players/#{create(:user).id}", as: :json
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "404s on an unknown id" do
+      get "/players/999999", as: :json
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "GET /players" do
     it "is open to anonymous visitors" do
       create(:user)
