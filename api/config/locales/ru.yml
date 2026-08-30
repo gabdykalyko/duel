@@ -12,6 +12,7 @@ ru:
         must_be_smaller_id: "должен быть участником с меньшим id"
         must_be_a_participant: "должен быть участником переписки"
         must_differ_from_blocker: "должен отличаться от того, кто блокирует"
+        must_be_in_the_future: "должно быть временем, которое ещё не наступило"
         invalid_sets: "должен содержать хотя бы один сет из двух целых чисел"
     attributes:
       match:
@@ -20,6 +21,8 @@ ru:
         player2: "Второй игрок"
         score_data: "Счёт"
       challenge:
+        scheduled_for: "Время игры"
+        location: "Корт"
         opponent: "Соперник"
       conversation:
         user1: "Первый собеседник"

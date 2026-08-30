@@ -13,8 +13,15 @@ class Challenge < ApplicationRecord
     expired:   5
   }, prefix: true
 
+  # A pending challenge nobody answered goes stale. If a time was proposed it
+  # expires then — accepting after the fact means nothing; otherwise it expires
+  # two weeks after it was sent.
+  EXPIRE_AFTER = 14.days
+
   validates :proposed_at, presence: true
+  validates :location, length: { maximum: 200 }, allow_blank: true
   validate :different_users
+  validate :scheduled_for_is_not_in_the_past, on: :create
 
   scope :involving, ->(user) {
     where("challenger_id = :id OR opponent_id = :id", id: user.id)
@@ -24,9 +31,18 @@ class Challenge < ApplicationRecord
     user.id == challenger_id ? opponent : challenger
   end
 
+  def expires_at
+    scheduled_for.presence || proposed_at + EXPIRE_AFTER
+  end
+
   private
 
   def different_users
     errors.add(:opponent, :must_differ_from_challenger) if challenger_id == opponent_id
+  end
+
+  def scheduled_for_is_not_in_the_past
+    return if scheduled_for.blank?
+    errors.add(:scheduled_for, :must_be_in_the_future) if scheduled_for < Time.current
   end
 end

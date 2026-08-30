@@ -12,6 +12,7 @@ kk:
         must_be_smaller_id: "кіші id-мен қатысушы болуы керек"
         must_be_a_participant: "әңгіменің қатысушысы болуы керек"
         must_differ_from_blocker: "бұғаттаушыдан өзгеше болуы керек"
+        must_be_in_the_future: "әлі өтпеген уақыт болуы керек"
         invalid_sets: "кемінде бір сет екі бүтін саннан тұруы керек"
     attributes:
       match:
@@ -20,6 +21,8 @@ kk:
         player2: "Екінші ойыншы"
         score_data: "Есеп"
       challenge:
+        scheduled_for: "Ойын уақыты"
+        location: "Корт"
         opponent: "Қарсылас"
       conversation:
         user1: "Бірінші қатысушы"

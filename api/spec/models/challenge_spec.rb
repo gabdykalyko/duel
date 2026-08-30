@@ -41,6 +41,39 @@ RSpec.describe Challenge, type: :model do
     end
   end
 
+  describe "when it goes stale" do
+    it "expires at the proposed playing time" do
+      when_we_play = 3.days.from_now.change(usec: 0)
+
+      expect(build(:challenge, scheduled_for: when_we_play).expires_at).to eq when_we_play
+    end
+
+    it "expires two weeks out when no time was named" do
+      sent = Time.current.change(usec: 0)
+
+      expect(build(:challenge, proposed_at: sent, scheduled_for: nil).expires_at)
+        .to eq sent + described_class::EXPIRE_AFTER
+    end
+  end
+
+  describe "where and when" do
+    it "refuses a playing time that has already passed" do
+      challenge = build(:challenge, scheduled_for: 1.hour.ago)
+
+      expect(challenge).to be_invalid
+      expect(challenge.errors[:scheduled_for]).to be_present
+    end
+
+    it "allows an open-ended challenge with no time at all" do
+      expect(build(:challenge, scheduled_for: nil)).to be_valid
+    end
+
+    it "keeps the court name to a sane length" do
+      expect(build(:challenge, location: "Almaty Arena, корт 3")).to be_valid
+      expect(build(:challenge, location: "x" * 201)).to be_invalid
+    end
+  end
+
   describe "#opponent_for" do
     it "returns the other side whichever end you hold" do
       challenge = create(:challenge, challenger: alice, opponent: bob, sport: sport)

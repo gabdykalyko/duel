@@ -12,6 +12,7 @@ en:
         must_be_smaller_id: "must be the lower user id"
         must_be_a_participant: "must be a participant in the conversation"
         must_differ_from_blocker: "must be a different user"
+        must_be_in_the_future: "must be a time that has not passed yet"
         invalid_sets: "must list at least one set as two whole-number game counts"
     attributes:
       match:
@@ -20,6 +21,8 @@ en:
         player2: "Second player"
         score_data: "Score"
       challenge:
+        scheduled_for: "Playing time"
+        location: "Court"
         opponent: "Opponent"
       conversation:
         user1: "First participant"

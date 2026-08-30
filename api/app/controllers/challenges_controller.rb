@@ -28,6 +28,7 @@ class ChallengesController < ApplicationController
     challenge = current_user.challenges_sent.build(challenge_params)
     challenge.proposed_at = Time.current
     if challenge.save
+      ChallengeExpiryJob.set(wait_until: challenge.expires_at).perform_later(challenge.id)
       Notification.create_safely(challenge.opponent, :challenge_received, {
         challenge_id: challenge.id,
         actor_full_name: current_user.full_name || current_user.email,
@@ -79,7 +80,7 @@ class ChallengesController < ApplicationController
   end
 
   def challenge_params
-    params.require(:challenge).permit(:opponent_id, :sport_id, :scheduled_for, :message)
+    params.require(:challenge).permit(:opponent_id, :sport_id, :scheduled_for, :location, :message)
   end
 
   def render_forbidden
