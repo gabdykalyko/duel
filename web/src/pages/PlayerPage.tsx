@@ -2,12 +2,10 @@ import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { blockUser, createChallenge, listBlocks, listPlayers, listSports, openConversation, type PlayerListItem, type Sport, unblockUser, unwrapError } from "../api"
+import { blockUser, createChallenge, getPlayer, listBlocks, listSports, openConversation, type PlayerListItem, type Sport, unblockUser, unwrapError } from "../api"
 import { useAuth } from "../auth"
-import { Button, Card, ErrorBanner, Textarea } from "../components/ui"
+import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 
-// Lightweight player view: pull this user from a leaderboard query.
-// For a real app we'd add GET /players/:id; for now this is enough for the challenge flow.
 export default function PlayerPage() {
   const { id } = useParams()
   const { t } = useTranslation()
@@ -18,6 +16,9 @@ export default function PlayerPage() {
   const [activeSport] = useState<string>("tennis")
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
+  const [scheduledFor, setScheduledFor] = useState("")
+  const [location, setLocation] = useState("")
+  const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -33,10 +34,15 @@ export default function PlayerPage() {
   }, [user, id])
 
   useEffect(() => {
-    listPlayers({ sport: activeSport, per_page: 100 }).then((res) => {
-      const found = res.players.find((p) => p.user.id === Number(id))
-      setPlayer(found || null)
-    })
+    getPlayer(Number(id), activeSport)
+      .then((p) => {
+        setPlayer(p)
+        setNotFound(false)
+      })
+      .catch(() => {
+        setPlayer(null)
+        setNotFound(true)
+      })
   }, [id, activeSport])
 
   const onSendChallenge = async (e: FormEvent) => {
@@ -50,6 +56,9 @@ export default function PlayerPage() {
       await createChallenge({
         opponent_id: player.user.id,
         sport_id: sport.id,
+        // datetime-local has no timezone; the browser's is the right one here.
+        scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
+        location: location || null,
         message: message || null,
       })
       setSuccess(true)
@@ -59,6 +68,16 @@ export default function PlayerPage() {
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (notFound) {
+    return (
+      <Card>
+        <p className="font-medium">{t("players.not_found")}</p>
+        <p className="text-sm text-zinc-500 mt-1">{t("players.not_found_hint")}</p>
+        <Link to="/" className="inline-block mt-3 text-violet-600 hover:underline">{t("players.back_to_leaderboard")}</Link>
+      </Card>
+    )
   }
 
   if (!player) {
@@ -84,7 +103,7 @@ export default function PlayerPage() {
             <div className="mt-2 flex items-baseline gap-3">
               <span className="text-3xl font-bold tabular-nums">{player.score}</span>
               <span className="text-sm text-zinc-500">{player.matches_played} {t("leaderboard.matches").toLowerCase()}</span>
-              <span className="text-sm text-zinc-500">#{player.rank}</span>
+              {player.rank !== null && <span className="text-sm text-zinc-500">#{player.rank}</span>}
             </div>
           </div>
           {user && !isMe && (
@@ -134,7 +153,22 @@ export default function PlayerPage() {
 
         {showChallenge && user && !isMe && (
           <form onSubmit={onSendChallenge} className="mt-4 space-y-3 border-t border-zinc-200 dark:border-zinc-800 pt-4">
-            <Textarea label={t("challenges.message_label")} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Saturday 10am at Almaty Arena?" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input
+                type="datetime-local"
+                label={t("challenges.scheduled_for_label")}
+                value={scheduledFor}
+                onChange={(e) => setScheduledFor(e.target.value)}
+              />
+              <Input
+                label={t("challenges.location_label")}
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder={t("challenges.location_placeholder")}
+                maxLength={200}
+              />
+            </div>
+            <Textarea label={t("challenges.message_label")} value={message} onChange={(e) => setMessage(e.target.value)} />
             <ErrorBanner message={error} />
             <div className="flex gap-2 justify-end">
               <Button variant="ghost" type="button" onClick={() => setShowChallenge(false)}>{t("common.cancel")}</Button>

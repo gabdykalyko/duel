@@ -38,6 +38,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="notifications"
+        options={{
+          title: t("notifications.title", { defaultValue: "Notifications" }),
+          tabBarLabel: t("notifications.title", { defaultValue: "Notifications" }),
+          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>🔔</Text>,
+        }}
+      />
+      <Tabs.Screen
         name="me"
         options={{
           title: t("tabs.me"),

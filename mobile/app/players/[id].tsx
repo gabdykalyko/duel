@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   blockUser,
   createChallenge,
+  getPlayer,
   listBlocks,
-  listPlayers,
   listSports,
   openConversation,
   type PlayerListItem,
@@ -16,26 +16,67 @@ import {
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
 
+const DAYS_AHEAD = 7
+const HOURS = [ 8, 10, 12, 14, 16, 18, 20 ]
+
+function dayLabel(offset: number, lang: string, today: string, tomorrow: string) {
+  if (offset === 0) return today
+  if (offset === 1) return tomorrow
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return d.toLocaleDateString(lang, { weekday: "short", day: "numeric" })
+}
+
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const playerId = Number(id)
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const [player, setPlayer] = useState<PlayerListItem | null>(null)
+  const [notFound, setNotFound] = useState(false)
   const [sports, setSports] = useState<Sport[]>([])
   const [isBlocked, setIsBlocked] = useState(false)
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
+  const [location, setLocation] = useState("")
+  const [dayOffset, setDayOffset] = useState<number | null>(null)
+  const [hour, setHour] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     listSports().then(setSports)
-    listPlayers({ sport: "tennis", per_page: 100 }).then((res) => {
-      setPlayer(res.players.find((p) => p.user.id === playerId) || null)
-    })
+    getPlayer(playerId)
+      .then((p) => {
+        setPlayer(p)
+        setNotFound(false)
+      })
+      .catch(() => {
+        setPlayer(null)
+        setNotFound(true)
+      })
     if (user) listBlocks().then((bs) => setIsBlocked(bs.some((b) => b.id === playerId)))
   }, [playerId, user])
+
+  const scheduledFor = useMemo(() => {
+    if (dayOffset === null || hour === null) return null
+    const when = new Date()
+    when.setDate(when.getDate() + dayOffset)
+    when.setHours(hour, 0, 0, 0)
+    return when.toISOString()
+  }, [dayOffset, hour])
+
+  if (notFound) {
+    return (
+      <View style={styles.center}>
+        <Stack.Screen options={{ title: "" }} />
+        <Text style={{ fontWeight: "600" }}>{t("players.not_found", { defaultValue: "Player not found" })}</Text>
+        <Text style={{ color: "#71717a", textAlign: "center", marginTop: 6 }}>
+          {t("players.not_found_hint", { defaultValue: "They may have deleted their account, or one of you has blocked the other." })}
+        </Text>
+      </View>
+    )
+  }
 
   if (!player) {
     return (
@@ -54,7 +95,13 @@ export default function PlayerScreen() {
     setSubmitting(true)
     setError(null)
     try {
-      await createChallenge({ opponent_id: player.user.id, sport_id: tennis.id, message: message || null })
+      await createChallenge({
+        opponent_id: player.user.id,
+        sport_id: tennis.id,
+        scheduled_for: scheduledFor,
+        location: location || null,
+        message: message || null,
+      })
       setShowChallenge(false)
       Alert.alert("✓", t("player.challenge_sent", { defaultValue: "Challenge sent" }))
     } catch (err) {
@@ -119,7 +166,7 @@ export default function PlayerScreen() {
             <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 6 }}>
               <Text style={styles.score}>{player.score}</Text>
               <Text style={styles.matches}>{player.matches_played} {t("leaderboard.matches")}</Text>
-              <Text style={styles.rank}>#{player.rank}</Text>
+              {player.rank !== null && <Text style={styles.rank}>#{player.rank}</Text>}
             </View>
           </View>
         </View>
@@ -148,13 +195,52 @@ export default function PlayerScreen() {
 
         {showChallenge && user && !isMe && (
           <View style={{ marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", paddingTop: 16 }}>
-            <Text style={{ fontSize: 14, fontWeight: "600" }}>
+            <Text style={styles.fieldLabel}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+              {Array.from({ length: DAYS_AHEAD }, (_, i) => i).map((offset) => (
+                <Pressable
+                  key={offset}
+                  onPress={() => setDayOffset(dayOffset === offset ? null : offset)}
+                  style={[styles.chip, dayOffset === offset && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, dayOffset === offset && styles.chipTextActive]}>
+                    {dayLabel(
+                      offset,
+                      i18n.resolvedLanguage || "ru",
+                      t("challenges.today", { defaultValue: "Today" }),
+                      t("challenges.tomorrow", { defaultValue: "Tomorrow" }),
+                    )}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+              {HOURS.map((h) => (
+                <Pressable
+                  key={h}
+                  onPress={() => setHour(hour === h ? null : h)}
+                  style={[styles.chip, hour === h && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, hour === h && styles.chipTextActive]}>{`${h}:00`}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={styles.fieldLabel}>{t("challenges.location_label", { defaultValue: "Where" })}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={t("challenges.location_placeholder", { defaultValue: "Almaty Arena, court 3" })}
+              value={location}
+              onChangeText={setLocation}
+              maxLength={200}
+            />
+
+            <Text style={styles.fieldLabel}>
               {t("challenges.message_label", { defaultValue: "Message (optional)" })}
             </Text>
             <TextInput
               style={[styles.input, { minHeight: 80 }]}
               multiline
-              placeholder="Saturday 10am at Almaty Arena?"
               value={message}
               onChangeText={setMessage}
             />
@@ -174,6 +260,19 @@ export default function PlayerScreen() {
 }
 
 const styles = StyleSheet.create({
+  fieldLabel: { fontSize: 14, fontWeight: "600" },
+  chipRow: { gap: 8, paddingVertical: 2 },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#e4e4e7",
+    backgroundColor: "#fff",
+  },
+  chipActive: { backgroundColor: "#7c3aed", borderColor: "#7c3aed" },
+  chipText: { fontSize: 13, color: "#3f3f46" },
+  chipTextActive: { color: "#fff", fontWeight: "600" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   card: { backgroundColor: "#fff", borderRadius: 12, padding: 16, borderWidth: 1, borderColor: "#e5e5e5" },
   avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: "#e4e4e7" },

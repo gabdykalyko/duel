@@ -66,6 +66,9 @@ export interface Challenge {
   status: "pending" | "accepted" | "declined" | "cancelled" | "played" | "expired"
   proposed_at: string
   scheduled_for: string | null
+  location: string | null
+  /** When an unanswered challenge lapses. Null once it has been answered. */
+  expires_at: string | null
   message: string | null
   created_at: string
   sport: Sport
@@ -94,7 +97,8 @@ export interface ChatMessage {
 }
 
 export interface PlayerListItem {
-  rank: number
+  /** Null for a player who opted out of the leaderboard: no listing, no standing. */
+  rank: number | null
   score: number
   matches_played: number
   level: Level | null
@@ -242,7 +246,11 @@ export async function listChallenges(params: { status?: Challenge["status"]; rol
   const res = await api.get("/challenges", { params })
   return res.data.challenges
 }
-export async function createChallenge(input: { opponent_id: number; sport_id: number; scheduled_for?: string | null; message?: string | null }): Promise<Challenge> {
+export async function getPlayer(id: number, sport = "tennis"): Promise<PlayerListItem> {
+  const res = await api.get(`/players/${id}`, { params: { sport } })
+  return res.data.player
+}
+export async function createChallenge(input: { opponent_id: number; sport_id: number; scheduled_for?: string | null; location?: string | null; message?: string | null }): Promise<Challenge> {
   const res = await api.post("/challenges", { challenge: input })
   return res.data.challenge
 }
@@ -316,4 +324,44 @@ export async function blockUser(userId: number): Promise<PublicUser> {
 }
 export async function unblockUser(userId: number): Promise<void> {
   await api.delete(`/blocks/${userId}`)
+}
+
+// --- Notifications ---
+export type NotificationKind =
+  | "challenge_received"
+  | "challenge_accepted"
+  | "challenge_declined"
+  | "challenge_cancelled"
+  | "match_reported"
+  | "match_confirmed"
+  | "match_disputed"
+  | "conversation_requested"
+  | "conversation_accepted"
+
+export interface Notification {
+  id: number
+  kind: NotificationKind
+  data: {
+    actor_full_name?: string
+    sport_name?: string
+    challenge_id?: number
+    match_id?: number
+    conversation_id?: number
+    message?: string | null
+    you_won?: boolean
+  }
+  read_at: string | null
+  created_at: string
+  href: string | null
+}
+
+export async function listNotifications(unread = false): Promise<{ notifications: Notification[]; unread_count: number }> {
+  const res = await api.get("/notifications", { params: unread ? { unread: "true" } : {} })
+  return res.data
+}
+export async function markNotificationRead(id: number): Promise<void> {
+  await api.post(`/notifications/${id}/read`)
+}
+export async function markAllNotificationsRead(): Promise<void> {
+  await api.post("/notifications/read_all")
 }

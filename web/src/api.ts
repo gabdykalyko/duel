@@ -60,6 +60,9 @@ export interface Challenge {
   status: "pending" | "accepted" | "declined" | "cancelled" | "played" | "expired"
   proposed_at: string
   scheduled_for: string | null
+  location: string | null
+  /** When an unanswered challenge lapses. Null once it has been answered. */
+  expires_at: string | null
   message: string | null
   created_at: string
   sport: Sport
@@ -87,7 +90,8 @@ export interface Match {
 }
 
 export interface PlayerListItem {
-  rank: number
+  /** Null for a player who opted out of the leaderboard: no listing, no standing. */
+  rank: number | null
   score: number
   matches_played: number
   level: Level | null
@@ -241,10 +245,16 @@ export async function listChallenges(params: {
   return res.data.challenges
 }
 
+export async function getPlayer(id: number, sport = "tennis"): Promise<PlayerListItem> {
+  const res = await api.get(`/players/${id}`, { params: { sport } })
+  return res.data.player
+}
+
 export async function createChallenge(input: {
   opponent_id: number
   sport_id: number
   scheduled_for?: string | null
+  location?: string | null
   message?: string | null
 }): Promise<Challenge> {
   const res = await api.post("/challenges", { challenge: input })

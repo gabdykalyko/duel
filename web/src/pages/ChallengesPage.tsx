@@ -18,8 +18,17 @@ import { Button, Card, ErrorBanner, Input } from "../components/ui"
 
 type Tab = "incoming" | "outgoing"
 
+function formatWhen(iso: string, lang?: string) {
+  return new Date(iso).toLocaleString(lang || "ru", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
 export default function ChallengesPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const [tab, setTab] = useState<Tab>("incoming")
   const [challenges, setChallenges] = useState<Challenge[]>([])
@@ -103,10 +112,21 @@ export default function ChallengesPage() {
                       <div>
                         <div className="font-medium">{opp.full_name || "—"}</div>
                         <div className="text-xs text-zinc-500">
-                          {c.sport.name} · <span className={`status-${c.status}`}>{c.status}</span>
+                          {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
                         </div>
                       </div>
                     </div>
+                    {(c.scheduled_for || c.location) && (
+                      <p className="text-sm mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                        {c.scheduled_for && <span>📅 {formatWhen(c.scheduled_for, i18n.resolvedLanguage)}</span>}
+                        {c.location && <span>📍 {c.location}</span>}
+                      </p>
+                    )}
+                    {c.status === "pending" && c.expires_at && (
+                      <p className="text-xs text-zinc-500 mt-1">
+                        {t("challenges.expires_at", { when: formatWhen(c.expires_at, i18n.resolvedLanguage) })}
+                      </p>
+                    )}
                     {c.message && <p className="text-sm mt-2 text-zinc-600 dark:text-zinc-400">{c.message}</p>}
                     {myMatch && (
                       <MatchBlock match={myMatch} currentUserId={user.id} onChange={refresh} setError={setError} />

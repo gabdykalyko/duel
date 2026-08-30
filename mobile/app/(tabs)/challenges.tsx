@@ -18,8 +18,17 @@ import { useAuth } from "../../lib/auth"
 
 type Tab = "incoming" | "outgoing"
 
+function formatWhen(iso: string, lang?: string) {
+  return new Date(iso).toLocaleString(lang || "ru", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
 export default function ChallengesScreen() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const [tab, setTab] = useState<Tab>("incoming")
   const [challenges, setChallenges] = useState<Challenge[]>([])
@@ -77,7 +86,21 @@ export default function ChallengesScreen() {
           return (
             <View style={styles.card}>
               <Text style={{ fontSize: 16, fontWeight: "600" }}>{opp.full_name || "—"}</Text>
-              <Text style={{ color: "#71717a", fontSize: 12 }}>{item.sport.name} · {item.status}</Text>
+              <Text style={{ color: "#71717a", fontSize: 12 }}>
+                {item.sport.name} · {t(`challenges.status.${item.status}`, { defaultValue: item.status })}
+              </Text>
+              {(item.scheduled_for || item.location) && (
+                <Text style={{ marginTop: 6, fontSize: 13 }}>
+                  {item.scheduled_for ? `📅 ${formatWhen(item.scheduled_for, i18n.resolvedLanguage)}` : ""}
+                  {item.scheduled_for && item.location ? "   " : ""}
+                  {item.location ? `📍 ${item.location}` : ""}
+                </Text>
+              )}
+              {item.status === "pending" && item.expires_at && (
+                <Text style={{ marginTop: 4, fontSize: 11, color: "#a1a1aa" }}>
+                  {t("challenges.expires_at", { when: formatWhen(item.expires_at, i18n.resolvedLanguage) })}
+                </Text>
+              )}
               {item.message && <Text style={{ marginTop: 6, color: "#52525b" }}>{item.message}</Text>}
 
               {m && (
