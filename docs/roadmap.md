@@ -119,18 +119,22 @@ Status as of 30 August 2026.
 1. **Reporting a player** — blocking protects the person who uses it, but
    nothing tells the operator that somebody is behaving badly. The cheapest
    safety primitive left, and the one that matters for a closed alpha.
-2. **Verified accounts** — a badge granted by hand for the alpha (someone you
-   know, or a club vouching). Phone-OTP stays deferred on SMS cost.
-3. **Real-phone testing flow polished** — cloudflared tunnel for the
+2. **Request throttling** — none anywhere today, so passwords can be guessed
+   at leisure. A hard prerequisite for phone-OTP, where each unthrottled
+   request spends money.
+3. **Verified accounts** — a badge granted by hand for the alpha (someone you
+   know, or a club vouching). Store `verified_at` and how it was earned, so
+   phone-OTP later fills the same field and needs no rework.
+4. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-4. **Action Cable for chat** — drop the 3s polling, push messages
+5. **Action Cable for chat** — drop the 3s polling, push messages
    live. Server already has the cookies + session middleware Action
    Cable wants.
-5. **Sidekiq worker in production** — the queue adapter is wired
+6. **Sidekiq worker in production** — the queue adapter is wired
    (`config/environments/production.rb` + `config/sidekiq.yml`); the
    deploy still needs the worker process and `REDIS_URL`.
-6. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+7. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
 
@@ -142,7 +146,6 @@ them block a closed alpha.
 - `show_phone_to_opponents` is a toggle nothing reads — no serializer ever
   returns a phone number.
 - Photo upload accepts any content type at any size.
-- No login throttling, and the password minimum is Devise's default six.
 - Production Active Storage falls back to `:local` without Cloudinary
   credentials, which loses files on ephemeral hosting.
 - Both client READMEs are still generator templates.
@@ -153,8 +156,9 @@ them block a closed alpha.
 
 ## Considered but not building yet
 
-- **Phone-OTP signup** — CIS-native, but SMS provider cost and OTP UX
-  complexity. Revisit once we have real users.
+- **Phone as a way to sign in** — planned only as verification for now; see
+  `docs/decisions.md`. Replacing email login is a separate, larger job and
+  should wait for evidence from the alpha funnel.
 - **Action Cable real-time** — explicit decision in
   `docs/decisions.md`; polling works.
 - **Independent dual-reporting** of match scores (DUPR-style) — too

@@ -36,11 +36,24 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: rolling our own JWT auth (more code, more bugs around
   password reset etc.), session-only cookies (poor mobile UX).
 
-### Email signup; phone auth deferred
+### Email signup now; phone-OTP planned as verification, not as login
 - **Picked**: ship email auth now. Phone-OTP is the CIS norm but adds
   SMS-provider integration cost and complexity.
-- **Rejected**: phone-only signup from day one. Worth revisiting once
-  the product has real users in Almaty.
+- **Planned**: phone-OTP, as a way to *verify* an account rather than to
+  sign in to one. Verification is additive — a `verified_at` stamp and a
+  one-time-code model, with Devise, JWT and password reset untouched.
+  Phone-as-login would replace the authentication scheme: Devise keys off
+  email, `validatable` requires an email and a password, and reset runs
+  through the inbox. Only take that on if the funnel shows people
+  abandoning signup over the email, which is a question for alpha data.
+- **Prerequisite**: request throttling. Every OTP send costs money, so an
+  unthrottled endpoint is a way for a stranger to spend the SMS budget one
+  request at a time. There is no throttling anywhere in the app today —
+  login included, where passwords can be guessed at leisure.
+- **Provider note**: pick one with local delivery to Kazakh numbers.
+  International routes into KZ cost more and are filtered by operators.
+  Verify per-message price and real delivery on test numbers rather than
+  trusting a price list.
 
 ## Ratings
 
