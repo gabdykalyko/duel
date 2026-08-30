@@ -10,6 +10,8 @@ import ChallengesPage from "./pages/ChallengesPage"
 import PlayerPage from "./pages/PlayerPage"
 import ConversationsPage from "./pages/ConversationsPage"
 import ChatPage from "./pages/ChatPage"
+import OnboardingPage from "./pages/OnboardingPage"
+import RatingPage from "./pages/RatingPage"
 import "./i18n"
 
 export default function App() {
@@ -23,7 +25,9 @@ export default function App() {
             <Route path="/players/:id" element={<PlayerPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/rating" element={<RatingPage />} />
             <Route element={<ProtectedRoute />}>
+              <Route path="/welcome" element={<OnboardingPage />} />
               <Route path="/me" element={<MePage />} />
               <Route path="/challenges" element={<ChallengesPage />} />
               <Route path="/chat" element={<ConversationsPage />} />

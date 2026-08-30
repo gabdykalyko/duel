@@ -12,8 +12,12 @@ function AuthGate() {
   useEffect(() => {
     if (loading) return
     const inAuthGroup = segments[0] === "(auth)"
+    const onOnboarding = segments[0] === "onboarding" || segments[0] === "rating"
     if (!user && !inAuthGroup) {
       router.replace("/(auth)/login")
+    } else if (user && !user.onboarded_at && !onOnboarding) {
+      // Neither answered nor skipped: this player has no starting point at all.
+      router.replace("/onboarding")
     } else if (user && inAuthGroup) {
       router.replace("/(tabs)")
     }
@@ -30,6 +34,8 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="rating" />
       </Stack>
     </AuthProvider>
   )

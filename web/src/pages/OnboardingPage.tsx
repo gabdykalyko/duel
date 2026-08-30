@@ -1,0 +1,117 @@
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
+import { skipOnboarding, submitSelfAssessment, unwrapError } from "../api"
+import type { SelfAssessment } from "../api"
+import { useAuth } from "../auth"
+import { Button, Card, ErrorBanner } from "../components/ui"
+
+// The order and the options mirror SelfAssessment on the API, which owns the
+// mapping from answers to a starting band.
+const QUESTIONS = [
+  { key: "versus_club_player", options: [ "usually_win", "even", "usually_lose" ] },
+  { key: "tournaments", options: [ "regularly", "tried", "never" ] },
+  { key: "serve", options: [ "reliable", "half", "not_yet" ] },
+] as const
+
+export default function OnboardingPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { refresh } = useAuth()
+  const [step, setStep] = useState(0)
+  const [answers, setAnswers] = useState<Partial<SelfAssessment>>({})
+  const [done, setDone] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const finish = async (complete: SelfAssessment) => {
+    setSubmitting(true)
+    setError(null)
+    try {
+      await submitSelfAssessment(complete)
+      await refresh()
+      setDone(true)
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const choose = (value: string) => {
+    const next = { ...answers, [QUESTIONS[step].key]: value }
+    setAnswers(next)
+    if (step < QUESTIONS.length - 1) {
+      setStep(step + 1)
+    } else {
+      finish(next as SelfAssessment)
+    }
+  }
+
+  const skip = async () => {
+    setSubmitting(true)
+    try {
+      await skipOnboarding()
+      await refresh()
+      setDone(true)
+    } catch (err) {
+      setError(unwrapError(err).message)
+      setSubmitting(false)
+    }
+  }
+
+  if (done) {
+    return (
+      <Card className="max-w-lg mx-auto">
+        <h1 className="text-2xl font-bold">{t("onboarding.done_title")}</h1>
+        <p className="mt-2 text-zinc-600 dark:text-zinc-400">{t("onboarding.done_body")}</p>
+        <Button className="mt-4" onClick={() => navigate("/leaderboard")}>
+          {t("onboarding.done_cta")}
+        </Button>
+      </Card>
+    )
+  }
+
+  const question = QUESTIONS[step]
+
+  return (
+    <Card className="max-w-lg mx-auto">
+      <p className="text-xs text-zinc-500">
+        {t("onboarding.step", { current: step + 1, total: QUESTIONS.length })}
+      </p>
+      <h1 className="text-2xl font-bold mt-1">{t("onboarding.title")}</h1>
+      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t("onboarding.subtitle")}</p>
+
+      <h2 className="font-semibold mt-6">{t(`onboarding.q.${question.key}`)}</h2>
+      <div className="mt-3 space-y-2">
+        {question.options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            disabled={submitting}
+            onClick={() => choose(option)}
+            className="w-full text-left px-4 py-3 rounded border border-zinc-300 dark:border-zinc-700 hover:border-violet-500 hover:bg-violet-50 dark:hover:bg-violet-950/30 disabled:opacity-50"
+          >
+            {t(`onboarding.a.${option}`)}
+          </button>
+        ))}
+      </div>
+
+      <ErrorBanner message={error} />
+
+      <div className="mt-6 flex items-center justify-between text-sm">
+        <div className="flex gap-4">
+          {step > 0 && (
+            <button type="button" className="text-zinc-500 hover:underline" onClick={() => setStep(step - 1)}>
+              {t("onboarding.back")}
+            </button>
+          )}
+          <button type="button" className="text-zinc-500 hover:underline" onClick={skip} disabled={submitting}>
+            {t("onboarding.skip")}
+          </button>
+        </div>
+        <Link to="/rating" className="text-violet-600 hover:underline">{t("onboarding.why_link")}</Link>
+      </div>
+    </Card>
+  )
+}

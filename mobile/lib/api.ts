@@ -25,6 +25,8 @@ export interface User {
   phone: string | null
   admin: boolean
   created_at: string
+  /** Null until the player has answered or skipped the onboarding questions. */
+  onboarded_at: string | null
   photo_url: string | null
   ratings: Rating[]
   show_in_leaderboard: boolean
@@ -254,10 +256,29 @@ export async function listChallenges(params: { status?: Challenge["status"]; rol
   const res = await api.get("/challenges", { params })
   return res.data.challenges
 }
+
+export type VersusClubPlayer = "usually_win" | "even" | "usually_lose"
+export type Tournaments = "regularly" | "tried" | "never"
+export type Serve = "reliable" | "half" | "not_yet"
+
+export interface SelfAssessment {
+  versus_club_player: VersusClubPlayer
+  tournaments: Tournaments
+  serve: Serve
+}
+
 /** The onboarding self-assessment: a starting point, refused once you have played. */
 export async function setLevel(level: Level, sport = "tennis"): Promise<Rating> {
   const res = await api.patch("/me/level", { level, sport })
   return res.data.rating
+}
+export async function submitSelfAssessment(answers: SelfAssessment): Promise<{ rating: Rating; user: User }> {
+  const res = await api.patch("/me/level", { answers })
+  return res.data
+}
+export async function skipOnboarding(): Promise<User> {
+  const res = await api.post("/me/onboarding/skip")
+  return res.data.user
 }
 export async function getPlayer(id: number, sport = "tennis"): Promise<PlayerListItem> {
   const res = await api.get(`/players/${id}`, { params: { sport } })

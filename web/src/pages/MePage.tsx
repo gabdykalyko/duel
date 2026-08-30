@@ -1,5 +1,6 @@
 import { useState } from "react"
 import type { ChangeEvent, FormEvent } from "react"
+import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../auth"
 import { deletePhoto, unwrapError, updateMe, uploadPhoto, type User } from "../api"
@@ -114,6 +115,9 @@ export default function MePage() {
           <p className="text-zinc-500 text-sm">{t("me.no_ratings")}</p>
         ) : (
           <div className="space-y-2">
+            <Link to="/rating" className="text-sm text-violet-600 hover:underline">
+              {t("rating.title")}
+            </Link>
             {user.ratings.map((r) => (
               <div key={r.id} className="flex justify-between items-center py-2 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
                 <div>

@@ -77,11 +77,60 @@ const resources = {
       },
       rating: {
         nr: "NR",
+        title: "How the rating works",
+        intro: "Duel uses Glicko-2 — the system behind Lichess and a number of national federations. It tracks not just how strong you are, but how sure it is about that.",
+        sections: [
+          {
+            title: "Three numbers, not one",
+            body: "Your rating is your strength on the familiar 1500 scale. Behind it sit two more numbers you never see: how uncertain the system still is about you, and how erratic your results are. The uncertainty is the important one.",
+          },
+          {
+            title: "Why you start at NR",
+            body: "A brand new player could be anyone, and the system says so. Your first win can move you by more than 200 points — a number that jumps that far is a guess, not a rating. So we show NR until five confirmed matches, and only then publish a figure.",
+          },
+          {
+            title: "Beating someone stronger is worth more",
+            body: "Every result is weighed against who you played. Beating a player above you moves you a long way; beating someone well below you barely moves you at all. Losing to someone below you costs more than losing to someone above.",
+          },
+          {
+            title: "Your rating settles down",
+            body: "Early matches move it a great deal, later ones very little. That is deliberate: once the system has seen you play, it stops second-guessing itself over a single bad afternoon.",
+          },
+          {
+            title: "Very uneven matches do not count",
+            body: "If the gap between the two of you is more than 400 points, the match is recorded but neither rating changes. At that distance the result is a foregone conclusion, and counting it would only let people farm points off friends.",
+          },
+          {
+            title: "How to place yourself honestly",
+            body: "The questions we ask are about what happens on court, not about how many years you have held a racket. Answer them as your last few matches actually went. Guessing high does not help you: you will simply lose your first games and drop back, and the rating will find your real level either way.",
+          },
+        ],
         calibrating_hint: "Still finding their level — {{count}} more confirmed matches",
         calibrating_hint_self: "Still finding your level — {{count}} more confirmed matches",
         confidence_low: "Low confidence",
         confidence_medium: "Settling down",
         confidence_high: "Reliable",
+      },
+      onboarding: {
+        title: "Where do you play?",
+        subtitle: "Three questions. They set where we start looking for your level — your results take over from there.",
+        why_link: "How the rating works",
+        skip: "Skip for now",
+        back: "Back",
+        done_title: "You're set",
+        done_body: "Your rating shows NR until five confirmed matches. Play them and the number appears.",
+        done_cta: "Find an opponent",
+        step: "Question {{current}} of {{total}}",
+        q: {
+          versus_club_player: "Against a typical player at your club, you usually…",
+          tournaments: "Do you play tournaments?",
+          serve: "Does your serve land reliably?",
+        },
+        a: {
+          usually_win: "Win", even: "Come out even", usually_lose: "Lose",
+          regularly: "Regularly", tried: "I have tried", never: "No",
+          reliable: "Yes", half: "About half the time", not_yet: "Not yet",
+        },
       },
       players: {
         not_found: "Player not found",
@@ -234,11 +283,60 @@ const resources = {
       },
       rating: {
         nr: "NR",
+        title: "Как работает рейтинг",
+        intro: "Duel использует Glicko-2 — систему, на которой работают Lichess и ряд национальных федераций. Она хранит не только вашу силу, но и то, насколько сама в ней уверена.",
+        sections: [
+          {
+            title: "Три числа, а не одно",
+            body: "Рейтинг — это ваша сила по привычной шкале около 1500. За ним стоят ещё два числа, которых вы не видите: насколько система в вас ещё не уверена и насколько нестабильны ваши результаты. Главное из них — неуверенность.",
+          },
+          {
+            title: "Почему сначала NR",
+            body: "О новом игроке система не знает ничего и честно это признаёт. Первая же победа может сдвинуть вас больше чем на 200 очков — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей мы показываем NR и только потом публикуем цифру.",
+          },
+          {
+            title: "Победа над сильным стоит дороже",
+            body: "Каждый результат взвешивается по тому, с кем вы играли. Победа над игроком выше вас поднимает заметно; победа над гораздо более слабым почти не двигает. Поражение от того, кто ниже вас, стоит дороже, чем поражение от того, кто выше.",
+          },
+          {
+            title: "Рейтинг постепенно устаивается",
+            body: "Первые матчи двигают его сильно, последующие — слабо. Так задумано: когда система уже видела вашу игру, она перестаёт пересматривать мнение из-за одного неудачного вечера.",
+          },
+          {
+            title: "Слишком неравные матчи не считаются",
+            body: "Если разрыв между вами больше 400 очков, матч записывается, но рейтинги не меняются. На такой дистанции результат предрешён, а учитывать его — значит позволить набивать очки об знакомых.",
+          },
+          {
+            title: "Как оценить себя честно",
+            body: "Мы спрашиваем не про стаж, а про то, что происходит на корте. Отвечайте так, как реально шли ваши последние матчи. Завысить себя невыгодно: вы просто проиграете первые игры и опуститесь обратно — свой настоящий уровень рейтинг найдёт в любом случае.",
+          },
+        ],
         calibrating_hint: "Уровень уточняется — ещё {{count}} подтверждённых матчей",
         calibrating_hint_self: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей",
         confidence_low: "Низкая точность",
         confidence_medium: "Уточняется",
         confidence_high: "Надёжный",
+      },
+      onboarding: {
+        title: "Как вы играете?",
+        subtitle: "Три вопроса. Они задают, откуда мы начнём искать ваш уровень, — дальше решают результаты.",
+        why_link: "Как работает рейтинг",
+        skip: "Пропустить",
+        back: "Назад",
+        done_title: "Готово",
+        done_body: "До пяти подтверждённых матчей вместо рейтинга будет NR. Сыграйте их — и появится число.",
+        done_cta: "Найти соперника",
+        step: "Вопрос {{current}} из {{total}}",
+        q: {
+          versus_club_player: "Против типичного игрока вашего клуба вы обычно…",
+          tournaments: "Играете в турнирах?",
+          serve: "Подача стабильно попадает?",
+        },
+        a: {
+          usually_win: "Выигрываю", even: "Идём вровень", usually_lose: "Проигрываю",
+          regularly: "Регулярно", tried: "Пробовал", never: "Нет",
+          reliable: "Да", half: "Примерно половина", not_yet: "Пока нет",
+        },
       },
       players: {
         not_found: "Игрок не найден",
@@ -391,11 +489,60 @@ const resources = {
       },
       rating: {
         nr: "NR",
+        title: "Рейтинг қалай жұмыс істейді",
+        intro: "Duel Glicko-2 жүйесін қолданады — Lichess пен бірқатар ұлттық федерациялар да сонда отыр. Ол сіздің күшіңізді ғана емес, оған қаншалық сенімді екенін де сақтайды.",
+        sections: [
+          {
+            title: "Бір емес, үш сан",
+            body: "Рейтинг — 1500 шкаласы бойынша сіздің күшіңіз. Оның артында сіз көрмейтін тағы екі сан тұр: жүйенің сізге қатысты сенімсіздігі және нәтижелеріңіздің тұрақсыздығы. Ең маңыздысы — сенімсіздік.",
+          },
+          {
+            title: "Неге алдымен NR",
+            body: "Жаңа ойыншы туралы жүйе ештеңе білмейді және мұны ашық айтады. Алғашқы жеңіс сізді 200 ұпайдан астамға жылжыта алады — сонша секіретін сан бұл болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін NR көрсетеміз.",
+          },
+          {
+            title: "Күштіні жеңу қымбат тұрады",
+            body: "Әр нәтиже кіммен ойнағаныңызға қарай өлшенеді. Өзіңізден жоғарыны жеңу айтарлықтай көтереді; әлдеқайда әлсізді жеңу мүлде дерлік жылжытпайды. Төмендегіден жеңілу жоғарыдағыдан жеңілуден қымбат.",
+          },
+          {
+            title: "Рейтинг біртіндеп орнығады",
+            body: "Алғашқы матчтар оны қатты жылжытады, кейінгілері — азғана. Бұл әдейі: жүйе ойыныңызды көрген соң бір сәтсіз кештің кесірінен пікірін өзгертпейді.",
+          },
+          {
+            title: "Тым тең емес матчтар есептелмейді",
+            body: "Араларыңдағы айырма 400 ұпайдан асса, матч жазылады, бірақ рейтингтер өзгермейді. Мұндай қашықтықта нәтиже алдын ала белгілі, ал оны есептеу таныстардан ұпай жинауға жол берер еді.",
+          },
+          {
+            title: "Өзіңізді қалай әділ бағалау керек",
+            body: "Біз өтіліңізді емес, кортта не болатынын сұраймыз. Соңғы матчтарыңыз шын мәнінде қалай өткеніне қарай жауап беріңіз. Асыра бағалау тиімсіз: алғашқы ойындарда жеңіліп, қайта түсесіз — нағыз деңгейіңізді рейтинг бәрібір табады.",
+          },
+        ],
         calibrating_hint: "Деңгейі анықталуда — тағы {{count}} расталған матч",
         calibrating_hint_self: "Деңгейіңіз анықталуда — тағы {{count}} расталған матч",
         confidence_low: "Дәлдігі төмен",
         confidence_medium: "Анықталуда",
         confidence_high: "Сенімді",
+      },
+      onboarding: {
+        title: "Қалай ойнайсыз?",
+        subtitle: "Үш сұрақ. Олар деңгейіңізді іздеуді қайдан бастайтынымызды белгілейді — әрі қарай нәтижелер шешеді.",
+        why_link: "Рейтинг қалай жұмыс істейді",
+        skip: "Өткізіп жіберу",
+        back: "Артқа",
+        done_title: "Дайын",
+        done_body: "Бес расталған матчқа дейін рейтингтің орнына NR тұрады. Оларды ойнаңыз — сан пайда болады.",
+        done_cta: "Қарсылас табу",
+        step: "{{total}} сұрақтың {{current}}-сі",
+        q: {
+          versus_club_player: "Клубыңыздағы әдеттегі ойыншыға қарсы сіз әдетте…",
+          tournaments: "Турнирлерде ойнайсыз ба?",
+          serve: "Подачаңыз тұрақты түседі ме?",
+        },
+        a: {
+          usually_win: "Жеңемін", even: "Тең түсеміз", usually_lose: "Жеңіледі",
+          regularly: "Тұрақты", tried: "Байқап көрдім", never: "Жоқ",
+          reliable: "Иә", half: "Шамамен жартысы", not_yet: "Әзірге жоқ",
+        },
       },
       players: {
         not_found: "Ойыншы табылмады",
