@@ -19,11 +19,17 @@ Avo.configure do |config|
 
   ## == Authentication ==
   # HTTP Basic auth — simplest gate for an API-only app with no HTML login UI.
-  # Defaults are dev-only; production must set AVO_USERNAME and AVO_PASSWORD.
+  # See AdminCredentials: the admin/admin defaults apply in dev and test only,
+  # and anywhere else an unset AVO_USERNAME / AVO_PASSWORD locks Avo instead of
+  # falling back to a password the whole internet knows.
   config.authenticate_with do
-    authenticate_or_request_with_http_basic("Admin") do |username, password|
-      ActiveSupport::SecurityUtils.secure_compare(username, ENV.fetch("AVO_USERNAME", "admin")) &
-        ActiveSupport::SecurityUtils.secure_compare(password, ENV.fetch("AVO_PASSWORD", "admin"))
+    if AdminCredentials.configured?
+      authenticate_or_request_with_http_basic("Admin") do |username, password|
+        ActiveSupport::SecurityUtils.secure_compare(username, AdminCredentials.username) &
+          ActiveSupport::SecurityUtils.secure_compare(password, AdminCredentials.password)
+      end
+    else
+      head :forbidden
     end
   end
 
