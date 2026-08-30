@@ -19,6 +19,27 @@ class MeController < ApplicationController
     render json: { user: UserSerializer.new(current_user).serializable_hash }
   end
 
+  # PATCH /me/level — the onboarding self-assessment.
+  #
+  # It seeds where the search for your level starts; it is not a rating and it
+  # is refused once real results exist, because by then the results know better.
+  def set_level
+    sport  = Sport.find_by!(slug: params[:sport] || "tennis")
+    rating = current_user.rating_for(sport)
+
+    unless Rating::STARTING_MU.key?(params[:level].to_s)
+      return render json: { error: I18n.t("errors.unknown_level", default: "Unknown level") },
+                    status: :unprocessable_entity
+    end
+
+    unless rating.apply_self_declared_level!(params[:level])
+      return render json: { error: I18n.t("errors.level_locked", default: "Your rating is already based on played matches") },
+                    status: :unprocessable_entity
+    end
+
+    render json: { rating: RatingSerializer.new(rating.reload).serializable_hash }
+  end
+
   def remove_photo
     current_user.photo.purge if current_user.photo.attached?
     render json: { user: UserSerializer.new(current_user).serializable_hash }

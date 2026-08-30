@@ -2,6 +2,12 @@ class PlayersController < ApplicationController
   PER_PAGE = 25
   MAX_PER_PAGE = 100
 
+  # Ranked players first, each group by rating. PROVISIONAL_AFTER is an app
+  # constant, not user input.
+  CALIBRATED_FIRST = Arel.sql(
+    "(ratings.matches_played >= #{Rating::PROVISIONAL_AFTER}) DESC, ratings.mu DESC"
+  )
+
   def show
     sport = Sport.find_by!(slug: params[:sport] || "tennis")
     player = User.with_attached_photo.find(params[:id])
@@ -14,11 +20,14 @@ class PlayersController < ApplicationController
 
     render json: {
       player: {
-        rank:           rank_of(rating, sport, player),
-        score:          rating&.display_score,
-        matches_played: rating&.matches_played || 0,
-        level:          rating&.self_declared_level,
-        user:           PublicUserSerializer.new(player).serializable_hash
+        rank:                 rank_of(rating, sport, player),
+        score:                rating&.public_score,
+        provisional:          rating.nil? || rating.provisional?,
+        matches_to_calibrate: rating&.matches_to_calibrate || Rating::PROVISIONAL_AFTER,
+        confidence:           rating&.confidence || "low",
+        matches_played:       rating&.matches_played || 0,
+        level:                rating&.self_declared_level,
+        user:                 PublicUserSerializer.new(player).serializable_hash
       },
       meta: { sport: SportSerializer.new(sport).serializable_hash }
     }
@@ -45,16 +54,21 @@ class PlayersController < ApplicationController
     per_page = [ [ params.fetch(:per_page, PER_PAGE).to_i, MAX_PER_PAGE ].min, 1 ].max
 
     total   = ratings.count
-    ratings = ratings.order(mu: :desc).offset((page - 1) * per_page).limit(per_page)
+    ratings = ratings.order(CALIBRATED_FIRST).offset((page - 1) * per_page).limit(per_page)
 
     render json: {
       players: ratings.each_with_index.map { |rating, idx|
         {
-          rank:           (page - 1) * per_page + idx + 1,
-          score:          rating.display_score,
-          matches_played: rating.matches_played,
-          level:          rating.self_declared_level,
-          user:           PublicUserSerializer.new(rating.user).serializable_hash
+          # Calibrated players sort first, so a calibrated row's position is its
+          # rank. A provisional player has no standing yet, so it has no rank.
+          rank:                 rating.provisional? ? nil : (page - 1) * per_page + idx + 1,
+          score:                rating.public_score,
+          provisional:          rating.provisional?,
+          matches_to_calibrate: rating.matches_to_calibrate,
+          confidence:           rating.confidence,
+          matches_played:       rating.matches_played,
+          level:                rating.self_declared_level,
+          user:                 PublicUserSerializer.new(rating.user).serializable_hash
         }
       },
       meta: {
@@ -77,10 +91,11 @@ class PlayersController < ApplicationController
   # someone reaches from a challenge or a chat — but it does mean you have no
   # standing in it, so the rank is simply absent.
   def rank_of(rating, sport, player)
-    return nil if rating.nil? || !player.show_in_leaderboard
+    return nil if rating.nil? || rating.provisional? || !player.show_in_leaderboard
 
     ahead = Rating.where(sport: sport).joins(:user)
                   .where(users: { show_in_leaderboard: true })
+                  .where("ratings.matches_played >= ?", Rating::PROVISIONAL_AFTER)
                   .where("ratings.mu > ?", rating.mu)
     ahead = ahead.where.not(users: { id: hidden_ids }) if hidden_ids.any?
     ahead.count + 1

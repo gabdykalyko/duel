@@ -4,6 +4,23 @@ RSpec.describe "Players (leaderboard)", type: :request do
   let(:sport) { Sport.find_by!(slug: "tennis") }
 
   describe "GET /players/:id" do
+    it "withholds the score of a player who has not played yet" do
+      newcomer = create(:user)
+
+      get "/players/#{newcomer.id}", as: :json
+
+      expect(json["player"]).to include("score" => nil, "rank" => nil, "provisional" => true)
+      expect(json["player"]["matches_to_calibrate"]).to eq Rating::PROVISIONAL_AFTER
+    end
+
+    it "publishes the score once the player is calibrated" do
+      settled = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1642.0, matches_played: 6) }
+
+      get "/players/#{settled.id}", as: :json
+
+      expect(json["player"]).to include("score" => 1642, "provisional" => false)
+    end
+
     it "reaches a player the leaderboard page would never list" do
       create_list(:user, 3)
       deep = create(:user).tap { |u| u.rating_for(sport).update!(mu: 900.0) }
@@ -12,12 +29,12 @@ RSpec.describe "Players (leaderboard)", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json["player"]["user"]["id"]).to eq deep.id
-      expect(json["player"]["score"]).to eq 900
+      expect(json["player"]["provisional"]).to be true
     end
 
     it "reports the player's standing" do
-      create(:user).rating_for(sport).update!(mu: 1800.0)
-      second = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1700.0) }
+      create(:user).rating_for(sport).update!(mu: 1800.0, matches_played: 9)
+      second = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1700.0, matches_played: 9) }
 
       get "/players/#{second.id}", as: :json
 
@@ -78,10 +95,32 @@ RSpec.describe "Players (leaderboard)", type: :request do
       expect(json["players"].size).to eq 1
     end
 
+    it "keeps calibrated players above everyone still finding their level" do
+      settled = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1400.0, matches_played: 9) }
+      newcomer = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1900.0, matches_played: 1) }
+
+      get "/players", as: :json
+
+      rows = json["players"]
+      expect(rows.map { |p| p["user"]["id"] }).to eq [ settled.id, newcomer.id ]
+      expect(rows.first).to include("rank" => 1, "score" => 1400, "provisional" => false)
+      # A high self-assessment must not buy a place above people who have played.
+      expect(rows.last).to include("rank" => nil, "score" => nil, "provisional" => true)
+      expect(rows.last["matches_to_calibrate"]).to eq 4
+    end
+
+    it "reports how sure it is about each player" do
+      create(:user).rating_for(sport).update!(rd: 60.0, matches_played: 9)
+
+      get "/players", as: :json
+
+      expect(json["players"].first["confidence"]).to eq "high"
+    end
+
     it "ranks by rating, highest first" do
-      top    = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1800.0) }
-      middle = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1600.0) }
-      bottom = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1400.0) }
+      top    = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1800.0, matches_played: 9) }
+      middle = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1600.0, matches_played: 9) }
+      bottom = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1400.0, matches_played: 9) }
 
       get "/players", as: :json
 

@@ -15,7 +15,20 @@ class RatingSerializer
     rating.self_declared_level
   end
 
+  # Nil while provisional — see Rating#public_score.
   attribute :score do |rating|
-    rating.display_score
+    rating.public_score
+  end
+
+  attribute :provisional do |rating|
+    rating.provisional?
+  end
+
+  attribute :matches_to_calibrate do |rating|
+    rating.matches_to_calibrate
+  end
+
+  attribute :confidence do |rating|
+    rating.confidence
   end
 end

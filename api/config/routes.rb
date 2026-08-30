@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   resource :me, only: [ :show, :update ], controller: :me
   post   "me/photo", to: "me#upload_photo"
   delete "me/photo", to: "me#remove_photo"
+  patch  "me/level", to: "me#set_level"
 
   resources :sports, only: [ :index ]
 

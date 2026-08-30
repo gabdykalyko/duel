@@ -119,6 +119,30 @@ RSpec.describe RatingRecalculator do
     end
   end
 
+  # Glicko-2 scales an opponent's influence by that opponent's deviation, so a
+  # settled player is already protected from someone whose level is unknown.
+  # This is why a self-assessed starting point is safe: no extra damping needed.
+  describe "meeting a player the system knows nothing about" do
+    def move_of_veteran(opponent_rd:, veteran_wins: true)
+      rating(alice).update!(mu: 1600.0, rd: 60.0)
+      rating(bob).update!(mu: 1600.0, rd: opponent_rd)
+      described_class.call(build_match(winner: veteran_wins ? alice : bob))
+      (rating(alice).reload.mu - 1600.0).round(1)
+    end
+
+    it "moves a settled player far less than a match against an equally settled one" do
+      against_settled    = move_of_veteran(opponent_rd: 60.0)
+      against_provisional = move_of_veteran(opponent_rd: 350.0)
+
+      expect(against_provisional.abs).to be < (against_settled.abs / 2)
+    end
+
+    it "damps a loss to an unknown player just as much as a win over one" do
+      expect(move_of_veteran(opponent_rd: 350.0, veteran_wins: false).abs)
+        .to be < move_of_veteran(opponent_rd: 60.0, veteran_wins: false).abs
+    end
+  end
+
   describe "the +400 mu anti-sandbag cap" do
     it "leaves both ratings alone when the gap is wider than the cap" do
       set_ratings(1500.0, 1901.0)
