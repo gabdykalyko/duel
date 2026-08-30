@@ -40,9 +40,18 @@ class Conversation < ApplicationRecord
     user1_id == requester_id ? user2 : user1
   end
 
-  def can_send_message?(user)
+  # `blocked_ids` lets a caller listing many conversations pass
+  # `User#hidden_user_ids` once instead of paying two queries per row.
+  def can_send_message?(user, blocked_ids: nil)
     return false unless participant?(user)
-    return true  if status_accepted?
+
+    other = other_user(user)
+    blocked = blocked_ids ? blocked_ids.include?(other.id) : !self.class.allowed_between?(user, other)
+    # A block has to shut down conversations that already exist, not just stop
+    # new ones from being opened.
+    return false if blocked
+
+    return true if status_accepted?
     # Before acceptance: only the requester can send the opening message.
     status_requested? && user.id == requester_id
   end

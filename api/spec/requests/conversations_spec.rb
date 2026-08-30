@@ -87,6 +87,33 @@ RSpec.describe "Conversations", type: :request do
     end
   end
 
+  describe "a block landing on a conversation that already exists" do
+    let!(:convo) { create(:conversation, :accepted, requester_user: alice, recipient_user: bob) }
+
+    before { create(:block, blocker: bob, blocked: alice) }
+
+    it "stops the blocked person from writing" do
+      post "/conversations/#{convo.id}/messages",
+           params: { message: { body: "всё равно пишу" } }, headers: auth_headers_for(alice), as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(convo.messages.count).to eq 0
+    end
+
+    it "stops the blocker from writing too" do
+      post "/conversations/#{convo.id}/messages",
+           params: { message: { body: "и я" } }, headers: auth_headers_for(bob), as: :json
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "reports the conversation as closed in the list" do
+      get "/conversations", headers: auth_headers_for(alice), as: :json
+
+      expect(json["conversations"].first["can_send"]).to be false
+    end
+  end
+
   describe "GET /conversations" do
     it "reports unread counts and the last message" do
       convo = create(:conversation, :accepted, requester_user: alice, recipient_user: bob)

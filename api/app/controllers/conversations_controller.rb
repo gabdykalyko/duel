@@ -15,10 +15,14 @@ class ConversationsController < ApplicationController
     # every message ever sent just to read the last one.
     unread   = unread_counts_for(convos)
     previews = last_messages_for(convos)
+    blocked  = current_user.hidden_user_ids
 
     render json: {
       conversations: convos.map { |c|
-        serialize_conversation(c, unread_count: unread.fetch(c.id, 0), last_message: previews[c.id])
+        serialize_conversation(c,
+                               unread_count: unread.fetch(c.id, 0),
+                               last_message: previews[c.id],
+                               blocked_ids: blocked)
       }
     }
   end
@@ -98,7 +102,7 @@ class ConversationsController < ApplicationController
            .index_by(&:conversation_id)
   end
 
-  def serialize_conversation(convo, unread_count: nil, last_message: :unset)
+  def serialize_conversation(convo, unread_count: nil, last_message: :unset, blocked_ids: nil)
     last = last_message == :unset ? convo.messages.last : last_message
     {
       id:              convo.id,
@@ -107,7 +111,7 @@ class ConversationsController < ApplicationController
       last_message_at: convo.last_message_at,
       unread_count:    unread_count || convo.unread_count_for(current_user),
       other_user:      PublicUserSerializer.new(convo.other_user(current_user)).serializable_hash,
-      can_send:        convo.can_send_message?(current_user),
+      can_send:        convo.can_send_message?(current_user, blocked_ids: blocked_ids),
       last_message:    last && {
         id:         last.id,
         body:       last.body.length > 120 ? last.body[0, 120] + "…" : last.body,

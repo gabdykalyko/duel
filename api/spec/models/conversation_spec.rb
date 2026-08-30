@@ -103,6 +103,27 @@ RSpec.describe Conversation, type: :model do
       end
     end
 
+    context "once one side blocks the other" do
+      subject(:convo) { create(:conversation, :accepted, requester_user: alice, recipient_user: bob) }
+
+      it "shuts the blocker out" do
+        create(:block, blocker: bob, blocked: alice)
+
+        expect(convo.can_send_message?(bob)).to be false
+      end
+
+      it "shuts the blocked person out" do
+        create(:block, blocker: bob, blocked: alice)
+
+        expect(convo.can_send_message?(alice)).to be false
+      end
+
+      it "accepts a precomputed block set instead of querying per call" do
+        expect(convo.can_send_message?(alice, blocked_ids: [ bob.id ])).to be false
+        expect(convo.can_send_message?(alice, blocked_ids: [])).to be true
+      end
+    end
+
     it "refuses anyone who is not a participant" do
       convo = create(:conversation, :accepted, requester_user: alice, recipient_user: bob)
 
