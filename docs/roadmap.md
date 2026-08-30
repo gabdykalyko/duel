@@ -70,22 +70,32 @@ Status as of 30 August 2026.
   reporter is no longer offered Confirm / Dispute they cannot use
 - Avo fails closed without `AVO_USERNAME` / `AVO_PASSWORD` outside dev
 
+### Sprint 9 — No dead ends in the loop
+- `GET /players/:id`, so a profile no longer has to be found inside the
+  first 100 leaderboard rows; a player below that, or one who opted out of
+  the leaderboard, was permanently stuck on a loading screen
+- Challenges carry a time and a court instead of burying both in the
+  message, and an unanswered one expires on its own
+- Mobile can see and answer an incoming chat request, and has a
+  notifications tab
+- Challenge statuses read in ru / kk / en rather than as the raw enum
+
 ## Up next (in roughly this order)
 
 1. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
 2. **A way out of `disputed`** — a disputed match is a dead end today:
-   no resolution path outside Avo, and the rating never settles.
-3. **Expiring stale challenges** — `Challenge.expired` exists in the
-   enum but nothing ever sets it. Wants a scheduled job.
-4. **Action Cable for chat** — drop the 3s polling, push messages
+   no resolution path outside Avo, and the rating never settles. Needs a
+   policy first: does the reporter correct and resubmit, must both sides
+   agree, or does an admin settle it in Avo?
+3. **Action Cable for chat** — drop the 3s polling, push messages
    live. Server already has the cookies + session middleware Action
    Cable wants.
-5. **Sidekiq worker in production** — the queue adapter is wired
+4. **Sidekiq worker in production** — the queue adapter is wired
    (`config/environments/production.rb` + `config/sidekiq.yml`); the
    deploy still needs the worker process and `REDIS_URL`.
-6. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+5. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
 
@@ -100,9 +110,6 @@ them block a closed alpha.
 - No login throttling, and the password minimum is Devise's default six.
 - Production Active Storage falls back to `:local` without Cloudinary
   credentials, which loses files on ephemeral hosting.
-- `/players/:id` does not exist; the web profile page finds a player inside
-  the first 100 leaderboard rows, so anyone below that never loads.
-- Mobile has no notifications and cannot see an incoming chat request.
 - Both client READMEs are still generator templates.
 
 ## Considered but not building yet
