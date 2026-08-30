@@ -52,4 +52,7 @@ npx expo start
   message-first, why monorepo, etc.
 - [docs/roadmap.md](docs/roadmap.md) — what's done, what's next, what's
   parked
-- [CLAUDE.md](CLAUDE.md) — project context for Claude Code sessions
+- [docs/audit-2026-08-30.md](docs/audit-2026-08-30.md) — comprehensive
+  product, UX, architecture, reliability, and security audit
+- [CLAUDE.md](CLAUDE.md) — project context for coding agents
+  (`AGENTS.md` is a symlink to it)

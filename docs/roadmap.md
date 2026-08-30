@@ -91,6 +91,9 @@ Status as of 30 August 2026.
 
 ## Known gaps, not yet scheduled
 
+Surfaced by [the 30 August audit](audit-2026-08-30.md); real, but none of
+them block a closed alpha.
+
 - `show_phone_to_opponents` is a toggle nothing reads — no serializer ever
   returns a phone number.
 - Photo upload accepts any content type at any size.

@@ -1,4 +1,4 @@
-# Duel — project context for Claude Code
+# Duel — project context for coding agents
 
 A monorepo Rails API + React web client + Expo mobile app for sports
 ratings, peer challenges, and chat. Tennis-first, multi-sport-ready.
