@@ -8,9 +8,16 @@ class Match < ApplicationRecord
 
   enum :status, { reported: 0, confirmed: 1, disputed: 2 }, prefix: true
 
+  # Whether the Glicko-2 recalculation actually moved the ratings. `skipped_gap`
+  # means the match counted as played but the +400 mu cap left ratings alone —
+  # clients need to say so rather than show a confirmed match with a frozen score.
+  enum :rating_outcome, { pending: 0, applied: 1, skipped_gap: 2 }, prefix: true
+
   AUTO_CONFIRM_AFTER = 48.hours
 
-  validates :played_at, :reported_at, :score_data, presence: true
+  validates :played_at, :reported_at, presence: true
+  validate :score_data_has_content
+  validate :sets_are_well_formed
   validate :winner_is_a_player
   validate :players_differ
   validate :reporter_is_a_player
@@ -31,7 +38,30 @@ class Match < ApplicationRecord
     reported_at + AUTO_CONFIRM_AFTER
   end
 
+  def sets
+    score_data.is_a?(Hash) ? score_data["sets"] : nil
+  end
+
   private
+
+  # `presence: true` passed anything with a key, so `{"sets" => []}` — which the
+  # web form produces when every set row is left blank — used to save a match
+  # with no score at all.
+  def score_data_has_content
+    return errors.add(:score_data, :blank) unless score_data.is_a?(Hash)
+    errors.add(:score_data, :blank) if score_data.values.all?(&:blank?)
+  end
+
+  # Tennis is the only sport with a score shape so far. Other sports can add
+  # their own key to score_data without tripping this.
+  def sets_are_well_formed
+    return if sets.nil?
+
+    valid = sets.is_a?(Array) && sets.any? && sets.all? { |set|
+      set.is_a?(Array) && set.size == 2 && set.all? { |games| games.is_a?(Integer) && games >= 0 }
+    }
+    errors.add(:score_data, :invalid_sets) unless valid
+  end
 
   def winner_is_a_player
     return if [ player1_id, player2_id ].include?(winner_id)

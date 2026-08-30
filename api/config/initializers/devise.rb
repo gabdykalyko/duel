@@ -270,7 +270,13 @@ Devise.setup do |config|
   config.navigational_formats = []
 
   config.jwt do |jwt|
-    jwt.secret = Rails.application.credentials.secret_key_base
+    # `credentials.secret_key_base` is nil wherever config/master.key is absent
+    # (CI, a fresh clone, a git worktree), and warden-jwt_auth happily signs
+    # tokens with a nil secret that then fail every later verification — a 401
+    # with no explanation. secret_key_base resolves from credentials or
+    # SECRET_KEY_BASE in production and from tmp/local_secret.txt in dev/test,
+    # and raises in production when neither is set.
+    jwt.secret = ENV.fetch("DEVISE_JWT_SECRET") { Rails.application.secret_key_base }
     jwt.dispatch_requests = [
       [ "POST", %r{^/login$} ],
       [ "POST", %r{^/signup$} ]

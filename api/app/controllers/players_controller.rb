@@ -5,7 +5,10 @@ class PlayersController < ApplicationController
   def index
     sport = Sport.find_by!(slug: params[:sport] || "tennis")
 
-    ratings = Rating.where(sport: sport).joins(:user).includes(:user)
+    # PublicUserSerializer asks every user whether a photo is attached, so the
+    # attachment + blob have to come along or the leaderboard is an N+1.
+    ratings = Rating.where(sport: sport).joins(:user)
+                    .includes(user: { photo_attachment: :blob })
     ratings = ratings.where(users: { show_in_leaderboard: true })
 
     # Hide users blocked in either direction (only when authenticated).

@@ -2,3 +2,30 @@ ru:
   auth:
     logged_out: "Вы вышли из аккаунта"
     no_active_session: "Активная сессия не найдена"
+  activerecord:
+    errors:
+      messages:
+        must_be_a_player: "должен быть одним из двух игроков"
+        must_differ_from_player1: "должен отличаться от первого игрока"
+        must_differ_from_challenger: "должен отличаться от того, кто бросает вызов"
+        must_differ_from_user1: "должен отличаться от первого собеседника"
+        must_be_smaller_id: "должен быть участником с меньшим id"
+        must_be_a_participant: "должен быть участником переписки"
+        must_differ_from_blocker: "должен отличаться от того, кто блокирует"
+        invalid_sets: "должен содержать хотя бы один сет из двух целых чисел"
+    attributes:
+      match:
+        winner: "Победитель"
+        reporter: "Автор записи"
+        player2: "Второй игрок"
+        score_data: "Счёт"
+      challenge:
+        opponent: "Соперник"
+      conversation:
+        user1: "Первый собеседник"
+        user2: "Второй собеседник"
+        requester: "Инициатор"
+      block:
+        blocked: "Заблокированный"
+      message:
+        sender: "Отправитель"

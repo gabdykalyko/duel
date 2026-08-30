@@ -2,3 +2,30 @@ en:
   auth:
     logged_out: "Logged out"
     no_active_session: "No active session"
+  activerecord:
+    errors:
+      messages:
+        must_be_a_player: "must be one of the two players"
+        must_differ_from_player1: "must be a different player"
+        must_differ_from_challenger: "must be a different player"
+        must_differ_from_user1: "must be a different user"
+        must_be_smaller_id: "must be the lower user id"
+        must_be_a_participant: "must be a participant in the conversation"
+        must_differ_from_blocker: "must be a different user"
+        invalid_sets: "must list at least one set as two whole-number game counts"
+    attributes:
+      match:
+        winner: "Winner"
+        reporter: "Reporter"
+        player2: "Second player"
+        score_data: "Score"
+      challenge:
+        opponent: "Opponent"
+      conversation:
+        user1: "First participant"
+        user2: "Second participant"
+        requester: "Requester"
+      block:
+        blocked: "Blocked user"
+      message:
+        sender: "Sender"

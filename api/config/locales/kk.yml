@@ -2,3 +2,30 @@ kk:
   auth:
     logged_out: "Аккаунттан шығу сәтті орындалды"
     no_active_session: "Белсенді сессия табылмады"
+  activerecord:
+    errors:
+      messages:
+        must_be_a_player: "екі ойыншының бірі болуы керек"
+        must_differ_from_player1: "бірінші ойыншыдан өзгеше болуы керек"
+        must_differ_from_challenger: "шақыру жіберушіден өзгеше болуы керек"
+        must_differ_from_user1: "бірінші қатысушыдан өзгеше болуы керек"
+        must_be_smaller_id: "кіші id-мен қатысушы болуы керек"
+        must_be_a_participant: "әңгіменің қатысушысы болуы керек"
+        must_differ_from_blocker: "бұғаттаушыдан өзгеше болуы керек"
+        invalid_sets: "кемінде бір сет екі бүтін саннан тұруы керек"
+    attributes:
+      match:
+        winner: "Жеңімпаз"
+        reporter: "Нәтижені енгізген"
+        player2: "Екінші ойыншы"
+        score_data: "Есеп"
+      challenge:
+        opponent: "Қарсылас"
+      conversation:
+        user1: "Бірінші қатысушы"
+        user2: "Екінші қатысушы"
+        requester: "Бастамашы"
+      block:
+        blocked: "Бұғатталған"
+      message:
+        sender: "Жіберуші"

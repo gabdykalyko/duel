@@ -26,7 +26,7 @@ class MatchesController < ApplicationController
       reporter:     current_user,
       played_at:    match_params[:played_at] || Time.current,
       reported_at:  Time.current,
-      score_data:   match_params[:score_data] || {},
+      score_data:   match_params[:score_data]&.to_h,
       status:       :reported
     )
 
