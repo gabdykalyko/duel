@@ -9,6 +9,7 @@ import {
   listMatches,
   reportMatch,
   confirmMatch,
+  correctMatch,
   disputeMatch,
   type Match,
   unwrapError,
@@ -35,6 +36,7 @@ export default function ChallengesPage() {
   const [matches, setMatches] = useState<Match[]>([])
   const [loading, setLoading] = useState(true)
   const [reportingFor, setReportingFor] = useState<Challenge | null>(null)
+  const [correcting, setCorrecting] = useState<{ challenge: Challenge; match: Match } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = async () => {
@@ -129,7 +131,7 @@ export default function ChallengesPage() {
                     )}
                     {c.message && <p className="text-sm mt-2 text-zinc-600 dark:text-zinc-400">{c.message}</p>}
                     {myMatch && (
-                      <MatchBlock match={myMatch} currentUserId={user.id} onChange={refresh} setError={setError} />
+                      <MatchBlock match={myMatch} currentUserId={user.id} onCorrect={() => setCorrecting({ challenge: c, match: myMatch })} onChange={refresh} setError={setError} />
                     )}
                   </div>
                   <div className="flex flex-col gap-2">
@@ -153,6 +155,18 @@ export default function ChallengesPage() {
         </div>
       )}
 
+      {correcting && (
+        <ReportMatchModal
+          challenge={correcting.challenge}
+          currentUserId={user.id}
+          correcting={correcting.match}
+          onClose={() => setCorrecting(null)}
+          onReported={() => {
+            setCorrecting(null)
+            refresh()
+          }}
+        />
+      )}
       {reportingFor && (
         <ReportMatchModal
           challenge={reportingFor}
@@ -168,7 +182,7 @@ export default function ChallengesPage() {
   )
 }
 
-function MatchBlock({ match, currentUserId, onChange, setError }: { match: Match; currentUserId: number; onChange: () => void; setError: (e: string) => void }) {
+function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { match: Match; currentUserId: number; onCorrect: () => void; onChange: () => void; setError: (e: string) => void }) {
   const { t } = useTranslation()
   const winner = match.winner_id === match.player1.id ? match.player1 : match.player2
   // The API refuses both actions to whoever filed the result, so don't offer them.
@@ -196,6 +210,18 @@ function MatchBlock({ match, currentUserId, onChange, setError }: { match: Match
           </div>
         )}
       </div>
+      {match.status === "disputed" && match.correctable && match.reporter_id === currentUserId && (
+        <div className="mt-2">
+          <p className="text-xs text-zinc-500 mb-2">{t("matches.disputed_hint_reporter")}</p>
+          <Button onClick={onCorrect}>{t("matches.correct")}</Button>
+        </div>
+      )}
+      {match.status === "disputed" && match.reporter_id !== currentUserId && (
+        <p className="mt-2 text-xs text-zinc-500">{t("matches.disputed_hint_opponent")}</p>
+      )}
+      {match.status === "voided" && (
+        <p className="mt-2 text-xs text-zinc-500">{t("matches.voided_hint")}</p>
+      )}
       {match.rating_outcome === "skipped_gap" && (
         <div className="mt-2 text-xs text-amber-700 dark:text-amber-500">
           {t("matches.rating_capped", { cap: match.rating_gap_cap })}
@@ -211,10 +237,12 @@ function MatchBlock({ match, currentUserId, onChange, setError }: { match: Match
   )
 }
 
-function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { challenge: Challenge; currentUserId: number; onClose: () => void; onReported: () => void }) {
+function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onReported }: { challenge: Challenge; currentUserId: number; correcting?: Match; onClose: () => void; onReported: () => void }) {
   const { t } = useTranslation()
-  const [winnerId, setWinnerId] = useState<number>(currentUserId)
-  const [sets, setSets] = useState<[string, string][]>([["6", "0"]])
+  const [winnerId, setWinnerId] = useState<number>(correcting?.winner_id ?? currentUserId)
+  const [sets, setSets] = useState<[string, string][]>(
+    correcting?.score_data?.sets?.map(([a, b]) => [String(a), String(b)] as [string, string]) ?? [["6", "0"]],
+  )
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -238,7 +266,8 @@ function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { c
     setSubmitting(true)
     try {
       const score_data = { sets: parsed }
-      await reportMatch(challenge.id, { winner_id: winnerId, score_data })
+      if (correcting) await correctMatch(correcting.id, { winner_id: winnerId, score_data })
+      else await reportMatch(challenge.id, { winner_id: winnerId, score_data })
       onReported()
     } catch (err) {
       setError(unwrapError(err).message)
@@ -252,7 +281,7 @@ function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { c
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <Card className="max-w-md w-full">
-        <h2 className="text-xl font-bold mb-4">{t("matches.report_title")}</h2>
+        <h2 className="text-xl font-bold mb-4">{t(correcting ? "matches.correct_title" : "matches.report_title")}</h2>
         <form onSubmit={onSubmit} className="space-y-3">
           <label className="block">
             <span className="block text-sm font-medium mb-1">{t("matches.winner")}</span>

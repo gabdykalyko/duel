@@ -78,7 +78,7 @@ export interface Challenge {
 
 export interface Match {
   id: number
-  status: "reported" | "confirmed" | "disputed"
+  status: "reported" | "confirmed" | "disputed" | "voided"
   played_at: string
   reported_at: string
   confirmed_at: string | null
@@ -88,6 +88,10 @@ export interface Match {
   player1: PublicUser
   player2: PublicUser
   auto_confirm_at: string | null
+  /** When an unresolved dispute writes the match off. Null unless disputed. */
+  void_at: string | null
+  /** Whether the reporter still has their one correction left. */
+  correctable: boolean
   challenge_id: number | null
   reporter_id: number
   /** "skipped_gap" means the +400 mu cap left both ratings where they were. */
@@ -333,6 +337,14 @@ export async function confirmMatch(id: number): Promise<Match> {
   return res.data.match
 }
 
+export async function correctMatch(
+  id: number,
+  input: { winner_id: number; score_data: Match["score_data"] },
+): Promise<Match> {
+  const res = await api.patch(`/matches/${id}/correct`, { match: input })
+  return res.data.match
+}
+
 export async function disputeMatch(id: number): Promise<Match> {
   const res = await api.patch(`/matches/${id}/dispute`)
   return res.data.match
@@ -403,6 +415,8 @@ export type NotificationKind =
   | "match_disputed"
   | "conversation_requested"
   | "conversation_accepted"
+  | "match_corrected"
+  | "match_voided"
 
 export interface Notification {
   id: number

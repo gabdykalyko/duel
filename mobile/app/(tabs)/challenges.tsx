@@ -6,6 +6,7 @@ import {
   cancelChallenge,
   type Challenge,
   confirmMatch,
+  correctMatch,
   declineChallenge,
   disputeMatch,
   listChallenges,
@@ -36,6 +37,7 @@ export default function ChallengesScreen() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [reportingFor, setReportingFor] = useState<Challenge | null>(null)
+  const [correcting, setCorrecting] = useState<{ challenge: Challenge; match: Match } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -123,6 +125,26 @@ export default function ChallengesScreen() {
                     </Text>
                   )}
                   {/* The API refuses both actions to whoever filed the result. */}
+                  {m.status === "disputed" && m.correctable && m.reporter_id === user.id && (
+                    <View style={{ marginTop: 8 }}>
+                      <Text style={{ fontSize: 11, color: "#71717a", marginBottom: 6 }}>
+                        {t("matches.disputed_hint_reporter", { defaultValue: "Your opponent disagrees. One chance to fix the score." })}
+                      </Text>
+                      <Pressable style={styles.primaryBtn} onPress={() => setCorrecting({ challenge: item, match: m })}>
+                        <Text style={styles.primaryBtnText}>{t("matches.correct", { defaultValue: "Correct the score" })}</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                  {m.status === "disputed" && m.reporter_id !== user.id && (
+                    <Text style={{ fontSize: 11, color: "#71717a", marginTop: 6 }}>
+                      {t("matches.disputed_hint_opponent", { defaultValue: "Waiting for them to correct the score." })}
+                    </Text>
+                  )}
+                  {m.status === "voided" && (
+                    <Text style={{ fontSize: 11, color: "#71717a", marginTop: 6 }}>
+                      {t("matches.voided_hint", { defaultValue: "Nobody's rating changed." })}
+                    </Text>
+                  )}
                   {m.status === "reported" && m.reporter_id !== user.id && (
                     <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                       <Pressable style={styles.primaryBtn} onPress={() => wrap(() => confirmMatch(m.id))}>
@@ -163,6 +185,15 @@ export default function ChallengesScreen() {
         }}
       />
 
+      {correcting && (
+        <ReportMatchModal
+          challenge={correcting.challenge}
+          currentUserId={user.id}
+          correcting={correcting.match}
+          onClose={() => setCorrecting(null)}
+          onReported={() => { setCorrecting(null); load() }}
+        />
+      )}
       {reportingFor && (
         <ReportMatchModal
           challenge={reportingFor}
@@ -175,10 +206,12 @@ export default function ChallengesScreen() {
   )
 }
 
-function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { challenge: Challenge; currentUserId: number; onClose: () => void; onReported: () => void }) {
+function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onReported }: { challenge: Challenge; currentUserId: number; correcting?: Match; onClose: () => void; onReported: () => void }) {
   const { t } = useTranslation()
-  const [winnerId, setWinnerId] = useState<number>(currentUserId)
-  const [sets, setSets] = useState<[string, string][]>([["6", "0"]])
+  const [winnerId, setWinnerId] = useState<number>(correcting?.winner_id ?? currentUserId)
+  const [sets, setSets] = useState<[string, string][]>(
+    correcting?.score_data?.sets?.map(([a, b]) => [String(a), String(b)] as [string, string]) ?? [["6", "0"]],
+  )
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -199,7 +232,8 @@ function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { c
     setSubmitting(true)
     try {
       const score_data = { sets: parsed }
-      await reportMatch(challenge.id, { winner_id: winnerId, score_data })
+      if (correcting) await correctMatch(correcting.id, { winner_id: winnerId, score_data })
+      else await reportMatch(challenge.id, { winner_id: winnerId, score_data })
       onReported()
     } catch (err) {
       setError(unwrapError(err).message)
