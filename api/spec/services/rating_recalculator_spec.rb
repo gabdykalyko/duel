@@ -1,0 +1,131 @@
+require "rails_helper"
+
+RSpec.describe RatingRecalculator do
+  let(:sport)  { Sport.find_by!(slug: "tennis") }
+  let(:alice)  { create(:user) }
+  let(:bob)    { create(:user) }
+
+  def rating(user) = user.rating_for(sport)
+
+  def build_match(winner:, status: :confirmed)
+    create(:match,
+           sport: sport, player1: alice, player2: bob,
+           winner: winner, reporter: alice,
+           status: status,
+           confirmed_at: (status == :confirmed ? Time.current : nil))
+  end
+
+  def set_ratings(alice_mu, bob_mu)
+    rating(alice).update!(mu: alice_mu)
+    rating(bob).update!(mu: bob_mu)
+  end
+
+  describe "guards" do
+    it "does nothing for a match still awaiting confirmation" do
+      set_ratings(1500.0, 1520.0)
+      match = build_match(winner: alice, status: :reported)
+
+      expect(described_class.call(match)).to be false
+      expect(rating(alice).reload.mu).to eq 1500.0
+      expect(match.reload).to be_rating_outcome_pending
+    end
+
+    it "does nothing for a disputed match" do
+      set_ratings(1500.0, 1520.0)
+      match = build_match(winner: alice, status: :reported)
+      match.update!(status: :disputed)
+
+      expect(described_class.call(match)).to be false
+      expect(rating(alice).reload.mu).to eq 1500.0
+    end
+  end
+
+  describe "a match between evenly matched players" do
+    before { set_ratings(1500.0, 1600.0) }
+
+    it "moves the winner up and the loser down" do
+      match = build_match(winner: alice)
+
+      expect(described_class.call(match)).to be true
+      expect(rating(alice).reload.mu).to be > 1500.0
+      expect(rating(bob).reload.mu).to be < 1600.0
+    end
+
+    it "moves the ratings the other way when player2 wins" do
+      match = build_match(winner: bob)
+
+      described_class.call(match)
+
+      expect(rating(alice).reload.mu).to be < 1500.0
+      expect(rating(bob).reload.mu).to be > 1600.0
+    end
+
+    it "counts the match for both players" do
+      match = build_match(winner: alice)
+
+      expect { described_class.call(match) }
+        .to change { rating(alice).reload.matches_played }.from(0).to(1)
+        .and change { rating(bob).reload.matches_played }.from(0).to(1)
+    end
+
+    it "shrinks the rating deviation now that there is evidence" do
+      match = build_match(winner: alice)
+
+      expect { described_class.call(match) }.to change { rating(alice).reload.rd }
+      expect(rating(alice).reload.rd).to be < 350.0
+    end
+
+    it "records that the rating was applied" do
+      match = build_match(winner: alice)
+
+      described_class.call(match)
+
+      expect(match.reload).to be_rating_outcome_applied
+    end
+  end
+
+  describe "the +400 mu anti-sandbag cap" do
+    it "leaves both ratings alone when the gap is wider than the cap" do
+      set_ratings(1500.0, 1901.0)
+      match = build_match(winner: alice)
+
+      expect(described_class.call(match)).to be false
+      expect(rating(alice).reload.mu).to eq 1500.0
+      expect(rating(bob).reload.mu).to eq 1901.0
+    end
+
+    it "does not count the match towards either player's total" do
+      set_ratings(1500.0, 1901.0)
+      match = build_match(winner: alice)
+
+      described_class.call(match)
+
+      expect(rating(alice).reload.matches_played).to eq 0
+      expect(rating(bob).reload.matches_played).to eq 0
+    end
+
+    it "records why the rating did not move, so clients can say so" do
+      set_ratings(1500.0, 1901.0)
+      match = build_match(winner: alice)
+
+      described_class.call(match)
+
+      expect(match.reload).to be_rating_outcome_skipped_gap
+    end
+
+    it "still rates a gap sitting exactly on the cap" do
+      set_ratings(1500.0, 1900.0)
+      match = build_match(winner: alice)
+
+      expect(described_class.call(match)).to be true
+      expect(match.reload).to be_rating_outcome_applied
+    end
+
+    it "applies in both directions" do
+      set_ratings(1901.0, 1500.0)
+      match = build_match(winner: alice)
+
+      expect(described_class.call(match)).to be false
+    end
+  end
+end

@@ -23,7 +23,7 @@ require 'rspec/rails'
 # directory. Alternatively, in the individual `*_spec.rb` files, manually
 # require only the support files necessary.
 #
-# Rails.root.glob('spec/support/**/*.rb').sort_by(&:to_s).each { |f| require f }
+Rails.root.glob('spec/support/**/*.rb').sort_by(&:to_s).each { |f| require f }
 
 # Ensures that the test database schema matches the current schema file.
 # If there are pending migrations it will invoke `db:test:prepare` to
@@ -34,7 +34,31 @@ begin
 rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
+Shoulda::Matchers.configure do |config|
+  config.integrate do |with|
+    with.test_framework :rspec
+    with.library :rails
+  end
+end
+
 RSpec.configure do |config|
+  config.include FactoryBot::Syntax::Methods
+  config.include ActiveJob::TestHelper
+  config.include ActiveSupport::Testing::TimeHelpers
+  config.include ApiHelpers, type: :request
+
+  # The app runs ActiveJob on :async in development; specs need jobs to sit
+  # still until a test asks for them.
+  config.before { ActiveJob::Base.queue_adapter = :test }
+
+  # Every spec assumes the seeded sport exists, the same as a real database.
+  config.before(:suite) do
+    Sport.find_or_create_by!(slug: "tennis") do |sport|
+      sport.name_translations = { "ru" => "Теннис", "kk" => "Теннис", "en" => "Tennis" }
+      sport.active = true
+    end
+  end
+
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_paths = [
     Rails.root.join('spec/fixtures')

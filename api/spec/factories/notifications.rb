@@ -1,8 +1,7 @@
 FactoryBot.define do
   factory :notification do
-    user { nil }
-    kind { 1 }
-    data { "" }
-    read_at { "2026-04-26 22:16:28" }
+    user
+    kind { :challenge_received }
+    data { { "challenge_id" => 1 } }
   end
 end
