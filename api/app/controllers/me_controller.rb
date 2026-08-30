@@ -26,18 +26,32 @@ class MeController < ApplicationController
   def set_level
     sport  = Sport.find_by!(slug: params[:sport] || "tennis")
     rating = current_user.rating_for(sport)
+    level  = assessed_level || params[:level].to_s
 
-    unless Rating::STARTING_MU.key?(params[:level].to_s)
+    unless Rating::STARTING_MU.key?(level)
       return render json: { error: I18n.t("errors.unknown_level", default: "Unknown level") },
                     status: :unprocessable_entity
     end
 
-    unless rating.apply_self_declared_level!(params[:level])
+    unless rating.apply_self_declared_level!(level)
       return render json: { error: I18n.t("errors.level_locked", default: "Your rating is already based on played matches") },
                     status: :unprocessable_entity
     end
 
-    render json: { rating: RatingSerializer.new(rating.reload).serializable_hash }
+    current_user.update!(onboarded_at: Time.current) if current_user.onboarded_at.nil?
+    render json: {
+      rating: RatingSerializer.new(rating.reload).serializable_hash,
+      user:   UserSerializer.new(current_user.reload).serializable_hash
+    }
+  rescue SelfAssessment::InvalidAnswer => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
+  # Skipping is a real answer: the rating stays at the default 1500 with the
+  # deviation wide open, and we stop asking.
+  def skip_onboarding
+    current_user.update!(onboarded_at: Time.current) if current_user.onboarded_at.nil?
+    render json: { user: UserSerializer.new(current_user).serializable_hash }
   end
 
   def remove_photo
@@ -46,6 +60,12 @@ class MeController < ApplicationController
   end
 
   private
+
+  def assessed_level
+    answers = params[:answers]
+    return nil if answers.blank?
+    SelfAssessment.new(answers.permit(*SelfAssessment::QUESTIONS.keys)).level
+  end
 
   def me_params
     params.require(:user).permit(

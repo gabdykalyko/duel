@@ -46,6 +46,42 @@ RSpec.describe "PATCH /me/level", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
   end
 
+  describe "answering the onboarding questions" do
+    def answer(**answers)
+      patch "/me/level", params: { answers: answers }, headers: auth_headers_for(user), as: :json
+    end
+
+    it "maps the answers to a starting band" do
+      answer(versus_club_player: "usually_win", tournaments: "regularly", serve: "reliable")
+
+      expect(response).to have_http_status(:ok)
+      expect(user.rating_for(sport).reload.mu).to eq Rating::STARTING_MU.fetch("pro")
+    end
+
+    it "marks the player as onboarded so the wizard stops asking" do
+      expect { answer(versus_club_player: "even", tournaments: "never", serve: "half") }
+        .to change { user.reload.onboarded_at }.from(nil)
+      expect(json["user"]["onboarded_at"]).to be_present
+    end
+
+    it "rejects an answer nobody offered" do
+      answer(versus_club_player: "grand_slam", tournaments: "never", serve: "half")
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  describe "skipping the questions" do
+    it "stops asking without touching the rating" do
+      post "/me/onboarding/skip", headers: auth_headers_for(user), as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.onboarded_at).to be_present
+      expect(user.rating_for(sport).mu).to eq 1500.0
+      expect(user.rating_for(sport).self_declared_level).to be_nil
+    end
+  end
+
   it "turns away an anonymous caller" do
     patch "/me/level", params: { level: "pro" }, as: :json
 
