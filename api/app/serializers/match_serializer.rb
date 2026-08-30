@@ -1,8 +1,12 @@
 class MatchSerializer
   include Alba::Resource
 
+  # challenge_id: clients used to pair a match to a challenge by its two players,
+  # which attaches a rematch to every earlier challenge between the same pair.
+  # reporter_id: the reporter may not confirm or dispute their own result, so the
+  # UI has to know who filed it.
   attributes :id, :status, :played_at, :reported_at, :confirmed_at, :score_data, :winner_id,
-             :rating_outcome
+             :rating_outcome, :challenge_id, :reporter_id
 
   attribute :sport do |m|
     SportSerializer.new(m.sport).serializable_hash

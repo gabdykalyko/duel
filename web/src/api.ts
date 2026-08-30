@@ -79,6 +79,8 @@ export interface Match {
   player1: PublicUser
   player2: PublicUser
   auto_confirm_at: string | null
+  challenge_id: number | null
+  reporter_id: number
   /** "skipped_gap" means the +400 mu cap left both ratings where they were. */
   rating_outcome: "pending" | "applied" | "skipped_gap"
   rating_gap_cap: number

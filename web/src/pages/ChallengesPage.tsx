@@ -87,9 +87,7 @@ export default function ChallengesPage() {
           {challenges.map((c) => {
             const opp = c.challenger.id === user.id ? c.opponent : c.challenger
             const isChallenger = c.challenger.id === user.id
-            const myMatch = matches.find(
-              (m) => (m.player1.id === c.challenger.id && m.player2.id === c.opponent.id) || (m.player2.id === c.challenger.id && m.player1.id === c.opponent.id),
-            )
+            const myMatch = matches.find((m) => m.challenge_id === c.id)
             return (
               <Card key={c.id}>
                 <div className="flex justify-between items-start gap-4">
@@ -111,7 +109,7 @@ export default function ChallengesPage() {
                     </div>
                     {c.message && <p className="text-sm mt-2 text-zinc-600 dark:text-zinc-400">{c.message}</p>}
                     {myMatch && (
-                      <MatchBlock match={myMatch} onChange={refresh} setError={setError} />
+                      <MatchBlock match={myMatch} currentUserId={user.id} onChange={refresh} setError={setError} />
                     )}
                   </div>
                   <div className="flex flex-col gap-2">
@@ -150,10 +148,11 @@ export default function ChallengesPage() {
   )
 }
 
-function MatchBlock({ match, onChange, setError }: { match: Match; onChange: () => void; setError: (e: string) => void }) {
+function MatchBlock({ match, currentUserId, onChange, setError }: { match: Match; currentUserId: number; onChange: () => void; setError: (e: string) => void }) {
   const { t } = useTranslation()
   const winner = match.winner_id === match.player1.id ? match.player1 : match.player2
-  const canAct = match.status === "reported"
+  // The API refuses both actions to whoever filed the result, so don't offer them.
+  const canAct = match.status === "reported" && match.reporter_id !== currentUserId
 
   const onConfirm = async () => {
     try { await confirmMatch(match.id); onChange() } catch (e) { setError(unwrapError(e).message) }

@@ -52,8 +52,7 @@ export default function ChallengesScreen() {
   if (loading) return <View style={styles.center}><Text>{t("common.loading")}</Text></View>
   if (!user) return null
 
-  const matchFor = (c: Challenge) =>
-    matches.find((m) => (m.player1.id === c.challenger.id && m.player2.id === c.opponent.id) || (m.player2.id === c.challenger.id && m.player1.id === c.opponent.id))
+  const matchFor = (c: Challenge) => matches.find((m) => m.challenge_id === c.id)
 
   return (
     <View style={{ flex: 1, backgroundColor: "#fff" }}>
@@ -100,7 +99,8 @@ export default function ChallengesScreen() {
                       })}
                     </Text>
                   )}
-                  {m.status === "reported" && (
+                  {/* The API refuses both actions to whoever filed the result. */}
+                  {m.status === "reported" && m.reporter_id !== user.id && (
                     <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                       <Pressable style={styles.primaryBtn} onPress={() => wrap(() => confirmMatch(m.id))}>
                         <Text style={styles.primaryBtnText}>{t("matches.confirm", { defaultValue: "Confirm" })}</Text>

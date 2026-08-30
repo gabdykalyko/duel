@@ -128,6 +128,66 @@ RSpec.describe "Matches", type: :request do
     end
   end
 
+  describe "the payload clients build the challenge card from" do
+    it "names the challenge the match settled and who filed it" do
+      report(as: alice)
+
+      expect(json["match"]["challenge_id"]).to eq challenge.id
+      expect(json["match"]["reporter_id"]).to eq alice.id
+    end
+
+    it "keeps a rematch tied to its own challenge" do
+      report(as: alice)
+      first = Match.last
+
+      rematch = create(:challenge, challenger: alice, opponent: bob, sport: sport, status: :accepted)
+      post "/challenges/#{rematch.id}/matches",
+           params: { match: { winner_id: bob.id, score_data: { sets: [ [ 7, 5 ] ] } } },
+           headers: auth_headers_for(alice), as: :json
+      second = Match.last
+
+      get "/matches", headers: auth_headers_for(alice), as: :json
+      by_challenge = json["matches"].to_h { |m| [ m["challenge_id"], m["id"] ] }
+
+      expect(by_challenge).to eq(challenge.id => first.id, rematch.id => second.id)
+    end
+  end
+
+  describe "confirming twice" do
+    it "moves the ratings once when a confirm races the auto-confirm job" do
+      report(as: alice)
+      match = Match.last
+
+      perform_enqueued_jobs(only: RatingRecalculationJob) do
+        patch "/matches/#{match.id}/confirm", headers: auth_headers_for(bob), as: :json
+        MatchAutoConfirmJob.perform_now(match.id)
+      end
+
+      expect(alice.rating_for(sport).reload.matches_played).to eq 1
+    end
+
+    it "refuses a second confirm" do
+      report(as: alice)
+      match = Match.last
+      patch "/matches/#{match.id}/confirm", headers: auth_headers_for(bob), as: :json
+
+      patch "/matches/#{match.id}/confirm", headers: auth_headers_for(bob), as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "refuses to dispute a match that is already confirmed" do
+      report(as: alice)
+      match = Match.last
+      patch "/matches/#{match.id}/confirm", headers: auth_headers_for(bob), as: :json
+
+      patch "/matches/#{match.id}/dispute", headers: auth_headers_for(bob), as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(match.reload).to be_status_confirmed
+    end
+  end
+
   describe "PATCH /matches/:id/dispute" do
     before { report(as: alice) }
 
