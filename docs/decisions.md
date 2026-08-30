@@ -70,6 +70,31 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: independent dual-report (DUPR), photo-of-scoreboard
   (high friction). We can add later if the trust assumption breaks.
 
+### Provisional ratings: no number before five matches
+- **Picked**: a rating is withheld — the API sends `score: null` and clients
+  show `NR` — until five confirmed matches. Glicko-2 already knows how little
+  it knows: that is the rating deviation, which starts at 350. The UI used to
+  throw that away and show a confident `1500` to someone with no matches at
+  all. Measured on this codebase, a newcomer's first win moved them from 1500
+  to 1724.8; publishing the first number as a rating is the number lying.
+- **Follows** UTR's estimated → reliable progression and DUPR's NR
+  initialization, both of which our audit found we were missing.
+
+### A self-assessment seeds the search, it is not a rating
+- **Picked**: onboarding asks about behaviour, not about a number, and maps
+  the answer to a starting mu (1300 / 1500 / 1700 / 1900) through
+  `Rating#apply_self_declared_level!`. It never touches the deviation, and it
+  is refused once the rating is calibrated — by then results know better than
+  an opinion.
+- **Rejected**: letting a player type their own rating. The leaderboard would
+  become a list of self-assessments rather than results.
+- **Why this is safe**: Glicko-2 scales an opponent's influence by that
+  opponent's deviation. Measured here, a settled player (RD 60) moves ±29.9
+  against an equally settled opponent but only ±9.1 against someone at RD 350.
+  An optimistic self-assessment therefore costs an established player about a
+  third of a normal match, and corrects itself within a handful of games. No
+  extra damping was needed; `rating_recalculator_spec.rb` pins the property.
+
 ### No peer-rating ("lower / correct / higher") yet
 - **Considered** Playtomic's pattern of asking players to rate
   opponent's true level after each match. Powerful, but adds a UI step

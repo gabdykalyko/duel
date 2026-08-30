@@ -80,22 +80,41 @@ Status as of 30 August 2026.
   notifications tab
 - Challenge statuses read in ru / kk / en rather than as the raw enum
 
+### Sprint 10 — Ratings that admit what they don't know
+- No score before five confirmed matches: the API withholds it and every
+  client shows `NR` with how many matches are left
+- Calibrated players hold the ranked list; provisional ones sit under it
+  with no rank, so a flattering self-assessment buys no standing
+- `confidence` (low / medium / high) derived from the rating deviation
+- `PATCH /me/level` seeds a starting rating from a self-assessment, and
+  refuses once real results exist
+- Verified that Glicko-2 already damps an uncertain opponent's influence,
+  so no custom weighting was needed
+
 ## Up next (in roughly this order)
 
-1. **Real-phone testing flow polished** — cloudflared tunnel for the
+1. **Onboarding** — three questions about how you play, the starting band
+   they map to, a "how the rating works" page in ru / kk / en, and a first
+   screen that ends on "find an opponent". `PATCH /me/level` is waiting for
+   it; nothing calls it yet.
+2. **Sign-in gate + pre-auth pitch** — the player list and profiles are
+   public today, and full name, city and district all default to visible,
+   so anyone can enumerate a city's players. Gate them, keep one shareable
+   invite card showing only what its owner opted into.
+3. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-2. **A way out of `disputed`** — a disputed match is a dead end today:
+4. **A way out of `disputed`** — a disputed match is a dead end today:
    no resolution path outside Avo, and the rating never settles. Needs a
    policy first: does the reporter correct and resubmit, must both sides
    agree, or does an admin settle it in Avo?
-3. **Action Cable for chat** — drop the 3s polling, push messages
+5. **Action Cable for chat** — drop the 3s polling, push messages
    live. Server already has the cookies + session middleware Action
    Cable wants.
-4. **Sidekiq worker in production** — the queue adapter is wired
+6. **Sidekiq worker in production** — the queue adapter is wired
    (`config/environments/production.rb` + `config/sidekiq.yml`); the
    deploy still needs the worker process and `REDIS_URL`.
-5. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+7. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
 
