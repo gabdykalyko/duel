@@ -10,6 +10,7 @@
 # is captured. Wiring a real provider means adding one adapter class.
 module OtpDelivery
   class UnsupportedChannel < StandardError; end
+  class NoProviderConfigured < StandardError; end
 
   module_function
 
@@ -18,7 +19,28 @@ module OtpDelivery
   end
 
   def adapter
-    @adapter ||= Rails.application.config.x.otp_adapter || Console
+    @adapter ||= configured_adapter || default_adapter
+  end
+
+  # `config.x.anything` answers with an empty OrderedOptions rather than nil, and
+  # OrderedOptions answers every method with nil and every respond_to? with true
+  # — so neither a plain `||` fallback nor a duck-type check catches an unset
+  # value, and delivery became a silent no-op that still reported success.
+  # Nothing but a real object counts.
+  def configured_adapter
+    candidate = Rails.application.config.x.otp_adapter
+    return nil if candidate.blank? || candidate.is_a?(ActiveSupport::OrderedOptions)
+
+    candidate
+  end
+
+  # Development and test print or capture the code. Production must not: an app
+  # that cannot deliver a code cannot let anybody in, and it should say so
+  # rather than answer "sent" to a message that went nowhere.
+  def default_adapter
+    raise NoProviderConfigured, "No OTP provider configured. Set config.x.otp_adapter." if Rails.env.production?
+
+    Console
   end
 
   def adapter=(other)
