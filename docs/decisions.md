@@ -95,6 +95,17 @@ don't second-guess them later when the reasons fade.
   third of a normal match, and corrects itself within a handful of games. No
   extra damping was needed; `rating_recalculator_spec.rb` pins the property.
 
+### Onboarding asks about play, not about years or a number
+- **Picked**: three questions — do you beat a typical club player, do you play
+  tournaments, does your serve land — scored in `SelfAssessment` and mapped to
+  a band. The first question carries most of the weight because it is the one
+  thing an amateur can report accurately about their own strength.
+- **Rejected**: "how many years have you played". A decade of weekend games
+  says little; the question feels answerable and measures nothing.
+- **Rejected**: letting the player type a rating. See the entry above.
+- **Skipping is an answer**: `onboarded_at` is stamped either way, the rating
+  stays at the 1500 default with the deviation wide open, and we stop asking.
+
 ### No peer-rating ("lower / correct / higher") yet
 - **Considered** Playtomic's pattern of asking players to rate
   opponent's true level after each match. Powerful, but adds a UI step
