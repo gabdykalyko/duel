@@ -50,6 +50,11 @@ jobs:
       - name: Brakeman
         run: bundle exec brakeman --no-pager --quiet
 
+      # Blocking on purpose: the gem tree is small and patch bumps are cheap.
+      # If a fresh advisory ever lands mid-PR, `bundle update <gem>` is the fix.
+      - name: Bundler audit
+        run: bundle exec bundler-audit check --update
+
       - name: Zeitwerk
         run: bundle exec rails zeitwerk:check
 
@@ -72,6 +77,9 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - run: npm ci
+
+      - name: npm audit
+        run: npm audit --audit-level=high
 
       - name: ESLint
         run: npm run lint
@@ -96,6 +104,13 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
 
       - run: npm ci
+
+      # Reported, not enforced: every open advisory here sits inside the Expo /
+      # Metro build toolchain and only clears with an SDK bump, so failing the
+      # build on it would wedge every unrelated PR. Revisit at the next SDK.
+      - name: npm audit (advisory only)
+        run: npm audit --audit-level=high
+        continue-on-error: true
 
       - name: TypeScript
         run: npx tsc --noEmit
