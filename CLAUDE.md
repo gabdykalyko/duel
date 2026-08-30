@@ -34,6 +34,7 @@ docs/     Architecture, decisions, roadmap
 | User model + signup hook | `api/app/models/user.rb` (`seed_default_ratings` after_create)|
 | Conversation gating      | `api/app/models/conversation.rb` (status enum + `can_send_message?`) |
 | Block filtering          | `api/app/controllers/players_controller.rb`, conversation/challenge create paths |
+| RSpec helpers + factories| `api/spec/support/`, `api/spec/factories/`                     |
 | Web API client           | `web/src/api.ts`                                              |
 | Web auth context         | `web/src/auth.tsx`                                            |
 | Web i18n bundles         | `web/src/i18n.ts`                                             |
@@ -63,7 +64,9 @@ docs/     Architecture, decisions, roadmap
 - **Glicko-2** for rating, not Elo. Ratings are (mu, rd, volatility);
   RD encodes confidence and volatility encodes streakiness.
 - **+400 mu gap cap** in `RatingRecalculator`: match still recorded but
-  ratings unchanged when gap is too wide. Anti-sandbag.
+  ratings unchanged when gap is too wide. Anti-sandbag. The match carries
+  `rating_outcome` (`pending` / `applied` / `skipped_gap`) so clients can
+  explain a frozen rating instead of leaving players guessing.
 - **Message-first chat** with explicit accept/decline (LinkedIn-style).
   Block filter applies. The previous "must have past challenge" gate
   was dropped.
@@ -72,6 +75,10 @@ docs/     Architecture, decisions, roadmap
 - **Devise + JWT requires session middleware** in API mode (added in
   `api/config/application.rb`). JWT clients ignore the cookie; this is
   the documented devise-jwt fix.
+- **JWT signing key** is `Rails.application.secret_key_base` (override
+  with `DEVISE_JWT_SECRET`), not `credentials.secret_key_base` — the
+  latter is nil wherever `config/master.key` is absent, and warden-jwt
+  then signs tokens that fail every later verification with a bare 401.
 - **Avo needs Propshaft + Cookies + Session + Flash** middleware — all
   present in `api/config/application.rb`. Don't remove without verifying
   `/avo` still loads.
@@ -83,16 +90,22 @@ docs/     Architecture, decisions, roadmap
 - **Port 3000** is occupied; web uses **5180** (strictPort) and Expo
   picks 8081.
 - **Auto-confirm** only fires while the dev server is running because
-  ActiveJob is on the `:async` adapter. Sidekiq + persisted jobs is
-  pending for production.
+  ActiveJob is on the `:async` adapter in development. Production is
+  wired to `:sidekiq` (`config/environments/production.rb`), which needs
+  a `bundle exec sidekiq -C config/sidekiq.yml` worker and `REDIS_URL`.
 - **Match-affecting fields** are validated in the model; controller
   checks `match.status_confirmed?` before triggering recalc.
 - **WSL2 + Expo Go on phone**: needs cloudflared (or ngrok) for both
   Metro and the API. Setup docs in `docs/development.md`. Tunnel
   hostnames are whitelisted in `api/config/environments/development.rb`.
-- **No tests yet** — model factories were generated but no specs
-  written. Adding RSpec coverage on the rating + state machine flows is
-  the highest-leverage next code work.
+- **Tests**: `cd api && bundle exec rspec`. Specs cover the Glicko-2
+  service, the challenge / match / conversation state machines, and the
+  match + leaderboard + chat endpoints. Two request specs assert a
+  *constant* query count so the leaderboard and inbox can't regress into
+  an N+1. `spec/support/api_helpers.rb` logs in over the real `/login`
+  and then drops the cookie jar, because Devise's session middleware
+  would otherwise let the first user signed in win over later `Authorization`
+  headers.
 
 ## Running things
 

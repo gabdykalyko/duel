@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of late April 2026.
+Status as of 30 August 2026.
 
 ## Done
 
@@ -44,22 +44,38 @@ Status as of late April 2026.
 - CORS opened for dev origins; tunnel hostnames whitelisted for phone
   testing via Expo Go
 
+### Sprint 6 — Notifications
+- `Notification` table + bell icon on web and mobile
+- New challenge / chat request / match reported, confirmed, disputed
+- GitHub Actions CI across all three projects
+
+### Sprint 7 — Test coverage and the bugs it found
+- RSpec on `RatingRecalculator`, the challenge / match / conversation
+  state machines, and the match, leaderboard and chat endpoints
+- Two request specs pin a constant query count, so the leaderboard and
+  the inbox cannot slide back into an N+1
+- Fixed: JWT signed with a nil secret wherever `master.key` is absent
+- Fixed: every custom validation message rendered as "Translation
+  missing" in all three languages
+- Fixed: the +400 cap left ratings frozen with no signal to the client
+- Fixed: `score_data` accepted a match with no score at all
+- Bundler and npm audit backlogs cleared; audits now run in CI
+
 ## Up next (in roughly this order)
 
 1. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-2. **In-app notifications** — `Notification` table + bell icon. New
-   challenge / new chat request / match confirmed. No push, no email
-   yet — just an in-app feed with badges.
-3. **Tests** — RSpec on `RatingRecalculator`, the Challenge state
-   machine, and Conversation gating. We have factories already.
+2. **A way out of `disputed`** — a disputed match is a dead end today:
+   no resolution path outside Avo, and the rating never settles.
+3. **Expiring stale challenges** — `Challenge.expired` exists in the
+   enum but nothing ever sets it. Wants a scheduled job.
 4. **Action Cable for chat** — drop the 3s polling, push messages
    live. Server already has the cookies + session middleware Action
    Cable wants.
-5. **Sidekiq in production** — switch ActiveJob queue adapter to
-   `:sidekiq`, run a worker process. Required for auto-confirm to
-   survive server restarts.
+5. **Sidekiq worker in production** — the queue adapter is wired
+   (`config/environments/production.rb` + `config/sidekiq.yml`); the
+   deploy still needs the worker process and `REDIS_URL`.
 6. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.

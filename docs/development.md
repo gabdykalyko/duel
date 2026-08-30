@@ -81,6 +81,15 @@ bin/rails runner '
 
 ## Common operations
 
+### Run the test suite
+
+```bash
+cd api && bundle exec rspec
+```
+
+Needs the Postgres cluster up (`sudo pg_ctlcluster 16 main start`) and
+nothing else — jobs run on the `:test` adapter and Redis is not involved.
+
 ### Reset rating data for a clean test
 ```bash
 bin/rails runner '
