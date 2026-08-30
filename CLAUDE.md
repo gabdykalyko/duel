@@ -19,8 +19,8 @@ docs/     Architecture, decisions, roadmap
   devise-jwt, Avo admin (Community), alba serializers, glicko2 gem
 - **Web**: Vite + React 19 + TypeScript + Tailwind v4 (`@tailwindcss/vite`)
 - **Mobile**: Expo SDK 54 + React Native 0.81 + expo-router
-- **Job queue**: ActiveJob `:async` adapter in dev; production should
-  switch to Sidekiq (gem already bundled, not yet wired)
+- **Job queue**: ActiveJob `:async` adapter in dev; `:sidekiq` in
+  production (`config/sidekiq.yml`, needs a worker and `REDIS_URL`)
 
 ## Where things live
 
@@ -82,6 +82,18 @@ docs/     Architecture, decisions, roadmap
 - **Avo needs Propshaft + Cookies + Session + Flash** middleware — all
   present in `api/config/application.rb`. Don't remove without verifying
   `/avo` still loads.
+- **Rating recalculation runs at most once per match.** `RatingRecalculator`
+  takes a row lock and refuses a match whose `rating_outcome` has left
+  `pending`. A confirm racing the auto-confirm job, or a retried job, used
+  to move the ratings again and count the match twice.
+- **A block closes conversations that already exist**, not just new ones:
+  `Conversation#can_send_message?` re-checks it, so `MessagesController`
+  gets it for free. Pass `blocked_ids:` when listing many conversations.
+- **Avo fails closed** — see `AdminCredentials`. `admin`/`admin` applies in
+  dev and test only; elsewhere an unset `AVO_USERNAME` locks Avo.
+- **Match payload carries `challenge_id` and `reporter_id`.** Clients used
+  to pair a match to a challenge by its two players, which attached a
+  rematch to every earlier challenge between the same pair.
 
 ## Gotchas
 

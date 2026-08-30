@@ -61,6 +61,15 @@ Status as of 30 August 2026.
 - Fixed: `score_data` accepted a match with no score at all
 - Bundler and npm audit backlogs cleared; audits now run in CI
 
+### Sprint 8 — Integrity pass
+- Rating recalculation is idempotent and row-locked: a confirm racing the
+  48h auto-confirm no longer double-counts a match
+- A block now closes an existing conversation, not just new ones
+- Matches carry `challenge_id` and `reporter_id`, so a rematch no longer
+  attaches itself to earlier challenges between the same pair and the
+  reporter is no longer offered Confirm / Dispute they cannot use
+- Avo fails closed without `AVO_USERNAME` / `AVO_PASSWORD` outside dev
+
 ## Up next (in roughly this order)
 
 1. **Real-phone testing flow polished** — cloudflared tunnel for the
@@ -79,6 +88,19 @@ Status as of 30 August 2026.
 6. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
+
+## Known gaps, not yet scheduled
+
+- `show_phone_to_opponents` is a toggle nothing reads — no serializer ever
+  returns a phone number.
+- Photo upload accepts any content type at any size.
+- No login throttling, and the password minimum is Devise's default six.
+- Production Active Storage falls back to `:local` without Cloudinary
+  credentials, which loses files on ephemeral hosting.
+- `/players/:id` does not exist; the web profile page finds a player inside
+  the first 100 leaderboard rows, so anyone below that never loads.
+- Mobile has no notifications and cannot see an incoming chat request.
+- Both client READMEs are still generator templates.
 
 ## Considered but not building yet
 
