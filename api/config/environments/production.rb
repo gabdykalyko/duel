@@ -49,7 +49,10 @@ Rails.application.configure do
   # config.cache_store = :mem_cache_store
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
-  # config.active_job.queue_adapter = :resque
+  # Sidekiq, not :async: the 48h MatchAutoConfirmJob has to outlive a deploy or
+  # a crash, and :async keeps its queue in this process's memory. Needs a worker
+  # (`bundle exec sidekiq`) and REDIS_URL alongside the web process.
+  config.active_job.queue_adapter = :sidekiq
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
