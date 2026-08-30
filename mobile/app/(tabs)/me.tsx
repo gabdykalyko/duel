@@ -72,12 +72,12 @@ export default function Me() {
             <Image source={{ uri: user.photo_url }} style={styles.avatar} />
           ) : (
             <View style={[styles.avatar, styles.avatarFallback]}>
-              <Text style={styles.avatarText}>{(user.first_name?.[0] || user.email[0]).toUpperCase()}</Text>
+              <Text style={styles.avatarText}>{(user.first_name?.[0] || "?").toUpperCase()}</Text>
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{user.full_name || user.email}</Text>
-            <Text style={styles.email}>{user.email}</Text>
+            <Text style={styles.name}>{user.full_name || user.phone}</Text>
+            <Text style={styles.email}>{user.phone}</Text>
             {user.city && <Text style={styles.city}>{user.city}{user.district && `, ${user.district}`}</Text>}
           </View>
         </View>

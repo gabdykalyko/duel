@@ -1,6 +1,10 @@
 ru:
   auth:
     logged_out: "Вы вышли из аккаунта"
+    invalid_phone: "Это не казахстанский мобильный номер"
+    wrong_code: "Код неверный или истёк"
+    too_many_codes: "Слишком много запросов кода. Попробуйте через час."
+    too_many_requests: "Слишком много запросов. Попробуйте позже."
     no_active_session: "Активная сессия не найдена"
   activerecord:
     errors:
@@ -13,8 +17,11 @@ ru:
         must_be_a_participant: "должен быть участником переписки"
         must_differ_from_blocker: "должен отличаться от того, кто блокирует"
         must_be_in_the_future: "должно быть временем, которое ещё не наступило"
+        not_a_kazakh_mobile: "должен быть казахстанским мобильным номером"
         invalid_sets: "должен содержать хотя бы один сет из двух целых чисел"
     attributes:
+      user:
+        phone: "Телефон"
       match:
         winner: "Победитель"
         reporter: "Автор записи"

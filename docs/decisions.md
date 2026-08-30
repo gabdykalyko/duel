@@ -36,7 +36,38 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: rolling our own JWT auth (more code, more bugs around
   password reset etc.), session-only cookies (poor mobile UX).
 
-### Email signup now; phone-OTP planned as verification, not as login
+### The phone number is the account
+- **Picked**: signing up and signing in are one act — enter a Kazakh mobile,
+  receive a six-digit code, prove it. There is no password anywhere, and email
+  is an optional field that authenticates nothing.
+- **Why**: it is the local norm, and every SIM in Kazakhstan is registered to a
+  named person, which makes a verified number the closest thing to identity
+  this product can reach. An email takes ten seconds to invent and proves
+  nothing — and optional verification would have been sparsely adopted, leaving
+  the trust signal on a minority of accounts. Making the number the account
+  makes verification universal by construction.
+- **Timing**: done before the first deploy, with no real users to migrate. Any
+  later and every existing account would need reconciling by hand.
+- **What is left of Devise**: the JWT plumbing only — `jwt_authenticatable` and
+  the denylist. `devise_for :users, skip: :all` keeps the mapping warden needs
+  and generates none of the routes. `POST /otp/verify` is the dispatch request,
+  so the token is issued exactly as it was before.
+- **Delivery is multi-channel from the start**: SMS, WhatsApp and Telegram all
+  carry codes in Kazakhstan, and the two messengers cost a fraction of a text.
+  Baking the channel into the interface stops SMS quietly becoming the only
+  path. `OtpDelivery` picks an adapter by configuration, so development prints
+  the code to the log and tests capture it — no provider account needed to
+  build or run any of this.
+- **Codes are never stored**, only bcrypt digests, at a cost lowered in test.
+  Five attempts per code, five sends per number an hour enforced in the
+  database — authoritative even with a cold cache — with rack-attack in front.
+- **Known limits**: a delivery failure locks somebody out entirely, which a
+  password never did; Kazakh operators recycle numbers, so a reassigned number
+  inherits an account; and a registered SIM is a strong signal, not proof —
+  grey-market numbers exist and people use each other's phones. Build trust on
+  it, but no policy that treats it as identity itself.
+
+### Superseded: email signup, phone-OTP as verification only
 - **Picked**: ship email auth now. Phone-OTP is the CIS norm but adds
   SMS-provider integration cost and complexity.
 - **Planned**: phone-OTP, as a way to *verify* an account rather than to

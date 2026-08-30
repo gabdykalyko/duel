@@ -1,16 +1,23 @@
 class User < ApplicationRecord
-  devise :database_authenticatable,
-         :registerable,
-         :recoverable,
-         :rememberable,
-         :validatable,
-         :jwt_authenticatable,
-         jwt_revocation_strategy: JwtDenylist
+  # All that is left of Devise is the JWT plumbing: issuing tokens and
+  # revoking them through the denylist. Signing in happens over one-time codes
+  # (see OtpController), so there is no password to authenticate, nothing to
+  # recover by email, and nothing to remember.
+  devise :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
 
   enum :gender, { male: 0, female: 1, other: 2, prefer_not_to_say: 3 }, prefix: true
 
   AVAILABLE_LOCALES = %w[ru kk en].freeze
   validates :locale, inclusion: { in: AVAILABLE_LOCALES }
+
+  # The account is the phone number. Stored in one shape so that the many ways
+  # people write a Kazakh mobile all resolve to the same person.
+  validates :phone, presence: true, uniqueness: true
+  validate  :phone_is_a_kazakh_mobile
+  validates :email, uniqueness: true, allow_nil: true
+
+  normalizes :phone, with: ->(value) { PhoneNumber.normalize(value) || value }
+  normalizes :email, with: ->(value) { value.presence&.strip&.downcase }
 
   # Lets a player hand out a link to their own card without opening the whole
   # community to anyone with a browser.
@@ -67,7 +74,14 @@ class User < ApplicationRecord
     "#{first_name} #{last_name.first.upcase}.".strip.presence
   end
 
+  def phone_verified? = phone_verified_at.present?
+
   private
+
+  def phone_is_a_kazakh_mobile
+    return if phone.blank?
+    errors.add(:phone, :not_a_kazakh_mobile) unless PhoneNumber.valid?(phone)
+  end
 
   # Every new user gets a default rating in every active sport so they show up
   # in the leaderboard at 1500 from day one. Multi-sport-ready.

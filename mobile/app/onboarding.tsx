@@ -1,8 +1,8 @@
 import { useState } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { router, Stack } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { skipOnboarding, submitSelfAssessment, unwrapError, type SelfAssessment } from "../lib/api"
+import { skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type SelfAssessment } from "../lib/api"
 import { useAuth } from "../lib/auth"
 
 // Mirrors SelfAssessment on the API, which owns the mapping to a starting band.
@@ -14,12 +14,15 @@ const QUESTIONS = [
 
 export default function OnboardingScreen() {
   const { t } = useTranslation()
-  const { refresh } = useAuth()
+  const { user, refresh } = useAuth()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Partial<SelfAssessment>>({})
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // A phone-only signup collects no name, so the wizard asks for it first.
+  const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "Алматы" })
+  const [named, setNamed] = useState(false)
 
   const finish = async (complete: SelfAssessment) => {
     setBusy(true)
@@ -52,6 +55,53 @@ export default function OnboardingScreen() {
       setError(unwrapError(err).message)
       setBusy(false)
     }
+  }
+
+  const saveName = async () => {
+    setError(null); setBusy(true)
+    try {
+      await updateMe(profile)
+      await refresh()
+      setNamed(true)
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally { setBusy(false) }
+  }
+
+  if (!named && !user?.first_name) {
+    return (
+      <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 10 }}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Text style={styles.heading}>{t("onboarding.name_title", { defaultValue: "What should we call you?" })}</Text>
+        <Text style={styles.sub}>{t("onboarding.name_hint", { defaultValue: "" })}</Text>
+        <TextInput
+          style={styles.field}
+          placeholder={t("auth.first_name", { defaultValue: "First name" })}
+          value={profile.first_name}
+          onChangeText={(v) => setProfile({ ...profile, first_name: v })}
+        />
+        <TextInput
+          style={styles.field}
+          placeholder={t("auth.last_name", { defaultValue: "Last name" })}
+          value={profile.last_name}
+          onChangeText={(v) => setProfile({ ...profile, last_name: v })}
+        />
+        <TextInput
+          style={styles.field}
+          placeholder={t("auth.city", { defaultValue: "City" })}
+          value={profile.city}
+          onChangeText={(v) => setProfile({ ...profile, city: v })}
+        />
+        {error && <Text style={styles.error}>{error}</Text>}
+        <Pressable
+          style={[ styles.primaryBtn, (busy || !profile.first_name.trim()) && { opacity: 0.5 } ]}
+          onPress={saveName}
+          disabled={busy || !profile.first_name.trim()}
+        >
+          <Text style={styles.primaryBtnText}>{busy ? "…" : t("onboarding.name_cta", { defaultValue: "Continue" })}</Text>
+        </Pressable>
+      </ScrollView>
+    )
   }
 
   if (done) {
@@ -112,6 +162,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 24, fontWeight: "700" },
   sub: { fontSize: 14, color: "#71717a", lineHeight: 20 },
   question: { fontSize: 16, fontWeight: "600", marginTop: 20 },
+  field: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, padding: 14, fontSize: 15 },
   option: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, paddingVertical: 14, paddingHorizontal: 16 },
   optionText: { fontSize: 15 },
   error: { color: "#dc2626", marginTop: 12 },

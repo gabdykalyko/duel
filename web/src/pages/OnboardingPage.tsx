@@ -1,10 +1,10 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { skipOnboarding, submitSelfAssessment, unwrapError } from "../api"
+import { skipOnboarding, submitSelfAssessment, unwrapError, updateMe } from "../api"
 import type { SelfAssessment } from "../api"
 import { useAuth } from "../auth"
-import { Button, Card, ErrorBanner } from "../components/ui"
+import { Button, Card, ErrorBanner, Input } from "../components/ui"
 
 // The order and the options mirror SelfAssessment on the API, which owns the
 // mapping from answers to a starting band.
@@ -17,12 +17,15 @@ const QUESTIONS = [
 export default function OnboardingPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { refresh } = useAuth()
+  const { user, refresh } = useAuth()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Partial<SelfAssessment>>({})
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // A phone-only signup collects no name, so the wizard asks for it first.
+  const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "Алматы" })
+  const [named, setNamed] = useState(false)
 
   const finish = async (complete: SelfAssessment) => {
     setSubmitting(true)
@@ -58,6 +61,53 @@ export default function OnboardingPage() {
       setError(unwrapError(err).message)
       setSubmitting(false)
     }
+  }
+
+  const saveName = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setSubmitting(true)
+    try {
+      await updateMe(profile)
+      await refresh()
+      setNamed(true)
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (!named && !user?.first_name) {
+    return (
+      <Card className="max-w-lg mx-auto">
+        <h1 className="text-2xl font-bold">{t("onboarding.name_title")}</h1>
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t("onboarding.name_hint")}</p>
+        <form onSubmit={saveName} className="mt-4 space-y-3">
+          <Input
+            label={t("auth.first_name")}
+            value={profile.first_name}
+            onChange={(e) => setProfile({ ...profile, first_name: e.target.value })}
+            autoFocus
+            required
+          />
+          <Input
+            label={t("auth.last_name")}
+            value={profile.last_name}
+            onChange={(e) => setProfile({ ...profile, last_name: e.target.value })}
+          />
+          <Input
+            label={t("auth.city")}
+            value={profile.city}
+            onChange={(e) => setProfile({ ...profile, city: e.target.value })}
+          />
+          <ErrorBanner message={error} />
+          <Button type="submit" disabled={submitting || !profile.first_name.trim()} className="w-full">
+            {submitting ? "…" : t("onboarding.name_cta")}
+          </Button>
+        </form>
+      </Card>
+    )
   }
 
   if (done) {

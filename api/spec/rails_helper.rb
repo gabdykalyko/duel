@@ -51,6 +51,13 @@ RSpec.configure do |config|
   # still until a test asks for them.
   config.before { ActiveJob::Base.queue_adapter = :test }
 
+  # Nothing leaves the process, and examples can read the code that was sent.
+  config.before { OtpDelivery.adapter = OtpDelivery::Capturing.new }
+
+  # Throttling stays switched on so its behaviour is real, but the counters
+  # cannot carry from one example into the next.
+  config.before { Rack::Attack.cache.store.clear }
+
   # Every spec assumes the seeded sport exists, the same as a real database.
   config.before(:suite) do
     Sport.find_or_create_by!(slug: "tennis") do |sport|

@@ -29,7 +29,8 @@ docs/     Architecture, decisions, roadmap
 | Routes                   | `api/config/routes.rb`                                        |
 | Glicko-2                 | `api/app/services/rating_recalculator.rb`                     |
 | Auto-confirm match (48h) | `api/app/jobs/match_auto_confirm_job.rb`                      |
-| Auth controllers         | `api/app/controllers/users/{sessions,registrations}_controller.rb` |
+| Auth (phone + one-time code) | `api/app/controllers/otp_controller.rb`, `api/app/models/phone_verification.rb` |
+| Code delivery adapters   | `api/app/services/otp_delivery.rb`                            |
 | Privacy enforcement      | `api/app/serializers/public_user_serializer.rb`               |
 | User model + signup hook | `api/app/models/user.rb` (`seed_default_ratings` after_create)|
 | Conversation gating      | `api/app/models/conversation.rb` (status enum + `can_send_message?`) |
@@ -72,6 +73,9 @@ docs/     Architecture, decisions, roadmap
   was dropped.
 - **Privacy is opt-out by default**: leaderboard, full name, city,
   district default on; phone share defaults off.
+- **The phone number is the account.** No passwords anywhere. `devise_for
+  :users, skip: :all` keeps the warden mapping and generates no routes;
+  `POST /otp/verify` is the JWT dispatch request. See `docs/decisions.md`.
 - **Devise + JWT requires session middleware** in API mode (added in
   `api/config/application.rb`). JWT clients ignore the cookie; this is
   the documented devise-jwt fix.

@@ -12,6 +12,7 @@ class UserSerializer
              :dob,
              :bio,
              :phone,
+             :phone_verified_at,
              :admin,
              :created_at,
              :onboarded_at,

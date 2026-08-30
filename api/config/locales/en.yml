@@ -1,6 +1,10 @@
 en:
   auth:
     logged_out: "Logged out"
+    invalid_phone: "That is not a Kazakh mobile number"
+    wrong_code: "That code is wrong or has expired"
+    too_many_codes: "Too many codes requested. Try again in an hour."
+    too_many_requests: "Too many requests. Try again later."
     no_active_session: "No active session"
   activerecord:
     errors:
@@ -13,8 +17,11 @@ en:
         must_be_a_participant: "must be a participant in the conversation"
         must_differ_from_blocker: "must be a different user"
         must_be_in_the_future: "must be a time that has not passed yet"
+        not_a_kazakh_mobile: "must be a Kazakh mobile number"
         invalid_sets: "must list at least one set as two whole-number game counts"
     attributes:
+      user:
+        phone: "Phone"
       match:
         winner: "Winner"
         reporter: "Reporter"

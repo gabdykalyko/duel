@@ -1,16 +1,13 @@
 Rails.application.routes.draw do
   mount_avo
-  devise_for :users,
-             path: "",
-             path_names: {
-               sign_in: "login",
-               sign_out: "logout",
-               registration: "signup"
-             },
-             controllers: {
-               sessions: "users/sessions",
-               registrations: "users/registrations"
-             }
+  # Keeps the Devise mapping (warden needs it to resolve the :user scope) while
+  # generating none of its routes — there is no password to post anywhere.
+  devise_for :users, skip: :all
+
+  # Signing up and signing in are the same two steps: ask for a code, prove it.
+  post   "otp/request", to: "otp#create"
+  post   "otp/verify",  to: "otp#verify"
+  delete "logout",      to: "otp#destroy"
 
   get "up" => "rails/health#show", as: :rails_health_check
 

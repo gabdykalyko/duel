@@ -1,13 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import type { ReactNode } from "react"
-import { getMe, getToken, login as apiLogin, logout as apiLogout, signup as apiSignup, setToken } from "./api"
-import type { User, Locale } from "./api"
+import { getMe, getToken, logout as apiLogout, requestOtp, setToken, verifyOtp } from "./api"
+import type { OtpChannel, User } from "./api"
 
 interface AuthState {
   user: User | null
   loading: boolean
-  login: (email: string, password: string) => Promise<void>
-  signup: (input: { email: string; password: string; first_name?: string; last_name?: string; locale?: Locale; city?: string }) => Promise<void>
+  /** Step one of the only way in: ask for a code. */
+  requestCode: (phone: string, channel: OtpChannel) => Promise<void>
+  /** Step two. Returns true when the number had no account yet. */
+  verifyCode: (phone: string, code: string) => Promise<boolean>
   logout: () => Promise<void>
   refresh: () => Promise<void>
 }
@@ -39,14 +41,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh()
   }, [refresh])
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { user } = await apiLogin(email, password)
-    setUser(user)
+  const requestCode = useCallback(async (phone: string, channel: OtpChannel) => {
+    await requestOtp(phone, channel)
   }, [])
 
-  const signup = useCallback(async (input: Parameters<AuthState["signup"]>[0]) => {
-    const { user } = await apiSignup(input)
+  const verifyCode = useCallback(async (phone: string, code: string) => {
+    const { user, new_user } = await verifyOtp(phone, code)
     setUser(user)
+    return new_user
   }, [])
 
   const logout = useCallback(async () => {
@@ -54,7 +56,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }, [])
 
-  const value = useMemo(() => ({ user, loading, login, signup, logout, refresh }), [user, loading, login, signup, logout, refresh])
+  const value = useMemo(
+    () => ({ user, loading, requestCode, verifyCode, logout, refresh }),
+    [user, loading, requestCode, verifyCode, logout, refresh],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

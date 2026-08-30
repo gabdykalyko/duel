@@ -1,91 +1,152 @@
 import { useState } from "react"
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
-import { Link } from "expo-router"
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { useTranslation } from "react-i18next"
+import { unwrapError, type OtpChannel } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
-import { unwrapError } from "../../lib/api"
+
+const CHANNELS: OtpChannel[] = [ "sms", "whatsapp", "telegram" ]
 
 // Invented players. A preview built out of famous names would imply they are
 // members, which is neither true nor ours to imply.
 const PREVIEW = [
-  { rank: 1, name: "Данияр К.", score: 1812 },
-  { rank: 2, name: "Айгуль С.", score: 1740 },
+  { rank: 1, name: "Данияр К.", score: 1812 as number | null },
+  { rank: 2, name: "Айгуль С.", score: 1740 as number | null },
   { rank: null as number | null, name: "Аружан Б.", score: null as number | null },
 ]
 
+// One screen for signing in and signing up: the number is the account.
 export default function Login() {
   const { t } = useTranslation()
-  const { login } = useAuth()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const { requestCode, verifyCode } = useAuth()
+  const [step, setStep] = useState<"phone" | "code">("phone")
+  const [phone, setPhone] = useState("+7 ")
+  const [channel, setChannel] = useState<OtpChannel>("sms")
+  const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
+  const [busy, setBusy] = useState(false)
 
-  const onSubmit = async () => {
-    setError(null)
-    setSubmitting(true)
+  const send = async () => {
+    setError(null); setBusy(true)
     try {
-      await login(email.trim(), password)
+      await requestCode(phone, channel)
+      setStep("code")
     } catch (err) {
-      const e = unwrapError(err)
-      setError(e.status === 401 ? t("auth.wrong_credentials") : e.message)
-    } finally {
-      setSubmitting(false)
+      setError(unwrapError(err).message)
+    } finally { setBusy(false) }
+  }
+
+  const check = async () => {
+    setError(null); setBusy(true)
+    try {
+      // The root layout routes a new account into onboarding on its own.
+      await verifyCode(phone, code)
+    } catch (err) {
+      setError(unwrapError(err).message)
+      setBusy(false)
     }
   }
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.container}>
-      <View style={styles.form}>
+      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         <Text style={styles.brand}>{t("app_name")}</Text>
-        <Text style={styles.pitch}>{t("welcome.headline", { defaultValue: "Find someone worth playing" })}</Text>
-        <Text style={styles.pitchSub}>{t("welcome.sub", { defaultValue: "" })}</Text>
 
-        <View style={styles.preview}>
-          <Text style={styles.previewLabel}>{t("welcome.preview_label", { defaultValue: "" })}</Text>
-          {PREVIEW.map((row) => (
-            <View key={row.name} style={styles.previewRow}>
-              <Text style={styles.previewRank}>{row.rank ?? "—"}</Text>
-              <Text style={styles.previewName}>{row.name}</Text>
-              <Text style={styles.previewScore}>{row.score ?? t("rating.nr", { defaultValue: "NR" })}</Text>
+        {step === "phone" ? (
+          <>
+            <Text style={styles.pitch}>{t("welcome.headline", { defaultValue: "" })}</Text>
+            <Text style={styles.pitchSub}>{t("welcome.sub", { defaultValue: "" })}</Text>
+
+            <View style={styles.preview}>
+              <Text style={styles.previewLabel}>{t("welcome.preview_label", { defaultValue: "" })}</Text>
+              {PREVIEW.map((row) => (
+                <View key={row.name} style={styles.previewRow}>
+                  <Text style={styles.previewRank}>{row.rank ?? "—"}</Text>
+                  <Text style={styles.previewName}>{row.name}</Text>
+                  <Text style={styles.previewScore}>{row.score ?? t("rating.nr", { defaultValue: "NR" })}</Text>
+                </View>
+              ))}
             </View>
-          ))}
-          <Text style={styles.previewNote}>{t("welcome.why_account", { defaultValue: "" })}</Text>
-        </View>
 
-        <Text style={styles.title}>{t("auth.login_title")}</Text>
-        <TextInput style={styles.input} placeholder={t("auth.email")} autoCapitalize="none" keyboardType="email-address" autoComplete="email" value={email} onChangeText={setEmail} />
-        <TextInput style={styles.input} placeholder={t("auth.password")} secureTextEntry value={password} onChangeText={setPassword} />
-        {error && <Text style={styles.error}>{error}</Text>}
-        <Pressable style={[styles.button, submitting && styles.buttonDisabled]} onPress={onSubmit} disabled={submitting}>
-          <Text style={styles.buttonText}>{submitting ? "…" : t("auth.login_cta")}</Text>
-        </Pressable>
-        <Link href="/(auth)/signup" style={styles.link}>
-          {t("auth.no_account")}
-        </Link>
-      </View>
+            <Text style={styles.title}>{t("auth.phone_title", { defaultValue: "Enter your number" })}</Text>
+            <Text style={styles.hint}>{t("auth.phone_hint", { defaultValue: "" })}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="+7 777 123 45 67"
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              value={phone}
+              onChangeText={setPhone}
+            />
+
+            <Text style={styles.label}>{t("auth.channel", { defaultValue: "Send it via" })}</Text>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {CHANNELS.map((c) => (
+                <Pressable key={c} onPress={() => setChannel(c)} style={[ styles.chip, channel === c && styles.chipActive ]}>
+                  <Text style={[ styles.chipText, channel === c && styles.chipTextActive ]}>
+                    {t(`auth.channel_${c}`, { defaultValue: c })}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            {error && <Text style={styles.error}>{error}</Text>}
+            <Pressable style={[ styles.button, busy && styles.buttonDisabled ]} onPress={send} disabled={busy}>
+              <Text style={styles.buttonText}>{busy ? "…" : t("auth.phone_cta", { defaultValue: "Send the code" })}</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <Text style={styles.title}>{t("auth.code_title", { defaultValue: "Enter the code" })}</Text>
+            <Text style={styles.hint}>{t("auth.code_sent", { phone, defaultValue: "" })}</Text>
+            <TextInput
+              style={[ styles.input, { letterSpacing: 8, fontSize: 22, textAlign: "center" } ]}
+              keyboardType="number-pad"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChangeText={(v) => setCode(v.replace(/\D/g, ""))}
+            />
+            {error && <Text style={styles.error}>{error}</Text>}
+            <Pressable
+              style={[ styles.button, (busy || code.length < 6) && styles.buttonDisabled ]}
+              onPress={check}
+              disabled={busy || code.length < 6}
+            >
+              <Text style={styles.buttonText}>{busy ? "…" : t("auth.code_cta", { defaultValue: "Continue" })}</Text>
+            </Pressable>
+            <Pressable onPress={() => { setStep("phone"); setCode(""); setError(null) }}>
+              <Text style={styles.link}>{t("auth.change_phone", { defaultValue: "Use a different number" })}</Text>
+            </Pressable>
+          </>
+        )}
+      </ScrollView>
     </KeyboardAvoidingView>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: "center", backgroundColor: "#fafafa" },
-  form: { gap: 12 },
+  container: { flex: 1, backgroundColor: "#fff" },
+  form: { padding: 24, gap: 10, justifyContent: "center", flexGrow: 1 },
+  brand: { fontSize: 28, fontWeight: "800", textAlign: "center", color: "#7c3aed" },
   pitch: { fontSize: 20, fontWeight: "700", textAlign: "center", marginTop: 4 },
-  pitchSub: { fontSize: 13, color: "#71717a", textAlign: "center", marginTop: 4, marginBottom: 12 },
-  preview: { backgroundColor: "#fafafa", borderRadius: 12, padding: 12, marginBottom: 16 },
+  pitchSub: { fontSize: 13, color: "#71717a", textAlign: "center" },
+  preview: { backgroundColor: "#fafafa", borderRadius: 12, padding: 12, marginVertical: 8 },
   previewLabel: { fontSize: 10, textTransform: "uppercase", color: "#a1a1aa", marginBottom: 6 },
   previewRow: { flexDirection: "row", alignItems: "center", paddingVertical: 5 },
   previewRank: { width: 20, color: "#a1a1aa", fontSize: 12 },
   previewName: { flex: 1, fontSize: 13, fontWeight: "600" },
   previewScore: { fontSize: 13, fontWeight: "700", color: "#3f3f46" },
-  previewNote: { fontSize: 10, color: "#a1a1aa", marginTop: 8 },
-  brand: { fontSize: 32, fontWeight: "700", color: "#7c3aed", textAlign: "center", marginBottom: 4 },
-  title: { fontSize: 22, fontWeight: "600", marginBottom: 8, textAlign: "center" },
-  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 16 },
-  button: { backgroundColor: "#7c3aed", padding: 14, borderRadius: 8, alignItems: "center", marginTop: 4 },
+  title: { fontSize: 20, fontWeight: "700", marginTop: 8 },
+  hint: { fontSize: 13, color: "#71717a" },
+  label: { fontSize: 13, fontWeight: "600", marginTop: 4 },
+  input: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, padding: 14, fontSize: 16 },
+  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: "#e4e4e7" },
+  chipActive: { backgroundColor: "#7c3aed", borderColor: "#7c3aed" },
+  chipText: { fontSize: 13, color: "#3f3f46" },
+  chipTextActive: { color: "#fff", fontWeight: "600" },
+  button: { backgroundColor: "#7c3aed", padding: 15, borderRadius: 10, alignItems: "center", marginTop: 8 },
   buttonDisabled: { opacity: 0.5 },
-  buttonText: { color: "white", fontSize: 16, fontWeight: "600" },
-  error: { color: "#dc2626", fontSize: 14 },
-  link: { color: "#7c3aed", textAlign: "center", marginTop: 12 },
+  buttonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+  link: { color: "#71717a", textAlign: "center", marginTop: 12, fontSize: 13 },
+  error: { color: "#dc2626", fontSize: 13 },
 })

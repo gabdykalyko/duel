@@ -3,7 +3,6 @@ import { AuthProvider, useAuth } from "./auth"
 import Layout from "./components/Layout"
 import ProtectedRoute from "./components/ProtectedRoute"
 import LoginPage from "./pages/LoginPage"
-import SignupPage from "./pages/SignupPage"
 import LeaderboardPage from "./pages/LeaderboardPage"
 import MePage from "./pages/MePage"
 import ChallengesPage from "./pages/ChallengesPage"
@@ -31,7 +30,8 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
+            {/* Signing up and signing in are the same screen now. */}
+            <Route path="/signup" element={<Navigate to="/login" replace />} />
             <Route path="/rating" element={<RatingPage />} />
             <Route path="/i/:token" element={<InvitePage />} />
             <Route element={<ProtectedRoute />}>

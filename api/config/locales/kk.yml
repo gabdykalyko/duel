@@ -1,6 +1,10 @@
 kk:
   auth:
     logged_out: "Аккаунттан шығу сәтті орындалды"
+    invalid_phone: "Бұл қазақстандық мобильді нөмір емес"
+    wrong_code: "Код қате немесе мерзімі өтті"
+    too_many_codes: "Код тым көп сұралды. Бір сағаттан кейін көріңіз."
+    too_many_requests: "Сұраныс тым көп. Кейінірек көріңіз."
     no_active_session: "Белсенді сессия табылмады"
   activerecord:
     errors:
@@ -13,8 +17,11 @@ kk:
         must_be_a_participant: "әңгіменің қатысушысы болуы керек"
         must_differ_from_blocker: "бұғаттаушыдан өзгеше болуы керек"
         must_be_in_the_future: "әлі өтпеген уақыт болуы керек"
+        not_a_kazakh_mobile: "қазақстандық мобильді нөмір болуы керек"
         invalid_sets: "кемінде бір сет екі бүтін саннан тұруы керек"
     attributes:
+      user:
+        phone: "Телефон"
       match:
         winner: "Жеңімпаз"
         reporter: "Нәтижені енгізген"

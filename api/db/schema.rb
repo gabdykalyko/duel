@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_31_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_31_020100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -143,6 +143,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_31_010000) do
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
+  create_table "phone_verifications", force: :cascade do |t|
+    t.integer "attempts", default: 0, null: false
+    t.integer "channel", default: 0, null: false
+    t.string "code_digest", null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "expires_at", null: false
+    t.string "phone", null: false
+    t.string "request_ip"
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_phone_verifications_on_expires_at"
+    t.index ["phone", "created_at"], name: "index_phone_verifications_on_phone_and_created_at"
+  end
+
   create_table "ratings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "matches_played", default: 0, null: false
@@ -174,27 +188,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_31_010000) do
     t.datetime "created_at", null: false
     t.string "district"
     t.date "dob"
-    t.string "email", default: "", null: false
-    t.string "encrypted_password", default: "", null: false
+    t.string "email"
     t.string "first_name"
     t.integer "gender"
     t.string "invite_token", null: false
     t.string "last_name"
     t.string "locale", default: "ru", null: false
     t.datetime "onboarded_at"
-    t.string "phone"
-    t.datetime "remember_created_at"
-    t.datetime "reset_password_sent_at"
-    t.string "reset_password_token"
+    t.string "phone", null: false
+    t.datetime "phone_verified_at"
     t.boolean "show_city", default: true, null: false
     t.boolean "show_district", default: true, null: false
     t.boolean "show_full_name", default: true, null: false
     t.boolean "show_in_leaderboard", default: true, null: false
     t.boolean "show_phone_to_opponents", default: false, null: false
     t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["email"], name: "index_users_on_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["invite_token"], name: "index_users_on_invite_token", unique: true
-    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["phone"], name: "index_users_on_phone", unique: true
     t.index ["show_in_leaderboard"], name: "index_users_on_show_in_leaderboard"
   end
 

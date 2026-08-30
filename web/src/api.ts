@@ -6,7 +6,10 @@ export type Level = "beginner" | "intermediate" | "advanced" | "pro"
 
 export interface User {
   id: number
-  email: string
+  /** The account itself, normalised to +7XXXXXXXXXX. */
+  phone: string
+  phone_verified_at: string | null
+  email: string | null
   first_name: string | null
   last_name: string | null
   full_name: string | null
@@ -16,7 +19,6 @@ export interface User {
   gender: Gender | null
   dob: string | null
   bio: string | null
-  phone: string | null
   admin: boolean
   created_at: string
   /** Null until the player has answered or skipped the onboarding questions. */
@@ -162,27 +164,21 @@ export function unwrapError(err: unknown): ApiError {
 
 // --- Auth ---
 
-export async function signup(input: {
-  email: string
-  password: string
-  first_name?: string
-  last_name?: string
-  locale?: Locale
-  city?: string
-}): Promise<{ user: User; token: string }> {
-  const res = await api.post("/signup", { user: input })
-  const token = tokenFromHeaders(res.headers)
-  if (!token) throw new Error("No token in signup response")
-  setToken(token)
-  return { user: res.data.user, token }
+export type OtpChannel = "sms" | "whatsapp" | "telegram"
+
+/** Step one: ask for a code. Signing up and signing in are the same act. */
+export async function requestOtp(phone: string, channel: OtpChannel = "sms"): Promise<{ channel: OtpChannel; expires_at: string }> {
+  const res = await api.post("/otp/request", { phone, channel })
+  return res.data
 }
 
-export async function login(email: string, password: string): Promise<{ user: User; token: string }> {
-  const res = await api.post("/login", { user: { email, password } })
+/** Step two: prove it. A new number becomes a new account. */
+export async function verifyOtp(phone: string, code: string): Promise<{ user: User; new_user: boolean }> {
+  const res = await api.post("/otp/verify", { phone, code })
   const token = tokenFromHeaders(res.headers)
-  if (!token) throw new Error("No token in login response")
+  if (!token) throw new Error("No token in verify response")
   setToken(token)
-  return { user: res.data.user, token }
+  return { user: res.data.user, new_user: res.data.new_user }
 }
 
 export async function logout(): Promise<void> {

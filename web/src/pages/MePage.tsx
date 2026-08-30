@@ -65,12 +65,12 @@ export default function MePage() {
             <img src={user.photo_url} alt="" className="w-24 h-24 rounded-full object-cover" />
           ) : (
             <div className="w-24 h-24 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-2xl font-bold">
-              {(user.first_name?.[0] || user.email[0]).toUpperCase()}
+              {(user.first_name?.[0] || "?").toUpperCase()}
             </div>
           )}
           <div className="flex-1">
-            <h1 className="text-2xl font-bold">{user.full_name || user.email}</h1>
-            <p className="text-zinc-500 text-sm">{user.email}</p>
+            <h1 className="text-2xl font-bold">{user.full_name || user.phone}</h1>
+            <p className="text-zinc-500 text-sm">{user.phone}</p>
             {user.city && <p className="text-sm text-zinc-500 mt-1">{user.city}{user.district && `, ${user.district}`}</p>}
             <div className="mt-3 flex gap-2">
               <label className="text-sm px-3 py-1.5 rounded bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer">
