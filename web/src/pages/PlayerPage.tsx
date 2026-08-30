@@ -101,10 +101,19 @@ export default function PlayerPage() {
             <h1 className="text-2xl font-bold">{player.user.full_name || "—"}</h1>
             {player.user.city && <p className="text-zinc-500 text-sm">{player.user.city}{player.user.district && `, ${player.user.district}`}</p>}
             <div className="mt-2 flex items-baseline gap-3">
-              <span className="text-3xl font-bold tabular-nums">{player.score}</span>
+              {player.provisional ? (
+                <span className="text-3xl font-bold text-zinc-400">{t("rating.nr")}</span>
+              ) : (
+                <span className="text-3xl font-bold tabular-nums">{player.score}</span>
+              )}
               <span className="text-sm text-zinc-500">{player.matches_played} {t("leaderboard.matches").toLowerCase()}</span>
               {player.rank !== null && <span className="text-sm text-zinc-500">#{player.rank}</span>}
             </div>
+            {player.provisional && (
+              <p className="text-xs text-zinc-500 mt-1">
+                {t("rating.calibrating_hint", { count: player.matches_to_calibrate })}
+              </p>
+            )}
           </div>
           {user && !isMe && (
             <div className="flex flex-col gap-2">

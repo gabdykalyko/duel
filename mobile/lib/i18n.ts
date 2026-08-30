@@ -50,6 +50,11 @@ const resources = {
           cancelled: "Cancelled", played: "Played", expired: "Expired",
         },
       },
+      rating: {
+        nr: "NR",
+        calibrating_hint: "Still finding their level — {{count}} more confirmed matches",
+        calibrating_hint_self: "Still finding your level — {{count}} more confirmed matches",
+      },
       players: {
         not_found: "Player not found",
         not_found_hint: "They may have deleted their account, or one of you has blocked the other.",
@@ -123,6 +128,11 @@ const resources = {
           cancelled: "Отменён", played: "Сыгран", expired: "Истёк",
         },
       },
+      rating: {
+        nr: "NR",
+        calibrating_hint: "Уровень уточняется — ещё {{count}} подтверждённых матчей",
+        calibrating_hint_self: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей",
+      },
       players: {
         not_found: "Игрок не найден",
         not_found_hint: "Возможно, он удалил аккаунт — или кто-то из вас заблокировал другого.",
@@ -195,6 +205,11 @@ const resources = {
           pending: "Жауап күтілуде", accepted: "Қабылданды", declined: "Қабылданбады",
           cancelled: "Болдырылмады", played: "Ойналды", expired: "Мерзімі өтті",
         },
+      },
+      rating: {
+        nr: "NR",
+        calibrating_hint: "Деңгейі анықталуда — тағы {{count}} расталған матч",
+        calibrating_hint_self: "Деңгейіңіз анықталуда — тағы {{count}} расталған матч",
       },
       players: {
         not_found: "Ойыншы табылмады",

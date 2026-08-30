@@ -147,7 +147,16 @@ export default function Me() {
                 <Text style={{ fontWeight: "600" }}>{r.sport_name}</Text>
                 <Text style={{ color: "#71717a", fontSize: 12 }}>{r.matches_played} {t("leaderboard.matches")}</Text>
               </View>
-              <Text style={styles.score}>{r.score}</Text>
+              {r.provisional ? (
+                <View style={{ alignItems: "flex-end" }}>
+                  <Text style={[ styles.score, { color: "#a1a1aa" } ]}>{t("rating.nr", { defaultValue: "NR" })}</Text>
+                  <Text style={{ fontSize: 11, color: "#a1a1aa" }}>
+                    {t("rating.calibrating_hint_self", { count: r.matches_to_calibrate, defaultValue: `${r.matches_to_calibrate} more matches` })}
+                  </Text>
+                </View>
+              ) : (
+                <Text style={styles.score}>{r.score}</Text>
+              )}
             </View>
           ))
         )}

@@ -164,10 +164,19 @@ export default function PlayerScreen() {
             <Text style={styles.name}>{player.user.full_name || "—"}</Text>
             {player.user.city && <Text style={styles.city}>{player.user.city}{player.user.district && `, ${player.user.district}`}</Text>}
             <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 6 }}>
-              <Text style={styles.score}>{player.score}</Text>
+              {player.provisional ? (
+                <Text style={[ styles.score, { color: "#a1a1aa" } ]}>{t("rating.nr", { defaultValue: "NR" })}</Text>
+              ) : (
+                <Text style={styles.score}>{player.score}</Text>
+              )}
               <Text style={styles.matches}>{player.matches_played} {t("leaderboard.matches")}</Text>
               {player.rank !== null && <Text style={styles.rank}>#{player.rank}</Text>}
             </View>
+            {player.provisional && (
+              <Text style={{ fontSize: 11, color: "#a1a1aa", marginTop: 4 }}>
+                {t("rating.calibrating_hint", { count: player.matches_to_calibrate, defaultValue: `${player.matches_to_calibrate} more matches` })}
+              </Text>
+            )}
           </View>
         </View>
 

@@ -58,7 +58,11 @@ export interface Rating {
   sport_slug: string
   sport_name: string
   level: Level | null
-  score: number
+  /** Null until the rating is calibrated — see `provisional`. */
+  score: number | null
+  provisional: boolean
+  matches_to_calibrate: number
+  confidence: "low" | "medium" | "high"
 }
 
 export interface Challenge {
@@ -99,7 +103,11 @@ export interface ChatMessage {
 export interface PlayerListItem {
   /** Null for a player who opted out of the leaderboard: no listing, no standing. */
   rank: number | null
-  score: number
+  /** Null until the rating is calibrated — see `provisional`. */
+  score: number | null
+  provisional: boolean
+  matches_to_calibrate: number
+  confidence: "low" | "medium" | "high"
   matches_played: number
   level: Level | null
   user: PublicUser
@@ -245,6 +253,11 @@ export async function listPlayers(params: { sport?: string; city?: string; distr
 export async function listChallenges(params: { status?: Challenge["status"]; role?: "incoming" | "outgoing" } = {}): Promise<Challenge[]> {
   const res = await api.get("/challenges", { params })
   return res.data.challenges
+}
+/** The onboarding self-assessment: a starting point, refused once you have played. */
+export async function setLevel(level: Level, sport = "tennis"): Promise<Rating> {
+  const res = await api.patch("/me/level", { level, sport })
+  return res.data.rating
 }
 export async function getPlayer(id: number, sport = "tennis"): Promise<PlayerListItem> {
   const res = await api.get(`/players/${id}`, { params: { sport } })

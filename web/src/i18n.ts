@@ -75,6 +75,14 @@ const resources = {
           expired: "Expired",
         },
       },
+      rating: {
+        nr: "NR",
+        calibrating_hint: "Still finding their level — {{count}} more confirmed matches",
+        calibrating_hint_self: "Still finding your level — {{count}} more confirmed matches",
+        confidence_low: "Low confidence",
+        confidence_medium: "Settling down",
+        confidence_high: "Reliable",
+      },
       players: {
         not_found: "Player not found",
         not_found_hint: "They may have deleted their account, or one of you has blocked the other.",
@@ -224,6 +232,14 @@ const resources = {
           expired: "Истёк",
         },
       },
+      rating: {
+        nr: "NR",
+        calibrating_hint: "Уровень уточняется — ещё {{count}} подтверждённых матчей",
+        calibrating_hint_self: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей",
+        confidence_low: "Низкая точность",
+        confidence_medium: "Уточняется",
+        confidence_high: "Надёжный",
+      },
       players: {
         not_found: "Игрок не найден",
         not_found_hint: "Возможно, он удалил аккаунт — или кто-то из вас заблокировал другого.",
@@ -372,6 +388,14 @@ const resources = {
           played: "Ойналды",
           expired: "Мерзімі өтті",
         },
+      },
+      rating: {
+        nr: "NR",
+        calibrating_hint: "Деңгейі анықталуда — тағы {{count}} расталған матч",
+        calibrating_hint_self: "Деңгейіңіз анықталуда — тағы {{count}} расталған матч",
+        confidence_low: "Дәлдігі төмен",
+        confidence_medium: "Анықталуда",
+        confidence_high: "Сенімді",
       },
       players: {
         not_found: "Ойыншы табылмады",

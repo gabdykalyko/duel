@@ -85,7 +85,7 @@ export default function LeaderboardPage() {
             <tbody>
               {players.map((p) => (
                 <tr key={p.user.id} className="border-t border-zinc-100 dark:border-zinc-800">
-                  <td className="p-3 text-zinc-500">{p.rank}</td>
+                  <td className="p-3 text-zinc-500">{p.rank ?? "—"}</td>
                   <td className="p-3">
                     <Link to={`/players/${p.user.id}`} className="flex items-center gap-3 hover:underline">
                       {p.user.photo_url ? (
@@ -101,7 +101,18 @@ export default function LeaderboardPage() {
                       </div>
                     </Link>
                   </td>
-                  <td className="p-3 text-right font-semibold">{p.score}</td>
+                  <td className="p-3 text-right font-semibold">
+                    {p.provisional ? (
+                      <span
+                        className="text-zinc-400 font-normal"
+                        title={t("rating.calibrating_hint", { count: p.matches_to_calibrate })}
+                      >
+                        {t("rating.nr")}
+                      </span>
+                    ) : (
+                      p.score
+                    )}
+                  </td>
                   <td className="p-3 text-right text-zinc-500">{p.matches_played}</td>
                 </tr>
               ))}

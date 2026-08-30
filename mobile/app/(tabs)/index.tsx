@@ -74,7 +74,7 @@ export default function Leaderboard() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           renderItem={({ item }) => (
             <Pressable style={styles.row} onPress={() => router.push(`/players/${item.user.id}`)}>
-              <Text style={styles.rank}>{item.rank}</Text>
+              <Text style={styles.rank}>{item.rank ?? "—"}</Text>
               {item.user.photo_url ? (
                 <Image source={{ uri: item.user.photo_url }} style={styles.avatar} />
               ) : (
@@ -87,7 +87,11 @@ export default function Leaderboard() {
                 {item.user.city && <Text style={styles.city}>{item.user.city}</Text>}
               </View>
               <View style={{ alignItems: "flex-end" }}>
-                <Text style={styles.score}>{item.score}</Text>
+                {item.provisional ? (
+                  <Text style={[ styles.score, { color: "#a1a1aa" } ]}>{t("rating.nr", { defaultValue: "NR" })}</Text>
+                ) : (
+                  <Text style={styles.score}>{item.score}</Text>
+                )}
                 <Text style={styles.matches}>{item.matches_played} {t("leaderboard.matches")}</Text>
               </View>
             </Pressable>
