@@ -20,6 +20,15 @@ class MatchSerializer
     PublicUserSerializer.new(m.player2).serializable_hash
   end
 
+  attribute :void_at do |m|
+    m.void_at if m.status_disputed?
+  end
+
+  # Whether the reporter still has their one correction left.
+  attribute :correctable do |m|
+    m.status_disputed? && m.corrected_at.nil?
+  end
+
   attribute :auto_confirm_at do |m|
     m.auto_confirm_at if m.status_reported?
   end

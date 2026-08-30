@@ -6,7 +6,9 @@ class Match < ApplicationRecord
   belongs_to :winner,  class_name: "User"
   belongs_to :reporter, class_name: "User"
 
-  enum :status, { reported: 0, confirmed: 1, disputed: 2 }, prefix: true
+  # voided: the two of them never agreed, so the match counts for nobody. It is
+  # a real outcome, not an error — far better than a result hanging forever.
+  enum :status, { reported: 0, confirmed: 1, disputed: 2, voided: 3 }, prefix: true
 
   # Whether the Glicko-2 recalculation actually moved the ratings. `skipped_gap`
   # means the match counted as played but the +400 mu cap left ratings alone —
@@ -14,6 +16,11 @@ class Match < ApplicationRecord
   enum :rating_outcome, { pending: 0, applied: 1, skipped_gap: 2 }, prefix: true
 
   AUTO_CONFIRM_AFTER = 48.hours
+
+  # How long a dispute may stand before the match is written off. Most disputes
+  # are a misremembered score and end with the one correction the reporter gets;
+  # a real disagreement ends here, without anyone having to arbitrate it.
+  DISPUTE_VOID_AFTER = 7.days
 
   validates :played_at, :reported_at, presence: true
   validate :score_data_has_content
@@ -36,6 +43,17 @@ class Match < ApplicationRecord
 
   def auto_confirm_at
     reported_at + AUTO_CONFIRM_AFTER
+  end
+
+  def void_at
+    disputed_at && disputed_at + DISPUTE_VOID_AFTER
+  end
+
+  # The reporter gets exactly one chance to fix the score. After that a second
+  # dispute means the two of them genuinely disagree, and no amount of
+  # resubmitting will settle it.
+  def correctable_by?(user)
+    status_disputed? && corrected_at.nil? && reporter_id == user.id
   end
 
   def sets

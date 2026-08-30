@@ -197,5 +197,108 @@ RSpec.describe "Matches", type: :request do
       expect(Match.last.reload).to be_status_disputed
       expect(alice.rating_for(sport).reload.mu).to eq 1500.0
     end
+
+    it "schedules the dispute to lapse rather than stand forever" do
+      expect { patch "/matches/#{Match.last.id}/dispute", headers: auth_headers_for(bob), as: :json }
+        .to have_enqueued_job(MatchDisputeExpiryJob)
+      expect(json["match"]["void_at"]).to be_present
+      expect(json["match"]["correctable"]).to be true
+    end
+  end
+
+  describe "settling a dispute" do
+    before { report(as: alice) }
+
+    let(:match) { Match.last }
+
+    def dispute(as: bob)
+      patch "/matches/#{match.id}/dispute", headers: auth_headers_for(as), as: :json
+    end
+
+    def correct(as: alice, **attrs)
+      patch "/matches/#{match.id}/correct",
+            params: { match: { winner_id: bob.id, score_data: { sets: [ [ 4, 6 ], [ 2, 6 ] ] } }.merge(attrs) },
+            headers: auth_headers_for(as), as: :json
+    end
+
+    it "lets the reporter fix the score and start the clock again" do
+      dispute
+      correct
+
+      expect(response).to have_http_status(:ok)
+      expect(match.reload).to be_status_reported
+      expect(match.winner_id).to eq bob.id
+      expect(match.score_data).to eq({ "sets" => [ [ 4, 6 ], [ 2, 6 ] ] })
+    end
+
+    it "asks the opponent to answer the corrected version" do
+      dispute
+
+      expect { correct }.to have_enqueued_job(MatchAutoConfirmJob)
+      expect(bob.notifications.last.kind).to eq "match_corrected"
+    end
+
+    it "confirms normally once the correction is accepted" do
+      dispute
+      correct
+      perform_enqueued_jobs(only: RatingRecalculationJob) do
+        patch "/matches/#{match.id}/confirm", headers: auth_headers_for(bob), as: :json
+      end
+
+      expect(match.reload).to be_status_confirmed
+      expect(bob.rating_for(sport).reload.matches_played).to eq 1
+    end
+
+    # One correction only: a second disagreement is genuine, and no amount of
+    # resubmitting will settle it.
+    it "writes the match off when the correction is disputed too" do
+      dispute
+      correct
+      dispute
+
+      expect(match.reload).to be_status_voided
+      expect(json["match"]["status"]).to eq "voided"
+    end
+
+    it "frees the challenge when the match is written off" do
+      dispute
+      correct
+      dispute
+
+      expect(challenge.reload).to be_status_accepted
+      expect(match.reload.challenge_id).to be_nil
+    end
+
+    it "gives the reporter only one correction" do
+      dispute
+      correct
+      dispute
+
+      correct
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "refuses a correction from the player who disputed" do
+      dispute
+
+      correct(as: bob)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "refuses a correction on a match that was never disputed" do
+      correct
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "refuses a correction with no score" do
+      dispute
+
+      correct(score_data: { sets: [] })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(match.reload).to be_status_disputed
+    end
   end
 end

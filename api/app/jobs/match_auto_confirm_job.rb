@@ -10,6 +10,10 @@ class MatchAutoConfirmJob < ApplicationJob
     claimed = Match.transaction do
       match.lock!
       next false unless match.status_reported?
+      # A correction restarts the clock and schedules a fresh job; this one may
+      # be the leftover from the round before it.
+      next false if Time.current < match.auto_confirm_at
+
       match.update!(status: :confirmed, confirmed_at: Time.current)
       true
     end

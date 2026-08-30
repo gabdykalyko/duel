@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     member do
       patch :confirm
       patch :dispute
+      patch :correct
     end
   end
 

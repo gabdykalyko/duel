@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_30_233000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_31_001000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -94,7 +94,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_233000) do
   create_table "matches", force: :cascade do |t|
     t.bigint "challenge_id"
     t.datetime "confirmed_at"
+    t.datetime "corrected_at"
     t.datetime "created_at", null: false
+    t.datetime "disputed_at"
     t.datetime "played_at", null: false
     t.bigint "player1_id", null: false
     t.bigint "player2_id", null: false

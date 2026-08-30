@@ -1,6 +1,6 @@
 class MatchesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_match, only: [ :show, :confirm, :dispute ]
+  before_action :set_match, only: [ :show, :confirm, :dispute, :correct ]
 
   def index
     matches = Match.involving(current_user)
@@ -62,13 +62,57 @@ class MatchesController < ApplicationController
 
   def dispute
     return render_forbidden if @match.reporter_id == current_user.id
-    return render_invalid_state unless claim_transition!(status: :disputed)
-    Notification.create_safely(@match.reporter, :match_disputed, {
+
+    # A second dispute means the reporter already had their correction and the
+    # two of them still disagree. Nothing more to try: write the match off.
+    already_corrected = @match.corrected_at.present?
+    return render_invalid_state unless claim_transition!(status: :disputed, disputed_at: Time.current)
+
+    if already_corrected
+      MatchVoiding.call(@match)
+    else
+      MatchDisputeExpiryJob.set(wait_until: @match.void_at).perform_later(@match.id)
+      Notification.create_safely(@match.reporter, :match_disputed, {
+        match_id: @match.id,
+        challenge_id: @match.challenge_id,
+        actor_full_name: current_user.full_name || current_user.email
+      })
+    end
+
+    render json: { match: MatchSerializer.new(@match.reload).serializable_hash }
+  end
+
+  # PATCH /matches/:id/correct — the reporter's one chance to fix the score.
+  # Sends the match back to `reported` with a fresh 48h clock, so the opponent
+  # answers the corrected version rather than the original.
+  def correct
+    return render_forbidden unless @match.correctable_by?(current_user)
+
+    corrected = Match.transaction do
+      @match.lock!
+      next false unless @match.correctable_by?(current_user)
+
+      @match.assign_attributes(
+        winner_id:    match_params[:winner_id] || @match.winner_id,
+        score_data:   match_params[:score_data]&.to_h || @match.score_data,
+        played_at:    match_params[:played_at] || @match.played_at,
+        status:       :reported,
+        reported_at:  Time.current,
+        corrected_at: Time.current,
+        disputed_at:  nil
+      )
+      @match.save
+    end
+
+    return render json: { errors: @match.errors.full_messages }, status: :unprocessable_entity unless corrected
+
+    MatchAutoConfirmJob.set(wait_until: @match.auto_confirm_at).perform_later(@match.id)
+    Notification.create_safely(@match.opponent_of(current_user), :match_corrected, {
       match_id: @match.id,
       challenge_id: @match.challenge_id,
       actor_full_name: current_user.full_name || current_user.email
     })
-    render json: { match: MatchSerializer.new(@match).serializable_hash }
+    render json: { match: MatchSerializer.new(@match.reload).serializable_hash }
   end
 
   private

@@ -7,7 +7,7 @@ RSpec.describe MatchAutoConfirmJob, type: :job do
   let(:match) { create(:match, sport: sport, player1: alice, player2: bob, winner: alice, reporter: alice) }
 
   it "confirms a match nobody answered and stamps the time" do
-    freeze_time do
+    travel_to(match.auto_confirm_at + 1.second) do
       described_class.perform_now(match.id)
 
       expect(match.reload).to be_status_confirmed
@@ -16,8 +16,18 @@ RSpec.describe MatchAutoConfirmJob, type: :job do
   end
 
   it "queues the rating recalculation" do
-    expect { described_class.perform_now(match.id) }
-      .to have_enqueued_job(RatingRecalculationJob).with(match.id)
+    travel_to(match.auto_confirm_at + 1.second) do
+      expect { described_class.perform_now(match.id) }
+        .to have_enqueued_job(RatingRecalculationJob).with(match.id)
+    end
+  end
+
+  # A correction restarts the 48h clock; the job left over from the round
+  # before it must not confirm the corrected result early.
+  it "refuses to fire before the clock it was scheduled for" do
+    described_class.perform_now(match.id)
+
+    expect(match.reload).to be_status_reported
   end
 
   it "leaves a disputed match alone" do
