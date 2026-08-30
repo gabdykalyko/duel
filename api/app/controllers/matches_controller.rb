@@ -48,9 +48,8 @@ class MatchesController < ApplicationController
 
   def confirm
     return render_forbidden if @match.reporter_id == current_user.id
-    return render_invalid_state unless @match.status_reported?
+    return render_invalid_state unless claim_transition!(status: :confirmed, confirmed_at: Time.current)
 
-    @match.update!(status: :confirmed, confirmed_at: Time.current)
     RatingRecalculationJob.perform_later(@match.id)
     Notification.create_safely(@match.reporter, :match_confirmed, {
       match_id: @match.id,
@@ -63,9 +62,7 @@ class MatchesController < ApplicationController
 
   def dispute
     return render_forbidden if @match.reporter_id == current_user.id
-    return render_invalid_state unless @match.status_reported?
-
-    @match.update!(status: :disputed)
+    return render_invalid_state unless claim_transition!(status: :disputed)
     Notification.create_safely(@match.reporter, :match_disputed, {
       match_id: @match.id,
       challenge_id: @match.challenge_id,
@@ -78,6 +75,18 @@ class MatchesController < ApplicationController
 
   def set_match
     @match = Match.involving(current_user).find(params[:id])
+  end
+
+  # Leaves `reported` exactly once, so two racing requests — or a confirm that
+  # lands at the same moment as MatchAutoConfirmJob — cannot both fire the
+  # notification and queue a recalculation.
+  def claim_transition!(attributes)
+    Match.transaction do
+      @match.lock!
+      next false unless @match.status_reported?
+      @match.update!(attributes)
+      true
+    end
   end
 
   def match_params

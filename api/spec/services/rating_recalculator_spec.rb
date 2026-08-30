@@ -84,6 +84,41 @@ RSpec.describe RatingRecalculator do
     end
   end
 
+  describe "running twice" do
+    before { set_ratings(1500.0, 1600.0) }
+
+    it "moves the ratings once, however many times it is called" do
+      match = build_match(winner: alice)
+
+      described_class.call(match)
+      after_first = rating(alice).reload.mu
+
+      expect(described_class.call(match)).to be false
+      expect(rating(alice).reload.mu).to eq after_first
+    end
+
+    it "counts the match once" do
+      match = build_match(winner: alice)
+
+      3.times { described_class.call(match) }
+
+      expect(rating(alice).reload.matches_played).to eq 1
+      expect(rating(bob).reload.matches_played).to eq 1
+    end
+
+    it "does not re-run a match the cap already skipped" do
+      set_ratings(1500.0, 1901.0)
+      match = build_match(winner: alice)
+      described_class.call(match)
+
+      # Ratings can drift apart or together between the two calls; the outcome
+      # is already recorded either way.
+      set_ratings(1500.0, 1600.0)
+      expect(described_class.call(match)).to be false
+      expect(rating(alice).reload.mu).to eq 1500.0
+    end
+  end
+
   describe "the +400 mu anti-sandbag cap" do
     it "leaves both ratings alone when the gap is wider than the cap" do
       set_ratings(1500.0, 1901.0)

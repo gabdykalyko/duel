@@ -14,36 +14,53 @@ class RatingRecalculator
     @match = match
   end
 
+  # Runs at most once per match. A manual confirm racing the 48h auto-confirm can
+  # queue two recalculations, and a retried job is a third; without the lock and
+  # the rating_outcome check each one moved the ratings again and counted the
+  # match a second time.
   def call
-    return false unless @match.status_confirmed?
+    Match.transaction do
+      @match.lock!
 
-    p1_rating = @match.player1.rating_for(@match.sport)
-    p2_rating = @match.player2.rating_for(@match.sport)
+      next false unless @match.status_confirmed?
+      next false unless @match.rating_outcome_pending?
 
-    if (p1_rating.mu - p2_rating.mu).abs > RATING_GAP_CAP
-      @match.update!(rating_outcome: :skipped_gap)
-      return false
-    end
+      p1_rating, p2_rating = locked_ratings
 
-    glicko_p1 = build_glicko_player(p1_rating)
-    glicko_p2 = build_glicko_player(p2_rating)
+      if (p1_rating.mu - p2_rating.mu).abs > RATING_GAP_CAP
+        @match.update!(rating_outcome: :skipped_gap)
+        next false
+      end
 
-    period = Glicko2::RatingPeriod.new([ glicko_p1, glicko_p2 ])
-    period.game([ p1_rating, p2_rating ], ranks)
+      glicko_p1 = build_glicko_player(p1_rating)
+      glicko_p2 = build_glicko_player(p2_rating)
 
-    next_period = period.generate_next(TAU)
-    new_p1 = next_period.player(p1_rating)
-    new_p2 = next_period.player(p2_rating)
+      period = Glicko2::RatingPeriod.new([ glicko_p1, glicko_p2 ])
+      period.game([ p1_rating, p2_rating ], ranks)
 
-    Rating.transaction do
-      apply_new_rating!(p1_rating, new_p1)
-      apply_new_rating!(p2_rating, new_p2)
+      next_period = period.generate_next(TAU)
+
+      apply_new_rating!(p1_rating, next_period.player(p1_rating))
+      apply_new_rating!(p2_rating, next_period.player(p2_rating))
       @match.update!(rating_outcome: :applied)
+
+      true
     end
-    true
   end
 
   private
+
+  # Two matches sharing a player would otherwise read the same mu and one of the
+  # writes would be lost. Locked in id order so concurrent pairs cannot deadlock
+  # against each other.
+  def locked_ratings
+    ratings = [
+      @match.player1.rating_for(@match.sport),
+      @match.player2.rating_for(@match.sport)
+    ]
+    ratings.sort_by(&:id).each(&:lock!)
+    ratings
+  end
 
   def build_glicko_player(rating)
     Glicko2::Player.new(
