@@ -99,6 +99,13 @@ Status as of 30 August 2026.
 - The wizard ends on "find an opponent", and `onboarded_at` means a player is
   asked exactly once whether they answer or skip
 
+### Sprint 12 — Disputes that settle
+- One correction for the reporter, then the 48h clock restarts
+- A second dispute, or seven days of silence, voids the match: nobody's
+  rating moves and the challenge is freed to be recorded again
+- `MatchAutoConfirmJob` refuses to fire before its own clock, so the job
+  left over from before a correction cannot confirm the new one early
+
 ## Up next (in roughly this order)
 
 1. **Sign-in gate + pre-auth pitch** — the player list and profiles are
@@ -108,17 +115,13 @@ Status as of 30 August 2026.
 2. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-3. **A way out of `disputed`** — a disputed match is a dead end today:
-   no resolution path outside Avo, and the rating never settles. Needs a
-   policy first: does the reporter correct and resubmit, must both sides
-   agree, or does an admin settle it in Avo?
-4. **Action Cable for chat** — drop the 3s polling, push messages
+3. **Action Cable for chat** — drop the 3s polling, push messages
    live. Server already has the cookies + session middleware Action
    Cable wants.
-5. **Sidekiq worker in production** — the queue adapter is wired
+4. **Sidekiq worker in production** — the queue adapter is wired
    (`config/environments/production.rb` + `config/sidekiq.yml`); the
    deploy still needs the worker process and `REDIS_URL`.
-6. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+5. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
 

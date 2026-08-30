@@ -106,6 +106,24 @@ don't second-guess them later when the reasons fade.
 - **Skipping is an answer**: `onboarded_at` is stamped either way, the rating
   stays at the 1500 default with the deviation wide open, and we stop asking.
 
+### A dispute ends by itself: one correction, then the match is written off
+- **Picked**: disputing sends the match back to the reporter, who gets exactly
+  one chance to fix the score; the 48h clock restarts on the corrected version.
+  If the opponent disputes again, or nobody corrects within seven days, the
+  match becomes `voided` — it counts for nobody, no rating moves, and the
+  challenge is freed so the pair can record the game again.
+- **Why**: most disputes are a misremembered score and end at the correction. A
+  real disagreement ends without anyone having to arbitrate it, which is both
+  fairer and cheaper than the alternative.
+- **Rejected**: both players submitting a version (that is the dual-reporting
+  we already turned down as too heavy for casual play), and an admin settling
+  each dispute in Avo — fine for a closed alpha, but it does not scale and it
+  makes the founder the referee.
+- **Previously**: `disputed` was a dead end. No transition out, the rating never
+  applied, and the challenge stayed on `played` so the game could not be
+  recorded again. After provisional ratings shipped it also meant a single
+  dispute could hold a player in NR indefinitely.
+
 ### No peer-rating ("lower / correct / higher") yet
 - **Considered** Playtomic's pattern of asking players to rate
   opponent's true level after each match. Powerful, but adds a UI step
