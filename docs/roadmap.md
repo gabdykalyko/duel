@@ -106,22 +106,31 @@ Status as of 30 August 2026.
 - `MatchAutoConfirmJob` refuses to fire before its own clock, so the job
   left over from before a correction cannot confirm the new one early
 
+### Sprint 13 — A door, and a way to knock on it
+- `/players` and `/players/:id` require an account
+- Every player carries an invite token; `GET /i/:token` serves that one card
+  publicly, so a shared link still works without opening the community
+- A signed-out visitor lands on the pitch: what Duel does, a preview built
+  from invented local players, and a link to how the rating works
+- A hidden surname now reads as "Айгуль С." rather than a bare first name
+
 ## Up next (in roughly this order)
 
-1. **Sign-in gate + pre-auth pitch** — the player list and profiles are
-   public today, and full name, city and district all default to visible,
-   so anyone can enumerate a city's players. Gate them, keep one shareable
-   invite card showing only what its owner opted into.
-2. **Real-phone testing flow polished** — cloudflared tunnel for the
+1. **Reporting a player** — blocking protects the person who uses it, but
+   nothing tells the operator that somebody is behaving badly. The cheapest
+   safety primitive left, and the one that matters for a closed alpha.
+2. **Verified accounts** — a badge granted by hand for the alpha (someone you
+   know, or a club vouching). Phone-OTP stays deferred on SMS cost.
+3. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-3. **Action Cable for chat** — drop the 3s polling, push messages
+4. **Action Cable for chat** — drop the 3s polling, push messages
    live. Server already has the cookies + session middleware Action
    Cable wants.
-4. **Sidekiq worker in production** — the queue adapter is wired
+5. **Sidekiq worker in production** — the queue adapter is wired
    (`config/environments/production.rb` + `config/sidekiq.yml`); the
    deploy still needs the worker process and `REDIS_URL`.
-5. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+6. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
 
@@ -137,6 +146,10 @@ them block a closed alpha.
 - Production Active Storage falls back to `:local` without Cloudinary
   credentials, which loses files on ephemeral hosting.
 - Both client READMEs are still generator templates.
+- No star ratings or reviews. Deliberate: on 30-50 players the sample is
+  meaningless and retaliation for a loss is likely. If it is ever built, rate
+  reliability — turned up on time, recorded the score honestly — rather than
+  the person.
 
 ## Considered but not building yet
 

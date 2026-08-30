@@ -1,13 +1,15 @@
 require "rails_helper"
 
 RSpec.describe "Players (leaderboard)", type: :request do
-  let(:sport) { Sport.find_by!(slug: "tennis") }
+  let(:sport)   { Sport.find_by!(slug: "tennis") }
+  let(:viewer)  { create(:user, show_in_leaderboard: false) }
+  let(:headers) { auth_headers_for(viewer) }
 
   describe "GET /players/:id" do
     it "withholds the score of a player who has not played yet" do
       newcomer = create(:user)
 
-      get "/players/#{newcomer.id}", as: :json
+      get "/players/#{newcomer.id}", headers: headers, as: :json
 
       expect(json["player"]).to include("score" => nil, "rank" => nil, "provisional" => true)
       expect(json["player"]["matches_to_calibrate"]).to eq Rating::PROVISIONAL_AFTER
@@ -16,7 +18,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
     it "publishes the score once the player is calibrated" do
       settled = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1642.0, matches_played: 6) }
 
-      get "/players/#{settled.id}", as: :json
+      get "/players/#{settled.id}", headers: headers, as: :json
 
       expect(json["player"]).to include("score" => 1642, "provisional" => false)
     end
@@ -25,7 +27,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
       create_list(:user, 3)
       deep = create(:user).tap { |u| u.rating_for(sport).update!(mu: 900.0) }
 
-      get "/players/#{deep.id}", as: :json
+      get "/players/#{deep.id}", headers: headers, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(json["player"]["user"]["id"]).to eq deep.id
@@ -36,7 +38,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
       create(:user).rating_for(sport).update!(mu: 1800.0, matches_played: 9)
       second = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1700.0, matches_played: 9) }
 
-      get "/players/#{second.id}", as: :json
+      get "/players/#{second.id}", headers: headers, as: :json
 
       expect(json["player"]["rank"]).to eq 2
     end
@@ -46,7 +48,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
     it "still serves a player who opted out of the leaderboard, without a rank" do
       hidden = create(:user, show_in_leaderboard: false)
 
-      get "/players/#{hidden.id}", as: :json
+      get "/players/#{hidden.id}", headers: headers, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(json["player"]["rank"]).to be_nil
@@ -56,50 +58,58 @@ RSpec.describe "Players (leaderboard)", type: :request do
       shy = create(:user, first_name: "Айгуль", last_name: "Серикова", city: "Алматы",
                           show_full_name: false, show_city: false)
 
-      get "/players/#{shy.id}", as: :json
+      get "/players/#{shy.id}", headers: headers, as: :json
 
-      expect(json["player"]["user"]["full_name"]).to eq "Айгуль"
+      expect(json["player"]["user"]["full_name"]).to eq "Айгуль С."
       expect(json["player"]["user"]["city"]).to be_nil
     end
 
     it "acts as though a blocked player is not there" do
-      viewer = create(:user)
-      other  = create(:user)
+      other = create(:user)
       create(:block, blocker: other, blocked: viewer)
 
-      get "/players/#{other.id}", headers: auth_headers_for(viewer), as: :json
+      get "/players/#{other.id}", headers: headers, as: :json
 
       expect(response).to have_http_status(:not_found)
     end
 
-    it "is readable by anonymous visitors" do
+    it "is closed to anonymous visitors" do
       get "/players/#{create(:user).id}", as: :json
 
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:unauthorized)
     end
 
     it "404s on an unknown id" do
-      get "/players/999999", as: :json
+      get "/players/999999", headers: headers, as: :json
 
       expect(response).to have_http_status(:not_found)
     end
   end
 
   describe "GET /players" do
-    it "is open to anonymous visitors" do
+    # The list carries real names, cities and districts; in a single-city
+    # community that is a safety question, not a marketing one.
+    it "is closed to anonymous visitors" do
       create(:user)
 
       get "/players", as: :json
 
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "opens to a signed-in player" do
+      viewer = create(:user)
+
+      get "/players", headers: auth_headers_for(viewer), as: :json
+
       expect(response).to have_http_status(:ok)
-      expect(json["players"].size).to eq 1
     end
 
     it "keeps calibrated players above everyone still finding their level" do
       settled = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1400.0, matches_played: 9) }
       newcomer = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1900.0, matches_played: 1) }
 
-      get "/players", as: :json
+      get "/players", headers: headers, as: :json
 
       rows = json["players"]
       expect(rows.map { |p| p["user"]["id"] }).to eq [ settled.id, newcomer.id ]
@@ -112,7 +122,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
     it "reports how sure it is about each player" do
       create(:user).rating_for(sport).update!(rd: 60.0, matches_played: 9)
 
-      get "/players", as: :json
+      get "/players", headers: headers, as: :json
 
       expect(json["players"].first["confidence"]).to eq "high"
     end
@@ -122,7 +132,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
       middle = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1600.0, matches_played: 9) }
       bottom = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1400.0, matches_played: 9) }
 
-      get "/players", as: :json
+      get "/players", headers: headers, as: :json
 
       expect(json["players"].map { |p| p["user"]["id"] }).to eq [ top.id, middle.id, bottom.id ]
       expect(json["players"].map { |p| p["rank"] }).to eq [ 1, 2, 3 ]
@@ -132,7 +142,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
       shown  = create(:user)
       hidden = create(:user, show_in_leaderboard: false)
 
-      get "/players", as: :json
+      get "/players", headers: headers, as: :json
 
       ids = json["players"].map { |p| p["user"]["id"] }
       expect(ids).to include(shown.id)
@@ -140,24 +150,22 @@ RSpec.describe "Players (leaderboard)", type: :request do
     end
 
     it "hides blocked players from a signed-in viewer, in both directions" do
-      viewer     = create(:user)
       i_blocked  = create(:user)
       blocked_me = create(:user)
       create(:block, blocker: viewer, blocked: i_blocked)
       create(:block, blocker: blocked_me, blocked: viewer)
 
-      get "/players", headers: auth_headers_for(viewer), as: :json
+      get "/players", headers: headers, as: :json
 
       ids = json["players"].map { |p| p["user"]["id"] }
       expect(ids).not_to include(i_blocked.id, blocked_me.id)
     end
 
     it "still shows those players to everyone else" do
-      viewer = create(:user)
-      other  = create(:user)
-      create(:block, blocker: viewer, blocked: other)
+      other = create(:user)
+      create(:block, blocker: create(:user), blocked: other)
 
-      get "/players", as: :json
+      get "/players", headers: headers, as: :json
 
       expect(json["players"].map { |p| p["user"]["id"] }).to include(other.id)
     end
@@ -166,10 +174,10 @@ RSpec.describe "Players (leaderboard)", type: :request do
       create(:user, first_name: "Айгуль", last_name: "Серикова", city: "Алматы", district: "Бостандык",
                     show_full_name: false, show_city: false, show_district: false)
 
-      get "/players", as: :json
+      get "/players", headers: headers, as: :json
 
       row = json["players"].first["user"]
-      expect(row["full_name"]).to eq "Айгуль"
+      expect(row["full_name"]).to eq "Айгуль С."
       expect(row["last_name"]).to be_nil
       expect(row["city"]).to be_nil
       expect(row["district"]).to be_nil
@@ -178,25 +186,26 @@ RSpec.describe "Players (leaderboard)", type: :request do
     it "pages" do
       create_list(:user, 3)
 
-      get "/players", params: { per_page: 2, page: 2 }
+      get "/players", params: { per_page: 2, page: 2 }, headers: headers
 
       expect(json["players"].size).to eq 1
       expect(json["meta"]).to include("page" => 2, "per_page" => 2, "total" => 3, "total_pages" => 2)
     end
 
     it "clamps a hostile per_page" do
-      get "/players", params: { per_page: 10_000 }
+      get "/players", params: { per_page: 10_000 }, headers: headers
 
       expect(json["meta"]["per_page"]).to eq PlayersController::MAX_PER_PAGE
     end
 
     # PublicUserSerializer asks each user whether a photo is attached.
     it "costs the same number of queries however many players are listed" do
+      headers # sign in before measuring; the login itself costs queries
       create_list(:user, 3)
-      small = count_queries { get "/players", as: :json }
+      small = count_queries { get "/players", headers: headers, as: :json }
 
       create_list(:user, 9)
-      large = count_queries { get "/players", as: :json }
+      large = count_queries { get "/players", headers: headers, as: :json }
 
       expect(json["players"].size).to eq 12
       expect(large).to eq small

@@ -90,7 +90,7 @@ const resources = {
           },
           {
             title: "Beating someone stronger is worth more",
-            body: "Every result is weighed against who you played. Beating a player above you moves you a long way; beating someone well below you barely moves you at all. Losing to someone below you costs more than losing to someone above.",
+            body: "Every result is weighed against who you played. Beating a player above you moves you a long way; beating someone well below you barely moves you at all. The score itself changes nothing — 6:0 6:0 and 7:6 7:6 move the rating exactly the same. Only who won counts.",
           },
           {
             title: "Your rating settles down",
@@ -110,6 +110,27 @@ const resources = {
         confidence_low: "Low confidence",
         confidence_medium: "Settling down",
         confidence_high: "Reliable",
+      },
+      welcome: {
+        headline: "Find someone worth playing",
+        sub: "A rating, a challenge and a court — for tennis in Almaty.",
+        slides: [
+          { title: "See who plays near you", body: "A city leaderboard with real people, filtered by district and level. No more asking a group chat whether anyone is free." },
+          { title: "Challenge them for a time and a place", body: "Pick an opponent, name a day and a court. They accept, decline, or you both move on — no chasing." },
+          { title: "A rating that says what it knows", body: "Every confirmed match moves it. Until you have played five, it says NR rather than pretending to a number." },
+        ],
+        preview_label: "What the leaderboard looks like",
+        cta: "Create an account",
+        have_account: "I already have one",
+        why_account: "The player list is only visible to members — it carries real names and districts.",
+      },
+      invite: {
+        title: "{{name}} invited you to Duel",
+        body: "Sign up to challenge them and see the rest of the players in your city.",
+        cta: "Create an account",
+        not_found: "This link is no longer valid.",
+        copy: "Copy my invite link",
+        copied: "Link copied",
       },
       onboarding: {
         title: "Where do you play?",
@@ -304,7 +325,7 @@ const resources = {
           },
           {
             title: "Победа над сильным стоит дороже",
-            body: "Каждый результат взвешивается по тому, с кем вы играли. Победа над игроком выше вас поднимает заметно; победа над гораздо более слабым почти не двигает. Поражение от того, кто ниже вас, стоит дороже, чем поражение от того, кто выше.",
+            body: "Каждый результат взвешивается по тому, с кем вы играли. Победа над игроком выше вас поднимает заметно; победа над гораздо более слабым почти не двигает. Сам счёт при этом ничего не меняет — 6:0 6:0 и 7:6 7:6 двигают рейтинг одинаково. Важно только, кто выиграл.",
           },
           {
             title: "Рейтинг постепенно устаивается",
@@ -324,6 +345,27 @@ const resources = {
         confidence_low: "Низкая точность",
         confidence_medium: "Уточняется",
         confidence_high: "Надёжный",
+      },
+      welcome: {
+        headline: "Найдите соперника по силам",
+        sub: "Рейтинг, вызов и корт — для тенниса в Алматы.",
+        slides: [
+          { title: "Видно, кто играет рядом", body: "Рейтинг города с реальными людьми, с фильтром по району и уровню. Больше не нужно спрашивать в чате, свободен ли кто-нибудь." },
+          { title: "Вызов на конкретное время и корт", body: "Выбираете соперника, называете день и место. Он принимает или отказывается — без уговоров и переписки ни о чём." },
+          { title: "Рейтинг, который честен о себе", body: "Каждый подтверждённый матч его двигает. Пока матчей меньше пяти, он показывает NR, а не выдуманное число." },
+        ],
+        preview_label: "Так выглядит таблица",
+        cta: "Создать аккаунт",
+        have_account: "У меня уже есть",
+        why_account: "Список игроков виден только участникам — в нём настоящие имена и районы.",
+      },
+      invite: {
+        title: "{{name}} приглашает вас в Duel",
+        body: "Зарегистрируйтесь, чтобы вызвать этого игрока и увидеть остальных в вашем городе.",
+        cta: "Создать аккаунт",
+        not_found: "Ссылка больше не действует.",
+        copy: "Скопировать мою ссылку-приглашение",
+        copied: "Ссылка скопирована",
       },
       onboarding: {
         title: "Как вы играете?",
@@ -538,6 +580,27 @@ const resources = {
         confidence_low: "Дәлдігі төмен",
         confidence_medium: "Анықталуда",
         confidence_high: "Сенімді",
+      },
+      welcome: {
+        headline: "Күшіңізге сай қарсылас табыңыз",
+        sub: "Рейтинг, шақыру және корт — Алматыдағы теннис үшін.",
+        slides: [
+          { title: "Жаныңызда кім ойнайтыны көрінеді", body: "Аудан мен деңгей бойынша сүзгісі бар қалалық рейтинг. Енді чатта кім бос екенін сұрап отырудың қажеті жоқ." },
+          { title: "Нақты уақыт пен кортқа шақыру", body: "Қарсыласты таңдайсыз, күні мен орнын айтасыз. Ол қабылдайды немесе бас тартады — ұзақ келіссөзсіз." },
+          { title: "Өзі туралы шындықты айтатын рейтинг", body: "Әр расталған матч оны жылжытады. Бес матчқа дейін ол ойдан шығарылған сан емес, NR көрсетеді." },
+        ],
+        preview_label: "Кесте осылай көрінеді",
+        cta: "Аккаунт құру",
+        have_account: "Менде бар",
+        why_account: "Ойыншылар тізімі тек қатысушыларға көрінеді — онда нақты аттар мен аудандар бар.",
+      },
+      invite: {
+        title: "{{name}} сізді Duel-ге шақырады",
+        body: "Осы ойыншыны шақыру және қалаңыздағы басқаларды көру үшін тіркеліңіз.",
+        cta: "Аккаунт құру",
+        not_found: "Сілтеме енді жарамсыз.",
+        copy: "Шақыру сілтемемді көшіру",
+        copied: "Сілтеме көшірілді",
       },
       onboarding: {
         title: "Қалай ойнайсыз?",

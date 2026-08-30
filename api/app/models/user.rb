@@ -12,6 +12,10 @@ class User < ApplicationRecord
   AVAILABLE_LOCALES = %w[ru kk en].freeze
   validates :locale, inclusion: { in: AVAILABLE_LOCALES }
 
+  # Lets a player hand out a link to their own card without opening the whole
+  # community to anyone with a browser.
+  has_secure_token :invite_token, length: 24
+
   has_one_attached :photo
 
   has_many :ratings, dependent: :destroy
@@ -53,6 +57,14 @@ class User < ApplicationRecord
 
   def full_name
     [ first_name, last_name ].compact.join(" ").presence
+  end
+
+  # What someone who has not opened their surname is shown: "Айгуль С.".
+  # A first name alone is too little to meet a stranger on, and a nickname is
+  # less — some accountability is what makes arranging a game tolerable.
+  def short_name
+    return first_name.presence if last_name.blank?
+    "#{first_name} #{last_name.first.upcase}.".strip.presence
   end
 
   private

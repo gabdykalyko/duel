@@ -8,6 +8,7 @@ import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 
 export default function MePage() {
   const { t, i18n } = useTranslation()
+  const [copied, setCopied] = useState(false)
   const { user, refresh } = useAuth()
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({
@@ -115,9 +116,21 @@ export default function MePage() {
           <p className="text-zinc-500 text-sm">{t("me.no_ratings")}</p>
         ) : (
           <div className="space-y-2">
-            <Link to="/rating" className="text-sm text-violet-600 hover:underline">
-              {t("rating.title")}
-            </Link>
+            <div className="flex items-center gap-4 flex-wrap">
+              <Link to="/rating" className="text-sm text-violet-600 hover:underline">
+                {t("rating.title")}
+              </Link>
+              <button
+                type="button"
+                className="text-sm text-violet-600 hover:underline"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(`${window.location.origin}/i/${user.invite_token}`)
+                  setCopied(true)
+                }}
+              >
+                {copied ? t("invite.copied") : t("invite.copy")}
+              </button>
+            </div>
             {user.ratings.map((r) => (
               <div key={r.id} className="flex justify-between items-center py-2 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
                 <div>

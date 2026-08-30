@@ -71,6 +71,13 @@ const resources = {
         calibrating_hint: "Still finding their level — {{count}} more confirmed matches",
         calibrating_hint_self: "Still finding your level — {{count}} more confirmed matches",
       },
+      welcome: {
+        headline: "Find someone worth playing",
+        sub: "A rating, a challenge and a court — for tennis in Almaty.",
+        preview_label: "What the leaderboard looks like",
+        why_account: "The player list is only visible to members — it carries real names and districts.",
+      },
+      invite: { copy: "Copy my invite link", copied: "Link copied" },
       onboarding: {
         title: "Where do you play?", subtitle: "Three questions. They set where we start looking for your level — your results take over from there.",
         why_link: "How the rating works", skip: "Skip for now", back: "Back",
@@ -183,6 +190,13 @@ const resources = {
         calibrating_hint: "Уровень уточняется — ещё {{count}} подтверждённых матчей",
         calibrating_hint_self: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей",
       },
+      welcome: {
+        headline: "Найдите соперника по силам",
+        sub: "Рейтинг, вызов и корт — для тенниса в Алматы.",
+        preview_label: "Так выглядит таблица",
+        why_account: "Список игроков виден только участникам — в нём настоящие имена и районы.",
+      },
+      invite: { copy: "Скопировать ссылку-приглашение", copied: "Ссылка скопирована" },
       onboarding: {
         title: "Как вы играете?", subtitle: "Три вопроса. Они задают, откуда мы начнём искать ваш уровень, — дальше решают результаты.",
         why_link: "Как работает рейтинг", skip: "Пропустить", back: "Назад",
@@ -295,6 +309,13 @@ const resources = {
         calibrating_hint: "Деңгейі анықталуда — тағы {{count}} расталған матч",
         calibrating_hint_self: "Деңгейіңіз анықталуда — тағы {{count}} расталған матч",
       },
+      welcome: {
+        headline: "Күшіңізге сай қарсылас табыңыз",
+        sub: "Рейтинг, шақыру және корт — Алматыдағы теннис үшін.",
+        preview_label: "Кесте осылай көрінеді",
+        why_account: "Ойыншылар тізімі тек қатысушыларға көрінеді — онда нақты аттар мен аудандар бар.",
+      },
+      invite: { copy: "Шақыру сілтемесін көшіру", copied: "Сілтеме көшірілді" },
       onboarding: {
         title: "Қалай ойнайсыз?", subtitle: "Үш сұрақ. Олар деңгейіңізді іздеуді қайдан бастайтынымызды белгілейді — әрі қарай нәтижелер шешеді.",
         why_link: "Рейтинг қалай жұмыс істейді", skip: "Өткізіп жіберу", back: "Артқа",

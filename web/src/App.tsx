@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
-import { AuthProvider } from "./auth"
+import { AuthProvider, useAuth } from "./auth"
 import Layout from "./components/Layout"
 import ProtectedRoute from "./components/ProtectedRoute"
 import LoginPage from "./pages/LoginPage"
@@ -12,7 +12,16 @@ import ConversationsPage from "./pages/ConversationsPage"
 import ChatPage from "./pages/ChatPage"
 import OnboardingPage from "./pages/OnboardingPage"
 import RatingPage from "./pages/RatingPage"
+import WelcomePage from "./pages/WelcomePage"
+import InvitePage from "./pages/InvitePage"
 import "./i18n"
+
+// Signed out, the front door is the pitch; signed in, it is the leaderboard.
+function Home() {
+  const { user, loading } = useAuth()
+  if (loading) return null
+  return user ? <Navigate to="/leaderboard" replace /> : <WelcomePage />
+}
 
 export default function App() {
   return (
@@ -20,13 +29,14 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<Navigate to="/leaderboard" replace />} />
-            <Route path="/leaderboard" element={<LeaderboardPage />} />
-            <Route path="/players/:id" element={<PlayerPage />} />
+            <Route index element={<Home />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/rating" element={<RatingPage />} />
+            <Route path="/i/:token" element={<InvitePage />} />
             <Route element={<ProtectedRoute />}>
+              <Route path="/leaderboard" element={<LeaderboardPage />} />
+              <Route path="/players/:id" element={<PlayerPage />} />
               <Route path="/welcome" element={<OnboardingPage />} />
               <Route path="/me" element={<MePage />} />
               <Route path="/challenges" element={<ChallengesPage />} />

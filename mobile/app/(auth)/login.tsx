@@ -5,6 +5,14 @@ import { useTranslation } from "react-i18next"
 import { useAuth } from "../../lib/auth"
 import { unwrapError } from "../../lib/api"
 
+// Invented players. A preview built out of famous names would imply they are
+// members, which is neither true nor ours to imply.
+const PREVIEW = [
+  { rank: 1, name: "Данияр К.", score: 1812 },
+  { rank: 2, name: "Айгуль С.", score: 1740 },
+  { rank: null as number | null, name: "Аружан Б.", score: null as number | null },
+]
+
 export default function Login() {
   const { t } = useTranslation()
   const { login } = useAuth()
@@ -30,6 +38,21 @@ export default function Login() {
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.container}>
       <View style={styles.form}>
         <Text style={styles.brand}>{t("app_name")}</Text>
+        <Text style={styles.pitch}>{t("welcome.headline", { defaultValue: "Find someone worth playing" })}</Text>
+        <Text style={styles.pitchSub}>{t("welcome.sub", { defaultValue: "" })}</Text>
+
+        <View style={styles.preview}>
+          <Text style={styles.previewLabel}>{t("welcome.preview_label", { defaultValue: "" })}</Text>
+          {PREVIEW.map((row) => (
+            <View key={row.name} style={styles.previewRow}>
+              <Text style={styles.previewRank}>{row.rank ?? "—"}</Text>
+              <Text style={styles.previewName}>{row.name}</Text>
+              <Text style={styles.previewScore}>{row.score ?? t("rating.nr", { defaultValue: "NR" })}</Text>
+            </View>
+          ))}
+          <Text style={styles.previewNote}>{t("welcome.why_account", { defaultValue: "" })}</Text>
+        </View>
+
         <Text style={styles.title}>{t("auth.login_title")}</Text>
         <TextInput style={styles.input} placeholder={t("auth.email")} autoCapitalize="none" keyboardType="email-address" autoComplete="email" value={email} onChangeText={setEmail} />
         <TextInput style={styles.input} placeholder={t("auth.password")} secureTextEntry value={password} onChangeText={setPassword} />
@@ -48,6 +71,15 @@ export default function Login() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, justifyContent: "center", backgroundColor: "#fafafa" },
   form: { gap: 12 },
+  pitch: { fontSize: 20, fontWeight: "700", textAlign: "center", marginTop: 4 },
+  pitchSub: { fontSize: 13, color: "#71717a", textAlign: "center", marginTop: 4, marginBottom: 12 },
+  preview: { backgroundColor: "#fafafa", borderRadius: 12, padding: 12, marginBottom: 16 },
+  previewLabel: { fontSize: 10, textTransform: "uppercase", color: "#a1a1aa", marginBottom: 6 },
+  previewRow: { flexDirection: "row", alignItems: "center", paddingVertical: 5 },
+  previewRank: { width: 20, color: "#a1a1aa", fontSize: 12 },
+  previewName: { flex: 1, fontSize: 13, fontWeight: "600" },
+  previewScore: { fontSize: 13, fontWeight: "700", color: "#3f3f46" },
+  previewNote: { fontSize: 10, color: "#a1a1aa", marginTop: 8 },
   brand: { fontSize: 32, fontWeight: "700", color: "#7c3aed", textAlign: "center", marginBottom: 4 },
   title: { fontSize: 22, fontWeight: "600", marginBottom: 8, textAlign: "center" },
   input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 16 },

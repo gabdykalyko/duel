@@ -27,6 +27,8 @@ export interface User {
   created_at: string
   /** Null until the player has answered or skipped the onboarding questions. */
   onboarded_at: string | null
+  /** Unguessable; the link a player may hand out to their own card. */
+  invite_token: string
   photo_url: string | null
   ratings: Rating[]
   show_in_leaderboard: boolean
@@ -279,6 +281,9 @@ export async function submitSelfAssessment(answers: SelfAssessment): Promise<{ r
 export async function skipOnboarding(): Promise<User> {
   const res = await api.post("/me/onboarding/skip")
   return res.data.user
+}
+export async function getInvite(token: string): Promise<PlayerListItem> {
+  return (await api.get(`/i/${token}`)).data.player
 }
 export async function getPlayer(id: number, sport = "tennis"): Promise<PlayerListItem> {
   const res = await api.get(`/players/${id}`, { params: { sport } })

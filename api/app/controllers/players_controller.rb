@@ -1,4 +1,9 @@
 class PlayersController < ApplicationController
+  # The list shows real names, cities and districts. Anyone could walk it
+  # without an account, which in a single-city community is a safety problem,
+  # not a marketing one. See InvitesController for the one public card.
+  before_action :authenticate_user!
+
   PER_PAGE = 25
   MAX_PER_PAGE = 100
 

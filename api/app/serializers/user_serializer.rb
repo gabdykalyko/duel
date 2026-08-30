@@ -15,6 +15,7 @@ class UserSerializer
              :admin,
              :created_at,
              :onboarded_at,
+             :invite_token,
              :show_in_leaderboard,
              :show_full_name,
              :show_phone_to_opponents,

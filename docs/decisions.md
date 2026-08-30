@@ -124,6 +124,40 @@ don't second-guess them later when the reasons fade.
   recorded again. After provisional ratings shipped it also meant a single
   dispute could hold a player in NR indefinitely.
 
+### The player list is closed; one card is public, by link
+- **Picked**: `/players` and `/players/:id` require an account. The list carries
+  real names, cities and districts, and in a single-city community anyone being
+  able to walk it is a safety question rather than a marketing one.
+- **Cost**: it closes the cheapest channel this product has — somebody sharing
+  "look, I'm fourth in Almaty" in a chat. So each player carries an unguessable
+  `invite_token` and `GET /i/:token` serves that one card, with the same privacy
+  toggles and no contact details. A card you were handed, not a list you walk.
+
+### A hidden surname reads as "Айгуль С.", not "Айгуль"
+- **Picked**: first name plus last initial when `show_full_name` is off.
+- **Rejected**: display names or nicknames. People arrange to meet a stranger at
+  a court; a nickname removes the accountability that makes that tolerable, so
+  anonymity here makes safety worse rather than better.
+
+### Collusion is already capped by the +400 rule
+- **Measured**, not assumed: two players agreeing that one always wins reach a
+  409-point gap after **two** matches, at which point the cap freezes both
+  ratings. Forty further matches changed nothing; the winner topped out at 1705.
+  A fresh accomplice was worth another 70 points and cost an account.
+- **Bonus property**: only applied matches increment `matches_played`, so a
+  colluding pair banks two counted matches and stops. You cannot leave NR by
+  collusion — five counted matches require real opponents inside your range.
+- **Not building**: opponent-diversity weighting (UTR and DUPR both have it).
+  Revisit if real abuse appears; for a closed alpha a query over pairs with a
+  suspicious share of matches between them is enough.
+
+### The score does not affect the rating
+- Glicko-2 is win/loss only: 6:0 6:0 and 7:6 7:6 move the rating identically.
+  The score is kept because it is the only evidence a dispute can point at, it
+  makes match history readable, and margin-of-victory weighting would need the
+  history. If reporting friction ever shows up in the funnel, making the score
+  optional is the first thing to try.
+
 ### No peer-rating ("lower / correct / higher") yet
 - **Considered** Playtomic's pattern of asking players to rate
   opponent's true level after each match. Powerful, but adds a UI step

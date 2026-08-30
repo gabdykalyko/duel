@@ -41,6 +41,9 @@ Rails.application.routes.draw do
 
   resources :players, only: [ :index, :show ]
 
+  # Public, but only to someone who was handed the link.
+  get "i/:token", to: "invites#show", as: :invite
+
   resources :conversations, only: [ :index, :show ] do
     resources :messages, only: [ :index, :create ]
     member do

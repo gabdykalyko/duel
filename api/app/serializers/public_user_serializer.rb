@@ -8,7 +8,7 @@ class PublicUserSerializer
   end
 
   attribute :full_name do |user|
-    user.show_full_name ? user.full_name : user.first_name
+    user.show_full_name ? user.full_name : user.short_name
   end
 
   attribute :city do |user|
