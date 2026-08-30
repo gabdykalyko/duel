@@ -36,6 +36,10 @@ const resources = {
         show_city: "Show my city",
         show_district: "Show my district",
       },
+      matches: {
+        rating_capped: "Ratings unchanged — the two of you are more than {{cap}} points apart",
+        invalid_score: "Enter at least one set as two whole numbers",
+      },
       levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", pro: "Pro" },
       common: { loading: "Loading...", error: "Something went wrong" },
     },
@@ -74,6 +78,10 @@ const resources = {
         show_city: "Показывать город",
         show_district: "Показывать район",
       },
+      matches: {
+        rating_capped: "Рейтинг не изменился — разрыв между вами больше {{cap}} очков",
+        invalid_score: "Укажите счёт хотя бы одного сета целыми числами",
+      },
       levels: { beginner: "Начинающий", intermediate: "Средний", advanced: "Продвинутый", pro: "Профи" },
       common: { loading: "Загрузка...", error: "Что-то пошло не так" },
     },
@@ -111,6 +119,10 @@ const resources = {
         show_phone_to_opponents: "Қарсыластарға телефонды беру",
         show_city: "Қаланы көрсету",
         show_district: "Ауданды көрсету",
+      },
+      matches: {
+        rating_capped: "Рейтинг өзгерген жоқ — араларыңдағы айырма {{cap}} ұпайдан асады",
+        invalid_score: "Кемінде бір сеттің есебін бүтін сандармен енгізіңіз",
       },
       levels: { beginner: "Бастаушы", intermediate: "Орташа", advanced: "Тәжірибелі", pro: "Кәсіби" },
       common: { loading: "Жүктелуде...", error: "Қате орын алды" },

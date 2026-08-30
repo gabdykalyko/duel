@@ -72,6 +72,8 @@ const resources = {
         confirmed: "Confirmed",
         reported: "Awaiting confirmation",
         disputed: "Disputed",
+        rating_capped: "Ratings unchanged — the two of you are more than {{cap}} points apart",
+        invalid_score: "Enter at least one set as two whole numbers",
       },
       common: {
         loading: "Loading...",
@@ -202,6 +204,8 @@ const resources = {
         confirmed: "Подтверждено",
         reported: "Ожидает подтверждения",
         disputed: "Оспорено",
+        rating_capped: "Рейтинг не изменился — разрыв между вами больше {{cap}} очков",
+        invalid_score: "Укажите счёт хотя бы одного сета целыми числами",
       },
       common: {
         loading: "Загрузка...",
@@ -332,6 +336,8 @@ const resources = {
         confirmed: "Расталған",
         reported: "Растауды күтуде",
         disputed: "Дауланған",
+        rating_capped: "Рейтинг өзгерген жоқ — араларыңдағы айырма {{cap}} ұпайдан асады",
+        invalid_score: "Кемінде бір сеттің есебін бүтін сандармен енгізіңіз",
       },
       common: {
         loading: "Жүктелуде...",

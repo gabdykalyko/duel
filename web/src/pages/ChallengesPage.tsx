@@ -177,6 +177,11 @@ function MatchBlock({ match, onChange, setError }: { match: Match; onChange: () 
           </div>
         )}
       </div>
+      {match.rating_outcome === "skipped_gap" && (
+        <div className="mt-2 text-xs text-amber-700 dark:text-amber-500">
+          {t("matches.rating_capped", { cap: match.rating_gap_cap })}
+        </div>
+      )}
       {canAct && (
         <div className="flex gap-2 mt-2">
           <Button onClick={onConfirm}>{t("matches.confirm")}</Button>
@@ -201,11 +206,19 @@ function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { c
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
+
+    // Blank rows used to reach the API as nulls, which it now rejects; catch
+    // them here so the player sees a sentence instead of a validation error.
+    const filled = sets.filter(([a, b]) => a.trim() !== "" || b.trim() !== "")
+    const parsed = filled.map(([a, b]) => [parseInt(a, 10), parseInt(b, 10)] as [number, number])
+    if (parsed.length === 0 || !parsed.every(([a, b]) => Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0)) {
+      setError(t("matches.invalid_score"))
+      return
+    }
+
     setSubmitting(true)
     try {
-      const score_data = {
-        sets: sets.map(([a, b]) => [parseInt(a, 10), parseInt(b, 10)] as [number, number]),
-      }
+      const score_data = { sets: parsed }
       await reportMatch(challenge.id, { winner_id: winnerId, score_data })
       onReported()
     } catch (err) {

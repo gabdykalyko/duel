@@ -92,6 +92,14 @@ export default function ChallengesScreen() {
                     </Text>
                   )}
                   <Text style={{ color: "#71717a", fontSize: 11, marginTop: 2 }}>{t(`matches.${m.status}`, { defaultValue: m.status })}</Text>
+                  {m.rating_outcome === "skipped_gap" && (
+                    <Text style={{ color: "#b45309", fontSize: 11, marginTop: 4 }}>
+                      {t("matches.rating_capped", {
+                        cap: m.rating_gap_cap,
+                        defaultValue: `Ratings unchanged — the two of you are more than ${m.rating_gap_cap} points apart`,
+                      })}
+                    </Text>
+                  )}
                   {m.status === "reported" && (
                     <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                       <Pressable style={styles.primaryBtn} onPress={() => wrap(() => confirmMatch(m.id))}>
@@ -154,9 +162,20 @@ function ReportMatchModal({ challenge, currentUserId, onClose, onReported }: { c
   const players = [challenge.challenger, challenge.opponent]
 
   const submit = async () => {
-    setError(null); setSubmitting(true)
+    setError(null)
+
+    // Blank rows used to reach the API as nulls, which it now rejects; catch
+    // them here so the player sees a sentence instead of a validation error.
+    const filled = sets.filter(([a, b]) => a.trim() !== "" || b.trim() !== "")
+    const parsed = filled.map(([a, b]) => [parseInt(a, 10), parseInt(b, 10)] as [number, number])
+    if (parsed.length === 0 || !parsed.every(([a, b]) => Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0)) {
+      setError(t("matches.invalid_score", { defaultValue: "Enter at least one set as two whole numbers" }))
+      return
+    }
+
+    setSubmitting(true)
     try {
-      const score_data = { sets: sets.map(([a, b]) => [parseInt(a, 10), parseInt(b, 10)] as [number, number]) }
+      const score_data = { sets: parsed }
       await reportMatch(challenge.id, { winner_id: winnerId, score_data })
       onReported()
     } catch (err) {

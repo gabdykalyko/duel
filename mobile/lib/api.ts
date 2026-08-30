@@ -288,6 +288,9 @@ export interface Match {
   player1: PublicUser
   player2: PublicUser
   auto_confirm_at: string | null
+  /** "skipped_gap" means the +400 mu cap left both ratings where they were. */
+  rating_outcome: "pending" | "applied" | "skipped_gap"
+  rating_gap_cap: number
 }
 export async function reportMatch(challengeId: number, input: { winner_id: number; played_at?: string; score_data: Match["score_data"] }): Promise<Match> {
   const res = await api.post(`/challenges/${challengeId}/matches`, { match: input })
