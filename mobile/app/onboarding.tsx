@@ -1,8 +1,8 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { router, Stack } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type SelfAssessment } from "../lib/api"
+import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type SelfAssessment } from "../lib/api"
 import { useAuth } from "../lib/auth"
 
 // Mirrors SelfAssessment on the API, which owns the mapping to a starting band.
@@ -21,7 +21,8 @@ export default function OnboardingScreen() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   // A phone-only signup collects no name, so the wizard asks for it first.
-  const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "Алматы" })
+  const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "" })
+  const [cities, setCities] = useState<string[]>([])
   const [named, setNamed] = useState(false)
 
   const finish = async (complete: SelfAssessment) => {
@@ -57,6 +58,16 @@ export default function OnboardingScreen() {
     }
   }
 
+  // One list, from the API, so a typed "алматы" can never miss the filter.
+  useEffect(() => {
+    listCities()
+      .then((res) => {
+        setCities(res.cities)
+        setProfile((p) => ({ ...p, city: p.city || res.default }))
+      })
+      .catch(() => setCities([]))
+  }, [])
+
   const saveName = async () => {
     setError(null); setBusy(true)
     try {
@@ -86,12 +97,18 @@ export default function OnboardingScreen() {
           value={profile.last_name}
           onChangeText={(v) => setProfile({ ...profile, last_name: v })}
         />
-        <TextInput
-          style={styles.field}
-          placeholder={t("auth.city", { defaultValue: "City" })}
-          value={profile.city}
-          onChangeText={(v) => setProfile({ ...profile, city: v })}
-        />
+        <Text style={styles.fieldLabel}>{t("auth.city", { defaultValue: "City" })}</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+          {cities.map((c) => (
+            <Pressable
+              key={c}
+              onPress={() => setProfile({ ...profile, city: c })}
+              style={[styles.chip, profile.city === c && styles.chipActive]}
+            >
+              <Text style={[styles.chipText, profile.city === c && styles.chipTextActive]}>{c}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
         {error && <Text style={styles.error}>{error}</Text>}
         <Pressable
           style={[ styles.primaryBtn, (busy || !profile.first_name.trim()) && { opacity: 0.5 } ]}
@@ -162,6 +179,15 @@ const styles = StyleSheet.create({
   heading: { fontSize: 24, fontWeight: "700" },
   sub: { fontSize: 14, color: "#71717a", lineHeight: 20 },
   question: { fontSize: 16, fontWeight: "600", marginTop: 20 },
+  fieldLabel: { fontSize: 13, fontWeight: "600", marginTop: 4 },
+  chipRow: { gap: 8, paddingVertical: 2 },
+  chip: {
+    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
+    borderWidth: 1, borderColor: "#e4e4e7", backgroundColor: "#fff",
+  },
+  chipActive: { backgroundColor: "#7c3aed", borderColor: "#7c3aed" },
+  chipText: { fontSize: 13, color: "#3f3f46" },
+  chipTextActive: { color: "#fff", fontWeight: "600" },
   field: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, padding: 14, fontSize: 15 },
   option: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, paddingVertical: 14, paddingHorizontal: 16 },
   optionText: { fontSize: 15 },

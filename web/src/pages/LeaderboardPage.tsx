@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { listPlayers, listSports, type Level, type PlayerListItem, type Sport } from "../api"
+import { listCities, listPlayers, listSports, type Level, type PlayerListItem, type Sport } from "../api"
 import { Card } from "../components/ui"
 
 export default function LeaderboardPage() {
   const { t } = useTranslation()
   const [sports, setSports] = useState<Sport[]>([])
+  const [cities, setCities] = useState<string[]>([])
   const [activeSport, setActiveSport] = useState<string>("tennis")
   const [city, setCity] = useState("")
   const [level, setLevel] = useState<Level | "">("")
@@ -15,6 +16,10 @@ export default function LeaderboardPage() {
 
   useEffect(() => {
     listSports().then(setSports)
+  }, [])
+
+  useEffect(() => {
+    listCities().then((res) => setCities(res.cities)).catch(() => setCities([]))
   }, [])
 
   useEffect(() => {
@@ -48,12 +53,16 @@ export default function LeaderboardPage() {
             </button>
           ))}
         </div>
-        <input
-          placeholder={t("leaderboard.filter_city")}
+        <select
           value={city}
           onChange={(e) => setCity(e.target.value)}
           className="text-sm h-9 px-3 rounded-lg border border-input bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        />
+        >
+          <option value="">{t("leaderboard.filter_city")}</option>
+          {cities.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
         <select
           value={level}
           onChange={(e) => setLevel(e.target.value as Level | "")}

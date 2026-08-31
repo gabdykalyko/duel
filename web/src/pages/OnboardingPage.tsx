@@ -1,7 +1,7 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { skipOnboarding, submitSelfAssessment, unwrapError, updateMe } from "../api"
+import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe } from "../api"
 import type { SelfAssessment } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input } from "../components/ui"
@@ -24,7 +24,8 @@ export default function OnboardingPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   // A phone-only signup collects no name, so the wizard asks for it first.
-  const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "Алматы" })
+  const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "" })
+  const [cities, setCities] = useState<string[]>([])
   const [named, setNamed] = useState(false)
 
   const finish = async (complete: SelfAssessment) => {
@@ -63,6 +64,16 @@ export default function OnboardingPage() {
     }
   }
 
+  // One list, from the API, so a typed "алматы" can never miss the filter.
+  useEffect(() => {
+    listCities()
+      .then((res) => {
+        setCities(res.cities)
+        setProfile((p) => ({ ...p, city: p.city || res.default }))
+      })
+      .catch(() => setCities([]))
+  }, [])
+
   const saveName = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
@@ -96,11 +107,18 @@ export default function OnboardingPage() {
             value={profile.last_name}
             onChange={(e) => setProfile({ ...profile, last_name: e.target.value })}
           />
-          <Input
-            label={t("auth.city")}
-            value={profile.city}
-            onChange={(e) => setProfile({ ...profile, city: e.target.value })}
-          />
+          <label className="block">
+            <span className="block text-sm font-medium mb-1.5">{t("auth.city")}</span>
+            <select
+              value={profile.city}
+              onChange={(e) => setProfile({ ...profile, city: e.target.value })}
+              className="w-full h-9 px-3 rounded-lg border border-input bg-background text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {cities.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
           <ErrorBanner message={error} />
           <Button type="submit" disabled={submitting || !profile.first_name.trim()} className="w-full">
             {submitting ? "…" : t("onboarding.name_cta")}

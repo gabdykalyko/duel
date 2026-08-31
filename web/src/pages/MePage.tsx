@@ -1,14 +1,19 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { ChangeEvent, FormEvent } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../auth"
-import { deletePhoto, unwrapError, updateMe, uploadPhoto, type User } from "../api"
+import { deletePhoto, listCities, unwrapError, updateMe, uploadPhoto, type User } from "../api"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 
 export default function MePage() {
   const { t, i18n } = useTranslation()
   const [copied, setCopied] = useState(false)
+  const [cities, setCities] = useState<string[]>([])
+
+  useEffect(() => {
+    listCities().then((res) => setCities(res.cities)).catch(() => setCities([]))
+  }, [])
   const { user, refresh } = useAuth()
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({
@@ -96,7 +101,19 @@ export default function MePage() {
           <form onSubmit={onSave} className="space-y-3">
             <Input label={t("auth.first_name")} value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} />
             <Input label={t("auth.last_name")} value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} />
-            <Input label={t("auth.city")} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+            <label className="block">
+              <span className="block text-sm font-medium mb-1.5">{t("auth.city")}</span>
+              <select
+                value={form.city}
+                onChange={(e) => setForm({ ...form, city: e.target.value })}
+                className="w-full h-9 px-3 rounded-lg border border-input bg-background text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <option value="">—</option>
+                {cities.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </label>
             <Input label={t("me.district")} value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} />
             <Input label={t("me.phone")} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
             <Textarea label={t("me.bio")} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />

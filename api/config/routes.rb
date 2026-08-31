@@ -19,6 +19,7 @@ Rails.application.routes.draw do
 
   resources :sports, only: [ :index ]
   resources :courts, only: [ :index ]
+  resources :cities, only: [ :index ]
 
   resources :challenges, only: [ :index, :show, :create ] do
     member do

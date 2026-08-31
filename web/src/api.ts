@@ -300,6 +300,12 @@ export interface Court {
 }
 
 /** Public: the court list is worth seeing before signing up. */
+/** Public: the sign-up form needs it before anyone has an account. */
+export async function listCities(): Promise<{ cities: string[]; default: string }> {
+  const res = await api.get("/cities")
+  return res.data
+}
+
 export async function listCourts(city?: string): Promise<Court[]> {
   const res = await api.get("/courts", { params: city ? { city } : {} })
   return res.data.courts

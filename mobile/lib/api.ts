@@ -286,6 +286,9 @@ export interface Court {
   url: string | null
   label: string
 }
+export async function listCities(): Promise<{ cities: string[]; default: string }> {
+  return (await api.get("/cities")).data
+}
 export async function listCourts(city?: string): Promise<Court[]> {
   return (await api.get("/courts", { params: city ? { city } : {} })).data.courts
 }
