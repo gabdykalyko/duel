@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native"
+import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   acceptChallenge,
@@ -100,7 +101,15 @@ export default function ChallengesScreen() {
           const m = matchFor(item)
           return (
             <View style={styles.card}>
-              <Text style={{ fontSize: 16, fontWeight: "600" }}>{opp.full_name || "—"}</Text>
+              {/* The card is about a person, so their name is the way to them. */}
+              <Pressable
+                onPress={() => router.push(`/players/${opp.id}`)}
+                style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+                hitSlop={8}
+              >
+                <Text style={{ fontSize: 16, fontWeight: "600" }}>{opp.full_name || "—"}</Text>
+                <Text style={{ fontSize: 16, color: "#a1a1aa" }}>›</Text>
+              </Pressable>
               <Text style={{ color: "#71717a", fontSize: 12 }}>
                 {item.sport.name} · {t(`challenges.status.${item.status}`, { defaultValue: item.status })}
               </Text>
