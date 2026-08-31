@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
+import { Alert, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { router, Stack, useLocalSearchParams } from "expo-router"
+import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { useTranslation } from "react-i18next"
 import {
   blockUser,
@@ -18,15 +19,13 @@ import {
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
 
-const DAYS_AHEAD = 7
-const HOURS = [ 8, 10, 12, 14, 16, 18, 20 ]
-
-function dayLabel(offset: number, lang: string, today: string, tomorrow: string) {
-  if (offset === 0) return today
-  if (offset === 1) return tomorrow
+// A sensible first offer when the picker opens on nothing: tomorrow evening,
+// which is when courts in Almaty actually get booked.
+function defaultWhen() {
   const d = new Date()
-  d.setDate(d.getDate() + offset)
-  return d.toLocaleDateString(lang, { weekday: "short", day: "numeric" })
+  d.setDate(d.getDate() + 1)
+  d.setHours(19, 0, 0, 0)
+  return d
 }
 
 export default function PlayerScreen() {
@@ -42,8 +41,8 @@ export default function PlayerScreen() {
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
   const [location, setLocation] = useState("")
-  const [dayOffset, setDayOffset] = useState<number | null>(null)
-  const [hour, setHour] = useState<number | null>(null)
+  const [when, setWhen] = useState<Date | null>(null)
+  const [picking, setPicking] = useState<"date" | "time" | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -62,13 +61,15 @@ export default function PlayerScreen() {
     if (user) listBlocks().then((bs) => setIsBlocked(bs.some((b) => b.id === playerId)))
   }, [playerId, user])
 
-  const scheduledFor = useMemo(() => {
-    if (dayOffset === null || hour === null) return null
-    const when = new Date()
-    when.setDate(when.getDate() + dayOffset)
-    when.setHours(hour, 0, 0, 0)
-    return when.toISOString()
-  }, [dayOffset, hour])
+  const scheduledFor = useMemo(() => (when ? when.toISOString() : null), [when])
+
+  // Android hands back a dialog result and closes itself; iOS renders inline
+  // and stays until it is dismissed.
+  const onPicked = (event: DateTimePickerEvent, selected?: Date) => {
+    if (Platform.OS === "android") setPicking(null)
+    if (event.type === "dismissed" || !selected) return
+    setWhen(selected)
+  }
 
   if (notFound) {
     return (
@@ -218,35 +219,55 @@ export default function PlayerScreen() {
         {showChallenge && user && !isMe && (
           <View style={{ marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", paddingTop: 16 }}>
             <Text style={styles.fieldLabel}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {Array.from({ length: DAYS_AHEAD }, (_, i) => i).map((offset) => (
-                <Pressable
-                  key={offset}
-                  onPress={() => setDayOffset(dayOffset === offset ? null : offset)}
-                  style={[styles.chip, dayOffset === offset && styles.chipActive]}
-                >
-                  <Text style={[styles.chipText, dayOffset === offset && styles.chipTextActive]}>
-                    {dayLabel(
-                      offset,
-                      i18n.resolvedLanguage || "ru",
-                      t("challenges.today", { defaultValue: "Today" }),
-                      t("challenges.tomorrow", { defaultValue: "Tomorrow" }),
-                    )}
-                  </Text>
+            {/* A week of chips could not express "next Saturday" or 19:00, and
+                those are most of the games. The platform's own calendar can. */}
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+              <Pressable style={styles.field} onPress={() => setPicking("date")}>
+                <Text style={when ? styles.fieldValue : styles.fieldPlaceholder}>
+                  {when
+                    ? when.toLocaleDateString(i18n.resolvedLanguage || "ru", { weekday: "short", day: "numeric", month: "long" })
+                    : t("challenges.pick_date", { defaultValue: "Pick a date" })}
+                </Text>
+              </Pressable>
+              <Pressable style={[styles.field, { flex: 0, minWidth: 92 }]} onPress={() => setPicking("time")}>
+                <Text style={when ? styles.fieldValue : styles.fieldPlaceholder}>
+                  {when
+                    ? when.toLocaleTimeString(i18n.resolvedLanguage || "ru", { hour: "2-digit", minute: "2-digit" })
+                    : t("challenges.pick_time", { defaultValue: "Time" })}
+                </Text>
+              </Pressable>
+              {when && (
+                <Pressable onPress={() => setWhen(null)} hitSlop={8}>
+                  <Text style={{ color: "#71717a", fontSize: 13 }}>{t("challenges.clear_when", { defaultValue: "Clear" })}</Text>
                 </Pressable>
-              ))}
-            </ScrollView>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {HOURS.map((h) => (
-                <Pressable
-                  key={h}
-                  onPress={() => setHour(hour === h ? null : h)}
-                  style={[styles.chip, hour === h && styles.chipActive]}
-                >
-                  <Text style={[styles.chipText, hour === h && styles.chipTextActive]}>{`${h}:00`}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
+              )}
+            </View>
+
+            {picking !== null && (Platform.OS === "ios" ? (
+              <Modal transparent animationType="slide" visible onRequestClose={() => setPicking(null)}>
+                <Pressable style={styles.sheetBackdrop} onPress={() => setPicking(null)} />
+                <View style={styles.sheet}>
+                  <DateTimePicker
+                    value={when ?? defaultWhen()}
+                    mode={picking}
+                    display={picking === "date" ? "inline" : "spinner"}
+                    minimumDate={picking === "date" ? new Date() : undefined}
+                    locale={i18n.resolvedLanguage || "ru"}
+                    onChange={onPicked}
+                  />
+                  <Pressable style={styles.primaryBtn} onPress={() => setPicking(null)}>
+                    <Text style={styles.primaryBtnText}>{t("common.done", { defaultValue: "Done" })}</Text>
+                  </Pressable>
+                </View>
+              </Modal>
+            ) : (
+              <DateTimePicker
+                value={when ?? defaultWhen()}
+                mode={picking}
+                minimumDate={picking === "date" ? new Date() : undefined}
+                onChange={onPicked}
+              />
+            ))}
 
             <Text style={styles.fieldLabel}>{t("challenges.location_label", { defaultValue: "Where" })}</Text>
             {courts.length > 0 && (
@@ -296,6 +317,11 @@ export default function PlayerScreen() {
 
 const styles = StyleSheet.create({
   fieldLabel: { fontSize: 14, fontWeight: "600" },
+  field: { flex: 1, borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "#fff" },
+  fieldValue: { fontSize: 14, color: "#18181b" },
+  fieldPlaceholder: { fontSize: 14, color: "#a1a1aa" },
+  sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
+  sheet: { backgroundColor: "#fff", padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   chipRow: { gap: 8, paddingVertical: 2 },
   chip: {
     paddingHorizontal: 12,

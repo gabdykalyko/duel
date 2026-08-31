@@ -19,7 +19,7 @@ const resources = {
         no_account: "No account? Sign up", have_account: "Have an account? Log in",
         wrong_credentials: "Email or password is wrong",
       },
-      leaderboard: { title: "Leaderboard", empty: "No players yet", matches: "matches", filter_city: "City", filter_level: "Level", any_level: "Any" },
+      leaderboard: { title: "Leaderboard", empty: "No players yet", matches: "matches", filter_city: "City", filter_level: "Level", any_level: "Any", any_city: "All cities" },
       me: {
         logout: "Log out",
         ratings: "Ratings",
@@ -58,6 +58,7 @@ const resources = {
         confirm_it: "Confirm or dispute the result",
         awaiting_confirm: "Waiting for them to confirm",
         scheduled_for_label: "When", location_label: "Where",
+        pick_date: "Pick a date", pick_time: "Time", clear_when: "Clear",
         location_placeholder: "Almaty Arena, court 3",
         today: "Today", tomorrow: "Tomorrow",
         expires_at: "Expires {{when}}",
@@ -132,7 +133,7 @@ const resources = {
         match_voided: "A disputed match was written off. Nobody's rating changed.",
       },
       levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", pro: "Pro" },
-      common: { loading: "Loading...", error: "Something went wrong" },
+      common: { loading: "Loading...", error: "Something went wrong", done: "Done" },
     },
   },
   ru: {
@@ -152,7 +153,7 @@ const resources = {
         no_account: "Нет аккаунта? Регистрация", have_account: "Уже есть аккаунт? Войти",
         wrong_credentials: "Неверный email или пароль",
       },
-      leaderboard: { title: "Рейтинг", empty: "Пока нет игроков", matches: "матчей", filter_city: "Город", filter_level: "Уровень", any_level: "Любой" },
+      leaderboard: { title: "Рейтинг", empty: "Пока нет игроков", matches: "матчей", filter_city: "Город", filter_level: "Уровень", any_level: "Любой", any_city: "Все города" },
       me: {
         logout: "Выйти",
         ratings: "Рейтинги",
@@ -191,6 +192,7 @@ const resources = {
         confirm_it: "Подтвердите или оспорьте результат",
         awaiting_confirm: "Ждём подтверждения соперником",
         scheduled_for_label: "Когда", location_label: "Где",
+        pick_date: "Выберите дату", pick_time: "Время", clear_when: "Сбросить",
         location_placeholder: "Almaty Arena, корт 3",
         today: "Сегодня", tomorrow: "Завтра",
         expires_at: "Истекает {{when}}",
@@ -267,7 +269,7 @@ const resources = {
         match_voided: "Оспоренный матч аннулирован. Рейтинги не изменились.",
       },
       levels: { beginner: "Начинающий", intermediate: "Средний", advanced: "Продвинутый", pro: "Профи" },
-      common: { loading: "Загрузка...", error: "Что-то пошло не так" },
+      common: { loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово" },
     },
   },
   kk: {
@@ -287,7 +289,7 @@ const resources = {
         no_account: "Аккаунт жоқ па? Тіркелу", have_account: "Аккаунтыңыз бар ма? Кіру",
         wrong_credentials: "Email немесе құпия сөз дұрыс емес",
       },
-      leaderboard: { title: "Рейтинг", empty: "Әлі ойыншы жоқ", matches: "матчтар", filter_city: "Қала", filter_level: "Деңгей", any_level: "Барлығы" },
+      leaderboard: { title: "Рейтинг", empty: "Әлі ойыншы жоқ", matches: "матчтар", filter_city: "Қала", filter_level: "Деңгей", any_level: "Барлығы", any_city: "Барлық қалалар" },
       me: {
         logout: "Шығу",
         ratings: "Рейтингтер",
@@ -326,6 +328,7 @@ const resources = {
         confirm_it: "Нәтижені растаңыз немесе дауласыңыз",
         awaiting_confirm: "Қарсыластың растауын күтудеміз",
         scheduled_for_label: "Қашан", location_label: "Қайда",
+        pick_date: "Күнді таңдаңыз", pick_time: "Уақыт", clear_when: "Тазалау",
         location_placeholder: "Almaty Arena, 3-корт",
         today: "Бүгін", tomorrow: "Ертең",
         expires_at: "{{when}} мерзімі бітеді",
@@ -400,7 +403,7 @@ const resources = {
         match_voided: "Дауланған матч жойылды. Рейтингтер өзгерген жоқ.",
       },
       levels: { beginner: "Бастаушы", intermediate: "Орташа", advanced: "Тәжірибелі", pro: "Кәсіби" },
-      common: { loading: "Жүктелуде...", error: "Қате орын алды" },
+      common: { loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын" },
     },
   },
 }

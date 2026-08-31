@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
-import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native"
+import { FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { type Level, listPlayers, type PlayerListItem } from "../../lib/api"
+import { type CityOption, type Level, listCities, listPlayers, type PlayerListItem } from "../../lib/api"
 
 const LEVELS: Level[] = ["beginner", "intermediate", "advanced", "pro"]
 
@@ -12,6 +12,7 @@ export default function Leaderboard() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [city, setCity] = useState("")
+  const [cities, setCities] = useState<CityOption[]>([])
   const [level, setLevel] = useState<Level | null>(null)
 
   const load = useCallback(async () => {
@@ -22,6 +23,10 @@ export default function Leaderboard() {
     })
     setPlayers(res.players)
   }, [city, level])
+
+  useEffect(() => {
+    listCities().then((r) => setCities(r.cities)).catch(() => setCities([]))
+  }, [])
 
   useEffect(() => {
     setLoading(true)
@@ -36,12 +41,27 @@ export default function Leaderboard() {
   return (
     <View style={{ flex: 1, backgroundColor: "#fff" }}>
       <View style={styles.filters}>
-        <TextInput
-          style={styles.cityInput}
-          placeholder={t("leaderboard.filter_city")}
-          value={city}
-          onChangeText={setCity}
-        />
+        {/* Typed, this filtered on an exact string: "Алма" matched nobody and
+            every keystroke was a request. The API compares the canonical name,
+            so the canonical names are what we offer — and the rating screen
+            never raises a keyboard it cannot put away. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+          <Pressable
+            style={[styles.levelChip, city === "" && styles.levelChipActive]}
+            onPress={() => setCity("")}
+          >
+            <Text style={city === "" ? styles.levelChipActiveText : styles.levelChipText}>{t("leaderboard.any_city")}</Text>
+          </Pressable>
+          {cities.map((c) => (
+            <Pressable
+              key={c.value}
+              style={[styles.levelChip, city === c.value && styles.levelChipActive]}
+              onPress={() => setCity(city === c.value ? "" : c.value)}
+            >
+              <Text style={city === c.value ? styles.levelChipActiveText : styles.levelChipText}>{c.label}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
         <View style={styles.levelRow}>
           <Pressable
             style={[styles.levelChip, level === null && styles.levelChipActive]}
@@ -71,8 +91,6 @@ export default function Leaderboard() {
         <FlatList
           data={players}
           keyExtractor={(p) => String(p.user.id)}
-          // Without this the first tap after typing a city only dismisses the
-          // keyboard, and the row underneath never opens.
           keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           renderItem={({ item }) => (
@@ -109,7 +127,7 @@ export default function Leaderboard() {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   filters: { padding: 12, gap: 8, backgroundColor: "#fafafa", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
-  cityInput: { borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 6, padding: 8, fontSize: 14, backgroundColor: "#fff" },
+  chipRow: { flexDirection: "row", gap: 6, paddingRight: 12 },
   levelRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   levelChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: "#f4f4f5" },
   levelChipActive: { backgroundColor: "#7c3aed" },

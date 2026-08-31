@@ -4,11 +4,12 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes 
 // screen without rewriting each page. Same exports, same props — the shadcn
 // components in components/ui/ are where these are headed.
 
-export function Button({ className = "", variant = "primary", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" }) {
+export function Button({ className = "", variant = "primary", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "outline" | "danger" }) {
   const base = "inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg font-medium text-sm transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 disabled:cursor-not-allowed"
   const styles = {
     primary: "bg-primary text-primary-foreground hover:bg-primary/90",
     ghost: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+    outline: "border border-input bg-background hover:bg-secondary/60",
     danger: "bg-destructive/10 text-destructive hover:bg-destructive/20",
   }[variant]
   return <button className={`${base} ${styles} ${className}`} {...rest} />

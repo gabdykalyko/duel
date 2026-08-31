@@ -5,16 +5,27 @@ import { useTranslation } from "react-i18next"
 import { blockUser, createChallenge, getPlayer, listBlocks, listCourts, listSports, openConversation, type Court, type PlayerListItem, type Sport, unblockUser, unwrapError } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { enUS, kk, ru } from "date-fns/locale"
+import { CalendarIcon } from "lucide-react"
 
-const DAYS_AHEAD = 7
-const HOURS = [8, 10, 12, 14, 16, 18, 20]
+const DATE_LOCALES = { ru, kk, en: enUS }
 
-function dayLabel(offset: number, lang: string | undefined, today: string, tomorrow: string) {
-  if (offset === 0) return today
-  if (offset === 1) return tomorrow
+// Courts here are booked on the half hour, and the two slots people actually
+// want — after work and late evening — are exactly the ones a row of even
+// hours left out.
+const SLOTS = Array.from({ length: (23 - 6) * 2 + 1 }, (_, i) => {
+  const minutes = 6 * 60 + i * 30
+  return { h: Math.floor(minutes / 60), m: minutes % 60 }
+})
+const slotValue = (h: number, m: number) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`
+
+const startOfToday = () => {
   const d = new Date()
-  d.setDate(d.getDate() + offset)
-  return d.toLocaleDateString(lang || "ru", { weekday: "short", day: "numeric" })
+  d.setHours(0, 0, 0, 0)
+  return d
 }
 
 export default function PlayerPage() {
@@ -28,8 +39,8 @@ export default function PlayerPage() {
   const [activeSport] = useState<string>("tennis")
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
-  const [dayOffset, setDayOffset] = useState<number | null>(null)
-  const [hour, setHour] = useState<number | null>(null)
+  const [date, setDate] = useState<Date | undefined>(undefined)
+  const [time, setTime] = useState<string>("")
   const [location, setLocation] = useState("")
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -62,15 +73,16 @@ export default function PlayerPage() {
   }, [id, activeSport])
 
   // A native datetime field renders a different control in every browser, and
-  // in some none at all. A week of days and a row of round hours is the same
-  // everywhere, and it fits how a game actually gets arranged.
+  // in some none at all, so the date comes from a calendar we control. Both
+  // halves are optional: a challenge with no time on it is a real one, and
+  // gets settled in chat.
   const scheduledFor = useMemo(() => {
-    if (dayOffset === null || hour === null) return null
-    const when = new Date()
-    when.setDate(when.getDate() + dayOffset)
-    when.setHours(hour, 0, 0, 0)
+    if (!date || !time) return null
+    const [h, m] = time.split(":").map(Number)
+    const when = new Date(date)
+    when.setHours(h, m, 0, 0)
     return when.toISOString()
-  }, [dayOffset, hour])
+  }, [date, time])
 
   const onSendChallenge = async (e: FormEvent) => {
     e.preventDefault()
@@ -194,37 +206,61 @@ export default function PlayerPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <span className="block text-sm font-medium mb-1.5">{t("challenges.scheduled_for_label")}</span>
-                <div className="flex gap-1.5 overflow-x-auto pb-1">
-                  {Array.from({ length: DAYS_AHEAD }, (_, i) => i).map((offset) => (
-                    <button
-                      key={offset}
+                <div className="flex flex-wrap gap-2">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button type="button" variant="outline" className="justify-start font-normal min-w-52">
+                        <CalendarIcon className="size-4 opacity-60" />
+                        {date
+                          ? date.toLocaleDateString(i18n.resolvedLanguage || "ru", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "long",
+                            })
+                          : t("challenges.pick_date")}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        required={false}
+                        selected={date}
+                        onSelect={setDate}
+                        autoFocus
+                        locale={DATE_LOCALES[(i18n.resolvedLanguage || "ru") as keyof typeof DATE_LOCALES] ?? ru}
+                        // No arranging a match in the past, and nothing past a
+                        // season away — the rest of the calendar is open.
+                        disabled={{ before: startOfToday() }}
+                        startMonth={startOfToday()}
+                      />
+                    </PopoverContent>
+                  </Popover>
+
+                  <Select value={time} onValueChange={setTime}>
+                    <SelectTrigger className="w-32">
+                      <SelectValue placeholder={t("challenges.pick_time")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SLOTS.map(({ h, m }) => (
+                        <SelectItem key={slotValue(h, m)} value={slotValue(h, m)} className="tabular-nums">
+                          {slotValue(h, m)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  {(date || time) && (
+                    <Button
                       type="button"
-                      onClick={() => setDayOffset(dayOffset === offset ? null : offset)}
-                      className={`shrink-0 h-9 px-3 rounded-full border text-sm transition-colors ${
-                        dayOffset === offset
-                          ? "border-primary bg-primary text-primary-foreground font-medium"
-                          : "border-input hover:border-primary"
-                      }`}
+                      variant="ghost"
+                      onClick={() => {
+                        setDate(undefined)
+                        setTime("")
+                      }}
                     >
-                      {dayLabel(offset, i18n.resolvedLanguage, t("challenges.today"), t("challenges.tomorrow"))}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex gap-1.5 overflow-x-auto mt-1.5 pb-1">
-                  {HOURS.map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      onClick={() => setHour(hour === h ? null : h)}
-                      className={`shrink-0 h-9 px-3 rounded-full border text-sm tabular-nums transition-colors ${
-                        hour === h
-                          ? "border-primary bg-primary text-primary-foreground font-medium"
-                          : "border-input hover:border-primary"
-                      }`}
-                    >
-                      {h}:00
-                    </button>
-                  ))}
+                      {t("challenges.clear_when")}
+                    </Button>
+                  )}
                 </div>
               </div>
               <div>
