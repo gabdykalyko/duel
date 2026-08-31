@@ -116,6 +116,11 @@ export default function ChatThread() {
           onChangeText={setBody}
           placeholder={t("chat.write_placeholder", { defaultValue: "Write a message…" })}
           editable={canSend}
+          // Only when there is nothing to read. Opening a thread is as often a
+          // read as a write, which is why no messenger raises the keyboard on
+          // every open — but a conversation with no messages in it was opened
+          // to start one.
+          autoFocus={canSend && messages.length === 0}
         />
         <Pressable style={[styles.sendBtn, (!body.trim() || sending || !canSend) && { opacity: 0.4 }]} onPress={onSend} disabled={!body.trim() || sending || !canSend}>
           <Text style={styles.sendBtnText}>↑</Text>
