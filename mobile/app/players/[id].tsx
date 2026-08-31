@@ -165,7 +165,7 @@ export default function PlayerScreen() {
             {player.user.city && <Text style={styles.city}>{player.user.city}{player.user.district && `, ${player.user.district}`}</Text>}
             <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 6 }}>
               {player.provisional ? (
-                <Text style={[ styles.score, { color: "#a1a1aa" } ]}>{t("rating.nr", { defaultValue: "NR" })}</Text>
+                <Text style={[ styles.score, { color: "#a1a1aa", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
               ) : (
                 <Text style={styles.score}>{player.score}</Text>
               )}

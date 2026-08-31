@@ -107,7 +107,7 @@ export default function LeaderboardPage() {
                         className="text-zinc-400 font-normal"
                         title={t("rating.calibrating_hint", { count: p.matches_to_calibrate })}
                       >
-                        {t("rating.nr")}
+                        {t("rating.calibrating")}
                       </span>
                     ) : (
                       p.score

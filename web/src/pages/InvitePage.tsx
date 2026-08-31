@@ -41,7 +41,7 @@ export default function InvitePage() {
 
       <div className="mt-3 flex items-baseline justify-center gap-3">
         {player.provisional ? (
-          <span className="text-3xl font-bold text-zinc-400">{t("rating.nr")}</span>
+          <span className="text-xl font-medium text-zinc-400">{t("rating.calibrating")}</span>
         ) : (
           <span className="text-3xl font-bold tabular-nums">{player.score}</span>
         )}

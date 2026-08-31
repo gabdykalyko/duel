@@ -102,7 +102,7 @@ export default function PlayerPage() {
             {player.user.city && <p className="text-zinc-500 text-sm">{player.user.city}{player.user.district && `, ${player.user.district}`}</p>}
             <div className="mt-2 flex items-baseline gap-3">
               {player.provisional ? (
-                <span className="text-3xl font-bold text-zinc-400">{t("rating.nr")}</span>
+                <span className="text-xl font-medium text-zinc-400">{t("rating.calibrating")}</span>
               ) : (
                 <span className="text-3xl font-bold tabular-nums">{player.score}</span>
               )}

@@ -149,7 +149,7 @@ export default function Me() {
               </View>
               {r.provisional ? (
                 <View style={{ alignItems: "flex-end" }}>
-                  <Text style={[ styles.score, { color: "#a1a1aa" } ]}>{t("rating.nr", { defaultValue: "NR" })}</Text>
+                  <Text style={[ styles.score, { color: "#a1a1aa", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
                   <Text style={{ fontSize: 11, color: "#a1a1aa" }}>
                     {t("rating.calibrating_hint_self", { count: r.matches_to_calibrate, defaultValue: `${r.matches_to_calibrate} more matches` })}
                   </Text>

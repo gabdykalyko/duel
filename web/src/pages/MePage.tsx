@@ -142,7 +142,7 @@ export default function MePage() {
                 <div className="text-right">
                   {r.provisional ? (
                     <>
-                      <div className="text-2xl font-bold text-zinc-400">{t("rating.nr")}</div>
+                      <div className="text-lg font-medium text-zinc-400">{t("rating.calibrating")}</div>
                       <div className="text-xs text-zinc-500">
                         {t("rating.calibrating_hint", { count: r.matches_to_calibrate })}
                       </div>

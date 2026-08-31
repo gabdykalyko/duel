@@ -62,7 +62,7 @@ export default function Login() {
                 <View key={row.name} style={styles.previewRow}>
                   <Text style={styles.previewRank}>{row.rank ?? "—"}</Text>
                   <Text style={styles.previewName}>{row.name}</Text>
-                  <Text style={styles.previewScore}>{row.score ?? t("rating.nr", { defaultValue: "NR" })}</Text>
+                  <Text style={styles.previewScore}>{row.score ?? t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
                 </View>
               ))}
             </View>

@@ -42,7 +42,7 @@ export default function WelcomePage() {
                 <td className="py-2 font-medium">{row.name}</td>
                 <td className="py-2 text-zinc-500">{row.district}</td>
                 <td className="py-2 text-right font-semibold">
-                  {row.score ?? <span className="text-zinc-400 font-normal">{t("rating.nr")}</span>}
+                  {row.score ?? <span className="text-zinc-400 font-normal">{t("rating.calibrating")}</span>}
                 </td>
               </tr>
             ))}

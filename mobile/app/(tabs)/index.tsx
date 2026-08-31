@@ -88,7 +88,7 @@ export default function Leaderboard() {
               </View>
               <View style={{ alignItems: "flex-end" }}>
                 {item.provisional ? (
-                  <Text style={[ styles.score, { color: "#a1a1aa" } ]}>{t("rating.nr", { defaultValue: "NR" })}</Text>
+                  <Text style={[ styles.score, { color: "#a1a1aa", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
                 ) : (
                   <Text style={styles.score}>{item.score}</Text>
                 )}

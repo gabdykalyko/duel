@@ -89,7 +89,7 @@ const resources = {
         },
       },
       rating: {
-        nr: "NR",
+        calibrating: "Calibrating",
         title: "How the rating works",
         intro: "Duel uses Glicko-2 — the system behind Lichess and a number of national federations. It tracks not just how strong you are, but how sure it is about that.",
         sections: [
@@ -98,8 +98,8 @@ const resources = {
             body: "Your rating is your strength on the familiar 1500 scale. Behind it sit two more numbers you never see: how uncertain the system still is about you, and how erratic your results are. The uncertainty is the important one.",
           },
           {
-            title: "Why you start at NR",
-            body: "A brand new player could be anyone, and the system says so. Your first win can move you by more than 200 points — a number that jumps that far is a guess, not a rating. So we show NR until five confirmed matches, and only then publish a figure.",
+            title: "Why there is no number at first",
+            body: "A brand new player could be anyone, and the system says so. Your first win can move you by more than 200 points — a number that jumps that far is a guess, not a rating. So the rating stays in calibration until five confirmed matches, and only then shows a figure.",
           },
           {
             title: "Beating someone stronger is worth more",
@@ -118,8 +118,10 @@ const resources = {
             body: "The questions we ask are about what happens on court, not about how many years you have held a racket. Answer them as your last few matches actually went. Guessing high does not help you: you will simply lose your first games and drop back, and the rating will find your real level either way.",
           },
         ],
-        calibrating_hint: "Still finding their level — {{count}} more confirmed matches",
-        calibrating_hint_self: "Still finding your level — {{count}} more confirmed matches",
+        calibrating_hint_one: "Still finding their level — {{count}} more confirmed match",
+        calibrating_hint_other: "Still finding their level — {{count}} more confirmed matches",
+        calibrating_hint_self_one: "Still finding your level — {{count}} more confirmed match",
+        calibrating_hint_self_other: "Still finding your level — {{count}} more confirmed matches",
         confidence_low: "Low confidence",
         confidence_medium: "Settling down",
         confidence_high: "Reliable",
@@ -130,7 +132,7 @@ const resources = {
         slides: [
           { title: "See who plays near you", body: "A city leaderboard with real people, filtered by district and level. No more asking a group chat whether anyone is free." },
           { title: "Challenge them for a time and a place", body: "Pick an opponent, name a day and a court. They accept, decline, or you both move on — no chasing." },
-          { title: "A rating that says what it knows", body: "Every confirmed match moves it. Until you have played five, it says NR rather than pretending to a number." },
+          { title: "A rating that says what it knows", body: "Every confirmed match moves it. Until you have played five, it says how many are left rather than pretending to a number." },
         ],
         preview_label: "What the leaderboard looks like",
         cta: "Create an account",
@@ -155,7 +157,7 @@ const resources = {
         skip: "Skip for now",
         back: "Back",
         done_title: "You're set",
-        done_body: "Your rating shows NR until five confirmed matches. Play them and the number appears.",
+        done_body: "Your rating stays in calibration until five confirmed matches. Play them and the number appears.",
         done_cta: "Find an opponent",
         step: "Question {{current}} of {{total}}",
         q: {
@@ -340,7 +342,7 @@ const resources = {
         },
       },
       rating: {
-        nr: "NR",
+        calibrating: "Калибровка",
         title: "Как работает рейтинг",
         intro: "Duel использует Glicko-2 — систему, на которой работают Lichess и ряд национальных федераций. Она хранит не только вашу силу, но и то, насколько сама в ней уверена.",
         sections: [
@@ -349,8 +351,8 @@ const resources = {
             body: "Рейтинг — это ваша сила по привычной шкале около 1500. За ним стоят ещё два числа, которых вы не видите: насколько система в вас ещё не уверена и насколько нестабильны ваши результаты. Главное из них — неуверенность.",
           },
           {
-            title: "Почему сначала NR",
-            body: "О новом игроке система не знает ничего и честно это признаёт. Первая же победа может сдвинуть вас больше чем на 200 очков — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей мы показываем NR и только потом публикуем цифру.",
+            title: "Почему сначала нет числа",
+            body: "О новом игроке система не знает ничего и честно это признаёт. Первая же победа может сдвинуть вас больше чем на 200 очков — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей рейтинг остаётся на калибровке и только потом показывает цифру.",
           },
           {
             title: "Победа над сильным стоит дороже",
@@ -369,8 +371,12 @@ const resources = {
             body: "Мы спрашиваем не про стаж, а про то, что происходит на корте. Отвечайте так, как реально шли ваши последние матчи. Завысить себя невыгодно: вы просто проиграете первые игры и опуститесь обратно — свой настоящий уровень рейтинг найдёт в любом случае.",
           },
         ],
-        calibrating_hint: "Уровень уточняется — ещё {{count}} подтверждённых матчей",
-        calibrating_hint_self: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей",
+        calibrating_hint_one: "Уровень уточняется — ещё {{count}} подтверждённый матч",
+        calibrating_hint_few: "Уровень уточняется — ещё {{count}} подтверждённых матча",
+        calibrating_hint_many: "Уровень уточняется — ещё {{count}} подтверждённых матчей",
+        calibrating_hint_self_one: "Ваш уровень уточняется — ещё {{count}} подтверждённый матч",
+        calibrating_hint_self_few: "Ваш уровень уточняется — ещё {{count}} подтверждённых матча",
+        calibrating_hint_self_many: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей",
         confidence_low: "Низкая точность",
         confidence_medium: "Уточняется",
         confidence_high: "Надёжный",
@@ -381,7 +387,7 @@ const resources = {
         slides: [
           { title: "Видно, кто играет рядом", body: "Рейтинг города с реальными людьми, с фильтром по району и уровню. Больше не нужно спрашивать в чате, свободен ли кто-нибудь." },
           { title: "Вызов на конкретное время и корт", body: "Выбираете соперника, называете день и место. Он принимает или отказывается — без уговоров и переписки ни о чём." },
-          { title: "Рейтинг, который честен о себе", body: "Каждый подтверждённый матч его двигает. Пока матчей меньше пяти, он показывает NR, а не выдуманное число." },
+          { title: "Рейтинг, который честен о себе", body: "Каждый подтверждённый матч его двигает. Пока матчей меньше пяти, он показывает, сколько осталось, а не выдуманное число." },
         ],
         preview_label: "Так выглядит таблица",
         cta: "Создать аккаунт",
@@ -406,7 +412,7 @@ const resources = {
         skip: "Пропустить",
         back: "Назад",
         done_title: "Готово",
-        done_body: "До пяти подтверждённых матчей вместо рейтинга будет NR. Сыграйте их — и появится число.",
+        done_body: "До пяти подтверждённых матчей рейтинг будет на калибровке. Сыграйте их — и появится число.",
         done_cta: "Найти соперника",
         step: "Вопрос {{current}} из {{total}}",
         q: {
@@ -591,7 +597,7 @@ const resources = {
         },
       },
       rating: {
-        nr: "NR",
+        calibrating: "Калибрлеу",
         title: "Рейтинг қалай жұмыс істейді",
         intro: "Duel Glicko-2 жүйесін қолданады — Lichess пен бірқатар ұлттық федерациялар да сонда отыр. Ол сіздің күшіңізді ғана емес, оған қаншалық сенімді екенін де сақтайды.",
         sections: [
@@ -600,8 +606,8 @@ const resources = {
             body: "Рейтинг — 1500 шкаласы бойынша сіздің күшіңіз. Оның артында сіз көрмейтін тағы екі сан тұр: жүйенің сізге қатысты сенімсіздігі және нәтижелеріңіздің тұрақсыздығы. Ең маңыздысы — сенімсіздік.",
           },
           {
-            title: "Неге алдымен NR",
-            body: "Жаңа ойыншы туралы жүйе ештеңе білмейді және мұны ашық айтады. Алғашқы жеңіс сізді 200 ұпайдан астамға жылжыта алады — сонша секіретін сан бұл болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін NR көрсетеміз.",
+            title: "Неге алдымен сан жоқ",
+            body: "Жаңа ойыншы туралы жүйе ештеңе білмейді және мұны ашық айтады. Алғашқы жеңіс сізді 200 ұпайдан астамға жылжыта алады — сонша секіретін сан бұл болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін рейтинг калибрлеуде тұрады.",
           },
           {
             title: "Күштіні жеңу қымбат тұрады",
@@ -620,8 +626,10 @@ const resources = {
             body: "Біз өтіліңізді емес, кортта не болатынын сұраймыз. Соңғы матчтарыңыз шын мәнінде қалай өткеніне қарай жауап беріңіз. Асыра бағалау тиімсіз: алғашқы ойындарда жеңіліп, қайта түсесіз — нағыз деңгейіңізді рейтинг бәрібір табады.",
           },
         ],
-        calibrating_hint: "Деңгейі анықталуда — тағы {{count}} расталған матч",
-        calibrating_hint_self: "Деңгейіңіз анықталуда — тағы {{count}} расталған матч",
+        calibrating_hint_one: "Деңгейі анықталуда — тағы {{count}} расталған матч",
+        calibrating_hint_other: "Деңгейі анықталуда — тағы {{count}} расталған матч",
+        calibrating_hint_self_one: "Деңгейіңіз анықталуда — тағы {{count}} расталған матч",
+        calibrating_hint_self_other: "Деңгейіңіз анықталуда — тағы {{count}} расталған матч",
         confidence_low: "Дәлдігі төмен",
         confidence_medium: "Анықталуда",
         confidence_high: "Сенімді",
@@ -632,7 +640,7 @@ const resources = {
         slides: [
           { title: "Жаныңызда кім ойнайтыны көрінеді", body: "Аудан мен деңгей бойынша сүзгісі бар қалалық рейтинг. Енді чатта кім бос екенін сұрап отырудың қажеті жоқ." },
           { title: "Нақты уақыт пен кортқа шақыру", body: "Қарсыласты таңдайсыз, күні мен орнын айтасыз. Ол қабылдайды немесе бас тартады — ұзақ келіссөзсіз." },
-          { title: "Өзі туралы шындықты айтатын рейтинг", body: "Әр расталған матч оны жылжытады. Бес матчқа дейін ол ойдан шығарылған сан емес, NR көрсетеді." },
+          { title: "Өзі туралы шындықты айтатын рейтинг", body: "Әр расталған матч оны жылжытады. Бес матчқа дейін ол ойдан шығарылған сан емес, қанша қалғанын көрсетеді." },
         ],
         preview_label: "Кесте осылай көрінеді",
         cta: "Аккаунт құру",
@@ -657,7 +665,7 @@ const resources = {
         skip: "Өткізіп жіберу",
         back: "Артқа",
         done_title: "Дайын",
-        done_body: "Бес расталған матчқа дейін рейтингтің орнына NR тұрады. Оларды ойнаңыз — сан пайда болады.",
+        done_body: "Бес расталған матчқа дейін рейтинг калибрлеуде болады. Оларды ойнаңыз — сан пайда болады.",
         done_cta: "Қарсылас табу",
         step: "{{total}} сұрақтың {{current}}-сі",
         q: {
