@@ -37,6 +37,28 @@ RSpec.describe OtpDelivery do
     expect(provider.sent.last).to include(phone: "+77771234567", code: "123456", channel: "whatsapp")
   end
 
+  it "builds a Telegram adapter from the environment when one is configured" do
+    ENV["TELEGRAM_GATEWAY_TOKEN"] = "tok"
+    allow(Rails.application.config.x).to receive(:otp_adapter).and_return(ActiveSupport::OrderedOptions.new)
+
+    in_env("production") { expect(described_class.adapter).to be_a(described_class::Telegram) }
+  ensure
+    ENV.delete("TELEGRAM_GATEWAY_TOKEN")
+  end
+
+  describe ".available_channels" do
+    it "offers all of them when the console is standing in" do
+      in_env("development") { expect(described_class.available_channels).to match_array(PhoneVerification.channels.keys) }
+    end
+
+    it "offers only what the configured adapter can actually send" do
+      allow(Rails.application.config.x).to receive(:otp_adapter)
+        .and_return(described_class::Telegram.new(token: "tok"))
+
+      expect(described_class.available_channels).to eq [ "telegram" ]
+    end
+  end
+
   it "ignores a configured value that cannot deliver" do
     allow(Rails.application.config.x).to receive(:otp_adapter).and_return(ActiveSupport::OrderedOptions.new)
 

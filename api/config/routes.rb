@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   devise_for :users, skip: :all
 
   # Signing up and signing in are the same two steps: ask for a code, prove it.
+  get    "otp/channels", to: "otp#channels_index"
   post   "otp/request", to: "otp#create"
   post   "otp/verify",  to: "otp#verify"
   delete "logout",      to: "otp#destroy"

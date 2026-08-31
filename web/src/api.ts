@@ -169,8 +169,14 @@ export function unwrapError(err: unknown): ApiError {
 export type OtpChannel = "sms" | "whatsapp" | "telegram"
 
 /** Step one: ask for a code. Signing up and signing in are the same act. */
-export async function requestOtp(phone: string, channel: OtpChannel = "sms"): Promise<{ channel: OtpChannel; expires_at: string }> {
-  const res = await api.post("/otp/request", { phone, channel })
+/** What this deployment can actually send over — do not offer the rest. */
+export async function listOtpChannels(): Promise<OtpChannel[]> {
+  const res = await api.get("/otp/channels")
+  return res.data.channels
+}
+
+export async function requestOtp(phone: string, channel?: OtpChannel): Promise<{ channel: OtpChannel; expires_at: string }> {
+  const res = await api.post("/otp/request", channel ? { phone, channel } : { phone })
   return res.data
 }
 

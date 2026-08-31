@@ -1,13 +1,11 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { unwrapError } from "../api"
+import { listOtpChannels, unwrapError } from "../api"
 import type { OtpChannel } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input } from "../components/ui"
-
-const CHANNELS: OtpChannel[] = [ "sms", "whatsapp", "telegram" ]
 
 // One screen for signing in and signing up: in Kazakhstan the number is the
 // account, and a number nobody has used yet simply becomes a new one.
@@ -17,17 +15,29 @@ export default function LoginPage() {
   const { requestCode, verifyCode } = useAuth()
   const [step, setStep] = useState<"phone" | "code">("phone")
   const [phone, setPhone] = useState("+7 ")
-  const [channel, setChannel] = useState<OtpChannel>("sms")
+  const [channel, setChannel] = useState<OtpChannel | null>(null)
+  const [channels, setChannels] = useState<OtpChannel[]>([])
   const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  // Offering a channel this deployment cannot send over is a promise it cannot
+  // keep, and the API refuses it anyway.
+  useEffect(() => {
+    listOtpChannels()
+      .then((cs) => {
+        setChannels(cs)
+        setChannel((c) => c ?? cs[0] ?? null)
+      })
+      .catch(() => setChannels([]))
+  }, [])
 
   const onRequest = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
     setBusy(true)
     try {
-      await requestCode(phone, channel)
+      await requestCode(phone, channel ?? undefined)
       setStep("code")
     } catch (err) {
       setError(unwrapError(err).message)
@@ -99,10 +109,11 @@ export default function LoginPage() {
           placeholder="+7 777 123 45 67"
           autoFocus
         />
+        {channels.length > 1 && (
         <div>
-          <span className="block text-sm font-medium mb-1">{t("auth.channel")}</span>
+          <span className="block text-sm font-medium mb-1.5">{t("auth.channel")}</span>
           <div className="flex gap-2">
-            {CHANNELS.map((c) => (
+            {channels.map((c) => (
               <button
                 key={c}
                 type="button"
@@ -118,6 +129,7 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+        )}
         <ErrorBanner message={error} />
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? "…" : t("auth.phone_cta")}

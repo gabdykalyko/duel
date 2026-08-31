@@ -7,7 +7,7 @@ interface AuthState {
   user: User | null
   loading: boolean
   /** Step one of the only way in: ask for a code. */
-  requestCode: (phone: string, channel: OtpChannel) => Promise<void>
+  requestCode: (phone: string, channel?: OtpChannel) => Promise<void>
   /** Step two. Returns true when the number had no account yet. */
   verifyCode: (phone: string, code: string) => Promise<boolean>
   logout: () => Promise<void>
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh()
   }, [refresh])
 
-  const requestCode = useCallback(async (phone: string, channel: OtpChannel) => {
+  const requestCode = useCallback(async (phone: string, channel?: OtpChannel) => {
     await requestOtp(phone, channel)
   }, [])
 

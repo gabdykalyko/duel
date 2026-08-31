@@ -6,9 +6,15 @@
 class OtpController < ApplicationController
   before_action :authenticate_user!, only: :destroy
 
+  # GET /otp/channels — what this deployment can actually send over.
+  def channels_index
+    render json: { channels: OtpDelivery.available_channels }
+  end
+
   # POST /otp/request
   def create
     return render_invalid_phone unless phone
+    return render_unavailable_channel if requested_channel && !OtpDelivery.available_channels.include?(requested_channel)
 
     record, code = PhoneVerification.issue!(phone: phone, channel: channel, request_ip: request.remote_ip)
     OtpDelivery.deliver(phone: phone, code: code, channel: channel)
@@ -54,8 +60,24 @@ class OtpController < ApplicationController
     @phone ||= PhoneNumber.normalize(params[:phone])
   end
 
+  # Nil when the caller expressed no preference — which is the only case where
+  # choosing one for them is honest.
+  def requested_channel
+    @requested_channel ||= params[:channel].to_s.presence
+  end
+
   def channel
-    @channel ||= PhoneVerification.channels.key?(params[:channel].to_s) ? params[:channel].to_s : "sms"
+    @channel ||= begin
+      available = OtpDelivery.available_channels
+      requested_channel && available.include?(requested_channel) ? requested_channel : available.first
+    end
+  end
+
+  def render_unavailable_channel
+    render json: {
+      error: I18n.t("auth.channel_unavailable", default: "That way of sending the code is not available"),
+      channels: OtpDelivery.available_channels
+    }, status: :unprocessable_entity
   end
 
   def render_invalid_phone

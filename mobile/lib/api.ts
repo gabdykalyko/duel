@@ -185,8 +185,11 @@ export function unwrapError(err: unknown): ApiError {
 
 export type OtpChannel = "sms" | "whatsapp" | "telegram"
 
-export async function requestOtp(phone: string, channel: OtpChannel = "sms"): Promise<{ channel: OtpChannel; expires_at: string }> {
-  return (await api.post("/otp/request", { phone, channel })).data
+export async function listOtpChannels(): Promise<OtpChannel[]> {
+  return (await api.get("/otp/channels")).data.channels
+}
+export async function requestOtp(phone: string, channel?: OtpChannel): Promise<{ channel: OtpChannel; expires_at: string }> {
+  return (await api.post("/otp/request", channel ? { phone, channel } : { phone })).data
 }
 
 export async function verifyOtp(phone: string, code: string): Promise<{ user: User; new_user: boolean }> {

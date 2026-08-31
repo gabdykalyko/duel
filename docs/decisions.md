@@ -36,6 +36,22 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: rolling our own JWT auth (more code, more bugs around
   password reset etc.), session-only cookies (poor mobile UX).
 
+### Telegram Gateway is the first delivery channel
+- **Picked**: `OtpDelivery::Telegram`, wired by `TELEGRAM_GATEWAY_TOKEN`. It is
+  $0.01 per delivered code — not free, despite the landing page's "free
+  testing", which covers only messages to the number you signed up with. That
+  is still a fraction of an SMS to a Kazakh number, and it needs no contract.
+- **We supply the code, Telegram does not generate it.** The Gateway can issue
+  and verify codes itself, but ours is already issued, hashed and
+  attempt-limited by `PhoneVerification`; delegating would split those limits
+  across two systems that cannot see each other's counters.
+- **It reaches Telegram accounts only.** So the app now says which channels it
+  can actually send over (`GET /otp/channels`), the clients offer only those,
+  and asking for one it cannot send over is refused rather than quietly
+  redirected — a person who picked WhatsApp and got Telegram is confused either
+  way. Once an SMS provider exists, both appear and the choice becomes real.
+- **Not used**: `checkSendAbility`, which charges for a message just to ask.
+
 ### The phone number is the account
 - **Picked**: signing up and signing in are one act — enter a Kazakh mobile,
   receive a six-digit code, prove it. There is no password anywhere, and email

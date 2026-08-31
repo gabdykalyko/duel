@@ -34,9 +34,17 @@ RSpec.describe "Signing in with a one-time code", type: :request do
       expect(otp_mailbox.sent.last[:channel]).to eq "whatsapp"
     end
 
-    it "falls back to SMS for a channel it does not know" do
+    it "refuses a channel it does not know rather than choosing one silently" do
       request_code(channel: "carrier pigeon")
 
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(otp_mailbox.sent).to be_empty
+    end
+
+    it "chooses one only when none was asked for" do
+      request_code
+
+      expect(response).to have_http_status(:ok)
       expect(otp_mailbox.sent.last[:channel]).to eq "sms"
     end
 
@@ -62,6 +70,44 @@ RSpec.describe "Signing in with a one-time code", type: :request do
 
       expect(response).to have_http_status(:too_many_requests)
       expect(otp_mailbox.sent.size).to eq PhoneVerification::MAX_PER_PHONE
+    end
+  end
+
+  describe "GET /otp/channels" do
+    it "says what this deployment can send over, without an account" do
+      get "/otp/channels", as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(json["channels"]).to match_array(PhoneVerification.channels.keys)
+    end
+
+    # An adapter that speaks one channel must not let somebody pick another and
+    # wonder where the code went.
+    it "narrows to what the configured adapter can actually do" do
+      allow(OtpDelivery).to receive(:available_channels).and_return([ "telegram" ])
+
+      get "/otp/channels", as: :json
+
+      expect(json["channels"]).to eq [ "telegram" ]
+    end
+  end
+
+  describe "when only one channel is configured" do
+    before { allow(OtpDelivery).to receive(:available_channels).and_return([ "telegram" ]) }
+
+    it "refuses a channel this deployment cannot send over" do
+      request_code(channel: "sms")
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["channels"]).to eq [ "telegram" ]
+      expect(otp_mailbox.sent).to be_empty
+    end
+
+    it "falls back to the one that works when none was asked for" do
+      request_code
+
+      expect(response).to have_http_status(:ok)
+      expect(json["channel"]).to eq "telegram"
     end
   end
 

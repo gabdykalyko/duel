@@ -107,6 +107,17 @@ echo 'DATABASE_HOST=127.0.0.1' > api/.env
 
 Data lives in a named volume and survives `docker compose down`.
 
+### Sending real codes
+
+Without configuration the code is printed to `log/development.log` and every
+channel is offered. Set `TELEGRAM_GATEWAY_TOKEN` (from
+https://gateway.telegram.org) and delivery goes through Telegram instead, which
+then becomes the only channel offered — the Gateway reaches Telegram accounts
+and nothing else.
+
+Messages to the number the gateway account was created with are free, so the
+whole flow can be exercised end to end before funding anything.
+
 ### Run the test suite
 
 ```bash

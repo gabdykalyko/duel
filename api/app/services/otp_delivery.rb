@@ -18,6 +18,13 @@ module OtpDelivery
     adapter.deliver(phone: phone, code: code, channel: channel.to_s)
   end
 
+  # What this deployment can actually send over. An adapter that speaks one
+  # channel must not let somebody choose another and wonder where the code went.
+  def available_channels
+    current = adapter
+    current.respond_to?(:channels) ? current.channels.map(&:to_s) : PhoneVerification.channels.keys
+  end
+
   def adapter
     @adapter ||= configured_adapter || default_adapter
   end
@@ -29,9 +36,13 @@ module OtpDelivery
   # Nothing but a real object counts.
   def configured_adapter
     candidate = Rails.application.config.x.otp_adapter
-    return nil if candidate.blank? || candidate.is_a?(ActiveSupport::OrderedOptions)
+    return candidate unless candidate.blank? || candidate.is_a?(ActiveSupport::OrderedOptions)
 
-    candidate
+    # Wired from the environment rather than an initializer, so the adapter is
+    # built when it is first needed and Zeitwerk is not asked to load it during
+    # boot.
+    token = ENV["TELEGRAM_GATEWAY_TOKEN"].presence
+    token && Telegram.new(token: token)
   end
 
   # Development and test print or capture the code. Production must not: an app

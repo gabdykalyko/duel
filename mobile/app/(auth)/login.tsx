@@ -1,10 +1,8 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { useTranslation } from "react-i18next"
-import { unwrapError, type OtpChannel } from "../../lib/api"
+import { listOtpChannels, unwrapError, type OtpChannel } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
-
-const CHANNELS: OtpChannel[] = [ "sms", "whatsapp", "telegram" ]
 
 // Invented players. A preview built out of famous names would imply they are
 // members, which is neither true nor ours to imply.
@@ -20,15 +18,26 @@ export default function Login() {
   const { requestCode, verifyCode } = useAuth()
   const [step, setStep] = useState<"phone" | "code">("phone")
   const [phone, setPhone] = useState("+7 ")
-  const [channel, setChannel] = useState<OtpChannel>("sms")
+  const [channel, setChannel] = useState<OtpChannel | null>(null)
+  const [channels, setChannels] = useState<OtpChannel[]>([])
   const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  // Offering a channel this deployment cannot send over is a promise it cannot keep.
+  useEffect(() => {
+    listOtpChannels()
+      .then((cs) => {
+        setChannels(cs)
+        setChannel((c) => c ?? cs[0] ?? null)
+      })
+      .catch(() => setChannels([]))
+  }, [])
+
   const send = async () => {
     setError(null); setBusy(true)
     try {
-      await requestCode(phone, channel)
+      await requestCode(phone, channel ?? undefined)
       setStep("code")
     } catch (err) {
       setError(unwrapError(err).message)
@@ -78,9 +87,11 @@ export default function Login() {
               onChangeText={setPhone}
             />
 
+            {channels.length > 1 && (
+              <>
             <Text style={styles.label}>{t("auth.channel", { defaultValue: "Send it via" })}</Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
-              {CHANNELS.map((c) => (
+              {channels.map((c) => (
                 <Pressable key={c} onPress={() => setChannel(c)} style={[ styles.chip, channel === c && styles.chipActive ]}>
                   <Text style={[ styles.chipText, channel === c && styles.chipTextActive ]}>
                     {t(`auth.channel_${c}`, { defaultValue: c })}
@@ -88,6 +99,8 @@ export default function Login() {
                 </Pressable>
               ))}
             </View>
+              </>
+            )}
 
             {error && <Text style={styles.error}>{error}</Text>}
             <Pressable style={[ styles.button, busy && styles.buttonDisabled ]} onPress={send} disabled={busy}>

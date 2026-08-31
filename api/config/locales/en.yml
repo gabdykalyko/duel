@@ -2,6 +2,7 @@ en:
   auth:
     logged_out: "Logged out"
     invalid_phone: "That is not a Kazakh mobile number"
+    channel_unavailable: "That way of sending the code is not available"
     wrong_code: "That code is wrong or has expired"
     too_many_codes: "Too many codes requested. Try again in an hour."
     too_many_requests: "Too many requests. Try again later."
