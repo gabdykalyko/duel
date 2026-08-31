@@ -45,7 +45,7 @@ export default function Layout() {
     `px-3 py-2 rounded-lg text-sm relative transition-colors ${isActive ? "bg-secondary text-secondary-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <header className="border-b border-border bg-background">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-4">
           <Link to="/" className="flex items-center gap-2 font-semibold text-base tracking-tight">
@@ -91,11 +91,11 @@ export default function Layout() {
           )}
         </div>
       </header>
-      <main className="max-w-5xl mx-auto px-4 py-6">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
         <Outlet />
       </main>
 
-      <footer className="border-t border-border mt-8">
+      <footer className="border-t border-border">
         <div className="max-w-5xl mx-auto px-4 py-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <Link to="/about" className="hover:text-foreground transition-colors">{t("nav.about")}</Link>
           <Link to="/rules" className="hover:text-foreground transition-colors">{t("nav.rules")}</Link>
