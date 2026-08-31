@@ -1,0 +1,31 @@
+# Postgres for local development, so a checkout runs without touching the
+# machine's own cluster and without sudo.
+#
+#   docker compose up -d
+#   cd api && bin/rails db:setup
+#
+# The role is named after the operating-system user and authentication is off,
+# because that is what api/config/database.yml already expects when it names no
+# username: libpq falls back to the OS user. Use this OR a system cluster on
+# 5433, never both — they want the same port.
+services:
+  postgres:
+    image: postgres:16
+    container_name: duel-postgres
+    environment:
+      POSTGRES_USER: ${USER:-postgres}
+      POSTGRES_DB: duel_development
+      # Local only. Never carry this to anything reachable from outside.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - duel-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  duel-postgres:

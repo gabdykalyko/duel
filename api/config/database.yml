@@ -3,6 +3,10 @@ default: &default
   encoding: unicode
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   port: <%= ENV.fetch("DATABASE_PORT") { 5433 } %>
+  # Unset by default, which leaves libpq on the Unix socket — how a system
+  # cluster is reached. Set it to 127.0.0.1 for the container in compose.yaml,
+  # which can only speak TCP.
+  host: <%= ENV["DATABASE_HOST"] %>
 
 development:
   <<: *default

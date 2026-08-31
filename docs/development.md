@@ -81,6 +81,32 @@ bin/rails runner '
 
 ## Common operations
 
+### Postgres without sudo
+
+The machine's own cluster needs `sudo pg_ctlcluster 16 main start` and stops
+with the machine. `compose.yaml` in the repository root runs one in Docker
+instead:
+
+```bash
+docker compose up -d
+cd api && bin/rails db:setup
+```
+
+It binds the same port, 5433, so use one or the other — never both. The role
+inside the container is named after your operating-system user and
+authentication is off, which is what `api/config/database.yml` expects when it
+names no username.
+
+One difference: a container speaks TCP, not the Unix socket libpq reaches by
+default. Set `DATABASE_HOST=127.0.0.1` — `api/.env` is read by dotenv in
+development and test and is gitignored, so one line there covers every command:
+
+```bash
+echo 'DATABASE_HOST=127.0.0.1' > api/.env
+```
+
+Data lives in a named volume and survives `docker compose down`.
+
 ### Run the test suite
 
 ```bash
