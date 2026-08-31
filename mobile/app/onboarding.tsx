@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
-import { router, Stack } from "expo-router"
+import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption, type SelfAssessment } from "../lib/api"
 import { useAuth } from "../lib/auth"
@@ -82,7 +82,6 @@ export default function OnboardingScreen() {
   if (!named && !user?.first_name) {
     return (
       <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 10 }}>
-        <Stack.Screen options={{ headerShown: false }} />
         <Text style={styles.heading}>{t("onboarding.name_title", { defaultValue: "What should we call you?" })}</Text>
         <Text style={styles.sub}>{t("onboarding.name_hint", { defaultValue: "" })}</Text>
         <TextInput
@@ -124,7 +123,6 @@ export default function OnboardingScreen() {
   if (done) {
     return (
       <View style={styles.screen}>
-        <Stack.Screen options={{ headerShown: false }} />
         <Text style={styles.heading}>{t("onboarding.done_title")}</Text>
         <Text style={styles.sub}>{t("onboarding.done_body")}</Text>
         <Pressable style={styles.primaryBtn} onPress={() => router.replace("/(tabs)")}>
@@ -138,7 +136,6 @@ export default function OnboardingScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 8 }}>
-      <Stack.Screen options={{ headerShown: false }} />
       <Text style={styles.step}>{t("onboarding.step", { current: step + 1, total: QUESTIONS.length })}</Text>
       <Text style={styles.heading}>{t("onboarding.title")}</Text>
       <Text style={styles.sub}>{t("onboarding.subtitle")}</Text>

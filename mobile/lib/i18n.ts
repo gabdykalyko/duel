@@ -113,7 +113,7 @@ const resources = {
         not_found: "Player not found",
         not_found_hint: "They may have deleted their account, or one of you has blocked the other.",
       },
-      chat: { empty: "No conversations yet", message_button: "Message",
+      chat: { empty: "No conversations yet", message_button: "Message", write_placeholder: "Write a message…",
         awaiting_answer: "Sent. You can write again once they answer." },
       notifications: {
         title: "Notifications", empty: "No notifications yet", mark_all_read: "Mark all read",
@@ -248,7 +248,7 @@ const resources = {
         not_found: "Игрок не найден",
         not_found_hint: "Возможно, он удалил аккаунт — или кто-то из вас заблокировал другого.",
       },
-      chat: { empty: "Пока нет переписок", message_button: "Написать",
+      chat: { empty: "Пока нет переписок", message_button: "Написать", write_placeholder: "Напишите сообщение…",
         awaiting_answer: "Отправлено. Написать ещё раз можно будет, когда вам ответят." },
       notifications: {
         title: "Уведомления", empty: "Пока нет уведомлений", mark_all_read: "Прочитать все",
@@ -381,7 +381,7 @@ const resources = {
         not_found: "Ойыншы табылмады",
         not_found_hint: "Аккаунтын жойған болуы мүмкін немесе біреуің екіншісін бұғаттағансың.",
       },
-      chat: { empty: "Әлі әңгіме жоқ", message_button: "Жазу",
+      chat: { empty: "Әлі әңгіме жоқ", message_button: "Жазу", write_placeholder: "Хабарлама жазыңыз…",
         awaiting_answer: "Жіберілді. Жауап келгенде тағы жазуға болады." },
       notifications: {
         title: "Хабарландырулар", empty: "Әзірге хабарландыру жоқ", mark_all_read: "Барлығын оқылды деп белгілеу",

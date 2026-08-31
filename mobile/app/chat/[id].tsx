@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
 import { Stack, useLocalSearchParams } from "expo-router"
+import { useHeaderHeight } from "@react-navigation/elements"
 import { useTranslation } from "react-i18next"
 import {
   type ChatMessage,
@@ -24,6 +25,7 @@ export default function ChatThread() {
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const listRef = useRef<FlatList<ChatMessage>>(null)
+  const headerHeight = useHeaderHeight()
 
   useEffect(() => {
     let cancelled = false
@@ -59,6 +61,8 @@ export default function ChatThread() {
   // Nobody has answered yet and you are the one who wrote: one message is all
   // you get until they do.
   const awaitingAnswer = !canSend && convo.status === "requested" && user?.id === convo.requester_id
+  // The list is inverted, so it wants the newest first.
+  const ordered = [...messages].reverse()
 
   const onSend = async () => {
     const trimmed = body.trim()
@@ -69,7 +73,6 @@ export default function ChatThread() {
       const msg = await sendMessage(conversationId, trimmed)
       setMessages((prev) => [...prev, msg])
       setBody("")
-      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50)
     } catch (err) {
       setError(unwrapError(err).message)
     } finally {
@@ -79,16 +82,16 @@ export default function ChatThread() {
 
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={80}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={headerHeight}>
       <Stack.Screen options={{ title: convo.other_user.full_name || "" }} />
 
       <FlatList
         ref={listRef}
+        inverted
         style={{ flex: 1, backgroundColor: "#fff" }}
-        data={messages}
+        data={ordered}
         keyExtractor={(m) => String(m.id)}
-        contentContainerStyle={{ padding: 12, paddingBottom: 20 }}
-        onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+        contentContainerStyle={{ padding: 12, paddingTop: 20 }}
         renderItem={({ item }) => (
           <View style={[styles.bubbleRow, item.is_mine ? styles.bubbleRight : styles.bubbleLeft]}>
             <View style={[styles.bubble, item.is_mine ? styles.bubbleMine : styles.bubbleTheirs]}>

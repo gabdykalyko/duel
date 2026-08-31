@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native"
-import { router, useFocusEffect } from "expo-router"
+import { router, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   listNotifications,
@@ -17,8 +17,8 @@ function textKey(kind: NotificationKind, youWon?: boolean): string {
   return `notifications.${kind}`
 }
 
-function destination(n: Notification): string | null {
-  if (n.data.conversation_id) return `/chat/${n.data.conversation_id}`
+function destination(n: Notification): Href | null {
+  if (n.data.conversation_id) return `/chat/${n.data.conversation_id}` as Href
   if (n.data.challenge_id || n.data.match_id) return "/challenges"
   return null
 }

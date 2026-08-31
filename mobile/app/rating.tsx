@@ -13,7 +13,7 @@ export default function RatingScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: "#fafafa" }} contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <Stack.Screen options={{ headerShown: true, title: t("rating.title") }} />
+      <Stack.Screen options={{ title: t("rating.title") }} />
       <Text style={styles.intro}>{t("rating.intro")}</Text>
       {Array.isArray(sections) &&
         sections.map((section) => (
