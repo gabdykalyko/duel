@@ -7,9 +7,11 @@ import {
   createChallenge,
   getPlayer,
   listBlocks,
+  listCourts,
   listSports,
   openConversation,
   type PlayerListItem,
+  type Court,
   type Sport,
   unblockUser,
   unwrapError,
@@ -35,6 +37,7 @@ export default function PlayerScreen() {
   const [player, setPlayer] = useState<PlayerListItem | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [sports, setSports] = useState<Sport[]>([])
+  const [courts, setCourts] = useState<Court[]>([])
   const [isBlocked, setIsBlocked] = useState(false)
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
@@ -46,6 +49,7 @@ export default function PlayerScreen() {
 
   useEffect(() => {
     listSports().then(setSports)
+    listCourts().then(setCourts).catch(() => setCourts([]))
     getPlayer(playerId)
       .then((p) => {
         setPlayer(p)
@@ -172,6 +176,9 @@ export default function PlayerScreen() {
               <Text style={styles.matches}>{player.matches_played} {t("leaderboard.matches")}</Text>
               {player.rank !== null && <Text style={styles.rank}>#{player.rank}</Text>}
             </View>
+            {player.user.bio ? (
+              <Text style={{ fontSize: 13, color: "#52525b", marginTop: 8, lineHeight: 19 }}>{player.user.bio}</Text>
+            ) : null}
             {player.provisional && (
               <Text style={{ fontSize: 11, color: "#a1a1aa", marginTop: 4 }}>
                 {t("rating.calibrating_hint", { count: player.matches_to_calibrate, defaultValue: `${player.matches_to_calibrate} more matches` })}
@@ -236,6 +243,19 @@ export default function PlayerScreen() {
             </ScrollView>
 
             <Text style={styles.fieldLabel}>{t("challenges.location_label", { defaultValue: "Where" })}</Text>
+            {courts.length > 0 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                {courts.map((c) => (
+                  <Pressable
+                    key={c.id}
+                    onPress={() => setLocation(location === c.label ? "" : c.label)}
+                    style={[styles.chip, location === c.label && styles.chipActive]}
+                  >
+                    <Text style={[styles.chipText, location === c.label && styles.chipTextActive]}>{c.name}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            )}
             <TextInput
               style={styles.input}
               placeholder={t("challenges.location_placeholder", { defaultValue: "Almaty Arena, court 3" })}

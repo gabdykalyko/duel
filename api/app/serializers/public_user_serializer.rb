@@ -1,7 +1,7 @@
 class PublicUserSerializer
   include Alba::Resource
 
-  attributes :id, :first_name
+  attributes :id, :first_name, :bio
 
   attribute :last_name do |user|
     user.show_full_name ? user.last_name : nil

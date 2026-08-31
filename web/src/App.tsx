@@ -11,6 +11,8 @@ import ConversationsPage from "./pages/ConversationsPage"
 import ChatPage from "./pages/ChatPage"
 import OnboardingPage from "./pages/OnboardingPage"
 import RatingPage from "./pages/RatingPage"
+import AboutPage from "./pages/AboutPage"
+import RulesPage from "./pages/RulesPage"
 import WelcomePage from "./pages/WelcomePage"
 import InvitePage from "./pages/InvitePage"
 import "./i18n"
@@ -33,6 +35,8 @@ export default function App() {
             {/* Signing up and signing in are the same screen now. */}
             <Route path="/signup" element={<Navigate to="/login" replace />} />
             <Route path="/rating" element={<RatingPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/rules" element={<RulesPage />} />
             <Route path="/i/:token" element={<InvitePage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/leaderboard" element={<LeaderboardPage />} />

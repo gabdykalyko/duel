@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { blockUser, createChallenge, getPlayer, listBlocks, listSports, openConversation, type PlayerListItem, type Sport, unblockUser, unwrapError } from "../api"
+import { blockUser, createChallenge, getPlayer, listBlocks, listCourts, listSports, openConversation, type Court, type PlayerListItem, type Sport, unblockUser, unwrapError } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 
@@ -12,6 +12,7 @@ export default function PlayerPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [sports, setSports] = useState<Sport[]>([])
+  const [courts, setCourts] = useState<Court[]>([])
   const [player, setPlayer] = useState<PlayerListItem | null>(null)
   const [activeSport] = useState<string>("tennis")
   const [showChallenge, setShowChallenge] = useState(false)
@@ -26,6 +27,9 @@ export default function PlayerPage() {
 
   useEffect(() => {
     listSports().then(setSports)
+    // A court we have not listed must never make a challenge unsendable, so the
+    // field stays free text and this only offers what we know.
+    listCourts().then(setCourts).catch(() => setCourts([]))
   }, [])
 
   useEffect(() => {
@@ -114,6 +118,9 @@ export default function PlayerPage() {
                 {t("rating.calibrating_hint", { count: player.matches_to_calibrate })}
               </p>
             )}
+            {player.user.bio && (
+              <p className="text-sm text-muted-foreground mt-3 leading-relaxed whitespace-pre-line">{player.user.bio}</p>
+            )}
           </div>
           {user && !isMe && (
             <div className="flex flex-col gap-2">
@@ -169,13 +176,21 @@ export default function PlayerPage() {
                 value={scheduledFor}
                 onChange={(e) => setScheduledFor(e.target.value)}
               />
-              <Input
-                label={t("challenges.location_label")}
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder={t("challenges.location_placeholder")}
-                maxLength={200}
-              />
+              <div>
+                <Input
+                  label={t("challenges.location_label")}
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder={t("challenges.location_placeholder")}
+                  maxLength={200}
+                  list="duel-courts"
+                />
+                <datalist id="duel-courts">
+                  {courts.map((c) => (
+                    <option key={c.id} value={c.label} />
+                  ))}
+                </datalist>
+              </div>
             </div>
             <Textarea label={t("challenges.message_label")} value={message} onChange={(e) => setMessage(e.target.value)} />
             <ErrorBanner message={error} />

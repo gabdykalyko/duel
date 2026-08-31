@@ -43,6 +43,7 @@ export interface User {
 export interface PublicUser {
   id: number
   first_name: string | null
+  bio: string | null
   last_name: string | null
   full_name: string | null
   city: string | null
@@ -274,6 +275,19 @@ export async function submitSelfAssessment(answers: SelfAssessment): Promise<{ r
 export async function skipOnboarding(): Promise<User> {
   const res = await api.post("/me/onboarding/skip")
   return res.data.user
+}
+export interface Court {
+  id: number
+  name: string
+  city: string
+  district: string | null
+  address: string | null
+  phone: string | null
+  url: string | null
+  label: string
+}
+export async function listCourts(city?: string): Promise<Court[]> {
+  return (await api.get("/courts", { params: city ? { city } : {} })).data.courts
 }
 export async function getInvite(token: string): Promise<PlayerListItem> {
   return (await api.get(`/i/${token}`)).data.player

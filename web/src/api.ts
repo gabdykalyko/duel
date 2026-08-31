@@ -37,6 +37,8 @@ export interface User {
 export interface PublicUser {
   id: number
   first_name: string | null
+  /** What the player wrote about themselves. Empty until they fill it in. */
+  bio: string | null
   last_name: string | null
   full_name: string | null
   city: string | null
@@ -285,6 +287,24 @@ export async function skipOnboarding(): Promise<User> {
 }
 
 /** Public: the one card reachable without an account, by its link only. */
+export interface Court {
+  id: number
+  name: string
+  city: string
+  district: string | null
+  address: string | null
+  phone: string | null
+  url: string | null
+  /** What the challenge stores in `location`. */
+  label: string
+}
+
+/** Public: the court list is worth seeing before signing up. */
+export async function listCourts(city?: string): Promise<Court[]> {
+  const res = await api.get("/courts", { params: city ? { city } : {} })
+  return res.data.courts
+}
+
 export async function getInvite(token: string): Promise<PlayerListItem> {
   const res = await api.get(`/i/${token}`)
   return res.data.player

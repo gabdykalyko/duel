@@ -5,6 +5,7 @@ import { useAuth } from "../auth"
 import { listConversations } from "../api"
 import type { Locale } from "../api"
 import NotificationBell from "./NotificationBell"
+import { TELEGRAM } from "../pages/AboutPage"
 
 export default function Layout() {
   const { t, i18n } = useTranslation()
@@ -93,6 +94,22 @@ export default function Layout() {
       <main className="max-w-5xl mx-auto px-4 py-6">
         <Outlet />
       </main>
+
+      <footer className="border-t border-border mt-8">
+        <div className="max-w-5xl mx-auto px-4 py-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <Link to="/about" className="hover:text-foreground transition-colors">{t("nav.about")}</Link>
+          <Link to="/rules" className="hover:text-foreground transition-colors">{t("nav.rules")}</Link>
+          <Link to="/rating" className="hover:text-foreground transition-colors">{t("rating.title")}</Link>
+          <a
+            href={`https://t.me/${TELEGRAM}`}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-auto hover:text-foreground transition-colors"
+          >
+            @{TELEGRAM}
+          </a>
+        </div>
+      </footer>
     </div>
   )
 }

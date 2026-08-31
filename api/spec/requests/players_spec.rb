@@ -54,6 +54,14 @@ RSpec.describe "Players (leaderboard)", type: :request do
       expect(json["player"]["rank"]).to be_nil
     end
 
+    it "carries what the player wrote about themselves" do
+      player = create(:user, bio: "Играю по выходным, левша, подача так себе.")
+
+      get "/players/#{player.id}", headers: headers, as: :json
+
+      expect(json["player"]["user"]["bio"]).to eq "Играю по выходным, левша, подача так себе."
+    end
+
     it "honours the privacy toggles" do
       shy = create(:user, first_name: "Айгуль", last_name: "Серикова", city: "Алматы",
                           show_full_name: false, show_city: false)

@@ -13,6 +13,8 @@ const resources = {
         login: "Log in",
         signup: "Sign up",
         logout: "Log out",
+        about: "About",
+        rules: "Rules",
       },
       auth: {
         phone_title: "Enter your number",
@@ -171,6 +173,30 @@ const resources = {
           reliable: "Yes", half: "About half the time", not_yet: "Not yet",
         },
       },
+      about: {
+        title: "What Duel is",
+        lead: "A rating and a way to arrange a game, for amateur tennis in Almaty. Built by one person, in the open, and early enough that what you say still changes it.",
+        sections: [
+          { title: "The problem", body: "Finding someone at your level means asking a group chat whether anybody is free, and hoping. Duel replaces that with a city leaderboard, a challenge for a specific court at a specific time, and a rating that moves when the match is confirmed." },
+          { title: "Where it stands", body: "Early. The loop works end to end — find, challenge, play, confirm, rated — and the first players are being invited by hand. Expect rough edges and say so when you hit one." },
+          { title: "Why the number is honest", body: "A rating stays in calibration until five confirmed matches, because a first result is a guess, not a level. Matches across a gap of more than 400 points are recorded but change nothing, so nobody farms points off a friend." },
+        ],
+        contact_title: "Say something",
+        contact_body: "Bugs, ideas, a court we are missing, or a player who behaved badly — write to me directly. I read everything.",
+        contact_cta: "Telegram @gabdykalyk",
+      },
+      rules: {
+        title: "How to behave here",
+        lead: "Short, and all of it exists because the alternative ruins the rating for everybody else.",
+        sections: [
+          { title: "Report the result honestly", body: "Either player records it. Your opponent has 48 hours to confirm or dispute; after that it confirms itself, so a result nobody looked at still counts." },
+          { title: "A dispute ends by itself", body: "Disagree and the reporter gets one chance to correct the score. Dispute the correction too, or leave it a week, and the match is written off — it counts for nobody and no rating moves." },
+          { title: "Turn up, or say you cannot", body: "A challenge names a time and a court. If plans change, decline or cancel it rather than leaving the other person waiting." },
+          { title: "One account, your own number", body: "The account is your phone number. Do not keep a second account to protect a rating — the leaderboard is only worth reading if the names on it are real people." },
+          { title: "Blocking is final and mutual", body: "Block someone and neither of you can challenge or message the other, including in conversations you already had. If someone is behaving badly, write to me as well — blocking protects you, and only a message tells me." },
+        ],
+        rating_link: "How the rating works",
+      },
       players: {
         not_found: "Player not found",
         not_found_hint: "They may have deleted their account, or one of you has blocked the other.",
@@ -266,6 +292,8 @@ const resources = {
         login: "Войти",
         signup: "Регистрация",
         logout: "Выйти",
+        about: "О проекте",
+        rules: "Правила",
       },
       auth: {
         phone_title: "Введите номер",
@@ -426,6 +454,30 @@ const resources = {
           reliable: "Да", half: "Примерно половина", not_yet: "Пока нет",
         },
       },
+      about: {
+        title: "Что такое Duel",
+        lead: "Рейтинг и способ договориться об игре — для любительского тенниса в Алматы. Делает один человек, открыто, и достаточно рано, чтобы ваше слово ещё что-то меняло.",
+        sections: [
+          { title: "Задача", body: "Найти соперника по силам — это спросить в общем чате, свободен ли кто-нибудь, и надеяться. Duel заменяет это городским рейтингом, вызовом на конкретный корт и конкретное время и рейтингом, который двигается, когда матч подтверждён." },
+          { title: "На каком этапе", body: "Ранний. Цикл работает целиком — нашёл, вызвал, сыграл, подтвердил, рейтинг посчитан, — а первых игроков приглашают вручную. Шероховатости будут: наткнулись — скажите." },
+          { title: "Почему числу можно верить", body: "До пяти подтверждённых матчей рейтинг на калибровке: первый результат — догадка, а не уровень. Матчи с разрывом больше 400 очков записываются, но ничего не меняют, чтобы никто не набивал очки о знакомых." },
+        ],
+        contact_title: "Написать",
+        contact_body: "Ошибка, идея, корт, которого у нас нет, или игрок, который повёл себя плохо, — пишите мне напрямую. Я читаю всё.",
+        contact_cta: "Телеграм @gabdykalyk",
+      },
+      rules: {
+        title: "Как здесь принято",
+        lead: "Коротко, и всё это существует потому, что иначе рейтинг перестаёт что-то значить для остальных.",
+        sections: [
+          { title: "Записывайте результат честно", body: "Записать может любой из двоих. У соперника 48 часов, чтобы подтвердить или оспорить; дальше матч подтверждается сам — результат, на который никто не посмотрел, всё равно засчитывается." },
+          { title: "Спор заканчивается сам", body: "Не согласны — у автора одна попытка исправить счёт. Оспорили и её или молчали неделю, и матч аннулируется: не засчитывается никому, рейтинги не меняются." },
+          { title: "Приходите или предупреждайте", body: "В вызове указаны время и корт. Планы изменились — отклоните или отмените, а не оставляйте человека ждать." },
+          { title: "Один аккаунт и свой номер", body: "Аккаунт — это ваш номер телефона. Не заводите второй, чтобы уберечь рейтинг: таблицу стоит читать, только если в ней настоящие люди." },
+          { title: "Блокировка окончательна и обоюдна", body: "После блокировки ни один из вас не может вызвать или написать другому, включая уже начатую переписку. Если человек ведёт себя плохо, напишите ещё и мне: блокировка защищает вас, а узнаю я только из сообщения." },
+        ],
+        rating_link: "Как работает рейтинг",
+      },
       players: {
         not_found: "Игрок не найден",
         not_found_hint: "Возможно, он удалил аккаунт — или кто-то из вас заблокировал другого.",
@@ -521,6 +573,8 @@ const resources = {
         login: "Кіру",
         signup: "Тіркелу",
         logout: "Шығу",
+        about: "Жоба туралы",
+        rules: "Ережелер",
       },
       auth: {
         phone_title: "Нөміріңізді енгізіңіз",
@@ -678,6 +732,30 @@ const resources = {
           regularly: "Тұрақты", tried: "Байқап көрдім", never: "Жоқ",
           reliable: "Иә", half: "Шамамен жартысы", not_yet: "Әзірге жоқ",
         },
+      },
+      about: {
+        title: "Duel деген не",
+        lead: "Алматыдағы әуесқой теннис үшін рейтинг және ойын туралы келісу тәсілі. Оны бір адам ашық жасайды, әрі сіздің сөзіңіз әлі бірдеңені өзгертетіндей ерте кезеңде.",
+        sections: [
+          { title: "Мәселе", body: "Күшіңізге сай қарсылас табу — жалпы чатта кім бос екенін сұрап, үміттену. Duel мұны қалалық рейтингпен, нақты кортқа және нақты уақытқа шақырумен және матч расталғанда жылжитын рейтингпен алмастырады." },
+          { title: "Қай кезеңде", body: "Ерте. Цикл толық жұмыс істейді — таптың, шақырдың, ойнадың, растадың, рейтинг есептелді, — ал алғашқы ойыншылар қолмен шақырылады. Кемшіліктер болады: кездессе, айтыңыз." },
+          { title: "Неге санға сенуге болады", body: "Бес расталған матчқа дейін рейтинг калибрлеуде: алғашқы нәтиже — деңгей емес, болжам. Айырмасы 400 ұпайдан асатын матчтар жазылады, бірақ ештеңе өзгертпейді." },
+        ],
+        contact_title: "Жазу",
+        contact_body: "Қате, идея, бізде жоқ корт немесе өзін дұрыс ұстамаған ойыншы — маған тікелей жазыңыз. Бәрін оқимын.",
+        contact_cta: "Телеграм @gabdykalyk",
+      },
+      rules: {
+        title: "Мұнда қалай қабылданған",
+        lead: "Қысқа, және мұның бәрі басқаша болса рейтинг мәнін жоғалтатындықтан бар.",
+        sections: [
+          { title: "Нәтижені адал жазыңыз", body: "Екеуіңіздің кез келгеніңіз жаза алады. Қарсыласта растауға немесе дауласуға 48 сағат бар; одан кейін матч өзі расталады." },
+          { title: "Дау өзі аяқталады", body: "Келіспесеңіз — жазған адамда есепті түзетуге бір мүмкіндік бар. Оны да дауласаңыз немесе бір апта үндемесеңіз, матч жойылады: ешкімге есептелмейді." },
+          { title: "Келіңіз немесе ескертіңіз", body: "Шақыруда уақыт пен корт көрсетілген. Жоспар өзгерсе, бас тартыңыз немесе болдырмаңыз, адамды күттірмеңіз." },
+          { title: "Бір аккаунт, өз нөміріңіз", body: "Аккаунт — сіздің телефон нөміріңіз. Рейтингті сақтау үшін екіншісін ашпаңыз: кестені оқудың мәні онда нағыз адамдар болса ғана бар." },
+          { title: "Бұғаттау түпкілікті және өзара", body: "Бұғаттаудан кейін екеуіңіз де бір-біріңізге шақыру да, хабарлама да жібере алмайсыз. Егер адам өзін дұрыс ұстамаса, маған да жазыңыз." },
+        ],
+        rating_link: "Рейтинг қалай жұмыс істейді",
       },
       players: {
         not_found: "Ойыншы табылмады",

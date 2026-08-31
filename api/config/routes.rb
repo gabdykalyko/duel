@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   post   "me/onboarding/skip", to: "me#skip_onboarding"
 
   resources :sports, only: [ :index ]
+  resources :courts, only: [ :index ]
 
   resources :challenges, only: [ :index, :show, :create ] do
     member do

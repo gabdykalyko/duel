@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_31_020100) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_31_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -81,6 +81,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_31_020100) do
     t.index ["user1_id", "user2_id"], name: "index_conversations_on_user1_id_and_user2_id", unique: true
     t.index ["user1_id"], name: "index_conversations_on_user1_id"
     t.index ["user2_id"], name: "index_conversations_on_user2_id"
+  end
+
+  create_table "courts", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "address"
+    t.string "city", null: false
+    t.datetime "created_at", null: false
+    t.string "district"
+    t.string "name", null: false
+    t.string "phone"
+    t.datetime "updated_at", null: false
+    t.string "url"
+    t.index ["active"], name: "index_courts_on_active"
+    t.index ["city", "name"], name: "index_courts_on_city_and_name", unique: true
   end
 
   create_table "jwt_denylists", force: :cascade do |t|
