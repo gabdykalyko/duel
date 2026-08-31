@@ -420,18 +420,6 @@ export async function listConversations(status?: Conversation["status"]): Promis
   return res.data.conversations
 }
 
-export async function acceptConversation(id: number): Promise<Conversation> {
-  const res = await api.patch(`/conversations/${id}/accept`)
-  return res.data.conversation
-}
-
-export async function declineConversation(id: number): Promise<Conversation> {
-  const res = await api.patch(`/conversations/${id}/decline`)
-  return res.data.conversation
-}
-
-// --- Blocks ---
-
 export async function listBlocks(): Promise<PublicUser[]> {
   const res = await api.get("/blocks")
   return res.data.blocked

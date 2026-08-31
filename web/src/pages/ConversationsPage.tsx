@@ -2,33 +2,19 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { listConversations, type Conversation } from "../api"
-import { useAuth } from "../auth"
 import { Card } from "../components/ui"
-
-type Tab = "accepted" | "requested"
 
 export default function ConversationsPage() {
   const { t, i18n } = useTranslation()
-  const { user } = useAuth()
-  const [tab, setTab] = useState<Tab>("accepted")
   const [convos, setConvos] = useState<Conversation[]>([])
-  const [requestCount, setRequestCount] = useState(0)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     setLoading(true)
-    listConversations(tab)
+    listConversations()
       .then(setConvos)
       .finally(() => setLoading(false))
-  }, [tab])
-
-  // also fetch request count for tab badge
-  useEffect(() => {
-    listConversations("requested").then((cs) => {
-      // only count requests where the current user is the recipient (i.e. not the requester)
-      setRequestCount(cs.filter((c) => c.requester_id !== user?.id).length)
-    })
-  }, [user, tab])
+  }, [])
 
   const formatTime = (iso: string | null) => {
     if (!iso) return ""
@@ -40,41 +26,16 @@ export default function ConversationsPage() {
     })
   }
 
-  const tabBtn = (key: Tab, label: string, badge?: number) => (
-    <button
-      onClick={() => setTab(key)}
-      className={`relative px-3 py-1.5 rounded text-sm font-medium ${
-        tab === key
-          ? "bg-primary text-white"
-          : "bg-secondary text-foreground"
-      }`}
-    >
-      {label}
-      {badge && badge > 0 && (
-        <span className="ml-1.5 inline-flex items-center justify-center bg-red-500 text-white text-xs rounded-full min-w-5 h-5 px-1.5">
-          {badge}
-        </span>
-      )}
-    </button>
-  )
-
   return (
     <div>
       <h1 className="text-2xl font-bold mb-4">{t("chat.title")}</h1>
-      <div className="flex gap-1 mb-4">
-        {tabBtn("accepted", t("chat.accepted"))}
-        {tabBtn("requested", t("chat.requests"), requestCount)}
-      </div>
-
       {loading ? (
         <p className="text-muted-foreground">{t("common.loading")}</p>
       ) : convos.length === 0 ? (
-        <p className="text-muted-foreground">{tab === "requested" ? t("chat.empty_requests") : t("chat.empty")}</p>
+        <p className="text-muted-foreground">{t("chat.empty")}</p>
       ) : (
         <Card className="p-0 overflow-hidden">
           {convos.map((c, i) => {
-            const isPending = c.status === "requested"
-            const youSent = isPending && c.requester_id === user?.id
             return (
               <Link
                 key={c.id}
@@ -95,16 +56,10 @@ export default function ConversationsPage() {
                     </span>
                     <span className="text-xs text-muted-foreground">{formatTime(c.last_message_at)}</span>
                   </div>
-                  {isPending ? (
-                    <p className="text-sm text-primary italic">
-                      {youSent ? t("chat.request_sent") : `${t("chat.request_received")}…`}
+                  {c.last_message && (
+                    <p className={`text-sm truncate ${c.unread_count > 0 ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+                      {c.last_message.body}
                     </p>
-                  ) : (
-                    c.last_message && (
-                      <p className={`text-sm truncate ${c.unread_count > 0 ? "text-foreground font-medium" : "text-muted-foreground"}`}>
-                        {c.last_message.body}
-                      </p>
-                    )
                   )}
                 </div>
                 {c.unread_count > 0 && (

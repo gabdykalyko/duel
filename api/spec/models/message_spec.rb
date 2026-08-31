@@ -34,6 +34,24 @@ RSpec.describe Message, type: :model do
     expect { create(:message, conversation: convo) }.to change { convo.reload.last_message_at }.from(nil)
   end
 
+  describe "answering a request" do
+    let(:alice) { create(:user) }
+    let(:bob)   { create(:user) }
+    let(:convo) { create(:conversation, requester_user: alice, recipient_user: bob) }
+
+    it "accepts the conversation, because that is what an answer is" do
+      create(:message, conversation: convo, sender: bob)
+
+      expect(convo.reload).to be_status_accepted
+    end
+
+    it "leaves it pending when the person who started it writes again" do
+      create(:message, conversation: convo, sender: alice)
+
+      expect(convo.reload).to be_status_requested
+    end
+  end
+
   it "goes away with its conversation" do
     convo = create(:conversation, :accepted)
     create(:message, conversation: convo)

@@ -338,8 +338,6 @@ export async function getConversation(id: number): Promise<Conversation> {
   const res = await api.get(`/conversations/${id}`)
   return res.data.conversation
 }
-export async function acceptConversation(id: number) { return (await api.patch(`/conversations/${id}/accept`)).data.conversation as Conversation }
-export async function declineConversation(id: number) { return (await api.patch(`/conversations/${id}/decline`)).data.conversation as Conversation }
 export async function markRead(id: number) { await api.post(`/conversations/${id}/read`) }
 
 // --- Matches ---

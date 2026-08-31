@@ -3,10 +3,8 @@ import type { FormEvent } from "react"
 import { Link, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import {
-  acceptConversation,
   type ChatMessage,
   type Conversation,
-  declineConversation,
   getConversation,
   listMessages,
   markConversationRead,
@@ -87,18 +85,10 @@ export default function ChatPage() {
 
   if (!convo) return <p className="text-muted-foreground">{t("common.loading")}</p>
 
-  const isPending = convo.status === "requested"
-  const isRecipient = user?.id !== convo.requester_id
   const canSend = convo.can_send
-
-  const onAccept = async () => {
-    const c = await acceptConversation(conversationId)
-    setConvo(c)
-  }
-  const onDecline = async () => {
-    const c = await declineConversation(conversationId)
-    setConvo(c)
-  }
+  // Nobody has answered yet and you are the one who wrote: one message is all
+  // you get until they do.
+  const awaitingAnswer = !canSend && convo.status === "requested" && user?.id === convo.requester_id
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -137,21 +127,11 @@ export default function ChatPage() {
           <div ref={bottomRef} />
         </div>
 
-        {isPending && isRecipient ? (
-          <div className="px-5 py-4 border-t border-border bg-secondary">
-            <p className="text-sm mb-3">
-              <strong>{convo.other_user.full_name || "—"}</strong> {t("chat.request_received")}
-            </p>
-            <div className="flex gap-2">
-              <Button onClick={onAccept}>{t("chat.accept")}</Button>
-              <Button variant="ghost" onClick={onDecline}>{t("chat.decline")}</Button>
-            </div>
+        {awaitingAnswer && (
+          <div className="px-5 py-3 border-t border-border text-sm text-muted-foreground">
+            {t("chat.awaiting_answer")}
           </div>
-        ) : isPending ? (
-          <div className="px-5 py-3 border-t border-border text-sm text-muted-foreground italic">
-            {t("chat.request_pending")}
-          </div>
-        ) : null}
+        )}
 
         <form onSubmit={onSend} className="px-5 py-3 border-t border-border flex gap-2">
           <input

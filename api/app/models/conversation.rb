@@ -4,7 +4,10 @@ class Conversation < ApplicationRecord
   belongs_to :requester, class_name: "User"
   has_many :messages, -> { order(created_at: :asc) }, dependent: :destroy
 
-  enum :status, { requested: 0, accepted: 1, declined: 2 }, prefix: true
+  # No `declined`: answering is what accepts a conversation, and not answering
+  # is what refuses it. Somebody you want gone is blocked, which closes the
+  # conversation for both of you.
+  enum :status, { requested: 0, accepted: 1 }, prefix: true
 
   validates :user1_id, uniqueness: { scope: :user2_id }
   validate :users_differ
@@ -40,9 +43,9 @@ class Conversation < ApplicationRecord
     user1_id == requester_id ? user2 : user1
   end
 
-  # `blocked_ids` lets a caller listing many conversations pass
-  # `User#hidden_user_ids` once instead of paying two queries per row.
-  def can_send_message?(user, blocked_ids: nil)
+  # `blocked_ids` and `has_messages` let a caller listing many conversations
+  # answer once for all of them rather than paying a query per row.
+  def can_send_message?(user, blocked_ids: nil, has_messages: nil)
     return false unless participant?(user)
 
     other = other_user(user)
@@ -52,8 +55,13 @@ class Conversation < ApplicationRecord
     return false if blocked
 
     return true if status_accepted?
-    # Before acceptance: only the requester can send the opening message.
-    status_requested? && user.id == requester_id
+    # The person written to may always answer — answering is what accepts it.
+    return true unless user.id == requester_id
+
+    # Until they answer, whoever started it gets one message. That is the whole
+    # of the protection: it costs no interface, and it is what stops the
+    # leaderboard being used to bury somebody in messages they never wanted.
+    has_messages.nil? ? messages.none? : !has_messages
   end
 
   def unread_count_for(user)

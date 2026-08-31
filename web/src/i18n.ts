@@ -239,17 +239,11 @@ const resources = {
       chat: {
         title: "Messages",
         empty: "No conversations yet",
-        empty_requests: "No pending requests",
+
         write_placeholder: "Write a message…",
         send: "Send",
         message_button: "Message",
-        requests: "Requests",
-        accepted: "Chats",
-        request_pending: "Waiting for them to accept",
-        request_received: "wants to chat",
-        accept: "Accept",
-        decline: "Decline",
-        request_sent: "Request sent",
+        awaiting_answer: "Sent. You can write again once they answer.",
       },
       privacy: {
         title: "Privacy",
@@ -525,17 +519,11 @@ const resources = {
       chat: {
         title: "Сообщения",
         empty: "Пока нет чатов",
-        empty_requests: "Нет ожидающих запросов",
+
         write_placeholder: "Напишите сообщение…",
         send: "Отправить",
         message_button: "Написать",
-        requests: "Запросы",
-        accepted: "Чаты",
-        request_pending: "Ожидаем согласия",
-        request_received: "хочет начать чат",
-        accept: "Принять",
-        decline: "Отклонить",
-        request_sent: "Запрос отправлен",
+        awaiting_answer: "Отправлено. Написать ещё раз можно будет, когда вам ответят.",
       },
       privacy: {
         title: "Приватность",
@@ -808,17 +796,11 @@ const resources = {
       chat: {
         title: "Хабарламалар",
         empty: "Әлі әңгіме жоқ",
-        empty_requests: "Күтудегі сұраулар жоқ",
+
         write_placeholder: "Хабарлама жазыңыз…",
         send: "Жіберу",
         message_button: "Жазу",
-        requests: "Сұраулар",
-        accepted: "Чаттар",
-        request_pending: "Қабылдауын күтудеміз",
-        request_received: "сізбен сөйлескісі келеді",
-        accept: "Қабылдау",
-        decline: "Бас тарту",
-        request_sent: "Сұрау жіберілді",
+        awaiting_answer: "Жіберілді. Жауап келгенде тағы жазуға болады.",
       },
       privacy: {
         title: "Құпиялық",

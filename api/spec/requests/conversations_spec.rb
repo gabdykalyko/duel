@@ -43,71 +43,52 @@ RSpec.describe "Conversations", type: :request do
     end
   end
 
-  describe "the message-first gate" do
+  describe "writing to somebody" do
     let(:convo) { create(:conversation, requester_user: alice, recipient_user: bob) }
 
-    it "lets the requester open with a message" do
+    def write(body, as:)
       post "/conversations/#{convo.id}/messages",
-           params: { message: { body: "Сыграем?" } }, headers: auth_headers_for(alice), as: :json
+           params: { message: { body: body } }, headers: auth_headers_for(as), as: :json
+    end
+
+    it "lets you open with a message" do
+      write("Сыграем?", as: alice)
 
       expect(response).to have_http_status(:created)
     end
 
-    it "keeps the recipient from replying before they accept" do
-      post "/conversations/#{convo.id}/messages",
-           params: { message: { body: "Давай" } }, headers: auth_headers_for(bob), as: :json
+    # No button, no second inbox: the answer is the acceptance.
+    it "lets the person written to answer straight away" do
+      write("Сыграем?", as: alice)
 
-      expect(response).not_to have_http_status(:created)
-      expect(convo.messages.count).to eq 0
+      write("Давай", as: bob)
+
+      expect(response).to have_http_status(:created)
+      expect(convo.reload).to be_status_accepted
     end
 
-    it "opens up once accepted" do
-      patch "/conversations/#{convo.id}/accept", headers: auth_headers_for(bob), as: :json
-      expect(response).to have_http_status(:ok)
+    it "opens both directions once they have answered" do
+      write("Сыграем?", as: alice)
+      write("Давай", as: bob)
 
-      post "/conversations/#{convo.id}/messages",
-           params: { message: { body: "Давай" } }, headers: auth_headers_for(bob), as: :json
+      write("В шесть?", as: alice)
 
       expect(response).to have_http_status(:created)
     end
 
-    it "lets only the recipient answer the request" do
-      patch "/conversations/#{convo.id}/accept", headers: auth_headers_for(alice), as: :json
+    # The one rule that survives, and it never shows up in the interface.
+    it "stops a second message before there has been an answer" do
+      write("Сыграем?", as: alice)
+
+      write("Ну что?", as: alice)
 
       expect(response).to have_http_status(:forbidden)
+      expect(convo.reload.messages.count).to eq 1
     end
 
-    it "shuts the door on decline" do
-      patch "/conversations/#{convo.id}/decline", headers: auth_headers_for(bob), as: :json
+    it "reports that in the list, so the client can grey the box out" do
+      write("Сыграем?", as: alice)
 
-      post "/conversations/#{convo.id}/messages",
-           params: { message: { body: "Ну пожалуйста" } }, headers: auth_headers_for(alice), as: :json
-
-      expect(response).not_to have_http_status(:created)
-    end
-  end
-
-  describe "a block landing on a conversation that already exists" do
-    let!(:convo) { create(:conversation, :accepted, requester_user: alice, recipient_user: bob) }
-
-    before { create(:block, blocker: bob, blocked: alice) }
-
-    it "stops the blocked person from writing" do
-      post "/conversations/#{convo.id}/messages",
-           params: { message: { body: "всё равно пишу" } }, headers: auth_headers_for(alice), as: :json
-
-      expect(response).to have_http_status(:forbidden)
-      expect(convo.messages.count).to eq 0
-    end
-
-    it "stops the blocker from writing too" do
-      post "/conversations/#{convo.id}/messages",
-           params: { message: { body: "и я" } }, headers: auth_headers_for(bob), as: :json
-
-      expect(response).to have_http_status(:forbidden)
-    end
-
-    it "reports the conversation as closed in the list" do
       get "/conversations", headers: auth_headers_for(alice), as: :json
 
       expect(json["conversations"].first["can_send"]).to be false

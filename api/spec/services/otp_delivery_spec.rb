@@ -3,7 +3,11 @@ require "rails_helper"
 RSpec.describe OtpDelivery do
   around do |example|
     previous = described_class.adapter
+    # These examples are about how the adapter is resolved, so they must not
+    # inherit a token that dotenv read out of a developer's .env.
+    token = ENV.delete("TELEGRAM_GATEWAY_TOKEN")
     example.run
+    ENV["TELEGRAM_GATEWAY_TOKEN"] = token if token
     described_class.adapter = previous
   end
 
@@ -42,8 +46,6 @@ RSpec.describe OtpDelivery do
     allow(Rails.application.config.x).to receive(:otp_adapter).and_return(ActiveSupport::OrderedOptions.new)
 
     in_env("production") { expect(described_class.adapter).to be_a(described_class::Telegram) }
-  ensure
-    ENV.delete("TELEGRAM_GATEWAY_TOKEN")
   end
 
   describe ".available_channels" do

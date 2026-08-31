@@ -1,6 +1,6 @@
 class ConversationsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_conversation, only: [ :show, :read, :accept, :decline ]
+  before_action :set_conversation, only: [ :show, :read ]
 
   def index
     convos = current_user.conversations.includes(
@@ -22,7 +22,8 @@ class ConversationsController < ApplicationController
         serialize_conversation(c,
                                unread_count: unread.fetch(c.id, 0),
                                last_message: previews[c.id],
-                               blocked_ids: blocked)
+                               blocked_ids: blocked,
+                               has_messages: previews.key?(c.id))
       }
     }
   end
@@ -55,26 +56,6 @@ class ConversationsController < ApplicationController
     render json: { conversation: serialize_conversation(convo) }
   end
 
-  # PATCH /conversations/:id/accept - recipient accepts a request.
-  def accept
-    return render_forbidden unless @conversation.recipient.id == current_user.id
-    return render_invalid_state unless @conversation.status_requested?
-    @conversation.update!(status: :accepted)
-    Notification.create_safely(@conversation.requester, :conversation_accepted, {
-      conversation_id: @conversation.id,
-      actor_full_name: current_user.full_name || current_user.email
-    })
-    render json: { conversation: serialize_conversation(@conversation) }
-  end
-
-  # PATCH /conversations/:id/decline - recipient declines.
-  def decline
-    return render_forbidden unless @conversation.recipient.id == current_user.id
-    return render_invalid_state unless @conversation.status_requested?
-    @conversation.update!(status: :declined)
-    render json: { conversation: serialize_conversation(@conversation) }
-  end
-
   # POST /conversations/:id/read
   def read
     @conversation.messages.where(read_at: nil).where.not(sender_id: current_user.id).update_all(read_at: Time.current)
@@ -102,7 +83,7 @@ class ConversationsController < ApplicationController
            .index_by(&:conversation_id)
   end
 
-  def serialize_conversation(convo, unread_count: nil, last_message: :unset, blocked_ids: nil)
+  def serialize_conversation(convo, unread_count: nil, last_message: :unset, blocked_ids: nil, has_messages: nil)
     last = last_message == :unset ? convo.messages.last : last_message
     {
       id:              convo.id,
@@ -111,7 +92,7 @@ class ConversationsController < ApplicationController
       last_message_at: convo.last_message_at,
       unread_count:    unread_count || convo.unread_count_for(current_user),
       other_user:      PublicUserSerializer.new(convo.other_user(current_user)).serializable_hash,
-      can_send:        convo.can_send_message?(current_user, blocked_ids: blocked_ids),
+      can_send:        convo.can_send_message?(current_user, blocked_ids: blocked_ids, has_messages: has_messages),
       last_message:    last && {
         id:         last.id,
         body:       last.body.length > 120 ? last.body[0, 120] + "…" : last.body,

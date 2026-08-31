@@ -73,15 +73,28 @@ RSpec.describe Conversation, type: :model do
   end
 
   describe "#can_send_message?" do
-    context "while the request is still pending" do
+    context "before anybody has answered" do
       subject(:convo) { create(:conversation, requester_user: alice, recipient_user: bob) }
 
-      it "lets the requester send the opening message" do
+      it "lets the person who started it send the opening message" do
         expect(convo.can_send_message?(alice)).to be true
       end
 
-      it "keeps the recipient from replying before accepting" do
-        expect(convo.can_send_message?(bob)).to be false
+      # The whole of the protection, and it costs no interface: the leaderboard
+      # cannot be used to bury somebody in messages they never asked for.
+      it "gives them one message, not a flood" do
+        create(:message, conversation: convo, sender: alice)
+
+        expect(convo.reload.can_send_message?(alice)).to be false
+      end
+
+      it "lets the person written to answer, since answering is accepting" do
+        expect(convo.can_send_message?(bob)).to be true
+      end
+
+      it "answers the same question without a query when told" do
+        expect(convo.can_send_message?(alice, has_messages: true)).to be false
+        expect(convo.can_send_message?(alice, has_messages: false)).to be true
       end
     end
 
@@ -91,15 +104,6 @@ RSpec.describe Conversation, type: :model do
       it "lets both sides send" do
         expect(convo.can_send_message?(alice)).to be true
         expect(convo.can_send_message?(bob)).to be true
-      end
-    end
-
-    context "once declined" do
-      subject(:convo) { create(:conversation, requester_user: alice, recipient_user: bob, status: :declined) }
-
-      it "shuts both sides out" do
-        expect(convo.can_send_message?(alice)).to be false
-        expect(convo.can_send_message?(bob)).to be false
       end
     end
 

@@ -226,14 +226,25 @@ don't second-guess them later when the reasons fade.
 
 ## Chat
 
-### Message-first with request / accept
-- **Picked**: anyone can request a chat; recipient must accept before
-  bidirectional messaging is allowed. LinkedIn-style.
-- **Rejected**: previous "must have a past challenge" gate (confusing
-  UX — two parallel buttons with implicit ordering), no gate at all
-  (spam-prone).
-- The requester *can* send the opening message before acceptance, so
-  the recipient sees what they're being asked.
+### Answering is accepting
+- **Picked**: one inbox, no accept or decline. Anyone may write; the person
+  written to answers or does not, and answering is what opens the conversation
+  both ways. Facebook works this way — its "message requests" are a filtered
+  inbox, not a button.
+- **Rejected**: the LinkedIn-style accept/decline this replaced. It cost two
+  tabs, two buttons, a waiting state and sixty-odd translated strings on a
+  feature that supports the product rather than being it — and it never
+  prevented an unwanted first message anyway, since the opening message was
+  always allowed through.
+- **Rejected**: removing the gate entirely. The leaderboard is a list of real
+  people with names and districts, and it must not become a way to bury
+  somebody in messages.
+- **What survives, invisibly**: until you are answered, you get one message.
+  That is the whole of the protection, it costs no interface, and it is what
+  the old flow was actually for. `Conversation#can_send_message?` enforces it;
+  the list endpoint answers it for every row at once so it stays one query.
+- **`declined` is gone from the enum** rather than left unset. Somebody you
+  want gone is blocked, which already closes the conversation for both of you.
 
 ### Polling, not real-time
 - **Picked**: 3-second polling for messages with `after_id` for

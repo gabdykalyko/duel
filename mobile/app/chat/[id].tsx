@@ -3,10 +3,8 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { Stack, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
-  acceptConversation,
   type ChatMessage,
   type Conversation,
-  declineConversation,
   getConversation,
   listMessages,
   markRead,
@@ -57,9 +55,10 @@ export default function ChatThread() {
     return <View style={styles.center}><ActivityIndicator /></View>
   }
 
-  const isPending = convo.status === "requested"
-  const isRecipient = user?.id !== convo.requester_id
   const canSend = convo.can_send
+  // Nobody has answered yet and you are the one who wrote: one message is all
+  // you get until they do.
+  const awaitingAnswer = !canSend && convo.status === "requested" && user?.id === convo.requester_id
 
   const onSend = async () => {
     const trimmed = body.trim()
@@ -78,8 +77,6 @@ export default function ChatThread() {
     }
   }
 
-  const onAccept = async () => { setConvo(await acceptConversation(conversationId)) }
-  const onDecline = async () => { setConvo(await declineConversation(conversationId)) }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={80}>
@@ -101,25 +98,11 @@ export default function ChatThread() {
         )}
       />
 
-      {isPending && isRecipient && (
-        <View style={styles.requestBox}>
-          <Text style={{ marginBottom: 8 }}>
-            <Text style={{ fontWeight: "600" }}>{convo.other_user.full_name || "—"}</Text>{" "}
-            {t("chat.request_received", { defaultValue: "wants to chat" })}
-          </Text>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <Pressable style={styles.primaryBtn} onPress={onAccept}>
-              <Text style={styles.primaryBtnText}>{t("chat.accept", { defaultValue: "Accept" })}</Text>
-            </Pressable>
-            <Pressable style={styles.secondaryBtn} onPress={onDecline}>
-              <Text style={styles.secondaryBtnText}>{t("chat.decline", { defaultValue: "Decline" })}</Text>
-            </Pressable>
-          </View>
-        </View>
-      )}
-      {isPending && !isRecipient && (
+      {awaitingAnswer && (
         <View style={styles.pendingBar}>
-          <Text style={styles.pendingText}>{t("chat.request_pending", { defaultValue: "Waiting for them to accept" })}</Text>
+          <Text style={styles.pendingText}>
+            {t("chat.awaiting_answer", { defaultValue: "Sent. You can write again once they answer." })}
+          </Text>
         </View>
       )}
 

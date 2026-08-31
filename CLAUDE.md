@@ -68,9 +68,10 @@ docs/     Architecture, decisions, roadmap
   ratings unchanged when gap is too wide. Anti-sandbag. The match carries
   `rating_outcome` (`pending` / `applied` / `skipped_gap`) so clients can
   explain a frozen rating instead of leaving players guessing.
-- **Message-first chat** with explicit accept/decline (LinkedIn-style).
-  Block filter applies. The previous "must have past challenge" gate
-  was dropped.
+- **Answering is accepting.** One inbox, no accept/decline. Anyone may
+  write; until you are answered you get exactly one message
+  (`Conversation#can_send_message?`). Blocking is how a conversation is
+  refused, and it closes ones already open.
 - **Privacy is opt-out by default**: leaderboard, full name, city,
   district default on; phone share defaults off.
 - **The phone number is the account.** No passwords anywhere. `devise_for
