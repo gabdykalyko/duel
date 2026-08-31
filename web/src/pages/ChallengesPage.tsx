@@ -18,8 +18,6 @@ import {
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input } from "../components/ui"
 
-type Tab = "incoming" | "outgoing"
-
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
     day: "numeric",
@@ -32,7 +30,6 @@ function formatWhen(iso: string, lang?: string) {
 export default function ChallengesPage() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
-  const [tab, setTab] = useState<Tab>("incoming")
   const [challenges, setChallenges] = useState<Challenge[]>([])
   const [matches, setMatches] = useState<Match[]>([])
   const [loading, setLoading] = useState(true)
@@ -43,7 +40,7 @@ export default function ChallengesPage() {
   const refresh = async () => {
     setLoading(true)
     try {
-      const [c, m] = await Promise.all([listChallenges({ role: tab }), listMatches()])
+      const [c, m] = await Promise.all([listChallenges(), listMatches()])
       setChallenges(c)
       setMatches(m)
     } finally {
@@ -53,8 +50,7 @@ export default function ChallengesPage() {
 
   useEffect(() => {
     refresh()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab])
+  }, [])
 
   if (!user) return null
 
@@ -68,25 +64,31 @@ export default function ChallengesPage() {
     try { await cancelChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
   }
 
+  // What the person looking at this is expected to do, if anything. Ordering by
+  // it puts the whole to-do list on top and everything else out of the way.
+  const turnOf = (c: Challenge) => {
+    const m = matches.find((x) => x.challenge_id === c.id)
+    if (c.status === "pending") return c.opponent.id === user.id ? "you" : "them"
+    if (c.status === "accepted" && !m) return "you"
+    if (m?.status === "reported") return m.reporter_id === user.id ? "them" : "you"
+    if (m?.status === "disputed") return m.correctable && m.reporter_id === user.id ? "you" : "them"
+    return "done"
+  }
+
+  const hint = (c: Challenge) => {
+    const m = matches.find((x) => x.challenge_id === c.id)
+    if (c.status === "pending") return c.opponent.id === user.id ? "challenges.your_move" : "challenges.their_move"
+    if (c.status === "accepted" && !m) return "challenges.report_it"
+    if (m?.status === "reported") return m.reporter_id === user.id ? "challenges.awaiting_confirm" : "challenges.confirm_it"
+    return null
+  }
+
+  const order = { you: 0, them: 1, done: 2 } as const
+  const sorted = [...challenges].sort((a, b) => order[turnOf(a)] - order[turnOf(b)])
+
   return (
     <div>
       <h1 className="text-2xl font-bold mb-4">{t("challenges.title")}</h1>
-
-      <div className="flex gap-1 mb-4">
-        {(["incoming", "outgoing"] as Tab[]).map((tk) => (
-          <button
-            key={tk}
-            onClick={() => setTab(tk)}
-            className={`px-3 py-1.5 rounded text-sm font-medium ${
-              tab === tk
-                ? "bg-primary text-white"
-                : "bg-secondary text-foreground"
-            }`}
-          >
-            {t(`challenges.${tk}`)}
-          </button>
-        ))}
-      </div>
 
       <ErrorBanner message={error} />
 
@@ -96,7 +98,7 @@ export default function ChallengesPage() {
         <p className="text-muted-foreground">{t("challenges.empty")}</p>
       ) : (
         <div className="space-y-3">
-          {challenges.map((c) => {
+          {sorted.map((c) => {
             const opp = c.challenger.id === user.id ? c.opponent : c.challenger
             const isChallenger = c.challenger.id === user.id
             const myMatch = matches.find((m) => m.challenge_id === c.id)
@@ -119,6 +121,11 @@ export default function ChallengesPage() {
                         <div className="text-xs text-muted-foreground">
                           {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
                         </div>
+                        {hint(c) && (
+                          <div className={`text-xs mt-0.5 ${turnOf(c) === "you" ? "text-primary font-medium" : "text-muted-foreground"}`}>
+                            {t(hint(c) as string)}
+                          </div>
+                        )}
                       </div>
                     </div>
                     {(c.scheduled_for || c.location) && (

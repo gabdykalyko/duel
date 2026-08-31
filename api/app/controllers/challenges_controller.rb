@@ -6,11 +6,6 @@ class ChallengesController < ApplicationController
     challenges = current_user.challenges
     challenges = challenges.where(status: params[:status]) if params[:status].present?
 
-    case params[:role]
-    when "incoming" then challenges = challenges.where(opponent_id: current_user.id)
-    when "outgoing" then challenges = challenges.where(challenger_id: current_user.id)
-    end
-
     challenges = challenges.includes(:challenger, :opponent, :sport).order(created_at: :desc)
     render json: { challenges: challenges.map { |c| ChallengeSerializer.new(c).serializable_hash } }
   end

@@ -53,6 +53,10 @@ const resources = {
         invalid_score: "Enter at least one set as two whole numbers",
       },
       challenges: {
+        your_move: "Waiting for your answer", their_move: "Waiting for them to answer",
+        report_it: "Play it, then record the result",
+        confirm_it: "Confirm or dispute the result",
+        awaiting_confirm: "Waiting for them to confirm",
         scheduled_for_label: "When", location_label: "Where",
         location_placeholder: "Almaty Arena, court 3",
         today: "Today", tomorrow: "Tomorrow",
@@ -182,6 +186,10 @@ const resources = {
         invalid_score: "Укажите счёт хотя бы одного сета целыми числами",
       },
       challenges: {
+        your_move: "Ждёт вашего ответа", their_move: "Ждём ответа соперника",
+        report_it: "Сыграйте и запишите результат",
+        confirm_it: "Подтвердите или оспорьте результат",
+        awaiting_confirm: "Ждём подтверждения соперником",
         scheduled_for_label: "Когда", location_label: "Где",
         location_placeholder: "Almaty Arena, корт 3",
         today: "Сегодня", tomorrow: "Завтра",
@@ -313,6 +321,10 @@ const resources = {
         invalid_score: "Кемінде бір сеттің есебін бүтін сандармен енгізіңіз",
       },
       challenges: {
+        your_move: "Сіздің жауабыңызды күтуде", their_move: "Қарсыластың жауабын күтудеміз",
+        report_it: "Ойнап, нәтижені жазыңыз",
+        confirm_it: "Нәтижені растаңыз немесе дауласыңыз",
+        awaiting_confirm: "Қарсыластың растауын күтудеміз",
         scheduled_for_label: "Қашан", location_label: "Қайда",
         location_placeholder: "Almaty Arena, 3-корт",
         today: "Бүгін", tomorrow: "Ертең",

@@ -226,6 +226,18 @@ don't second-guess them later when the reasons fade.
 
 ## Chat
 
+### Challenges are sorted by whose move it is, not by direction
+- **Picked**: one list, ordered so that anything waiting on you comes first,
+  with a line on each card saying what is expected — answer it, play it,
+  record it, confirm it, or wait.
+- **Rejected**: the incoming / outgoing tabs. Direction is not the question
+  anybody has; "is there anything for me to do" is, and the tabs answered it
+  only by accident — while hiding half the list to do so. A challenge you sent
+  that now needs a result recorded lived under "outgoing", which is exactly
+  where you would not look for a job of your own.
+- The `role` filter on `GET /challenges` went with them rather than lingering
+  as a parameter nothing calls.
+
 ### Answering is accepting
 - **Picked**: one inbox, no accept or decline. Anyone may write; the person
   written to answers or does not, and answering is what opens the conversation

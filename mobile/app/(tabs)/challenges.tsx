@@ -17,8 +17,6 @@ import {
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
 
-type Tab = "incoming" | "outgoing"
-
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
     day: "numeric",
@@ -31,7 +29,6 @@ function formatWhen(iso: string, lang?: string) {
 export default function ChallengesScreen() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
-  const [tab, setTab] = useState<Tab>("incoming")
   const [challenges, setChallenges] = useState<Challenge[]>([])
   const [matches, setMatches] = useState<Match[]>([])
   const [loading, setLoading] = useState(true)
@@ -41,10 +38,10 @@ export default function ChallengesScreen() {
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [c, m] = await Promise.all([listChallenges({ role: tab }), listMatches()])
+    const [c, m] = await Promise.all([listChallenges(), listMatches()])
     setChallenges(c)
     setMatches(m)
-  }, [tab])
+  }, [])
 
   useEffect(() => {
     setLoading(true)
@@ -65,18 +62,33 @@ export default function ChallengesScreen() {
 
   const matchFor = (c: Challenge) => matches.find((m) => m.challenge_id === c.id)
 
+  // Whose move it is — the question the direction tabs were answering only by
+  // accident. Sorting by it puts the to-do list on top.
+  const turnOf = (c: Challenge) => {
+    const m = matchFor(c)
+    if (c.status === "pending") return c.opponent.id === user?.id ? "you" : "them"
+    if (c.status === "accepted" && !m) return "you"
+    if (m?.status === "reported") return m.reporter_id === user?.id ? "them" : "you"
+    if (m?.status === "disputed") return m.correctable && m.reporter_id === user?.id ? "you" : "them"
+    return "done"
+  }
+
+  const hintFor = (c: Challenge) => {
+    const m = matchFor(c)
+    if (c.status === "pending") return c.opponent.id === user?.id ? "challenges.your_move" : "challenges.their_move"
+    if (c.status === "accepted" && !m) return "challenges.report_it"
+    if (m?.status === "reported") return m.reporter_id === user?.id ? "challenges.awaiting_confirm" : "challenges.confirm_it"
+    return null
+  }
+
+  const order: Record<string, number> = { you: 0, them: 1, done: 2 }
+  const sorted = [...challenges].sort((a, b) => order[turnOf(a)] - order[turnOf(b)])
+
   return (
     <View style={{ flex: 1, backgroundColor: "#fff" }}>
-      <View style={styles.tabs}>
-        {(["incoming", "outgoing"] as Tab[]).map((tk) => (
-          <Pressable key={tk} onPress={() => setTab(tk)} style={[styles.tab, tab === tk && styles.tabActive]}>
-            <Text style={tab === tk ? styles.tabActiveText : styles.tabText}>{t(`challenges.${tk}`, { defaultValue: tk })}</Text>
-          </Pressable>
-        ))}
-      </View>
       {error && <Text style={styles.errorBanner}>{error}</Text>}
       <FlatList
-        data={challenges}
+        data={sorted}
         keyExtractor={(c) => String(c.id)}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         ListEmptyComponent={<View style={styles.center}><Text style={{ color: "#71717a" }}>{t("challenges.empty", { defaultValue: "No challenges" })}</Text></View>}
@@ -91,6 +103,11 @@ export default function ChallengesScreen() {
               <Text style={{ color: "#71717a", fontSize: 12 }}>
                 {item.sport.name} · {t(`challenges.status.${item.status}`, { defaultValue: item.status })}
               </Text>
+              {hintFor(item) && (
+                <Text style={{ fontSize: 12, marginTop: 2, color: turnOf(item) === "you" ? "#7c3aed" : "#a1a1aa", fontWeight: turnOf(item) === "you" ? "600" : "400" }}>
+                  {t(hintFor(item) as string, { defaultValue: "" })}
+                </Text>
+              )}
               {(item.scheduled_for || item.location) && (
                 <Text style={{ marginTop: 6, fontSize: 13 }}>
                   {item.scheduled_for ? `📅 ${formatWhen(item.scheduled_for, i18n.resolvedLanguage)}` : ""}

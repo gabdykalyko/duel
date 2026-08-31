@@ -251,7 +251,7 @@ export async function listPlayers(params: { sport?: string; city?: string; distr
 }
 
 // --- Challenges ---
-export async function listChallenges(params: { status?: Challenge["status"]; role?: "incoming" | "outgoing" } = {}): Promise<Challenge[]> {
+export async function listChallenges(params: { status?: Challenge["status"] } = {}): Promise<Challenge[]> {
   const res = await api.get("/challenges", { params })
   return res.data.challenges
 }
