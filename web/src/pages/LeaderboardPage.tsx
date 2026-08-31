@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { listCities, listPlayers, listSports, type Level, type PlayerListItem, type Sport } from "../api"
+import { listCities, listPlayers, listSports, type Level, type PlayerListItem, type Sport, type CityOption } from "../api"
 import { Card } from "../components/ui"
 
 export default function LeaderboardPage() {
   const { t } = useTranslation()
   const [sports, setSports] = useState<Sport[]>([])
-  const [cities, setCities] = useState<string[]>([])
+  const [cities, setCities] = useState<CityOption[]>([])
   const [activeSport, setActiveSport] = useState<string>("tennis")
   const [city, setCity] = useState("")
   const [level, setLevel] = useState<Level | "">("")
@@ -60,7 +60,7 @@ export default function LeaderboardPage() {
         >
           <option value="">{t("leaderboard.filter_city")}</option>
           {cities.map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c.value} value={c.value}>{c.label}</option>
           ))}
         </select>
         <select

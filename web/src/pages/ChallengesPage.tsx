@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import {
   acceptChallenge,
@@ -112,7 +113,9 @@ export default function ChallengesPage() {
                         </div>
                       )}
                       <div>
-                        <div className="font-medium">{opp.full_name || "—"}</div>
+                        <Link to={`/players/${opp.id}`} className="font-medium hover:underline">
+                          {opp.full_name || "—"}
+                        </Link>
                         <div className="text-xs text-muted-foreground">
                           {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
                         </div>
@@ -283,18 +286,28 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
       <Card className="max-w-md w-full">
         <h2 className="text-xl font-bold mb-4">{t(correcting ? "matches.correct_title" : "matches.report_title")}</h2>
         <form onSubmit={onSubmit} className="space-y-3">
-          <label className="block">
-            <span className="block text-sm font-medium mb-1">{t("matches.winner")}</span>
-            <select
-              value={winnerId}
-              onChange={(e) => setWinnerId(parseInt(e.target.value, 10))}
-              className="w-full px-3 py-2 rounded border border-input bg-background"
-            >
+          <div>
+            <span className="block text-sm font-medium mb-1.5">{t("matches.winner")}</span>
+            <div className="grid grid-cols-2 gap-2">
               {players.map((p) => (
-                <option key={p.id} value={p.id}>{p.full_name || `Player ${p.id}`}</option>
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setWinnerId(p.id)}
+                  className={`h-auto py-2.5 px-3 rounded-lg border text-sm text-left transition-colors ${
+                    winnerId === p.id
+                      ? "border-primary bg-primary/10 font-medium"
+                      : "border-input hover:border-primary"
+                  }`}
+                >
+                  <span className="block">{p.full_name || "—"}</span>
+                  <span className="block text-xs text-muted-foreground mt-0.5">
+                    {p.id === currentUserId ? t("matches.you") : t("matches.opponent")}
+                  </span>
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
 
           <div>
             <span className="block text-sm font-medium mb-1">{t("matches.score")}</span>

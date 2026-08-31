@@ -301,7 +301,14 @@ export interface Court {
 
 /** Public: the court list is worth seeing before signing up. */
 /** Public: the sign-up form needs it before anyone has an account. */
-export async function listCities(): Promise<{ cities: string[]; default: string }> {
+export interface CityOption {
+  /** Stored on the profile and compared by the leaderboard filter. */
+  value: string
+  /** What the person reads, in the current language. */
+  label: string
+}
+
+export async function listCities(): Promise<{ cities: CityOption[]; default: string }> {
   const res = await api.get("/cities")
   return res.data
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import type { FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
@@ -6,9 +6,20 @@ import { blockUser, createChallenge, getPlayer, listBlocks, listCourts, listSpor
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 
+const DAYS_AHEAD = 7
+const HOURS = [8, 10, 12, 14, 16, 18, 20]
+
+function dayLabel(offset: number, lang: string | undefined, today: string, tomorrow: string) {
+  if (offset === 0) return today
+  if (offset === 1) return tomorrow
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return d.toLocaleDateString(lang || "ru", { weekday: "short", day: "numeric" })
+}
+
 export default function PlayerPage() {
   const { id } = useParams()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [sports, setSports] = useState<Sport[]>([])
@@ -17,7 +28,8 @@ export default function PlayerPage() {
   const [activeSport] = useState<string>("tennis")
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
-  const [scheduledFor, setScheduledFor] = useState("")
+  const [dayOffset, setDayOffset] = useState<number | null>(null)
+  const [hour, setHour] = useState<number | null>(null)
   const [location, setLocation] = useState("")
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -49,6 +61,17 @@ export default function PlayerPage() {
       })
   }, [id, activeSport])
 
+  // A native datetime field renders a different control in every browser, and
+  // in some none at all. A week of days and a row of round hours is the same
+  // everywhere, and it fits how a game actually gets arranged.
+  const scheduledFor = useMemo(() => {
+    if (dayOffset === null || hour === null) return null
+    const when = new Date()
+    when.setDate(when.getDate() + dayOffset)
+    when.setHours(hour, 0, 0, 0)
+    return when.toISOString()
+  }, [dayOffset, hour])
+
   const onSendChallenge = async (e: FormEvent) => {
     e.preventDefault()
     if (!player) return
@@ -60,8 +83,7 @@ export default function PlayerPage() {
       await createChallenge({
         opponent_id: player.user.id,
         sport_id: sport.id,
-        // datetime-local has no timezone; the browser's is the right one here.
-        scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
+        scheduled_for: scheduledFor,
         location: location || null,
         message: message || null,
       })
@@ -170,12 +192,41 @@ export default function PlayerPage() {
         {showChallenge && user && !isMe && (
           <form onSubmit={onSendChallenge} className="mt-4 space-y-3 border-t border-border pt-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Input
-                type="datetime-local"
-                label={t("challenges.scheduled_for_label")}
-                value={scheduledFor}
-                onChange={(e) => setScheduledFor(e.target.value)}
-              />
+              <div className="sm:col-span-2">
+                <span className="block text-sm font-medium mb-1.5">{t("challenges.scheduled_for_label")}</span>
+                <div className="flex gap-1.5 overflow-x-auto pb-1">
+                  {Array.from({ length: DAYS_AHEAD }, (_, i) => i).map((offset) => (
+                    <button
+                      key={offset}
+                      type="button"
+                      onClick={() => setDayOffset(dayOffset === offset ? null : offset)}
+                      className={`shrink-0 h-9 px-3 rounded-full border text-sm transition-colors ${
+                        dayOffset === offset
+                          ? "border-primary bg-primary text-primary-foreground font-medium"
+                          : "border-input hover:border-primary"
+                      }`}
+                    >
+                      {dayLabel(offset, i18n.resolvedLanguage, t("challenges.today"), t("challenges.tomorrow"))}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-1.5 overflow-x-auto mt-1.5 pb-1">
+                  {HOURS.map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      onClick={() => setHour(hour === h ? null : h)}
+                      className={`shrink-0 h-9 px-3 rounded-full border text-sm tabular-nums transition-colors ${
+                        hour === h
+                          ? "border-primary bg-primary text-primary-foreground font-medium"
+                          : "border-input hover:border-primary"
+                      }`}
+                    >
+                      {h}:00
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div>
                 <Input
                   label={t("challenges.location_label")}

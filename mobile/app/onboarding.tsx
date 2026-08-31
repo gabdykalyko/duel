@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { router, Stack } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type SelfAssessment } from "../lib/api"
+import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption, type SelfAssessment } from "../lib/api"
 import { useAuth } from "../lib/auth"
 
 // Mirrors SelfAssessment on the API, which owns the mapping to a starting band.
@@ -22,7 +22,7 @@ export default function OnboardingScreen() {
   const [busy, setBusy] = useState(false)
   // A phone-only signup collects no name, so the wizard asks for it first.
   const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "" })
-  const [cities, setCities] = useState<string[]>([])
+  const [cities, setCities] = useState<CityOption[]>([])
   const [named, setNamed] = useState(false)
 
   const finish = async (complete: SelfAssessment) => {
@@ -101,11 +101,11 @@ export default function OnboardingScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
           {cities.map((c) => (
             <Pressable
-              key={c}
-              onPress={() => setProfile({ ...profile, city: c })}
-              style={[styles.chip, profile.city === c && styles.chipActive]}
+              key={c.value}
+              onPress={() => setProfile({ ...profile, city: c.value })}
+              style={[styles.chip, profile.city === c.value && styles.chipActive]}
             >
-              <Text style={[styles.chipText, profile.city === c && styles.chipTextActive]}>{c}</Text>
+              <Text style={[styles.chipText, profile.city === c.value && styles.chipTextActive]}>{c.label}</Text>
             </Pressable>
           ))}
         </ScrollView>

@@ -3,16 +3,25 @@ import type { ChangeEvent, FormEvent } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../auth"
-import { deletePhoto, listCities, unwrapError, updateMe, uploadPhoto, type User } from "../api"
+import { deletePhoto, listCities, listMatches, unwrapError, updateMe, uploadPhoto, type User, type CityOption } from "../api"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 
 export default function MePage() {
   const { t, i18n } = useTranslation()
   const [copied, setCopied] = useState(false)
-  const [cities, setCities] = useState<string[]>([])
+  const [cities, setCities] = useState<CityOption[]>([])
+  const [awaiting, setAwaiting] = useState(0)
 
   useEffect(() => {
     listCities().then((res) => setCities(res.cities)).catch(() => setCities([]))
+  }, [])
+
+  // A reported match counts for nothing until the opponent answers, so a
+  // profile that only says "0 matches" reads as though the game never happened.
+  useEffect(() => {
+    listMatches()
+      .then((ms) => setAwaiting(ms.filter((m) => m.status === "reported").length))
+      .catch(() => setAwaiting(0))
   }, [])
   const { user, refresh } = useAuth()
   const [editing, setEditing] = useState(false)
@@ -110,7 +119,7 @@ export default function MePage() {
               >
                 <option value="">—</option>
                 {cities.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                  <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
             </label>
@@ -161,8 +170,13 @@ export default function MePage() {
                     <>
                       <div className="text-lg font-medium text-muted-foreground">{t("rating.calibrating")}</div>
                       <div className="text-xs text-muted-foreground">
-                        {t("rating.calibrating_hint", { count: r.matches_to_calibrate })}
+                        {t("rating.calibrating_hint_self", { count: r.matches_to_calibrate })}
                       </div>
+                      {awaiting > 0 && (
+                        <div className="text-xs text-primary mt-1">
+                          {t("matches.awaiting_confirmation", { count: awaiting })}
+                        </div>
+                      )}
                     </>
                   ) : (
                     <div className="text-2xl font-bold tabular-nums">{r.score}</div>

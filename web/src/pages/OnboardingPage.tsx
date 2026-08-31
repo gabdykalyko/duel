@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe } from "../api"
+import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption } from "../api"
 import type { SelfAssessment } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input } from "../components/ui"
@@ -25,7 +25,7 @@ export default function OnboardingPage() {
   const [submitting, setSubmitting] = useState(false)
   // A phone-only signup collects no name, so the wizard asks for it first.
   const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "" })
-  const [cities, setCities] = useState<string[]>([])
+  const [cities, setCities] = useState<CityOption[]>([])
   const [named, setNamed] = useState(false)
 
   const finish = async (complete: SelfAssessment) => {
@@ -115,7 +115,7 @@ export default function OnboardingPage() {
               className="w-full h-9 px-3 rounded-lg border border-input bg-background text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {cities.map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c.value} value={c.value}>{c.label}</option>
               ))}
             </select>
           </label>
