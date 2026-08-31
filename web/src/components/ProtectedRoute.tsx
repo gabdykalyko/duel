@@ -7,7 +7,7 @@ export default function ProtectedRoute() {
   const { t } = useTranslation()
   const location = useLocation()
 
-  if (loading) return <p className="text-zinc-500">{t("common.loading")}</p>
+  if (loading) return <p className="text-muted-foreground">{t("common.loading")}</p>
   if (!user) return <Navigate to="/login" replace />
 
   // A player who has neither answered nor skipped the questions has no starting

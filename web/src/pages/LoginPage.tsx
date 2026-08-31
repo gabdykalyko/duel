@@ -54,7 +54,7 @@ export default function LoginPage() {
     return (
       <Card className="max-w-sm mx-auto">
         <h1 className="text-2xl font-bold">{t("auth.code_title")}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{t("auth.code_sent", { phone })}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("auth.code_sent", { phone })}</p>
         <form onSubmit={onVerify} className="mt-4 space-y-3">
           <Input
             label={t("auth.code")}
@@ -72,7 +72,7 @@ export default function LoginPage() {
         </form>
         <button
           type="button"
-          className="mt-4 text-sm text-zinc-500 hover:underline"
+          className="mt-4 text-sm text-muted-foreground hover:underline"
           onClick={() => {
             setStep("phone")
             setCode("")
@@ -88,7 +88,7 @@ export default function LoginPage() {
   return (
     <Card className="max-w-sm mx-auto">
       <h1 className="text-2xl font-bold">{t("auth.phone_title")}</h1>
-      <p className="mt-1 text-sm text-zinc-500">{t("auth.phone_hint")}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t("auth.phone_hint")}</p>
       <form onSubmit={onRequest} className="mt-4 space-y-3">
         <Input
           label={t("auth.phone")}
@@ -109,8 +109,8 @@ export default function LoginPage() {
                 onClick={() => setChannel(c)}
                 className={`px-3 py-2 rounded border text-sm ${
                   channel === c
-                    ? "border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300"
-                    : "border-zinc-300 dark:border-zinc-700"
+                    ? "border-primary bg-secondary text-primary"
+                    : "border-input"
                 }`}
               >
                 {t(`auth.channel_${c}`)}

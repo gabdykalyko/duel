@@ -78,8 +78,8 @@ export default function ChallengesPage() {
             onClick={() => setTab(tk)}
             className={`px-3 py-1.5 rounded text-sm font-medium ${
               tab === tk
-                ? "bg-violet-600 text-white"
-                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                ? "bg-primary text-white"
+                : "bg-secondary text-foreground"
             }`}
           >
             {t(`challenges.${tk}`)}
@@ -90,9 +90,9 @@ export default function ChallengesPage() {
       <ErrorBanner message={error} />
 
       {loading ? (
-        <p className="text-zinc-500">{t("common.loading")}</p>
+        <p className="text-muted-foreground">{t("common.loading")}</p>
       ) : challenges.length === 0 ? (
-        <p className="text-zinc-500">{t("challenges.empty")}</p>
+        <p className="text-muted-foreground">{t("challenges.empty")}</p>
       ) : (
         <div className="space-y-3">
           {challenges.map((c) => {
@@ -107,13 +107,13 @@ export default function ChallengesPage() {
                       {opp.photo_url ? (
                         <img src={opp.photo_url} alt="" className="w-10 h-10 rounded-full object-cover" />
                       ) : (
-                        <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-sm font-bold">
+                        <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
                           {(opp.first_name?.[0] || "?").toUpperCase()}
                         </div>
                       )}
                       <div>
                         <div className="font-medium">{opp.full_name || "—"}</div>
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-xs text-muted-foreground">
                           {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
                         </div>
                       </div>
@@ -125,11 +125,11 @@ export default function ChallengesPage() {
                       </p>
                     )}
                     {c.status === "pending" && c.expires_at && (
-                      <p className="text-xs text-zinc-500 mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         {t("challenges.expires_at", { when: formatWhen(c.expires_at, i18n.resolvedLanguage) })}
                       </p>
                     )}
-                    {c.message && <p className="text-sm mt-2 text-zinc-600 dark:text-zinc-400">{c.message}</p>}
+                    {c.message && <p className="text-sm mt-2 text-muted-foreground">{c.message}</p>}
                     {myMatch && (
                       <MatchBlock match={myMatch} currentUserId={user.id} onCorrect={() => setCorrecting({ challenge: c, match: myMatch })} onChange={refresh} setError={setError} />
                     )}
@@ -196,10 +196,10 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
   }
 
   return (
-    <div className="mt-3 p-3 rounded bg-zinc-50 dark:bg-zinc-800/50 text-sm">
+    <div className="mt-3 p-3 rounded bg-muted/40 text-sm">
       <div className="flex justify-between items-center">
         <div>
-          <span className="text-zinc-500">{t(`matches.${match.status}`)}</span> ·{" "}
+          <span className="text-muted-foreground">{t(`matches.${match.status}`)}</span> ·{" "}
           <strong>{winner.full_name || "?"}</strong> {t("matches.winner").toLowerCase()}
         </div>
         {match.score_data?.sets && (
@@ -212,15 +212,15 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
       </div>
       {match.status === "disputed" && match.correctable && match.reporter_id === currentUserId && (
         <div className="mt-2">
-          <p className="text-xs text-zinc-500 mb-2">{t("matches.disputed_hint_reporter")}</p>
+          <p className="text-xs text-muted-foreground mb-2">{t("matches.disputed_hint_reporter")}</p>
           <Button onClick={onCorrect}>{t("matches.correct")}</Button>
         </div>
       )}
       {match.status === "disputed" && match.reporter_id !== currentUserId && (
-        <p className="mt-2 text-xs text-zinc-500">{t("matches.disputed_hint_opponent")}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("matches.disputed_hint_opponent")}</p>
       )}
       {match.status === "voided" && (
-        <p className="mt-2 text-xs text-zinc-500">{t("matches.voided_hint")}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("matches.voided_hint")}</p>
       )}
       {match.rating_outcome === "skipped_gap" && (
         <div className="mt-2 text-xs text-amber-700 dark:text-amber-500">
@@ -288,7 +288,7 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
             <select
               value={winnerId}
               onChange={(e) => setWinnerId(parseInt(e.target.value, 10))}
-              className="w-full px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+              className="w-full px-3 py-2 rounded border border-input bg-background"
             >
               {players.map((p) => (
                 <option key={p.id} value={p.id}>{p.full_name || `Player ${p.id}`}</option>
@@ -309,7 +309,7 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
                   )}
                 </div>
               ))}
-              <button type="button" onClick={addSet} className="text-sm text-violet-600">+ set</button>
+              <button type="button" onClick={addSet} className="text-sm text-primary">+ set</button>
             </div>
           </div>
 

@@ -77,7 +77,7 @@ export default function NotificationBell() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="px-3 py-2 rounded text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 relative"
+        className="px-3 py-2 rounded text-sm text-foreground hover:bg-secondary dark:hover:bg-secondary relative"
         aria-label={t("notifications.title")}
       >
         <span className="text-lg">🔔</span>
@@ -89,11 +89,11 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-96 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-xl overflow-hidden z-50 max-h-[80vh] flex flex-col">
-          <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex justify-between items-center">
+        <div className="absolute right-0 mt-2 w-96 bg-background border border-border rounded-lg shadow-xl overflow-hidden z-50 max-h-[80vh] flex flex-col">
+          <div className="px-4 py-3 border-b border-border flex justify-between items-center">
             <span className="font-semibold">{t("notifications.title")}</span>
             {unread > 0 && (
-              <button onClick={onMarkAll} className="text-xs text-violet-600 hover:underline">
+              <button onClick={onMarkAll} className="text-xs text-primary hover:underline">
                 {t("notifications.mark_all_read")}
               </button>
             )}
@@ -101,14 +101,14 @@ export default function NotificationBell() {
 
           <div className="overflow-y-auto flex-1">
             {notifications.length === 0 ? (
-              <p className="p-6 text-zinc-500 text-sm text-center">{t("notifications.empty")}</p>
+              <p className="p-6 text-muted-foreground text-sm text-center">{t("notifications.empty")}</p>
             ) : (
               notifications.map((n) => (
                 <button
                   key={n.id}
                   onClick={() => onClickItem(n)}
-                  className={`w-full text-left px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 border-b border-zinc-100 dark:border-zinc-800 last:border-0 ${
-                    !n.read_at ? "bg-violet-50/50 dark:bg-violet-950/20" : ""
+                  className={`w-full text-left px-4 py-3 hover:bg-muted dark:hover:bg-secondary border-b border-border last:border-0 ${
+                    !n.read_at ? "bg-secondary/60" : ""
                   }`}
                 >
                   <p className="text-sm">
@@ -117,7 +117,7 @@ export default function NotificationBell() {
                       sport: n.data.sport_name || "—",
                     })}
                   </p>
-                  <p className="text-xs text-zinc-500 mt-1">{formatTime(n.created_at)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{formatTime(n.created_at)}</p>
                 </button>
               ))
             )}

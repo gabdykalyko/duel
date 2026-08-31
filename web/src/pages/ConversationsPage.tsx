@@ -45,8 +45,8 @@ export default function ConversationsPage() {
       onClick={() => setTab(key)}
       className={`relative px-3 py-1.5 rounded text-sm font-medium ${
         tab === key
-          ? "bg-violet-600 text-white"
-          : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+          ? "bg-primary text-white"
+          : "bg-secondary text-foreground"
       }`}
     >
       {label}
@@ -67,9 +67,9 @@ export default function ConversationsPage() {
       </div>
 
       {loading ? (
-        <p className="text-zinc-500">{t("common.loading")}</p>
+        <p className="text-muted-foreground">{t("common.loading")}</p>
       ) : convos.length === 0 ? (
-        <p className="text-zinc-500">{tab === "requested" ? t("chat.empty_requests") : t("chat.empty")}</p>
+        <p className="text-muted-foreground">{tab === "requested" ? t("chat.empty_requests") : t("chat.empty")}</p>
       ) : (
         <Card className="p-0 overflow-hidden">
           {convos.map((c, i) => {
@@ -79,36 +79,36 @@ export default function ConversationsPage() {
               <Link
                 key={c.id}
                 to={`/chat/${c.id}`}
-                className={`flex items-center gap-3 p-4 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${i > 0 ? "border-t border-zinc-100 dark:border-zinc-800" : ""}`}
+                className={`flex items-center gap-3 p-4 hover:bg-muted dark:hover:bg-secondary ${i > 0 ? "border-t border-border" : ""}`}
               >
                 {c.other_user.photo_url ? (
                   <img src={c.other_user.photo_url} alt="" className="w-10 h-10 rounded-full object-cover" />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-sm font-bold">
+                  <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
                     {(c.other_user.first_name?.[0] || "?").toUpperCase()}
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-baseline">
-                    <span className={`font-medium ${c.unread_count > 0 ? "text-zinc-900 dark:text-zinc-100" : ""}`}>
+                    <span className={`font-medium ${c.unread_count > 0 ? "text-foreground" : ""}`}>
                       {c.other_user.full_name || "—"}
                     </span>
-                    <span className="text-xs text-zinc-500">{formatTime(c.last_message_at)}</span>
+                    <span className="text-xs text-muted-foreground">{formatTime(c.last_message_at)}</span>
                   </div>
                   {isPending ? (
-                    <p className="text-sm text-violet-600 italic">
+                    <p className="text-sm text-primary italic">
                       {youSent ? t("chat.request_sent") : `${t("chat.request_received")}…`}
                     </p>
                   ) : (
                     c.last_message && (
-                      <p className={`text-sm truncate ${c.unread_count > 0 ? "text-zinc-900 dark:text-zinc-100 font-medium" : "text-zinc-500"}`}>
+                      <p className={`text-sm truncate ${c.unread_count > 0 ? "text-foreground font-medium" : "text-muted-foreground"}`}>
                         {c.last_message.body}
                       </p>
                     )
                   )}
                 </div>
                 {c.unread_count > 0 && (
-                  <span className="bg-violet-600 text-white text-xs font-semibold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
+                  <span className="bg-primary text-white text-xs font-semibold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
                     {c.unread_count}
                   </span>
                 )}

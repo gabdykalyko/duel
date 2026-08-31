@@ -30,7 +30,7 @@ export default function LeaderboardPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-4">{t("leaderboard.title")}</h1>
+      <h1 className="text-[28px] font-semibold tracking-tight mb-4">{t("leaderboard.title")}</h1>
 
       <div className="flex gap-2 mb-4 items-end flex-wrap">
         <div className="flex gap-1">
@@ -38,10 +38,10 @@ export default function LeaderboardPage() {
             <button
               key={s.slug}
               onClick={() => setActiveSport(s.slug)}
-              className={`px-3 py-1.5 rounded text-sm font-medium ${
+              className={`h-9 px-3 rounded-lg text-sm font-medium transition-colors ${
                 s.slug === activeSport
-                  ? "bg-violet-600 text-white"
-                  : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                  ? "bg-secondary text-secondary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {s.name}
@@ -52,12 +52,12 @@ export default function LeaderboardPage() {
           placeholder={t("leaderboard.filter_city")}
           value={city}
           onChange={(e) => setCity(e.target.value)}
-          className="text-sm px-3 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+          className="text-sm h-9 px-3 rounded-lg border border-input bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
         <select
           value={level}
           onChange={(e) => setLevel(e.target.value as Level | "")}
-          className="text-sm px-3 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+          className="text-sm h-9 px-3 rounded-lg border border-input bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="">{t("leaderboard.filter_level")}</option>
           <option value="beginner">{t("levels.beginner")}</option>
@@ -69,51 +69,56 @@ export default function LeaderboardPage() {
 
       <Card className="p-0 overflow-hidden">
         {loading ? (
-          <p className="p-6 text-zinc-500">{t("common.loading")}</p>
+          <p className="p-6 text-muted-foreground">{t("common.loading")}</p>
         ) : players.length === 0 ? (
-          <p className="p-6 text-zinc-500">{t("leaderboard.empty")}</p>
+          <p className="p-6 text-muted-foreground">{t("leaderboard.empty")}</p>
         ) : (
           <table className="w-full">
-            <thead className="bg-zinc-50 dark:bg-zinc-800/50">
-              <tr className="text-left text-sm text-zinc-500">
-                <th className="p-3 w-12">{t("leaderboard.rank")}</th>
-                <th className="p-3">{t("leaderboard.player")}</th>
-                <th className="p-3 text-right">{t("leaderboard.score")}</th>
-                <th className="p-3 text-right">{t("leaderboard.matches")}</th>
+            <thead>
+              <tr className="text-left text-[13px] text-muted-foreground">
+                <th className="px-3 h-10 w-12 font-medium">{t("leaderboard.rank")}</th>
+                <th className="px-3 h-10 font-medium">{t("leaderboard.player")}</th>
+                <th className="px-3 h-10 text-right font-medium">{t("leaderboard.matches")}</th>
+                <th className="px-3 h-10 text-right font-medium">{t("leaderboard.score")}</th>
               </tr>
             </thead>
             <tbody>
               {players.map((p) => (
-                <tr key={p.user.id} className="border-t border-zinc-100 dark:border-zinc-800">
-                  <td className="p-3 text-zinc-500">{p.rank ?? "—"}</td>
+                <tr
+                  key={p.user.id}
+                  className={`border-t border-border ${p.provisional ? "bg-muted/40" : ""}`}
+                >
+                  <td className="p-3 text-muted-foreground tabular-nums">{p.rank ?? "—"}</td>
                   <td className="p-3">
                     <Link to={`/players/${p.user.id}`} className="flex items-center gap-3 hover:underline">
                       {p.user.photo_url ? (
                         <img src={p.user.photo_url} alt="" className="w-8 h-8 rounded-full object-cover" />
                       ) : (
-                        <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center text-xs font-bold">
+                        <div className="w-8 h-8 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-xs font-semibold">
                           {(p.user.first_name?.[0] || "?").toUpperCase()}
                         </div>
                       )}
                       <div>
                         <div className="font-medium">{p.user.full_name || "—"}</div>
-                        {p.user.city && <div className="text-xs text-zinc-500">{p.user.city}</div>}
+                        <div className="text-xs text-muted-foreground">
+                          {[p.user.district, p.user.city].filter(Boolean).join(", ") || "\u00a0"}
+                        </div>
                       </div>
                     </Link>
                   </td>
-                  <td className="p-3 text-right font-semibold">
+                  <td className="p-3 text-right text-muted-foreground tabular-nums">{p.matches_played}</td>
+                  <td className="p-3 text-right">
                     {p.provisional ? (
                       <span
-                        className="text-zinc-400 font-normal"
+                        className="inline-flex items-center h-5 px-2 rounded-full bg-secondary text-secondary-foreground text-xs font-medium"
                         title={t("rating.calibrating_hint", { count: p.matches_to_calibrate })}
                       >
                         {t("rating.calibrating")}
                       </span>
                     ) : (
-                      p.score
+                      <span className="text-[17px] font-semibold tabular-nums">{p.score}</span>
                     )}
                   </td>
-                  <td className="p-3 text-right text-zinc-500">{p.matches_played}</td>
                 </tr>
               ))}
             </tbody>

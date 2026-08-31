@@ -25,14 +25,14 @@ export default function InvitePage() {
   }, [token])
 
   if (missing) return <Card className="max-w-md mx-auto">{t("invite.not_found")}</Card>
-  if (!player) return <p className="text-zinc-500">{t("common.loading")}</p>
+  if (!player) return <p className="text-muted-foreground">{t("common.loading")}</p>
 
   return (
     <Card className="max-w-md mx-auto text-center">
       {player.user.photo_url ? (
         <img src={player.user.photo_url} alt="" className="w-24 h-24 rounded-full object-cover mx-auto" />
       ) : (
-        <div className="w-24 h-24 rounded-full bg-zinc-200 dark:bg-zinc-800 mx-auto flex items-center justify-center text-3xl font-bold">
+        <div className="w-24 h-24 rounded-full bg-secondary mx-auto flex items-center justify-center text-3xl font-bold">
           {(player.user.first_name?.[0] || "?").toUpperCase()}
         </div>
       )}
@@ -41,17 +41,17 @@ export default function InvitePage() {
 
       <div className="mt-3 flex items-baseline justify-center gap-3">
         {player.provisional ? (
-          <span className="text-xl font-medium text-zinc-400">{t("rating.calibrating")}</span>
+          <span className="text-xl font-medium text-muted-foreground">{t("rating.calibrating")}</span>
         ) : (
           <span className="text-3xl font-bold tabular-nums">{player.score}</span>
         )}
-        <span className="text-sm text-zinc-500">
+        <span className="text-sm text-muted-foreground">
           {player.matches_played} {t("leaderboard.matches").toLowerCase()}
         </span>
       </div>
-      {player.user.city && <p className="text-sm text-zinc-500 mt-1">{player.user.city}</p>}
+      {player.user.city && <p className="text-sm text-muted-foreground mt-1">{player.user.city}</p>}
 
-      <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{t("invite.body")}</p>
+      <p className="mt-4 text-sm text-muted-foreground">{t("invite.body")}</p>
       <Link to="/signup" className="inline-block mt-4"><Button>{t("invite.cta")}</Button></Link>
     </Card>
   )

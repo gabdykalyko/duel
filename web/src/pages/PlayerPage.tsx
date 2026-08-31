@@ -74,14 +74,14 @@ export default function PlayerPage() {
     return (
       <Card>
         <p className="font-medium">{t("players.not_found")}</p>
-        <p className="text-sm text-zinc-500 mt-1">{t("players.not_found_hint")}</p>
-        <Link to="/" className="inline-block mt-3 text-violet-600 hover:underline">{t("players.back_to_leaderboard")}</Link>
+        <p className="text-sm text-muted-foreground mt-1">{t("players.not_found_hint")}</p>
+        <Link to="/" className="inline-block mt-3 text-primary hover:underline">{t("players.back_to_leaderboard")}</Link>
       </Card>
     )
   }
 
   if (!player) {
-    return <p className="text-zinc-500">{t("common.loading")}</p>
+    return <p className="text-muted-foreground">{t("common.loading")}</p>
   }
 
   const isMe = user?.id === player.user.id
@@ -93,24 +93,24 @@ export default function PlayerPage() {
           {player.user.photo_url ? (
             <img src={player.user.photo_url} alt="" className="w-20 h-20 rounded-full object-cover" />
           ) : (
-            <div className="w-20 h-20 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-2xl font-bold">
+            <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center text-2xl font-bold">
               {(player.user.first_name?.[0] || "?").toUpperCase()}
             </div>
           )}
           <div className="flex-1">
             <h1 className="text-2xl font-bold">{player.user.full_name || "—"}</h1>
-            {player.user.city && <p className="text-zinc-500 text-sm">{player.user.city}{player.user.district && `, ${player.user.district}`}</p>}
+            {player.user.city && <p className="text-muted-foreground text-sm">{player.user.city}{player.user.district && `, ${player.user.district}`}</p>}
             <div className="mt-2 flex items-baseline gap-3">
               {player.provisional ? (
-                <span className="text-xl font-medium text-zinc-400">{t("rating.calibrating")}</span>
+                <span className="text-xl font-medium text-muted-foreground">{t("rating.calibrating")}</span>
               ) : (
                 <span className="text-3xl font-bold tabular-nums">{player.score}</span>
               )}
-              <span className="text-sm text-zinc-500">{player.matches_played} {t("leaderboard.matches").toLowerCase()}</span>
-              {player.rank !== null && <span className="text-sm text-zinc-500">#{player.rank}</span>}
+              <span className="text-sm text-muted-foreground">{player.matches_played} {t("leaderboard.matches").toLowerCase()}</span>
+              {player.rank !== null && <span className="text-sm text-muted-foreground">#{player.rank}</span>}
             </div>
             {player.provisional && (
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {t("rating.calibrating_hint", { count: player.matches_to_calibrate })}
               </p>
             )}
@@ -161,7 +161,7 @@ export default function PlayerPage() {
         </div>
 
         {showChallenge && user && !isMe && (
-          <form onSubmit={onSendChallenge} className="mt-4 space-y-3 border-t border-zinc-200 dark:border-zinc-800 pt-4">
+          <form onSubmit={onSendChallenge} className="mt-4 space-y-3 border-t border-border pt-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
                 type="datetime-local"

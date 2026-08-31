@@ -25,7 +25,7 @@ export default function WelcomePage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="text-center pt-4">
         <h1 className="text-4xl font-bold tracking-tight">{t("welcome.headline")}</h1>
-        <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">{t("welcome.sub")}</p>
+        <p className="mt-2 text-lg text-muted-foreground">{t("welcome.sub")}</p>
         <div className="mt-5 flex gap-3 justify-center">
           <Link to="/signup"><Button>{t("welcome.cta")}</Button></Link>
           <Link to="/login"><Button variant="ghost">{t("welcome.have_account")}</Button></Link>
@@ -33,22 +33,22 @@ export default function WelcomePage() {
       </div>
 
       <Card>
-        <p className="text-xs uppercase tracking-wide text-zinc-500 mb-3">{t("welcome.preview_label")}</p>
+        <p className="text-xs uppercase tracking-wide text-muted-foreground mb-3">{t("welcome.preview_label")}</p>
         <table className="w-full text-sm">
           <tbody>
             {PREVIEW.map((row) => (
-              <tr key={row.name} className="border-t border-zinc-100 dark:border-zinc-800 first:border-0">
-                <td className="py-2 w-8 text-zinc-400">{row.rank ?? "—"}</td>
+              <tr key={row.name} className="border-t border-border first:border-0">
+                <td className="py-2 w-8 text-muted-foreground">{row.rank ?? "—"}</td>
                 <td className="py-2 font-medium">{row.name}</td>
-                <td className="py-2 text-zinc-500">{row.district}</td>
+                <td className="py-2 text-muted-foreground">{row.district}</td>
                 <td className="py-2 text-right font-semibold">
-                  {row.score ?? <span className="text-zinc-400 font-normal">{t("rating.calibrating")}</span>}
+                  {row.score ?? <span className="text-muted-foreground font-normal">{t("rating.calibrating")}</span>}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-3 text-xs text-zinc-500">{t("welcome.why_account")}</p>
+        <p className="mt-3 text-xs text-muted-foreground">{t("welcome.why_account")}</p>
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -56,13 +56,13 @@ export default function WelcomePage() {
           slides.map((slide) => (
             <Card key={slide.title}>
               <h2 className="font-semibold">{slide.title}</h2>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{slide.body}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{slide.body}</p>
             </Card>
           ))}
       </div>
 
       <p className="text-center">
-        <Link to="/rating" className="text-violet-600 hover:underline text-sm">{t("rating.title")}</Link>
+        <Link to="/rating" className="text-primary hover:underline text-sm">{t("rating.title")}</Link>
       </p>
     </div>
   )

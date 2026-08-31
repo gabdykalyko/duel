@@ -64,16 +64,16 @@ export default function MePage() {
           {user.photo_url ? (
             <img src={user.photo_url} alt="" className="w-24 h-24 rounded-full object-cover" />
           ) : (
-            <div className="w-24 h-24 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-2xl font-bold">
+            <div className="w-24 h-24 rounded-full bg-secondary flex items-center justify-center text-2xl font-bold">
               {(user.first_name?.[0] || "?").toUpperCase()}
             </div>
           )}
           <div className="flex-1">
             <h1 className="text-2xl font-bold">{user.full_name || user.phone}</h1>
-            <p className="text-zinc-500 text-sm">{user.phone}</p>
-            {user.city && <p className="text-sm text-zinc-500 mt-1">{user.city}{user.district && `, ${user.district}`}</p>}
+            <p className="text-muted-foreground text-sm">{user.phone}</p>
+            {user.city && <p className="text-sm text-muted-foreground mt-1">{user.city}{user.district && `, ${user.district}`}</p>}
             <div className="mt-3 flex gap-2">
-              <label className="text-sm px-3 py-1.5 rounded bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer">
+              <label className="text-sm px-3 py-1.5 rounded bg-secondary hover:bg-secondary dark:hover:bg-secondary cursor-pointer">
                 {t("me.upload_photo")}
                 <input type="file" accept="image/*" onChange={onPhoto} className="hidden" />
               </label>
@@ -113,16 +113,16 @@ export default function MePage() {
       <Card>
         <h2 className="text-lg font-bold mb-3">{t("me.ratings")}</h2>
         {user.ratings.length === 0 ? (
-          <p className="text-zinc-500 text-sm">{t("me.no_ratings")}</p>
+          <p className="text-muted-foreground text-sm">{t("me.no_ratings")}</p>
         ) : (
           <div className="space-y-2">
             <div className="flex items-center gap-4 flex-wrap">
-              <Link to="/rating" className="text-sm text-violet-600 hover:underline">
+              <Link to="/rating" className="text-sm text-primary hover:underline">
                 {t("rating.title")}
               </Link>
               <button
                 type="button"
-                className="text-sm text-violet-600 hover:underline"
+                className="text-sm text-primary hover:underline"
                 onClick={async () => {
                   await navigator.clipboard.writeText(`${window.location.origin}/i/${user.invite_token}`)
                   setCopied(true)
@@ -132,18 +132,18 @@ export default function MePage() {
               </button>
             </div>
             {user.ratings.map((r) => (
-              <div key={r.id} className="flex justify-between items-center py-2 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+              <div key={r.id} className="flex justify-between items-center py-2 border-b border-border last:border-0">
                 <div>
                   <div className="font-medium">{r.sport_name}</div>
-                  <div className="text-xs text-zinc-500">
+                  <div className="text-xs text-muted-foreground">
                     {r.matches_played} {t("leaderboard.matches").toLowerCase()}
                   </div>
                 </div>
                 <div className="text-right">
                   {r.provisional ? (
                     <>
-                      <div className="text-lg font-medium text-zinc-400">{t("rating.calibrating")}</div>
-                      <div className="text-xs text-zinc-500">
+                      <div className="text-lg font-medium text-muted-foreground">{t("rating.calibrating")}</div>
+                      <div className="text-xs text-muted-foreground">
                         {t("rating.calibrating_hint", { count: r.matches_to_calibrate })}
                       </div>
                     </>
@@ -170,13 +170,13 @@ function PrivacyCard({ user, onChange }: { user: User; onChange: () => Promise<v
     <label className="flex items-start justify-between gap-4 py-2">
       <div className="flex-1">
         <div className="text-sm font-medium">{label}</div>
-        {hint && <div className="text-xs text-zinc-500 mt-0.5">{hint}</div>}
+        {hint && <div className="text-xs text-muted-foreground mt-0.5">{hint}</div>}
       </div>
       <input
         type="checkbox"
         checked={Boolean(user[field])}
         onChange={(e) => toggle(field, e.target.checked)}
-        className="mt-1 w-5 h-5 accent-violet-600"
+        className="mt-1 w-5 h-5 accent-primary"
       />
     </label>
   )

@@ -82,7 +82,7 @@ export default function OnboardingPage() {
     return (
       <Card className="max-w-lg mx-auto">
         <h1 className="text-2xl font-bold">{t("onboarding.name_title")}</h1>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t("onboarding.name_hint")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("onboarding.name_hint")}</p>
         <form onSubmit={saveName} className="mt-4 space-y-3">
           <Input
             label={t("auth.first_name")}
@@ -114,7 +114,7 @@ export default function OnboardingPage() {
     return (
       <Card className="max-w-lg mx-auto">
         <h1 className="text-2xl font-bold">{t("onboarding.done_title")}</h1>
-        <p className="mt-2 text-zinc-600 dark:text-zinc-400">{t("onboarding.done_body")}</p>
+        <p className="mt-2 text-muted-foreground">{t("onboarding.done_body")}</p>
         <Button className="mt-4" onClick={() => navigate("/leaderboard")}>
           {t("onboarding.done_cta")}
         </Button>
@@ -126,11 +126,11 @@ export default function OnboardingPage() {
 
   return (
     <Card className="max-w-lg mx-auto">
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-muted-foreground">
         {t("onboarding.step", { current: step + 1, total: QUESTIONS.length })}
       </p>
       <h1 className="text-2xl font-bold mt-1">{t("onboarding.title")}</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t("onboarding.subtitle")}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("onboarding.subtitle")}</p>
 
       <h2 className="font-semibold mt-6">{t(`onboarding.q.${question.key}`)}</h2>
       <div className="mt-3 space-y-2">
@@ -140,7 +140,7 @@ export default function OnboardingPage() {
             type="button"
             disabled={submitting}
             onClick={() => choose(option)}
-            className="w-full text-left px-4 py-3 rounded border border-zinc-300 dark:border-zinc-700 hover:border-violet-500 hover:bg-violet-50 dark:hover:bg-violet-950/30 disabled:opacity-50"
+            className="w-full text-left px-4 py-3 rounded border border-input hover:border-primary hover:bg-secondary disabled:opacity-50"
           >
             {t(`onboarding.a.${option}`)}
           </button>
@@ -152,15 +152,15 @@ export default function OnboardingPage() {
       <div className="mt-6 flex items-center justify-between text-sm">
         <div className="flex gap-4">
           {step > 0 && (
-            <button type="button" className="text-zinc-500 hover:underline" onClick={() => setStep(step - 1)}>
+            <button type="button" className="text-muted-foreground hover:underline" onClick={() => setStep(step - 1)}>
               {t("onboarding.back")}
             </button>
           )}
-          <button type="button" className="text-zinc-500 hover:underline" onClick={skip} disabled={submitting}>
+          <button type="button" className="text-muted-foreground hover:underline" onClick={skip} disabled={submitting}>
             {t("onboarding.skip")}
           </button>
         </div>
-        <Link to="/rating" className="text-violet-600 hover:underline">{t("onboarding.why_link")}</Link>
+        <Link to="/rating" className="text-primary hover:underline">{t("onboarding.why_link")}</Link>
       </div>
     </Card>
   )

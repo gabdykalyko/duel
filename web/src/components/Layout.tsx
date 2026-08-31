@@ -38,14 +38,19 @@ export default function Layout() {
     nav("/login")
   }
 
+  // The active tab reads as a raised surface rather than a slab of brand colour:
+  // the accent is reserved for what you should press, not for where you are.
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-2 rounded text-sm relative ${isActive ? "bg-violet-600 text-white" : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"}`
+    `px-3 py-2 rounded-lg text-sm relative transition-colors ${isActive ? "bg-secondary text-secondary-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border bg-background">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-4">
-          <Link to="/" className="font-bold text-lg text-violet-600">
+          <Link to="/" className="flex items-center gap-2 font-semibold text-base tracking-tight">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-primary" aria-hidden="true">
+              <path d="M4 20L20 4M9 4h11v11" />
+            </svg>
             {t("app_name")}
           </Link>
           <nav className="flex gap-1 flex-1">
@@ -55,7 +60,7 @@ export default function Layout() {
               <NavLink to="/chat" className={linkCls}>
                 <span>{t("chat.title")}</span>
                 {unread > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-violet-600 text-white text-xs font-semibold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs font-semibold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
                     {unread}
                   </span>
                 )}
@@ -66,7 +71,7 @@ export default function Layout() {
           <select
             value={i18n.resolvedLanguage}
             onChange={(e) => i18n.changeLanguage(e.target.value as Locale)}
-            className="text-sm bg-transparent border border-zinc-300 dark:border-zinc-700 rounded px-2 py-1"
+            className="text-sm bg-transparent border border-input rounded-lg px-2 py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="ru">RU</option>
             <option value="kk">KK</option>
@@ -74,7 +79,7 @@ export default function Layout() {
           </select>
           {user && <NotificationBell />}
           {user ? (
-            <button onClick={handleLogout} className="text-sm px-3 py-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            <button onClick={handleLogout} className="text-sm px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
               {t("nav.logout")}
             </button>
           ) : (
