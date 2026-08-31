@@ -152,7 +152,13 @@ export default function PlayerScreen() {
   }
 
   return (
-    <ScrollView style={{ backgroundColor: "#fafafa", flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16 }}>
+    <ScrollView
+      style={{ backgroundColor: "#fafafa", flex: 1 }}
+      contentContainerStyle={{ padding: 16, gap: 16 }}
+      // Same reason as the leaderboard: after typing a message, "Send" has to
+      // work on the first tap, not on the one after the keyboard closes.
+      keyboardShouldPersistTaps="handled"
+    >
       <Stack.Screen options={{ title: player.user.full_name || "" }} />
 
       <View style={styles.card}>

@@ -90,6 +90,7 @@ export default function ChallengesScreen() {
       <FlatList
         data={sorted}
         keyExtractor={(c) => String(c.id)}
+        keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         ListEmptyComponent={<View style={styles.center}><Text style={{ color: "#71717a" }}>{t("challenges.empty", { defaultValue: "No challenges" })}</Text></View>}
         contentContainerStyle={challenges.length === 0 ? { flex: 1 } : { padding: 12, gap: 8 }}

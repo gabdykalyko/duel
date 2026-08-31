@@ -81,7 +81,7 @@ export default function OnboardingScreen() {
 
   if (!named && !user?.first_name) {
     return (
-      <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 10 }}>
+      <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
         <Text style={styles.heading}>{t("onboarding.name_title", { defaultValue: "What should we call you?" })}</Text>
         <Text style={styles.sub}>{t("onboarding.name_hint", { defaultValue: "" })}</Text>
         <TextInput
@@ -135,7 +135,7 @@ export default function OnboardingScreen() {
   const question = QUESTIONS[step]
 
   return (
-    <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 8 }}>
+    <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 8 }} keyboardShouldPersistTaps="handled">
       <Text style={styles.step}>{t("onboarding.step", { current: step + 1, total: QUESTIONS.length })}</Text>
       <Text style={styles.heading}>{t("onboarding.title")}</Text>
       <Text style={styles.sub}>{t("onboarding.subtitle")}</Text>

@@ -88,6 +88,7 @@ export default function ChatThread() {
       <FlatList
         ref={listRef}
         inverted
+        keyboardShouldPersistTaps="handled"
         style={{ flex: 1, backgroundColor: "#fff" }}
         data={ordered}
         keyExtractor={(m) => String(m.id)}

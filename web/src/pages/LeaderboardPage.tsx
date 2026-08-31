@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { listCities, listPlayers, listSports, type Level, type PlayerListItem, type Sport, type CityOption } from "../api"
 import { Card } from "../components/ui"
 
 export default function LeaderboardPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [sports, setSports] = useState<Sport[]>([])
   const [cities, setCities] = useState<CityOption[]>([])
   const [activeSport, setActiveSport] = useState<string>("tennis")
@@ -95,7 +96,15 @@ export default function LeaderboardPage() {
               {players.map((p) => (
                 <tr
                   key={p.user.id}
-                  className={`border-t border-border ${p.provisional ? "bg-muted/40" : ""}`}
+                  // The name is a real link, for keyboard and open-in-new-tab.
+                  // But the row is what a reader aims at, so a click anywhere
+                  // in it — the score, the city, the empty space — opens the
+                  // player too.
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a")) return
+                    navigate(`/players/${p.user.id}`)
+                  }}
+                  className={`border-t border-border cursor-pointer hover:bg-muted/60 ${p.provisional ? "bg-muted/40" : ""}`}
                 >
                   <td className="p-3 text-muted-foreground tabular-nums">{p.rank ?? "—"}</td>
                   <td className="p-3">

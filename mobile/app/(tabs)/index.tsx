@@ -71,6 +71,9 @@ export default function Leaderboard() {
         <FlatList
           data={players}
           keyExtractor={(p) => String(p.user.id)}
+          // Without this the first tap after typing a city only dismisses the
+          // keyboard, and the row underneath never opens.
+          keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           renderItem={({ item }) => (
             <Pressable style={styles.row} onPress={() => router.push(`/players/${item.user.id}`)}>
