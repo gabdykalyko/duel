@@ -29,6 +29,8 @@ docs/     Architecture, decisions, roadmap
 | Routes                   | `api/config/routes.rb`                                        |
 | Glicko-2                 | `api/app/services/rating_recalculator.rb`                     |
 | Auto-confirm match (48h) | `api/app/jobs/match_auto_confirm_job.rb`                      |
+| Catching a lost job      | `api/app/jobs/overdue_sweep_job.rb`, `bin/rails duel:sweep`   |
+| Deploy                   | `render.yaml`, `web/vercel.json`, `mobile/eas.json`, `docs/deployment.md` |
 | Auth (phone + one-time code) | `api/app/controllers/otp_controller.rb`, `api/app/models/phone_verification.rb` |
 | Code delivery adapters   | `api/app/services/otp_delivery.rb`                            |
 | Privacy enforcement      | `api/app/serializers/public_user_serializer.rb`               |
@@ -136,6 +138,10 @@ docs/     Architecture, decisions, roadmap
   Postgres-16 cluster runs on **5433**. `database.yml` reflects this.
 - **Port 3000** is occupied; web uses **5180** (strictPort) and Expo
   picks 8081.
+- **Every deadline in the product is a job scheduled up to two weeks out**, and
+  a lost one is silent — the match simply never confirms. `OverdueSweepJob`
+  (hourly, `bin/rails duel:sweep`) is the floor under that. If you add another
+  scheduled transition, add it to the sweep.
 - **Action Cable's dev adapter is `async`, which is in-process.** A broadcast
   from `rails runner` or any other process will not reach a client connected to
   the running server — it looks like the socket is broken when it is not.

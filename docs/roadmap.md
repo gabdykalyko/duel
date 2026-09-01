@@ -181,17 +181,25 @@ Status as of 1 September 2026.
   refusal, a timeout, a connection nobody answered — so callers do not have to
   know which provider is wired
 
+### Sprint 20 — Somewhere to put it
+- `render.yaml`, `web/vercel.json` and `mobile/eas.json`, plus
+  [docs/deployment.md](deployment.md): what every secret is for and what breaks
+  without it
+- `OverdueSweepJob` and `bin/rails duel:sweep` — the floor under the three
+  deadlines that live in Redis. A free key-value store does not survive a
+  restart, and a lost scheduled job is silent: the match simply never confirms
+- The worker is documented as not optional, because without it nothing in the
+  product's timing happens at all
+- The phone app is called Duel rather than `mobile`, and has a bundle id — the
+  one thing that cannot be changed after the first store submission
+
 ## Up next (in roughly this order)
 
-1. **Real-phone testing flow polished** — cloudflared tunnel for the
+1. **Actually deploy it** — the blueprints have never been applied. Expect to
+   fix a plan name or a path on the first run, and to pay for the worker.
+2. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-2. **Sidekiq worker in production** — the queue adapter is wired
-   (`config/environments/production.rb` + `config/sidekiq.yml`); the
-   deploy still needs the worker process and `REDIS_URL`.
-3. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
-   mobile builds. Picked-up later when the product is ready to share
-   with friends.
 
 ## Known gaps, not yet scheduled
 

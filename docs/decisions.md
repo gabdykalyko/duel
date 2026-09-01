@@ -301,6 +301,24 @@ don't second-guess them later when the reasons fade.
   and this socket authenticates on an explicit token no browser attaches by
   itself.
 
+### A sweep under every scheduled job
+- Three of the product's rules are deadlines held in Redis: a match
+  auto-confirms after 48 hours, a dispute is written off after seven days, an
+  unanswered challenge expires after up to two weeks. Whatever loses Redis —
+  a restart on a plan that does not persist it, a flush, a worker that was down
+  when the moment came — loses them, and **nothing errors**. The loop just
+  stops.
+- **Picked**: `OverdueSweepJob`, run hourly from cron, which finds anything
+  past its deadline and hands it to the same three jobs. They already take a
+  row lock and re-check their own deadline, so the sweep needed no new
+  transition logic and cannot double-apply one.
+- **Rejected**: making the sweep do the work itself. Two places that can
+  confirm a match is two places to get the locking wrong.
+- **Rejected**: sidekiq-cron. A gem and a second scheduler to keep alive, when
+  the host already has cron and the task is one rake line.
+- Keep it on a persistent plan too. It turns a lost job from invisible into an
+  hour late.
+
 ## Privacy / safety
 
 ### The phone is shared on the profile, and nowhere else

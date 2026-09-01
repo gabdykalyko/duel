@@ -27,6 +27,16 @@ class Challenge < ApplicationRecord
     where("challenger_id = :id OR opponent_id = :id", id: user.id)
   }
 
+  # #expires_at as a query — the same two branches. How OverdueSweepJob finds a
+  # challenge whose expiry job never ran.
+  scope :past_expiry, -> {
+    status_pending.where(
+      "(challenges.scheduled_for IS NOT NULL AND challenges.scheduled_for <= :now) OR " \
+      "(challenges.scheduled_for IS NULL AND challenges.proposed_at <= :stale)",
+      now: Time.current, stale: EXPIRE_AFTER.ago
+    )
+  }
+
   def opponent_for(user)
     user.id == challenger_id ? opponent : challenger
   end

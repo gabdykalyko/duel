@@ -33,6 +33,11 @@ class Match < ApplicationRecord
     where("player1_id = :id OR player2_id = :id", id: user.id)
   }
 
+  # The two deadlines, as queries. A scheduled job normally reaches each match
+  # first; these are how OverdueSweepJob finds the ones whose job never ran.
+  scope :past_auto_confirm, -> { status_reported.where(reported_at: ..AUTO_CONFIRM_AFTER.ago) }
+  scope :past_dispute_void, -> { status_disputed.where(disputed_at: ..DISPUTE_VOID_AFTER.ago) }
+
   def loser
     winner_id == player1_id ? player2 : player1
   end

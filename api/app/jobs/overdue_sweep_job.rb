@@ -1,0 +1,42 @@
+# The floor under every scheduled job.
+#
+# A match waits 48 hours to auto-confirm, a dispute a week, a challenge up to
+# two weeks — and until then the job that will do it sits in Redis. Anything
+# that loses Redis loses them all, silently: a hosting plan whose key-value
+# store does not persist across a restart, a flush, a worker that was down when
+# the moment came. Nothing errors. The loop simply stops — a reported match
+# never confirms, so the rating never moves; a pending challenge never expires,
+# so it sits in the inbox forever; a disputed match never voids, so the
+# challenge stays blocked.
+#
+# This finds whatever is overdue and hands it to the same jobs. All three are
+# idempotent, take a row lock and re-check their own deadline, so a sweep when
+# nothing is overdue does nothing, and two sweeps at once are one sweep.
+#
+# Run it on a schedule — `bin/rails duel:sweep`. Frequency does not matter much;
+# hourly is far more often than any of these deadlines needs.
+class OverdueSweepJob < ApplicationJob
+  queue_as :default
+
+  def perform
+    swept = { matches_to_confirm: 0, challenges_to_expire: 0, disputes_to_void: 0 }
+
+    Match.past_auto_confirm.find_each do |match|
+      MatchAutoConfirmJob.perform_later(match.id)
+      swept[:matches_to_confirm] += 1
+    end
+
+    Challenge.past_expiry.find_each do |challenge|
+      ChallengeExpiryJob.perform_later(challenge.id)
+      swept[:challenges_to_expire] += 1
+    end
+
+    Match.past_dispute_void.find_each do |match|
+      MatchDisputeExpiryJob.perform_later(match.id)
+      swept[:disputes_to_void] += 1
+    end
+
+    Rails.logger.info("[sweep] #{swept.to_json}") if swept.values.sum.positive?
+    swept
+  end
+end
