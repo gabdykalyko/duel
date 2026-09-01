@@ -17,7 +17,19 @@ class OtpController < ApplicationController
     return render_unavailable_channel if requested_channel && !OtpDelivery.available_channels.include?(requested_channel)
 
     record, code = PhoneVerification.issue!(phone: phone, channel: channel, request_ip: request.remote_ip)
-    OtpDelivery.deliver(phone: phone, code: code, channel: channel)
+
+    begin
+      OtpDelivery.deliver(phone: phone, code: code, channel: channel)
+    rescue OtpDelivery::DeliveryFailed => e
+      # A code was issued and nobody got it. Take the attempt back: the
+      # per-number ceiling is there to stop somebody burning our money, not to
+      # punish a person for a gateway that would not answer. Without this, a
+      # number that Telegram cannot reach used up all five tries and then
+      # started answering "too many codes" to somebody who never got one.
+      record.destroy
+      Rails.logger.error("[OTP] #{channel} -> #{phone} failed: #{e.message}")
+      return render_delivery_failed
+    end
 
     render json: { sent: true, channel: channel, expires_at: record.expires_at }
   rescue PhoneVerification::TooManyRequests
@@ -71,6 +83,16 @@ class OtpController < ApplicationController
       available = OtpDelivery.available_channels
       requested_channel && available.include?(requested_channel) ? requested_channel : available.first
     end
+  end
+
+  # The gateway reaches only numbers that hold an account on it, and that is by
+  # far the likeliest reason a send fails, so the answer says so instead of
+  # leaving somebody staring at an empty code field.
+  def render_delivery_failed
+    render json: {
+      error: I18n.t("auth.delivery_failed", channel: I18n.t("auth.channels.#{channel}", default: channel)),
+      channels: OtpDelivery.available_channels
+    }, status: :bad_gateway
   end
 
   def render_unavailable_channel

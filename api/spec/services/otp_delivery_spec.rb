@@ -61,6 +61,35 @@ RSpec.describe OtpDelivery do
     end
   end
 
+  # Everything upstream has the same job to do whichever way a send failed:
+  # tell the person, and give them back the attempt.
+  describe ".deliver when the provider will not" do
+    def with_adapter(&block)
+      described_class.adapter = Class.new(&block).new
+    end
+
+    it "passes a provider's own refusal through" do
+      with_adapter { def deliver(**) = raise(OtpDelivery::Telegram::DeliveryFailed, "PHONE_NUMBER_INVALID") }
+
+      expect { described_class.deliver(phone: "+77771234567", code: "1", channel: "telegram") }
+        .to raise_error(described_class::DeliveryFailed, /PHONE_NUMBER_INVALID/)
+    end
+
+    it "turns a network failure into the same thing" do
+      with_adapter { def deliver(**) = raise(Errno::ECONNREFUSED) }
+
+      expect { described_class.deliver(phone: "+77771234567", code: "1", channel: "telegram") }
+        .to raise_error(described_class::DeliveryFailed, /ECONNREFUSED/)
+    end
+
+    it "does not swallow a channel nobody can send over" do
+      with_adapter { def deliver(**) = raise(OtpDelivery::UnsupportedChannel, "no") }
+
+      expect { described_class.deliver(phone: "+77771234567", code: "1", channel: "sms") }
+        .to raise_error(described_class::UnsupportedChannel)
+    end
+  end
+
   it "ignores a configured value that cannot deliver" do
     allow(Rails.application.config.x).to receive(:otp_adapter).and_return(ActiveSupport::OrderedOptions.new)
 

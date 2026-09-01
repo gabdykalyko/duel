@@ -12,10 +12,22 @@ module OtpDelivery
   class UnsupportedChannel < StandardError; end
   class NoProviderConfigured < StandardError; end
 
+  # One name for every way a send can fail, so callers do not have to know
+  # which provider is wired or how it expresses a refusal.
+  class DeliveryFailed < StandardError; end
+
   module_function
 
+  # Raises DeliveryFailed when the code did not go out — for any reason. A
+  # provider that refuses, times out, or answers with nonsense all mean the
+  # same thing to the person waiting for a code, and the caller has to undo
+  # the same things in every case.
   def deliver(phone:, code:, channel:)
     adapter.deliver(phone: phone, code: code, channel: channel.to_s)
+  rescue DeliveryFailed, UnsupportedChannel
+    raise
+  rescue StandardError => e
+    raise DeliveryFailed, "#{e.class}: #{e.message}"
   end
 
   # What this deployment can actually send over. An adapter that speaks one

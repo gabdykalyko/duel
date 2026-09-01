@@ -119,7 +119,10 @@ Status as of 1 September 2026.
 - Passwords gone entirely, along with reset, remember-me and the six-character
   minimum the audit complained about
 - Codes delivered over SMS, WhatsApp or Telegram through a pluggable adapter;
-  development prints them to the log, so none of this needs a provider yet
+  development prints them to the log. **Telegram Gateway is wired and verified
+  on real numbers** — `TELEGRAM_GATEWAY_TOKEN` is all a deployment needs, and
+  `available_channels` then offers Telegram only, because that is the one it
+  can actually send over
 - rack-attack throttling in front of a per-number ceiling held in the database
 - The onboarding wizard now opens by asking the player's name, since a
   phone-only signup collects none
@@ -166,19 +169,27 @@ Status as of 1 September 2026.
 - Mobile speaks the wire protocol directly: `@rails/actioncable` needs a
   `document` and React Native has none
 
+### Sprint 19 — What happens when the gateway says no
+- A refused delivery is an answer now, not a 500. Telegram Gateway reaches only
+  numbers that hold a Telegram account, so somebody signing up without one is
+  the ordinary case, and they are told that rather than left staring at an
+  empty code field
+- The refused attempt is given back: five numbers Telegram could not reach used
+  to spend the hourly ceiling and then answer "too many codes" to a person who
+  never got one
+- `OtpDelivery::DeliveryFailed` is one name for every way a send can fail — a
+  refusal, a timeout, a connection nobody answered — so callers do not have to
+  know which provider is wired
+
 ## Up next (in roughly this order)
 
-1. **An SMS/WhatsApp/Telegram provider** — the only thing standing between the
-   current code and real sign-ups. Pick one with local delivery to Kazakh
-   numbers, verify price and real delivery on test numbers, and write the
-   adapter against `OtpDelivery`.
-2. **Real-phone testing flow polished** — cloudflared tunnel for the
+1. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-3. **Sidekiq worker in production** — the queue adapter is wired
+2. **Sidekiq worker in production** — the queue adapter is wired
    (`config/environments/production.rb` + `config/sidekiq.yml`); the
    deploy still needs the worker process and `REDIS_URL`.
-4. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+3. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
 

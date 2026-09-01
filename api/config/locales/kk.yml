@@ -7,6 +7,11 @@ kk:
     too_many_codes: "Код тым көп сұралды. Бір сағаттан кейін көріңіз."
     too_many_requests: "Сұраныс тым көп. Кейінірек көріңіз."
     no_active_session: "Белсенді сессия табылмады"
+    delivery_failed: "Кодты %{channel} арқылы жіберу мүмкін болмады. Бұл нөмір сонда тіркелгенін тексеріп, қайталап көріңіз."
+    channels:
+      sms: "SMS"
+      whatsapp: "WhatsApp"
+      telegram: "Telegram"
   errors:
     photo_required: "Файлды таңдаңыз"
     photo_too_large: "Фото %{max} МБ-тан үлкен"

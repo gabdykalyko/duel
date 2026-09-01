@@ -48,6 +48,61 @@ RSpec.describe "Signing in with a one-time code", type: :request do
       expect(otp_mailbox.sent.last[:channel]).to eq "sms"
     end
 
+    # The gateway reaches only numbers that hold an account on it, so this is
+    # the ordinary case for somebody signing up, not an exotic one.
+    context "when the provider will not deliver" do
+      # Refuses every send, the way the Telegram gateway refuses a number with
+      # no Telegram account.
+      let(:refusing) do
+        Class.new do
+          def deliver(**)
+            raise OtpDelivery::Telegram::DeliveryFailed, "PHONE_NUMBER_INVALID"
+          end
+          def channels = [ "telegram" ]
+        end.new
+      end
+
+      before { OtpDelivery.adapter = refusing }
+
+      it "says so instead of reporting a code that went nowhere" do
+        request_code
+
+        expect(response).to have_http_status(:bad_gateway)
+        expect(json["error"]).to include("Telegram")
+        expect(json["channels"]).to eq [ "telegram" ]
+      end
+
+      it "leaves no code behind for a message nobody received" do
+        expect { request_code }.not_to change(PhoneVerification, :count)
+      end
+
+      # Without this, five refused sends locked a number out for an hour and
+      # then answered "too many codes" to somebody who never got one.
+      it "does not spend the number's hourly allowance" do
+        PhoneVerification::MAX_PER_PHONE.times { request_code }
+
+        expect(response).to have_http_status(:bad_gateway)
+      end
+
+      it "answers the same way when the provider times out" do
+        OtpDelivery.adapter = Class.new do
+          def deliver(**) = raise(Timeout::Error, "took too long")
+          def channels = [ "telegram" ]
+        end.new
+
+        request_code
+
+        expect(response).to have_http_status(:bad_gateway)
+        expect(PhoneVerification.count).to eq 0
+      end
+
+      it "answers in the caller's language" do
+        post "/otp/request", params: { phone: phone, locale: "en" }, as: :json
+
+        expect(json["error"]).to include("could not send")
+      end
+    end
+
     it "refuses anything that is not a Kazakh mobile" do
       request_code("+1 415 555 0100")
 

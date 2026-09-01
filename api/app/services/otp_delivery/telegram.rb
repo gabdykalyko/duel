@@ -13,7 +13,7 @@ module OtpDelivery
     ENDPOINT = "https://gatewayapi.telegram.org/sendVerificationMessage".freeze
     CHANNELS = [ "telegram" ].freeze
 
-    class DeliveryFailed < StandardError; end
+    class DeliveryFailed < OtpDelivery::DeliveryFailed; end
 
     # `http` is the seam tests replace: a call taking (url, headers, body) and
     # answering a parsed Hash.
@@ -36,7 +36,9 @@ module OtpDelivery
         { phone_number: phone, code: code, ttl: @ttl }
       )
 
-      # Anything raised here is retried by the job that called it.
+      # The commonest refusal is a number with no Telegram account, and the
+      # person typing it needs to hear that rather than a blank failure —
+      # OtpController turns this into an answer they can act on.
       raise DeliveryFailed, failure_of(body) unless body.is_a?(Hash) && body["ok"]
 
       body.dig("result", "request_id")
@@ -48,6 +50,9 @@ module OtpDelivery
       body.is_a?(Hash) ? body["error"].presence || "unknown error" : "unparseable response"
     end
 
+    # Sending happens inside the request the person is waiting on, so the
+    # timeouts are short: a slow gateway should cost them an error they can
+    # read, not a hung sign-in.
     def post_json(url, headers, payload)
       uri = URI(url)
       request = Net::HTTP::Post.new(uri, headers)

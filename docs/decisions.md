@@ -51,6 +51,19 @@ don't second-guess them later when the reasons fade.
   redirected — a person who picked WhatsApp and got Telegram is confused either
   way. Once an SMS provider exists, both appear and the choice becomes real.
 - **Not used**: `checkSendAbility`, which charges for a message just to ask.
+  Which means a number with no Telegram account is only discovered by trying,
+  so the failure has to be worth showing somebody.
+- **A refused delivery is an answer, not a 500.** `OtpController` catches
+  `OtpDelivery::DeliveryFailed` — one name covering a provider's refusal, a
+  timeout and a connection nobody answered — and says which channel could not
+  reach the number. It also **destroys the verification it just issued**: the
+  per-number ceiling exists to stop somebody burning our money, not to punish a
+  person for a gateway that would not answer. Without that, five attempts on a
+  number Telegram cannot reach locked it out for an hour and then reported
+  "too many codes" to someone who never received one.
+- **Sending stays inside the request** rather than moving to a job. A job would
+  have to answer `sent: true` before it knew, which is the exact failure the
+  adapter was written to avoid; the timeouts are short instead.
 
 ### The phone number is the account
 - **Picked**: signing up and signing in are one act — enter a Kazakh mobile,

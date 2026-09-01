@@ -7,6 +7,11 @@ en:
     too_many_codes: "Too many codes requested. Try again in an hour."
     too_many_requests: "Too many requests. Try again later."
     no_active_session: "No active session"
+    delivery_failed: "We could not send the code over %{channel}. Check that this number has an account there, and try again."
+    channels:
+      sms: "SMS"
+      whatsapp: "WhatsApp"
+      telegram: "Telegram"
   errors:
     photo_required: "Pick a file"
     photo_too_large: "The photo is larger than %{max} MB"
