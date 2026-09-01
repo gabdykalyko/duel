@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from "react"
 import type { FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { blockUser, createChallenge, getPlayer, listBlocks, listCourts, listSports, openConversation, type Court, type PlayerListItem, type Sport, unblockUser, unwrapError } from "../api"
+import { blockUser, createChallenge, getPlayer, listBlocks, listCourts, listReports, listSports, openConversation, REPORT_REASONS, reportUser, type Court, type PlayerListItem, type ReportReason, type Sport, unblockUser, unwrapError } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { enUS, kk, ru } from "date-fns/locale"
 import { CalendarIcon } from "lucide-react"
@@ -47,6 +48,14 @@ export default function PlayerPage() {
   const [success, setSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [isBlocked, setIsBlocked] = useState(false)
+  const [showReport, setShowReport] = useState(false)
+  const [reported, setReported] = useState(false)
+  const [reportReason, setReportReason] = useState<ReportReason | "">("")
+  const [reportDetails, setReportDetails] = useState("")
+  const [reportAndBlock, setReportAndBlock] = useState(true)
+  const [reportError, setReportError] = useState<string | null>(null)
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reportSent, setReportSent] = useState(false)
 
   useEffect(() => {
     listSports().then(setSports)
@@ -58,6 +67,11 @@ export default function PlayerPage() {
   useEffect(() => {
     if (!user) return
     listBlocks().then((bs) => setIsBlocked(bs.some((b) => b.id === Number(id))))
+    // An open report is one per pair, so a second attempt would only earn a
+    // rejection — say so before the form is filled in rather than after.
+    listReports()
+      .then((rs) => setReported(rs.some((r) => r.reported.id === Number(id) && r.status === "open")))
+      .catch(() => setReported(false))
   }, [user, id])
 
   useEffect(() => {
@@ -105,6 +119,29 @@ export default function PlayerPage() {
       setError(unwrapError(err).message)
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const onSendReport = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!player || !reportReason) return
+    setReportSubmitting(true)
+    setReportError(null)
+    try {
+      const { blocked } = await reportUser({
+        user_id: player.user.id,
+        reason: reportReason,
+        details: reportDetails || null,
+        block: reportAndBlock,
+      })
+      if (blocked) setIsBlocked(true)
+      setReported(true)
+      setReportSent(true)
+      setShowReport(false)
+    } catch (err) {
+      setReportError(unwrapError(err).message)
+    } finally {
+      setReportSubmitting(false)
     }
   }
 
@@ -197,6 +234,17 @@ export default function PlayerPage() {
               >
                 {isBlocked ? t("block.unblock") : t("block.block")}
               </Button>
+              {reported ? (
+                <p className="text-xs text-muted-foreground text-center max-w-40">{t("report.already")}</p>
+              ) : (
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
+                  onClick={() => setShowReport(!showReport)}
+                >
+                  {t("report.report")}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -287,6 +335,60 @@ export default function PlayerPage() {
             </div>
           </form>
         )}
+
+        {showReport && user && !isMe && (
+          <form onSubmit={onSendReport} className="mt-4 space-y-3 border-t border-border pt-4">
+            <div>
+              <h2 className="font-medium">{t("report.title")}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{t("report.lead")}</p>
+            </div>
+
+            <div>
+              <span className="block text-sm font-medium mb-1.5">{t("report.reason_label")}</span>
+              <RadioGroup value={reportReason} onValueChange={(v) => setReportReason(v as ReportReason)}>
+                {REPORT_REASONS.map((reason) => (
+                  <label key={reason} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <RadioGroupItem value={reason} id={`reason-${reason}`} />
+                    {t(`report.reasons.${reason}`)}
+                  </label>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <Textarea
+              label={t("report.details_label")}
+              value={reportDetails}
+              onChange={(e) => setReportDetails(e.target.value)}
+              placeholder={t("report.details_placeholder")}
+              maxLength={1000}
+            />
+
+            {!isBlocked && (
+              <label className="flex items-start gap-2 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={reportAndBlock}
+                  onChange={(e) => setReportAndBlock(e.target.checked)}
+                  className="mt-0.5 size-4 accent-primary"
+                />
+                <span>
+                  {t("report.also_block")}
+                  <span className="block text-xs text-muted-foreground">{t("report.also_block_hint")}</span>
+                </span>
+              </label>
+            )}
+
+            <ErrorBanner message={reportError} />
+            <div className="flex gap-2 justify-end">
+              <Button variant="ghost" type="button" onClick={() => setShowReport(false)}>{t("common.cancel")}</Button>
+              <Button type="submit" disabled={reportSubmitting || !reportReason}>
+                {reportSubmitting ? t("common.loading") : t("report.send")}
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {reportSent && <p className="text-sm text-green-600 mt-3">✓ {t("report.sent")}</p>}
 
         {success && (
           <p className="text-sm text-green-600 mt-3">

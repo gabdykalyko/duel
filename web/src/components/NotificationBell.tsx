@@ -115,6 +115,7 @@ export default function NotificationBell() {
                     {t(textKey(n.kind, n.data.you_won), {
                       actor: n.data.actor_full_name || "?",
                       sport: n.data.sport_name || "—",
+                      reported: n.data.reported_name || "?",
                     })}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">{formatTime(n.created_at)}</p>

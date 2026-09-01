@@ -7,6 +7,10 @@ kk:
     too_many_codes: "Код тым көп сұралды. Бір сағаттан кейін көріңіз."
     too_many_requests: "Сұраныс тым көп. Кейінірек көріңіз."
     no_active_session: "Белсенді сессия табылмады"
+  errors:
+    cant_report_self: "Өзіңізге шағымдана алмайсыз"
+    report_target_missing: "Ойыншы табылмады"
+    report_reason_unknown: "Тізімнен себепті таңдаңыз"
   activerecord:
     errors:
       messages:
@@ -20,6 +24,9 @@ kk:
         must_be_in_the_future: "әлі өтпеген уақыт болуы керек"
         not_a_kazakh_mobile: "қазақстандық мобильді нөмір болуы керек"
         invalid_sets: "кемінде бір сет екі бүтін саннан тұруы керек"
+        must_differ_from_reporter: "шағымданушыдан өзгеше болуы керек"
+        report_already_open: "Бұл ойыншыға шағым қаралып жатыр"
+        too_many_reports: "Тәулігіне тым көп шағым. Ертең қайталап көріңіз."
     attributes:
       user:
         phone: "Телефон"
@@ -38,5 +45,7 @@ kk:
         requester: "Бастамашы"
       block:
         blocked: "Бұғатталған"
+      report:
+        details: "Сипаттама"
       message:
         sender: "Жіберуші"

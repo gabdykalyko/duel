@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 30 August 2026.
+Status as of 1 September 2026.
 
 ## Done
 
@@ -124,25 +124,42 @@ Status as of 30 August 2026.
 - The onboarding wizard now opens by asking the player's name, since a
   phone-only signup collects none
 
+### Sprint 15 — No dead ends on a phone
+- A back arrow everywhere on mobile, the chat scrolled to the newest message,
+  and the keyboard raised only when there is nothing left to read
+- A player's profile opens from the whole row, from a challenge card and from
+  a chat, not only from their name
+- Challenges sort by whose move it is, so the inbox reads as a to-do list
+- The date, the time and the city are real controls on both clients — a
+  calendar and a list of half-hour slots instead of a native field that renders
+  differently in every browser
+
+### Sprint 16 — Somebody should know
+- `Report`: a reason, an optional description, and a status the operator moves
+  through in Avo. The reported player is never told, and cannot count the
+  reports filed about them
+- "Block them too" is one checkbox on the same form, checked by default
+- One open report per pair and a daily cap, so mass-reporting a rival is not
+  the cheap move
+- Every admin gets a notification, so the queue is visible without opening Avo
+- The rules page stops asking people to write to the operator by hand
+
 ## Up next (in roughly this order)
 
-1. **Reporting a player** — blocking protects the person who uses it, but
-   nothing tells the operator that somebody is behaving badly. The cheapest
-   safety primitive left, and the one that matters for a closed alpha.
-2. **An SMS/WhatsApp/Telegram provider** — the only thing standing between the
+1. **An SMS/WhatsApp/Telegram provider** — the only thing standing between the
    current code and real sign-ups. Pick one with local delivery to Kazakh
    numbers, verify price and real delivery on test numbers, and write the
    adapter against `OtpDelivery`.
-3. **Real-phone testing flow polished** — cloudflared tunnel for the
+2. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-4. **Action Cable for chat** — drop the 3s polling, push messages
+3. **Action Cable for chat** — drop the 3s polling, push messages
    live. Server already has the cookies + session middleware Action
    Cable wants.
-5. **Sidekiq worker in production** — the queue adapter is wired
+4. **Sidekiq worker in production** — the queue adapter is wired
    (`config/environments/production.rb` + `config/sidekiq.yml`); the
    deploy still needs the worker process and `REDIS_URL`.
-6. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+5. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
 

@@ -7,6 +7,10 @@ en:
     too_many_codes: "Too many codes requested. Try again in an hour."
     too_many_requests: "Too many requests. Try again later."
     no_active_session: "No active session"
+  errors:
+    cant_report_self: "You can't report yourself"
+    report_target_missing: "Player not found"
+    report_reason_unknown: "Pick a reason from the list"
   activerecord:
     errors:
       messages:
@@ -20,6 +24,9 @@ en:
         must_be_in_the_future: "must be a time that has not passed yet"
         not_a_kazakh_mobile: "must be a Kazakh mobile number"
         invalid_sets: "must list at least one set as two whole-number game counts"
+        must_differ_from_reporter: "must be a different user"
+        report_already_open: "A report about this player is already being looked at"
+        too_many_reports: "Too many reports in one day. Try again tomorrow."
     attributes:
       user:
         phone: "Phone"
@@ -38,5 +45,7 @@ en:
         requester: "Requester"
       block:
         blocked: "Blocked user"
+      report:
+        details: "Details"
       message:
         sender: "Sender"

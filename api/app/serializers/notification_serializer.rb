@@ -12,6 +12,10 @@ class NotificationSerializer
       "/challenges"
     when "challenge_received", "challenge_accepted", "challenge_declined", "challenge_cancelled"
       "/challenges"
+    when "report_filed"
+      # Only an operator ever gets this one; their own profile view is the
+      # fastest way to the person and to the rest of what they have done.
+      n.data["reported_id"] ? "/players/#{n.data["reported_id"]}" : nil
     end
   end
 end

@@ -35,6 +35,7 @@ docs/     Architecture, decisions, roadmap
 | User model + signup hook | `api/app/models/user.rb` (`seed_default_ratings` after_create)|
 | Conversation gating      | `api/app/models/conversation.rb` (status enum + `can_send_message?`) |
 | Block filtering          | `api/app/controllers/players_controller.rb`, conversation/challenge create paths |
+| Reporting a player       | `api/app/models/report.rb`, `api/app/controllers/reports_controller.rb`, `api/app/avo/resources/report.rb` |
 | RSpec helpers + factories| `api/spec/support/`, `api/spec/factories/`                     |
 | Web API client           | `web/src/api.ts`                                              |
 | Web auth context         | `web/src/auth.tsx`                                            |
@@ -91,6 +92,11 @@ docs/     Architecture, decisions, roadmap
   takes a row lock and refuses a match whose `rating_outcome` has left
   `pending`. A confirm racing the auto-confirm job, or a retried job, used
   to move the ratings again and count the match twice.
+- **A report is silent, and separate from a block.** Blocking protects the
+  person who uses it and tells nobody; a report reaches the operator and
+  changes nothing between the two players. The reported player is never
+  notified, and `GET /reports` returns only your own. One open report per
+  pair (partial unique index) plus `Report::DAILY_LIMIT` per day.
 - **A block closes conversations that already exist**, not just new ones:
   `Conversation#can_send_message?` re-checks it, so `MessagesController`
   gets it for free. Pass `blocked_ids:` when listing many conversations.

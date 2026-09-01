@@ -390,6 +390,41 @@ export async function unblockUser(userId: number): Promise<void> {
   await api.delete(`/blocks/${userId}`)
 }
 
+// --- Reports ---
+// Blocking protects you and tells nobody. A report is the other half: it
+// changes nothing between the two players and reaches whoever runs the
+// community.
+
+/** Mirrors the server enum, in the order the form offers them. */
+export const REPORT_REASONS = ["no_show", "wrong_score", "harassment", "fake_profile", "spam", "other"] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]
+
+export interface Report {
+  id: number
+  reason: ReportReason
+  status: "open" | "reviewed" | "dismissed"
+  details: string | null
+  created_at: string
+  reported: PublicUser
+}
+
+/** Only your own — nobody can count the reports filed about them. */
+export async function listReports(): Promise<Report[]> {
+  const res = await api.get("/reports")
+  return res.data.reports
+}
+
+export async function reportUser(input: {
+  user_id: number
+  reason: ReportReason
+  details?: string | null
+  /** Most people who report also want it to stop; one request does both. */
+  block?: boolean
+}): Promise<{ report: Report; blocked: boolean }> {
+  const res = await api.post("/reports", input)
+  return res.data
+}
+
 // --- Notifications ---
 export type NotificationKind =
   | "challenge_received"
@@ -403,6 +438,8 @@ export type NotificationKind =
   | "conversation_accepted"
   | "match_corrected"
   | "match_voided"
+  /** Operators only. */
+  | "report_filed"
 
 export interface Notification {
   id: number
@@ -415,6 +452,10 @@ export interface Notification {
     conversation_id?: number
     message?: string | null
     you_won?: boolean
+    report_id?: number
+    reported_id?: number
+    reported_name?: string
+    reason?: ReportReason
   }
   read_at: string | null
   created_at: string

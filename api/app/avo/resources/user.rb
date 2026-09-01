@@ -19,6 +19,8 @@ class Avo::Resources::User < Avo::BaseResource
     field :phone, as: :text
     field :admin, as: :boolean
     field :photo, as: :file
+    field :reports_received, as: :has_many, name: "Жалобы на игрока", use_resource: Avo::Resources::Report
+    field :reports_made, as: :has_many, name: "Жалобы от игрока", use_resource: Avo::Resources::Report
     field :ratings, as: :has_many
     field :sports, as: :has_many, through: :ratings
   end

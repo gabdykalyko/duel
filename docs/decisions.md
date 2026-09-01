@@ -279,6 +279,25 @@ don't second-guess them later when the reasons fade.
 - A blocks B → both directions: B doesn't see A in the leaderboard
   either, can't message, can't challenge. Matches Twitter/IG model.
 
+### Reporting is separate from blocking, and silent
+- Blocking protects the person who uses it and tells nobody else, so a
+  player who keeps not turning up costs everyone a game and the operator
+  never hears about it. A report changes nothing between the two players
+  and reaches the operator: `Report` rows in Avo, plus a notification to
+  every admin so the queue is visible without opening the admin.
+- **The reported player is never told**, and `GET /reports` returns only
+  your own — nobody can count the reports filed about them. Anything else
+  turns a safety tool into a way to start a fight.
+- **The form offers "block them too"**, checked by default. Reporting and
+  blocking answer different questions — "somebody should know" and "make
+  this stop" — and most people who ask the first also want the second.
+- **One open report per pair** (a partial unique index), plus a cap of
+  `Report::DAILY_LIMIT` in 24 hours. Mass-reporting a rival is the obvious
+  abuse; the pair limit lifts once the operator settles the first one.
+- **Rejected**: reporting into a specific match or chat thread. The reasons
+  (`no_show`, `wrong_score`, harassment, …) already say which part of the
+  loop broke, and the operator can read both from the player's page.
+
 ## Process
 
 ### File-based routing on web (react-router-dom v7) and mobile (expo-router)

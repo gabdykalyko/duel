@@ -36,7 +36,13 @@ class User < ApplicationRecord
   has_many :blocked_users,       through: :blocks_made,     source: :blocked
   has_many :users_blocking_me,   through: :blocks_received, source: :blocker
 
+  # A report is one-directional and invisible to the person it names.
+  has_many :reports_made,        class_name: "Report", foreign_key: :reporter_id, dependent: :destroy
+  has_many :reports_received,    class_name: "Report", foreign_key: :reported_id, dependent: :destroy
+
   has_many :notifications, dependent: :destroy
+
+  scope :admins, -> { where(admin: true) }
 
   after_create :seed_default_ratings
 

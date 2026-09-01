@@ -55,6 +55,9 @@ Rails.application.routes.draw do
   resources :blocks, only: [ :index, :create ]
   delete "blocks/:user_id", to: "blocks#destroy"
 
+  # Blocking is silent by design; this is how the operator finds out.
+  resources :reports, only: [ :index, :create ]
+
   resources :notifications, only: [ :index ] do
     member { post :read }
     collection { post :read_all }

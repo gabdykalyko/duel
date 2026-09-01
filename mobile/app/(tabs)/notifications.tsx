@@ -84,6 +84,7 @@ export default function Notifications() {
                 {t(textKey(item.kind, item.data.you_won), {
                   actor: item.data.actor_full_name || "—",
                   sport: item.data.sport_name || "",
+                  reported: item.data.reported_name || "—",
                   defaultValue: item.kind,
                 })}
               </Text>

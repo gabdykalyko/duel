@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_31_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_01_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -186,6 +186,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_31_040000) do
     t.index ["user_id"], name: "index_ratings_on_user_id"
   end
 
+  create_table "reports", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "details"
+    t.text "moderator_note"
+    t.integer "reason", default: 0, null: false
+    t.bigint "reported_id", null: false
+    t.bigint "reporter_id", null: false
+    t.datetime "reviewed_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["reported_id", "status"], name: "index_reports_on_reported_id_and_status"
+    t.index ["reported_id"], name: "index_reports_on_reported_id"
+    t.index ["reporter_id", "reported_id"], name: "index_reports_on_one_open_per_pair", unique: true, where: "(status = 0)"
+    t.index ["reporter_id"], name: "index_reports_on_reporter_id"
+  end
+
   create_table "sports", force: :cascade do |t|
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
@@ -244,4 +260,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_31_040000) do
   add_foreign_key "notifications", "users"
   add_foreign_key "ratings", "sports"
   add_foreign_key "ratings", "users"
+  add_foreign_key "reports", "users", column: "reported_id"
+  add_foreign_key "reports", "users", column: "reporter_id"
 end

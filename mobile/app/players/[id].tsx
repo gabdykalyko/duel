@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Alert, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
+import { Alert, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { useTranslation } from "react-i18next"
@@ -9,10 +9,14 @@ import {
   getPlayer,
   listBlocks,
   listCourts,
+  listReports,
   listSports,
   openConversation,
   type PlayerListItem,
   type Court,
+  REPORT_REASONS,
+  type ReportReason,
+  reportUser,
   type Sport,
   unblockUser,
   unwrapError,
@@ -45,6 +49,12 @@ export default function PlayerScreen() {
   const [picking, setPicking] = useState<"date" | "time" | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [showReport, setShowReport] = useState(false)
+  const [reported, setReported] = useState(false)
+  const [reportReason, setReportReason] = useState<ReportReason | null>(null)
+  const [reportDetails, setReportDetails] = useState("")
+  const [reportAndBlock, setReportAndBlock] = useState(true)
+  const [reportError, setReportError] = useState<string | null>(null)
 
   useEffect(() => {
     listSports().then(setSports)
@@ -58,7 +68,14 @@ export default function PlayerScreen() {
         setPlayer(null)
         setNotFound(true)
       })
-    if (user) listBlocks().then((bs) => setIsBlocked(bs.some((b) => b.id === playerId)))
+    if (user) {
+      listBlocks().then((bs) => setIsBlocked(bs.some((b) => b.id === playerId)))
+      // An open report is one per pair, so a second attempt would only earn a
+      // rejection — say so before the form is filled in rather than after.
+      listReports()
+        .then((rs) => setReported(rs.some((r) => r.reported.id === playerId && r.status === "open")))
+        .catch(() => setReported(false))
+    }
   }, [playerId, user])
 
   const scheduledFor = useMemo(() => (when ? when.toISOString() : null), [when])
@@ -152,6 +169,28 @@ export default function PlayerScreen() {
     } catch (err) { setError(unwrapError(err).message) }
   }
 
+  const sendReport = async () => {
+    if (!reportReason) return
+    setSubmitting(true)
+    setReportError(null)
+    try {
+      const { blocked } = await reportUser({
+        user_id: player.user.id,
+        reason: reportReason,
+        details: reportDetails || null,
+        block: reportAndBlock,
+      })
+      if (blocked) setIsBlocked(true)
+      setReported(true)
+      setShowReport(false)
+      Alert.alert("✓", t("report.sent"))
+    } catch (err) {
+      setReportError(unwrapError(err).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
     <ScrollView
       style={{ backgroundColor: "#fafafa", flex: 1 }}
@@ -210,11 +249,82 @@ export default function PlayerScreen() {
             )}
             <Pressable style={isBlocked ? styles.secondaryBtn : styles.dangerBtn} onPress={toggleBlock}>
               <Text style={isBlocked ? styles.secondaryBtnText : styles.dangerBtnText}>
-                {isBlocked ? t("block.unblock", { defaultValue: "Unblock" }) : t("block.block", { defaultValue: "Block" })}
+                {isBlocked ? t("block.unblock") : t("block.block")}
               </Text>
             </Pressable>
+            {reported ? (
+              <Text style={styles.reportedNote}>{t("report.already")}</Text>
+            ) : (
+              <Pressable onPress={() => setShowReport(true)} hitSlop={8} style={{ alignSelf: "center" }}>
+                <Text style={styles.reportLink}>{t("report.report")}</Text>
+              </Pressable>
+            )}
           </View>
         )}
+
+        <Modal
+          transparent
+          animationType="slide"
+          visible={showReport}
+          onRequestClose={() => setShowReport(false)}
+        >
+          <Pressable style={styles.sheetBackdrop} onPress={() => setShowReport(false)} />
+          <View style={styles.sheet}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
+              <Text style={styles.sheetTitle}>{t("report.title")}</Text>
+              <Text style={styles.sheetLead}>{t("report.lead")}</Text>
+
+              <Text style={styles.fieldLabel}>{t("report.reason_label")}</Text>
+              {REPORT_REASONS.map((reason) => (
+                <Pressable
+                  key={reason}
+                  style={styles.reasonRow}
+                  onPress={() => setReportReason(reason)}
+                >
+                  <View style={[styles.radio, reportReason === reason && styles.radioOn]}>
+                    {reportReason === reason && <View style={styles.radioDot} />}
+                  </View>
+                  <Text style={styles.reasonText}>{t(`report.reasons.${reason}`)}</Text>
+                </Pressable>
+              ))}
+
+              <Text style={styles.fieldLabel}>{t("report.details_label")}</Text>
+              <TextInput
+                style={[styles.input, { minHeight: 80 }]}
+                multiline
+                maxLength={1000}
+                placeholder={t("report.details_placeholder")}
+                value={reportDetails}
+                onChangeText={setReportDetails}
+              />
+
+              {!isBlocked && (
+                <View style={styles.switchRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.reasonText}>{t("report.also_block")}</Text>
+                    <Text style={styles.switchHint}>{t("report.also_block_hint")}</Text>
+                  </View>
+                  <Switch value={reportAndBlock} onValueChange={setReportAndBlock} />
+                </View>
+              )}
+
+              {reportError && <Text style={styles.error}>{reportError}</Text>}
+
+              <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
+                <Pressable style={styles.secondaryBtn} onPress={() => setShowReport(false)}>
+                  <Text style={styles.secondaryBtnText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.primaryBtn, (submitting || !reportReason) && { opacity: 0.5 }]}
+                  onPress={sendReport}
+                  disabled={submitting || !reportReason}
+                >
+                  <Text style={styles.primaryBtnText}>{submitting ? "…" : t("report.send")}</Text>
+                </Pressable>
+              </View>
+            </ScrollView>
+          </View>
+        </Modal>
 
         {showChallenge && user && !isMe && (
           <View style={{ marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", paddingTop: 16 }}>
@@ -321,7 +431,18 @@ const styles = StyleSheet.create({
   fieldValue: { fontSize: 14, color: "#18181b" },
   fieldPlaceholder: { fontSize: 14, color: "#a1a1aa" },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
-  sheet: { backgroundColor: "#fff", padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  sheet: { backgroundColor: "#fff", padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "85%" },
+  sheetTitle: { fontSize: 18, fontWeight: "700" },
+  sheetLead: { fontSize: 13, color: "#71717a", lineHeight: 18 },
+  reportLink: { fontSize: 13, color: "#71717a", textDecorationLine: "underline" },
+  reportedNote: { fontSize: 12, color: "#a1a1aa", textAlign: "center" },
+  reasonRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
+  reasonText: { fontSize: 14, color: "#18181b", flexShrink: 1 },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: "#d4d4d8", alignItems: "center", justifyContent: "center" },
+  radioOn: { borderColor: "#7c3aed" },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#7c3aed" },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
+  switchHint: { fontSize: 12, color: "#71717a", marginTop: 2 },
   chipRow: { gap: 8, paddingVertical: 2 },
   chip: {
     paddingHorizontal: 12,
