@@ -32,6 +32,7 @@ docs/     Architecture, decisions, roadmap
 | Auth (phone + one-time code) | `api/app/controllers/otp_controller.rb`, `api/app/models/phone_verification.rb` |
 | Code delivery adapters   | `api/app/services/otp_delivery.rb`                            |
 | Privacy enforcement      | `api/app/serializers/public_user_serializer.rb`               |
+| Phone sharing            | `api/app/models/user.rb` (`shares_phone_with?`), `PublicUserSerializer.for_viewer` |
 | User model + signup hook | `api/app/models/user.rb` (`seed_default_ratings` after_create)|
 | Conversation gating      | `api/app/models/conversation.rb` (status enum + `can_send_message?`) |
 | Block filtering          | `api/app/controllers/players_controller.rb`, conversation/challenge create paths |
@@ -74,7 +75,7 @@ docs/     Architecture, decisions, roadmap
   (`Conversation#can_send_message?`). Blocking is how a conversation is
   refused, and it closes ones already open.
 - **Privacy is opt-out by default**: leaderboard, full name, city,
-  district default on; phone share defaults off.
+  district default on; phone share defaults off — see phone sharing above.
 - **The phone number is the account.** No passwords anywhere. `devise_for
   :users, skip: :all` keeps the warden mapping and generates no routes;
   `POST /otp/verify` is the JWT dispatch request. See `docs/decisions.md`.
@@ -92,6 +93,19 @@ docs/     Architecture, decisions, roadmap
   takes a row lock and refuses a match whose `rating_outcome` has left
   `pending`. A confirm racing the auto-confirm job, or a retried job, used
   to move the ratings again and count the match twice.
+- **The phone is shared through one door.** `GET /players/:id` is the only
+  payload that can carry a number, and only when `User#shares_phone_with?`
+  says so: the toggle is on, the two of them accepted a challenge or played a
+  match, and neither has blocked the other. `PublicUserSerializer` keeps it
+  behind an Alba trait that is off by default, so the leaderboard and the
+  public invite card cannot leak one.
+- **An upload is validated before it becomes a blob.** `MeController` reads the
+  file with Marcel — the declared `Content-Type` is a header the uploader
+  writes — and `User` re-validates for Avo's file field. See
+  `User::PHOTO_CONTENT_TYPES` and `PHOTO_MAX_BYTES`.
+- **Production has no file-storage fallback.** Without `CLOUDINARY_*` it
+  raises; `ALLOW_LOCAL_STORAGE=1` is the escape hatch. A silent `:local`
+  fallback loses every photo on the next redeploy.
 - **A report is silent, and separate from a block.** Blocking protects the
   person who uses it and tells nobody; a report reaches the operator and
   changes nothing between the two players. The reported player is never

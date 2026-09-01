@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Alert, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
+import { Alert, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { useTranslation } from "react-i18next"
@@ -222,6 +222,17 @@ export default function PlayerScreen() {
               <Text style={styles.matches}>{player.matches_played} {t("leaderboard.matches")}</Text>
               {player.rank !== null && <Text style={styles.rank}>#{player.rank}</Text>}
             </View>
+            {player.user.phone ? (
+              <Text style={{ fontSize: 13, color: "#71717a", marginTop: 6 }}>
+                {t("players.phone")}:{" "}
+                <Text
+                  style={{ color: "#7c3aed", fontWeight: "600" }}
+                  onPress={() => Linking.openURL(`tel:${player.user.phone}`)}
+                >
+                  {player.user.phone}
+                </Text>
+              </Text>
+            ) : null}
             {player.user.bio ? (
               <Text style={{ fontSize: 13, color: "#52525b", marginTop: 8, lineHeight: 19 }}>{player.user.bio}</Text>
             ) : null}

@@ -268,6 +268,19 @@ don't second-guess them later when the reasons fade.
 
 ## Privacy / safety
 
+### The phone is shared on the profile, and nowhere else
+- `show_phone_to_opponents` was a toggle nothing read — three clients let you
+  turn it on and no endpoint ever returned a number. It now works, through
+  exactly one door: `GET /players/:id`. The leaderboard, the invite card and
+  every other payload still carry no phone at all, so there is one place to
+  audit rather than five.
+- **"Confirmed opponent" means a challenge the two of you accepted, or a match
+  on record.** A pending challenge does not count: anyone may send one, and a
+  number handed out on an unanswered challenge is a number handed to strangers.
+- `PublicUserSerializer` keeps the phone behind an Alba trait that is off
+  unless a caller asks by name, and `User#shares_phone_with?` is the only thing
+  allowed to say yes. A block in either direction revokes it.
+
 ### Privacy is opt-out, with one exception
 - Default-on: leaderboard listing, full name, city, district.
 - Default-off: phone shared with confirmed opponents.
@@ -297,6 +310,22 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: reporting into a specific match or chat thread. The reasons
   (`no_show`, `wrong_score`, harassment, …) already say which part of the
   loop broke, and the operator can read both from the player's page.
+
+### Production refuses to boot without file storage
+- Active Storage used to fall back to `:local` when the Cloudinary keys were
+  missing, so a deploy worked before they were added. On a host that rebuilds
+  its filesystem that fallback threw away every profile photo at the next
+  release, silently. It now raises, the way Avo fails closed without
+  credentials; `ALLOW_LOCAL_STORAGE=1` is the escape hatch for a host whose
+  disk actually persists.
+
+### An upload is checked before it becomes a blob
+- `MeController` reads the file with Marcel and rejects anything that is not a
+  JPEG / PNG / WebP / HEIC, or is over 5 MB, **before** attaching — so a
+  refused upload never leaves a blob in storage. `User` validates the same
+  rules again, because Avo's file field attaches straight to the record.
+- **Rejected**: trusting the request's `Content-Type`. It is a header the
+  uploader writes; a shell script named `me.png` used to be a valid avatar.
 
 ## Process
 

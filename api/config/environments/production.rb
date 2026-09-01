@@ -19,9 +19,21 @@ Rails.application.configure do
   # config.asset_host = "http://assets.example.com"
 
   # Store uploaded files on Cloudinary in production (see config/storage.yml).
-  # Falls back to :local if Cloudinary credentials aren't set, so deploys work
-  # even before the user adds their Cloudinary keys.
-  config.active_storage.service = ENV["CLOUDINARY_CLOUD_NAME"].present? ? :cloudinary : :local
+  #
+  # It used to fall back to :local so a deploy worked before the Cloudinary
+  # keys were added. On Render — or any host that rebuilds the filesystem — the
+  # disk goes away with the container, so that fallback quietly threw away
+  # every profile photo at the next release and nothing said so. Fail closed,
+  # the way Avo does: set ALLOW_LOCAL_STORAGE=1 only where the disk survives.
+  config.active_storage.service =
+    if ENV["CLOUDINARY_CLOUD_NAME"].present?
+      :cloudinary
+    elsif ENV["ALLOW_LOCAL_STORAGE"].present?
+      :local
+    else
+      raise "No file storage configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and " \
+            "CLOUDINARY_API_SECRET, or ALLOW_LOCAL_STORAGE=1 if this host keeps its disk."
+    end
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true

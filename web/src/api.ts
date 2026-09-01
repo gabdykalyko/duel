@@ -44,6 +44,12 @@ export interface PublicUser {
   city: string | null
   district: string | null
   photo_url: string | null
+  /**
+   * Only ever present on GET /players/:id, and only for someone this player
+   * agreed to play who left `show_phone_to_opponents` on. Absent otherwise —
+   * the key itself does not appear.
+   */
+  phone?: string
 }
 
 export interface Sport {

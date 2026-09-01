@@ -144,6 +144,17 @@ Status as of 1 September 2026.
 - Every admin gets a notification, so the queue is visible without opening Avo
 - The rules page stops asking people to write to the operator by hand
 
+### Sprint 17 — Promises the app was not keeping
+- `show_phone_to_opponents` finally does something: the profile of a player you
+  agreed to play shows their number, if they left the toggle on. Nothing else
+  in the API ever carries a phone
+- A photo upload is read with Marcel and refused unless it is a JPEG, PNG, WebP
+  or HEIC under 5 MB — checked before a blob is created, and again on the model
+  for the ways in that skip the controller
+- Production raises rather than falling back to disk storage that a redeploy
+  throws away
+- All three READMEs say what the project is instead of what the generator was
+
 ## Up next (in roughly this order)
 
 1. **An SMS/WhatsApp/Telegram provider** — the only thing standing between the
@@ -168,12 +179,6 @@ Status as of 1 September 2026.
 Surfaced by [the 30 August audit](audit-2026-08-30.md); real, but none of
 them block a closed alpha.
 
-- `show_phone_to_opponents` is a toggle nothing reads — no serializer ever
-  returns a phone number.
-- Photo upload accepts any content type at any size.
-- Production Active Storage falls back to `:local` without Cloudinary
-  credentials, which loses files on ephemeral hosting.
-- Both client READMEs are still generator templates.
 - No star ratings or reviews. Deliberate: on 30-50 players the sample is
   meaningless and retaliation for a loss is likely. If it is ever built, rate
   reliability — turned up on time, recorded the score honestly — rather than

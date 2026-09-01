@@ -23,7 +23,18 @@ class User < ApplicationRecord
   # community to anyone with a browser.
   has_secure_token :invite_token, length: 24
 
+  # A profile photo is served to everyone who opens the leaderboard, so it has
+  # to be something a browser will actually render, and small enough that the
+  # list still loads on mobile data. Until now the upload took anything of any
+  # size — a PDF, a 40 MB RAW file, an executable named .jpg.
+  PHOTO_CONTENT_TYPES = %w[image/jpeg image/png image/webp image/heic image/heif].freeze
+  PHOTO_MAX_BYTES = 5.megabytes
+
   has_one_attached :photo
+
+  # The backstop. MeController rejects a bad upload before a blob is ever
+  # created; this catches every other way in, Avo's file field included.
+  validate :photo_is_an_image_we_can_serve
 
   has_many :ratings, dependent: :destroy
   has_many :sports,  through: :ratings
@@ -62,6 +73,26 @@ class User < ApplicationRecord
     blocks_received.exists?(blocker_id: other.id)
   end
 
+  # A number is worth something only to somebody you have actually agreed to
+  # meet, and only if you said it could be shared — which is what the
+  # show_phone_to_opponents toggle has been promising since it was added.
+  def shares_phone_with?(viewer)
+    return false if viewer.nil? || viewer.id == id
+    return false unless show_phone_to_opponents
+    return false if blocked?(viewer) || blocked_by?(viewer)
+
+    agreed_to_play_with?(viewer)
+  end
+
+  # "Confirmed opponent": a challenge the two of you settled on, or a match on
+  # record. A pending challenge is not one — anyone may send those.
+  def agreed_to_play_with?(other)
+    pair = [ id, other.id ]
+
+    Challenge.where(status: [ :accepted, :played ], challenger_id: pair, opponent_id: pair).exists? ||
+      Match.where.not(status: :voided).where(player1_id: pair, player2_id: pair).exists?
+  end
+
   # Either-direction: ids that should be excluded from leaderboards/search.
   def hidden_user_ids
     Block.where(blocker_id: id).pluck(:blocked_id) |
@@ -83,6 +114,18 @@ class User < ApplicationRecord
   def phone_verified? = phone_verified_at.present?
 
   private
+
+  def photo_is_an_image_we_can_serve
+    return unless photo.attached?
+
+    blob = photo.blob
+    return if blob.nil?
+
+    errors.add(:photo, :unsupported_image_type) unless PHOTO_CONTENT_TYPES.include?(blob.content_type)
+    if blob.byte_size.to_i > PHOTO_MAX_BYTES
+      errors.add(:photo, :image_too_large, max: PHOTO_MAX_BYTES / 1.megabyte)
+    end
+  end
 
   def phone_is_a_kazakh_mobile
     return if phone.blank?

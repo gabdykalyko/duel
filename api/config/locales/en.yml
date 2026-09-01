@@ -8,6 +8,9 @@ en:
     too_many_requests: "Too many requests. Try again later."
     no_active_session: "No active session"
   errors:
+    photo_required: "Pick a file"
+    photo_too_large: "The photo is larger than %{max} MB"
+    photo_unsupported_type: "That is not a photo. JPEG, PNG, WebP or HEIC will do."
     cant_report_self: "You can't report yourself"
     report_target_missing: "Player not found"
     report_reason_unknown: "Pick a reason from the list"
@@ -27,8 +30,11 @@ en:
         must_differ_from_reporter: "must be a different user"
         report_already_open: "A report about this player is already being looked at"
         too_many_reports: "Too many reports in one day. Try again tomorrow."
+        unsupported_image_type: "must be a JPEG, PNG, WebP or HEIC"
+        image_too_large: "must be under %{max} MB"
     attributes:
       user:
+        photo: "Photo"
         phone: "Phone"
       match:
         winner: "Winner"

@@ -94,6 +94,63 @@ RSpec.describe "Players (leaderboard)", type: :request do
     end
   end
 
+  describe "GET /players/:id — the phone" do
+    let(:sharer) { create(:user, show_phone_to_opponents: true, phone: "+77770001122") }
+
+    def phone_in_profile
+      get "/players/#{sharer.id}", headers: headers, as: :json
+      json["player"]["user"]["phone"]
+    end
+
+    it "is absent for a stranger, key and all" do
+      get "/players/#{sharer.id}", headers: headers, as: :json
+
+      expect(json["player"]["user"].keys).not_to include("phone")
+    end
+
+    it "is absent while the challenge is only proposed" do
+      create(:challenge, challenger: viewer, opponent: sharer, status: :pending)
+
+      expect(phone_in_profile).to be_nil
+    end
+
+    it "arrives once the challenge is accepted" do
+      create(:challenge, challenger: viewer, opponent: sharer, status: :accepted)
+
+      expect(phone_in_profile).to eq "+77770001122"
+    end
+
+    it "arrives after a match the two of them played" do
+      create(:match, :confirmed, player1: sharer, player2: viewer, sport: sport)
+
+      expect(phone_in_profile).to eq "+77770001122"
+    end
+
+    it "stays absent for a player who left the toggle off" do
+      sharer.update!(show_phone_to_opponents: false)
+      create(:challenge, challenger: viewer, opponent: sharer, status: :accepted)
+
+      expect(phone_in_profile).to be_nil
+    end
+
+    it "is not shared with an opponent either of them has blocked" do
+      create(:challenge, challenger: viewer, opponent: sharer, status: :accepted)
+      create(:block, blocker: sharer, blocked: viewer)
+
+      # A block hides the profile outright, so the phone cannot arrive with it.
+      get "/players/#{sharer.id}", headers: headers, as: :json
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "never rides along in the leaderboard" do
+      create(:challenge, challenger: viewer, opponent: sharer, status: :accepted)
+
+      get "/players", headers: headers, as: :json
+
+      expect(json["players"].flat_map { |p| p["user"].keys }).not_to include("phone")
+    end
+  end
+
   describe "GET /players" do
     # The list carries real names, cities and districts; in a single-city
     # community that is a safety question, not a marketing one.

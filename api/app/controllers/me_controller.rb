@@ -14,7 +14,9 @@ class MeController < ApplicationController
   end
 
   def upload_photo
-    return render(json: { errors: [ "photo is required" ] }, status: :unprocessable_entity) if params[:photo].blank?
+    error = photo_upload_error(params[:photo])
+    return render(json: { errors: [ error ] }, status: :unprocessable_entity) if error
+
     current_user.photo.attach(params[:photo])
     render json: { user: UserSerializer.new(current_user).serializable_hash }
   end
@@ -60,6 +62,23 @@ class MeController < ApplicationController
   end
 
   private
+
+  # Checked before attaching, so a rejected upload never becomes a blob in
+  # storage. User validates the same rules again for every other way in.
+  def photo_upload_error(upload)
+    return I18n.t("errors.photo_required") if upload.blank? || !upload.respond_to?(:tempfile)
+
+    if upload.size.to_i > User::PHOTO_MAX_BYTES
+      return I18n.t("errors.photo_too_large", max: User::PHOTO_MAX_BYTES / 1.megabyte)
+    end
+
+    # What the file is, not what the request claimed — the browser-declared
+    # content type is a header anyone can write by hand.
+    type = Marcel::MimeType.for(upload.tempfile, name: upload.original_filename)
+    return I18n.t("errors.photo_unsupported_type") unless User::PHOTO_CONTENT_TYPES.include?(type)
+
+    nil
+  end
 
   def assessed_level
     answers = params[:answers]

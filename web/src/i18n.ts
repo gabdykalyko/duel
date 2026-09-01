@@ -205,6 +205,7 @@ const resources = {
       },
       players: {
         not_found: "Player not found",
+        phone: "Phone",
         not_found_hint: "They may have deleted their account, or one of you has blocked the other.",
         back_to_leaderboard: "Back to the leaderboard",
       },
@@ -257,6 +258,7 @@ const resources = {
         show_full_name: "Show my full name",
         show_full_name_hint: "When off, only your first name is visible to others",
         show_phone_to_opponents: "Share my phone with confirmed opponents",
+        show_phone_to_opponents_hint: "Visible only to players you have agreed to play, on their profile page",
         show_city: "Show my city",
         show_district: "Show my district",
       },
@@ -513,6 +515,7 @@ const resources = {
       },
       players: {
         not_found: "Игрок не найден",
+        phone: "Телефон",
         not_found_hint: "Возможно, он удалил аккаунт — или кто-то из вас заблокировал другого.",
         back_to_leaderboard: "Вернуться к рейтингу",
       },
@@ -566,6 +569,7 @@ const resources = {
         show_full_name: "Показывать полное имя",
         show_full_name_hint: "Если выключено, другие видят только имя",
         show_phone_to_opponents: "Делиться телефоном с подтверждёнными соперниками",
+        show_phone_to_opponents_hint: "Виден только тем, с кем вы договорились об игре, и только у вас в профиле",
         show_city: "Показывать город",
         show_district: "Показывать район",
       },
@@ -820,6 +824,7 @@ const resources = {
       },
       players: {
         not_found: "Ойыншы табылмады",
+        phone: "Телефон",
         not_found_hint: "Аккаунтын жойған болуы мүмкін немесе біреуің екіншісін бұғаттағансың.",
         back_to_leaderboard: "Рейтингке оралу",
       },
@@ -872,6 +877,7 @@ const resources = {
         show_full_name: "Толық атымды көрсету",
         show_full_name_hint: "Өшірілсе, басқалар тек атыңызды көреді",
         show_phone_to_opponents: "Расталған қарсыластарға телефонды беру",
+        show_phone_to_opponents_hint: "Тек ойнауға келіскен адамдарға, олардың профиль бетінде көрінеді",
         show_city: "Қаланы көрсету",
         show_district: "Ауданды көрсету",
       },

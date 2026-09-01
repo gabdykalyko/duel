@@ -95,6 +95,64 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#shares_phone_with?" do
+    let(:sharer) { create(:user, show_phone_to_opponents: true) }
+    let(:other)  { create(:user) }
+
+    it "says no to a stranger, however the toggle is set" do
+      expect(sharer.shares_phone_with?(other)).to be false
+    end
+
+    it "says no to nobody at all" do
+      expect(sharer.shares_phone_with?(nil)).to be false
+    end
+
+    it "says no to a challenge that is only proposed" do
+      create(:challenge, challenger: other, opponent: sharer, status: :pending)
+
+      expect(sharer.shares_phone_with?(other)).to be false
+    end
+
+    it "says yes once the two of them agreed to play" do
+      create(:challenge, challenger: other, opponent: sharer, status: :accepted)
+
+      expect(sharer.shares_phone_with?(other)).to be true
+    end
+
+    it "says yes after a match on record" do
+      create(:match, :confirmed, player1: sharer, player2: other)
+
+      expect(sharer.shares_phone_with?(other)).to be true
+    end
+
+    it "says no about a match that was written off" do
+      create(:match, player1: sharer, player2: other, status: :voided)
+
+      expect(sharer.shares_phone_with?(other)).to be false
+    end
+
+    it "says no when the toggle is off" do
+      sharer.update!(show_phone_to_opponents: false)
+      create(:challenge, challenger: other, opponent: sharer, status: :accepted)
+
+      expect(sharer.shares_phone_with?(other)).to be false
+    end
+
+    it "says no once either of them blocks the other" do
+      create(:challenge, challenger: other, opponent: sharer, status: :accepted)
+      create(:block, blocker: other, blocked: sharer)
+
+      expect(sharer.shares_phone_with?(other)).to be false
+    end
+
+    it "ignores a challenge with somebody else" do
+      third = create(:user)
+      create(:challenge, challenger: third, opponent: sharer, status: :accepted)
+
+      expect(sharer.shares_phone_with?(other)).to be false
+    end
+  end
+
   describe "dependent records" do
     it "takes its ratings, blocks and notifications with it" do
       user = create(:user)

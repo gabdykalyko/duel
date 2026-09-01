@@ -32,7 +32,9 @@ class PlayersController < ApplicationController
         confidence:           rating&.confidence || "low",
         matches_played:       rating&.matches_played || 0,
         level:                rating&.self_declared_level,
-        user:                 PublicUserSerializer.new(player).serializable_hash
+        # The one door for contact details, so there is one place to audit.
+        # The leaderboard and the invite card never carry a phone.
+        user:                 PublicUserSerializer.for_viewer(player, current_user).serializable_hash
       },
       meta: { sport: SportSerializer.new(sport).serializable_hash }
     }

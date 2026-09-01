@@ -19,6 +19,19 @@ class PublicUserSerializer
     user.show_district ? user.district : nil
   end
 
+  # Off unless a caller asks for it by name. This serializer also answers the
+  # public invite card and every leaderboard row, so a phone that leaked in by
+  # default would leak everywhere; the caller decides, and
+  # User#shares_phone_with? is the only thing that may say yes.
+  trait :with_phone do
+    attributes :phone
+  end
+
+  # Hands the decision to the model, and keeps the trait out of call sites.
+  def self.for_viewer(user, viewer)
+    new(user, with_traits: user.shares_phone_with?(viewer) ? :with_phone : nil)
+  end
+
   attribute :photo_url do |user|
     next nil unless user.photo.attached?
     host = ENV.fetch("APP_HOST", "localhost:3030")

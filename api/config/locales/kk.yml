@@ -8,6 +8,9 @@ kk:
     too_many_requests: "Сұраныс тым көп. Кейінірек көріңіз."
     no_active_session: "Белсенді сессия табылмады"
   errors:
+    photo_required: "Файлды таңдаңыз"
+    photo_too_large: "Фото %{max} МБ-тан үлкен"
+    photo_unsupported_type: "Бұл фотосурет емес. JPEG, PNG, WebP немесе HEIC жарайды."
     cant_report_self: "Өзіңізге шағымдана алмайсыз"
     report_target_missing: "Ойыншы табылмады"
     report_reason_unknown: "Тізімнен себепті таңдаңыз"
@@ -27,8 +30,11 @@ kk:
         must_differ_from_reporter: "шағымданушыдан өзгеше болуы керек"
         report_already_open: "Бұл ойыншыға шағым қаралып жатыр"
         too_many_reports: "Тәулігіне тым көп шағым. Ертең қайталап көріңіз."
+        unsupported_image_type: "JPEG, PNG, WebP немесе HEIC болуы керек"
+        image_too_large: "%{max} МБ-тан кіші болуы керек"
     attributes:
       user:
+        photo: "Фото"
         phone: "Телефон"
       match:
         winner: "Жеңімпаз"

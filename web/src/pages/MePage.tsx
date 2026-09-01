@@ -218,7 +218,7 @@ function PrivacyCard({ user, onChange }: { user: User; onChange: () => Promise<v
       <Row field="show_full_name" label={t("privacy.show_full_name")} hint={t("privacy.show_full_name_hint")} />
       <Row field="show_city" label={t("privacy.show_city")} />
       <Row field="show_district" label={t("privacy.show_district")} />
-      <Row field="show_phone_to_opponents" label={t("privacy.show_phone_to_opponents")} />
+      <Row field="show_phone_to_opponents" label={t("privacy.show_phone_to_opponents")} hint={t("privacy.show_phone_to_opponents_hint")} />
     </Card>
   )
 }

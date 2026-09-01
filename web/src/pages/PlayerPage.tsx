@@ -189,6 +189,14 @@ export default function PlayerPage() {
                 {t("rating.calibrating_hint", { count: player.matches_to_calibrate })}
               </p>
             )}
+            {player.user.phone && (
+              <p className="text-sm mt-2">
+                <span className="text-muted-foreground">{t("players.phone")}: </span>
+                <a href={`tel:${player.user.phone}`} className="text-primary hover:underline tabular-nums">
+                  {player.user.phone}
+                </a>
+              </p>
+            )}
             {player.user.bio && (
               <p className="text-sm text-muted-foreground mt-3 leading-relaxed whitespace-pre-line">{player.user.bio}</p>
             )}

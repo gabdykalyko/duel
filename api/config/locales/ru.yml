@@ -8,6 +8,9 @@ ru:
     too_many_requests: "Слишком много запросов. Попробуйте позже."
     no_active_session: "Активная сессия не найдена"
   errors:
+    photo_required: "Выберите файл"
+    photo_too_large: "Фото больше %{max} МБ"
+    photo_unsupported_type: "Это не фотография. Подойдёт JPEG, PNG, WebP или HEIC."
     cant_report_self: "На себя пожаловаться нельзя"
     report_target_missing: "Игрок не найден"
     report_reason_unknown: "Выберите причину из списка"
@@ -27,8 +30,11 @@ ru:
         must_differ_from_reporter: "должен отличаться от того, кто жалуется"
         report_already_open: "Жалоба на этого игрока уже рассматривается"
         too_many_reports: "Слишком много жалоб за сутки. Попробуйте завтра."
+        unsupported_image_type: "должно быть JPEG, PNG, WebP или HEIC"
+        image_too_large: "должно быть меньше %{max} МБ"
     attributes:
       user:
+        photo: "Фото"
         phone: "Телефон"
       match:
         winner: "Победитель"
