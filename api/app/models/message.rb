@@ -7,8 +7,28 @@ class Message < ApplicationRecord
 
   after_create_commit :touch_conversation
   after_create_commit :accept_on_answer
+  # After the other two: accept_on_answer may change the conversation's status,
+  # and a subscriber that has just been let in should hear about that message.
+  after_create_commit :broadcast_to_participants
+
+  # The one shape a message takes on the wire. Whether it is *mine* is the
+  # reader's business, not the message's, so REST adds it per request and the
+  # socket leaves it to the client — one broadcast reaches both people.
+  def chat_payload
+    {
+      id:         id,
+      body:       body,
+      sender_id:  sender_id,
+      read_at:    read_at,
+      created_at: created_at
+    }
+  end
 
   private
+
+  def broadcast_to_participants
+    ConversationChannel.broadcast_to(conversation, message: chat_payload)
+  end
 
   def sender_is_participant
     return if conversation && [ conversation.user1_id, conversation.user2_id ].include?(sender_id)

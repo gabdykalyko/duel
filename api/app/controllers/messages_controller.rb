@@ -29,13 +29,6 @@ class MessagesController < ApplicationController
   end
 
   def serialize_message(m)
-    {
-      id:           m.id,
-      body:         m.body,
-      sender_id:    m.sender_id,
-      read_at:      m.read_at,
-      created_at:   m.created_at,
-      is_mine:      m.sender_id == current_user.id
-    }
+    m.chat_payload.merge(is_mine: m.sender_id == current_user.id)
   end
 end

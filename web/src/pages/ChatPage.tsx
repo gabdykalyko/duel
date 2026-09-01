@@ -11,6 +11,7 @@ import {
   sendMessage,
   unwrapError,
 } from "../api"
+import { subscribeToConversation } from "../cable"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner } from "../components/ui"
 
@@ -24,6 +25,11 @@ export default function ChatPage() {
   const [body, setBody] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
+  // Which conversation the socket is confirmed for, rather than a bare flag:
+  // opening another chat makes `live` false on its own, so the fallback poll
+  // covers the gap before the new subscription is confirmed.
+  const [liveFor, setLiveFor] = useState<number | null>(null)
+  const live = liveFor === conversationId
   const bottomRef = useRef<HTMLDivElement>(null)
 
   // initial load: conversation + messages, then mark read
@@ -40,8 +46,29 @@ export default function ChatPage() {
     }
   }, [conversationId])
 
-  // poll for new messages every 3s using after_id
+  // Messages arrive over the socket. The server broadcasts one payload to both
+  // people, so whether a message is mine is decided here.
   useEffect(() => {
+    if (!user) return
+    return subscribeToConversation(conversationId, {
+      onConnected: () => setLiveFor(conversationId),
+      onDisconnected: () => setLiveFor(null),
+      onMessage: (incoming) => {
+        setMessages((prev) => {
+          // The sender already has it from the POST response.
+          if (prev.some((m) => m.id === incoming.id)) return prev
+          return [...prev, { ...incoming, is_mine: incoming.sender_id === user.id }]
+        })
+        markConversationRead(conversationId).catch(() => {})
+      },
+    })
+  }, [conversationId, user])
+
+  // The fallback, and the reason the socket is an improvement rather than a
+  // risk: behind a proxy that eats WebSockets, or on a dropped connection, the
+  // old three-second poll comes back until the socket is live again.
+  useEffect(() => {
+    if (live) return
     const tick = async () => {
       const lastId = messages[messages.length - 1]?.id
       try {
@@ -56,7 +83,7 @@ export default function ChatPage() {
     }
     const handle = window.setInterval(tick, 3000)
     return () => window.clearInterval(handle)
-  }, [conversationId, messages])
+  }, [conversationId, messages, live])
 
   // auto-scroll to bottom on new messages
   useEffect(() => {

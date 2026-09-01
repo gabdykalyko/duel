@@ -18,6 +18,13 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
+      // Same trick for the WebSocket: keeping the socket same-origin means
+      // Action Cable's origin check and CORS both stay out of the way in dev.
+      '/cable': {
+        target: 'ws://127.0.0.1:3030',
+        ws: true,
+        changeOrigin: true,
+      },
     },
   },
 })

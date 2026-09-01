@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from "react"
 import { getMe, getToken, logout as apiLogout, requestOtp, setToken, verifyOtp } from "./api"
 import type { OtpChannel, User } from "./api"
+import { resetCable } from "./cable"
 
 interface AuthState {
   user: User | null
@@ -47,12 +48,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const verifyCode = useCallback(async (phone: string, code: string) => {
     const { user, new_user } = await verifyOtp(phone, code)
+    // The socket URL carries the token, so a new session needs a new socket.
+    resetCable()
     setUser(user)
     return new_user
   }, [])
 
   const logout = useCallback(async () => {
     await apiLogout()
+    resetCable()
     setUser(null)
   }, [])
 

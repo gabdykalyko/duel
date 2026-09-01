@@ -12,6 +12,7 @@ import {
   sendMessage,
   unwrapError,
 } from "../../lib/api"
+import { subscribeToConversation } from "../../lib/cable"
 import { useAuth } from "../../lib/auth"
 
 export default function ChatThread() {
@@ -24,6 +25,11 @@ export default function ChatThread() {
   const [body, setBody] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
+  // Which conversation the socket is confirmed for, rather than a bare flag:
+  // opening another chat makes `live` false on its own, so the fallback poll
+  // covers the gap before the new subscription is confirmed.
+  const [liveFor, setLiveFor] = useState<number | null>(null)
+  const live = liveFor === conversationId
   const listRef = useRef<FlatList<ChatMessage>>(null)
   const headerHeight = useHeaderHeight()
 
@@ -38,7 +44,29 @@ export default function ChatThread() {
     return () => { cancelled = true }
   }, [conversationId])
 
+  // Messages arrive over the socket. The server broadcasts one payload to both
+  // people, so whether a message is mine is decided here.
   useEffect(() => {
+    if (!user) return
+    return subscribeToConversation(conversationId, {
+      onConnected: () => setLiveFor(conversationId),
+      onDisconnected: () => setLiveFor(null),
+      onMessage: (incoming) => {
+        setMessages((prev) => {
+          // The sender already has it from the POST response.
+          if (prev.some((m) => m.id === incoming.id)) return prev
+          return [...prev, { ...incoming, is_mine: incoming.sender_id === user.id }]
+        })
+        markRead(conversationId).catch(() => {})
+      },
+    })
+  }, [conversationId, user])
+
+  // The fallback, and the reason the socket is an improvement rather than a
+  // risk: on a tunnel that eats WebSockets, or a dropped connection, the old
+  // three-second poll comes back until the socket is live again.
+  useEffect(() => {
+    if (live) return
     const tick = async () => {
       const lastId = messages[messages.length - 1]?.id
       try {
@@ -51,7 +79,7 @@ export default function ChatThread() {
     }
     const h = setInterval(tick, 3000)
     return () => clearInterval(h)
-  }, [conversationId, messages])
+  }, [conversationId, messages, live])
 
   if (!convo) {
     return <View style={styles.center}><ActivityIndicator /></View>

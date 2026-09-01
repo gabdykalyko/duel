@@ -35,6 +35,15 @@ Rails.application.configure do
             "CLOUDINARY_API_SECRET, or ALLOW_LOCAL_STORAGE=1 if this host keeps its disk."
     end
 
+  # Where a WebSocket may be opened from. Unset, Action Cable allows only the
+  # app's own host, which is right for a same-origin deploy; the web client and
+  # the phone are not that, so they come from DUEL_CORS_ORIGINS. A native
+  # client sends no Origin at all — see the note in development.rb.
+  if ENV["DUEL_CORS_ORIGINS"].present?
+    config.action_cable.allowed_request_origins =
+      [ ->(origin) { origin.blank? } ] + ENV["DUEL_CORS_ORIGINS"].split(",").map(&:strip)
+  end
+
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
 

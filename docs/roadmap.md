@@ -155,6 +155,17 @@ Status as of 1 September 2026.
   throws away
 - All three READMEs say what the project is instead of what the generator was
 
+### Sprint 18 — Messages arrive when they are sent
+- `ConversationChannel` over Action Cable: a message is broadcast from the
+  model, so every way of creating one pushes it
+- The three-second poll is still there, and runs whenever the socket is not
+  confirmed live — a tunnel that eats WebSockets degrades to what the app did
+  before instead of going quiet
+- The socket authenticates on the same JWT as everything else, through the same
+  decoder, so logging out closes the door
+- Mobile speaks the wire protocol directly: `@rails/actioncable` needs a
+  `document` and React Native has none
+
 ## Up next (in roughly this order)
 
 1. **An SMS/WhatsApp/Telegram provider** — the only thing standing between the
@@ -164,13 +175,10 @@ Status as of 1 September 2026.
 2. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
-3. **Action Cable for chat** — drop the 3s polling, push messages
-   live. Server already has the cookies + session middleware Action
-   Cable wants.
-4. **Sidekiq worker in production** — the queue adapter is wired
+3. **Sidekiq worker in production** — the queue adapter is wired
    (`config/environments/production.rb` + `config/sidekiq.yml`); the
    deploy still needs the worker process and `REDIS_URL`.
-5. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
+4. **Deploy** — Render for the API + Sidekiq, Vercel for web, EAS for
    mobile builds. Picked-up later when the product is ready to share
    with friends.
 
@@ -186,8 +194,6 @@ them block a closed alpha.
 
 ## Considered but not building yet
 
-- **Action Cable real-time** — explicit decision in
-  `docs/decisions.md`; polling works.
 - **Independent dual-reporting** of match scores (DUPR-style) — too
   much friction for casual play.
 - **Peer rating after match** ("lower / correct / higher" Playtomic

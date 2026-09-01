@@ -69,8 +69,22 @@ Rails.application.configure do
   # Annotate rendered view with file names.
   config.action_view.annotate_rendered_view_with_filenames = true
 
-  # Uncomment if you wish to allow Action Cable access from any origin.
-  # config.action_cable.disable_request_forgery_protection = true
+  # The socket is gated by the Origin header, not by Rack::Cors, so it needs
+  # its own list. Same places the CORS initializer allows, plus the tunnels a
+  # real phone comes in on.
+  #
+  # A blank origin is allowed on purpose: that is a native client, not a
+  # browser. Origin checking exists to stop a page from opening a socket on
+  # ambient cookies, and this socket authenticates on an explicit token that no
+  # browser attaches by itself — see ApplicationCable::Connection.
+  config.action_cable.allowed_request_origins = [
+    ->(origin) { origin.blank? },
+    %r{\Ahttps?://(localhost|127\.0\.0\.1):\d+\z},
+    %r{\Ahttps://.+\.trycloudflare\.com\z},
+    %r{\Ahttps://.+\.ngrok-free\.app\z},
+    %r{\Ahttps://.+\.ngrok\.app\z},
+    %r{\Ahttps://.+\.exp\.direct\z}
+  ]
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true

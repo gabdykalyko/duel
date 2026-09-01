@@ -1,0 +1,46 @@
+require "rails_helper"
+
+RSpec.describe ApplicationCable::Connection, type: :channel do
+  let(:user) { create(:user) }
+
+  def token_for(user)
+    Warden::JWTAuth::UserEncoder.new.call(user, :user, nil).first
+  end
+
+  it "opens on the same JWT the REST calls use" do
+    connect "/cable?token=#{token_for(user)}"
+
+    expect(connection.current_user).to eq user
+  end
+
+  it "also accepts the token in a header, for clients that can send one" do
+    connect "/cable", headers: { "Authorization" => "Bearer #{token_for(user)}" }
+
+    expect(connection.current_user).to eq user
+  end
+
+  it "refuses a socket with no token" do
+    expect { connect "/cable" }.to have_rejected_connection
+  end
+
+  it "refuses a forged token" do
+    expect { connect "/cable?token=not.a.jwt" }.to have_rejected_connection
+  end
+
+  # A logged-out token must not be able to open a socket that outlives the
+  # session it was revoked in.
+  it "refuses a token that has been logged out" do
+    token = token_for(user)
+    payload = Warden::JWTAuth::TokenDecoder.new.call(token)
+    JwtDenylist.create!(jti: payload["jti"], exp: Time.at(payload["exp"]))
+
+    expect { connect "/cable?token=#{token}" }.to have_rejected_connection
+  end
+
+  it "refuses a token for a user who is gone" do
+    token = token_for(user)
+    user.destroy!
+
+    expect { connect "/cable?token=#{token}" }.to have_rejected_connection
+  end
+end

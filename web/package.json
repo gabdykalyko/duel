@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
+    "@rails/actioncable": "^7.2.302",
     "@tailwindcss/vite": "^4.2.4",
     "axios": "^1.15.2",
     "class-variance-authority": "^0.7.1",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.12.2",
+    "@types/rails__actioncable": "^8.0.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",

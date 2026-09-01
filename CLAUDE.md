@@ -35,6 +35,7 @@ docs/     Architecture, decisions, roadmap
 | Phone sharing            | `api/app/models/user.rb` (`shares_phone_with?`), `PublicUserSerializer.for_viewer` |
 | User model + signup hook | `api/app/models/user.rb` (`seed_default_ratings` after_create)|
 | Conversation gating      | `api/app/models/conversation.rb` (status enum + `can_send_message?`) |
+| Live chat                | `api/app/channels/`, `web/src/cable.ts`, `mobile/lib/cable.ts` |
 | Block filtering          | `api/app/controllers/players_controller.rb`, conversation/challenge create paths |
 | Reporting a player       | `api/app/models/report.rb`, `api/app/controllers/reports_controller.rb`, `api/app/avo/resources/report.rb` |
 | RSpec helpers + factories| `api/spec/support/`, `api/spec/factories/`                     |
@@ -106,6 +107,15 @@ docs/     Architecture, decisions, roadmap
 - **Production has no file-storage fallback.** Without `CLOUDINARY_*` it
   raises; `ALLOW_LOCAL_STORAGE=1` is the escape hatch. A silent `:local`
   fallback loses every photo on the next redeploy.
+- **Chat is a WebSocket with the poll kept as a fallback.** `Message`
+  broadcasts on `after_create_commit`; each chat screen polls whenever the
+  socket is not confirmed live and stops when it is. Don't delete the poll —
+  tunnels and proxies eat WebSockets. `is_mine` is not in the broadcast: one
+  payload reaches both readers, and each client derives it from `sender_id`.
+- **The socket authenticates on the same JWT**, passed as `?token=`, decoded by
+  `Warden::JWTAuth::UserDecoder` in `ApplicationCable::Connection` — so the
+  signature, the scope and the logout denylist are all checked the same way a
+  REST request checks them.
 - **A report is silent, and separate from a block.** Blocking protects the
   person who uses it and tells nobody; a report reaches the operator and
   changes nothing between the two players. The reported player is never
@@ -126,6 +136,10 @@ docs/     Architecture, decisions, roadmap
   Postgres-16 cluster runs on **5433**. `database.yml` reflects this.
 - **Port 3000** is occupied; web uses **5180** (strictPort) and Expo
   picks 8081.
+- **Action Cable's dev adapter is `async`, which is in-process.** A broadcast
+  from `rails runner` or any other process will not reach a client connected to
+  the running server — it looks like the socket is broken when it is not.
+  Production is on the redis adapter and does not have this problem.
 - **Auto-confirm** only fires while the dev server is running because
   ActiveJob is on the `:async` adapter in development. Production is
   wired to `:sidekiq` (`config/environments/production.rb`), which needs

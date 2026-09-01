@@ -258,13 +258,35 @@ don't second-guess them later when the reasons fade.
 - **`declined` is gone from the enum** rather than left unset. Somebody you
   want gone is blocked, which already closes the conversation for both of you.
 
-### Polling, not real-time
-- **Picked**: 3-second polling for messages with `after_id` for
-  incremental fetch. Works on the dev server with no extra
-  infrastructure.
-- **Deferred**: Action Cable. Worth doing when chat is the main loop
-  and the UX cost of a 3s lag becomes obvious. Backend already runs
-  with the cookies + session middleware Action Cable wants.
+### Action Cable, with the poll kept as a fallback
+- Started as 3-second polling with `after_id`, and Action Cable was deferred
+  until "the UX cost of a 3s lag becomes obvious". It became obvious: arranging
+  a match is a back-and-forth, and every client had a timer firing twenty times
+  a minute per open chat.
+- **Picked**: `ConversationChannel`, streaming per conversation. `Message`
+  broadcasts from an `after_create_commit`, so every path — controller,
+  console, a future job — pushes without anyone remembering to.
+- **The poll did not go away.** Each chat screen polls whenever the socket is
+  not confirmed live, and stops the moment it is. Tunnels and proxies eat
+  WebSockets, and a chat that silently stops updating is worse than one that
+  polls. This is the whole reason adopting the socket is not a risk.
+- **One broadcast, not one per reader.** `is_mine` depends on who is looking,
+  so it is not in the payload — `Message#chat_payload` is the shape on the
+  wire and each client decides from `sender_id`.
+- **Auth is the same JWT**, in the query string, because a WebSocket cannot
+  carry an Authorization header. `ApplicationCable::Connection` hands it to
+  `Warden::JWTAuth::UserDecoder` — the same decoder every REST request uses —
+  so signature, scope and the logout denylist are all checked in one place, and
+  `token` is already in `config.filter_parameters`.
+- **Rejected for mobile: `@rails/actioncable`.** It reaches for `document` to
+  resolve the socket URL and to watch `visibilitychange`; React Native has
+  neither. `mobile/lib/cable.ts` speaks the wire protocol directly and depends
+  on nothing but the WebSocket RN already ships. The web client uses the
+  package as normal.
+- **A blank `Origin` is allowed.** That is a native client, not a browser.
+  Origin checking exists to stop a page opening a socket on ambient cookies,
+  and this socket authenticates on an explicit token no browser attaches by
+  itself.
 
 ## Privacy / safety
 
