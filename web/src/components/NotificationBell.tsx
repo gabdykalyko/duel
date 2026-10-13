@@ -63,14 +63,15 @@ export default function NotificationBell() {
     refresh()
   }
 
+  // The browser already knows how to say "5 min ago" in ru and kk.
   const formatTime = (iso: string) => {
-    const diffMs = Date.now() - new Date(iso).getTime()
-    const minutes = Math.floor(diffMs / 60000)
-    if (minutes < 1) return t("common.just_now", { defaultValue: "now" })
-    if (minutes < 60) return `${minutes}m`
+    const lang = i18n.resolvedLanguage || "ru"
+    const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" })
+    const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
+    if (minutes < 60) return rtf.format(-minutes, "minute")
     const hours = Math.floor(minutes / 60)
-    if (hours < 24) return `${hours}h`
-    return new Date(iso).toLocaleDateString(i18n.resolvedLanguage || "ru")
+    if (hours < 24) return rtf.format(-hours, "hour")
+    return new Date(iso).toLocaleDateString(lang)
   }
 
   return (
