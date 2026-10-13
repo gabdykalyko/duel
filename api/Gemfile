@@ -10,7 +10,7 @@ gem "bootsnap", require: false
 gem "thruster", require: false
 
 # Image processing for Active Storage variants
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.2"
 
 # Asset pipeline (required by Avo admin UI)
 gem "propshaft"
