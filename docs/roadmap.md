@@ -220,6 +220,11 @@ Status as of 13 October 2026.
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
 
+3. **What to take from others** — the order proposed in
+   [the 13 October research](research-2026-10-13.md): what cannot be fixed
+   later (rating delta per match, account deletion, suspension), then
+   reminders and turn-up rate, then push with the deploy, then a first league.
+
 ## Known gaps, not yet scheduled
 
 Surfaced by [the 30 August audit](audit-2026-08-30.md); real, but none of
