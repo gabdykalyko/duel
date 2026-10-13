@@ -4,7 +4,7 @@ import * as ImagePicker from "expo-image-picker"
 import { router, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../lib/auth"
-import { deletePhoto, getChangelog, getSupport, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
+import { deletePhoto, getChangelog, getRecap, getSupport, type Recap, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
 import { confirmDestructive, notify } from "../../lib/confirm"
 import { changelogSeenId } from "../../lib/changelog"
 
@@ -16,6 +16,12 @@ export default function Me() {
   useEffect(() => {
     getSupport().then((s) => setSupport(s.available)).catch(() => setSupport(false))
   }, [])
+  // The year in numbers; nothing before the first match.
+  const [recap, setRecap] = useState<Recap | null>(null)
+  useFocusEffect(useCallback(() => {
+    getRecap().then(setRecap).catch(() => setRecap(null))
+  }, []))
+
   // A dot on "What's new" until its newest entry has been opened here;
   // re-checked whenever the profile comes back into view.
   const [changelogUnseen, setChangelogUnseen] = useState(false)
@@ -188,6 +194,28 @@ export default function Me() {
         )}
       </View>
 
+      {recap && recap.matches > 0 && (
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>{t("recap.title", { year: recap.year })}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 10, rowGap: 12 }}>
+            {[
+              [String(recap.matches), t("recap.matches")],
+              [`${recap.wins}–${recap.losses}`, t("recap.wins_losses")],
+              ...(recap.rating ? [[`${recap.rating.delta > 0 ? "+" : ""}${recap.rating.delta}`, t("recap.rating", { from: recap.rating.from, to: recap.rating.to })]] : []),
+              ...(recap.courts ? [[String(recap.courts), t("recap.courts")]] : []),
+            ].map(([value, label]) => (
+              <View key={label} style={{ width: "50%" }}>
+                <Text style={{ fontSize: 22, fontWeight: "700" }}>{value}</Text>
+                <Text style={{ fontSize: 12, color: "#71717a" }}>{label}</Text>
+              </View>
+            ))}
+          </View>
+          {recap.top_opponent && <Text style={styles.recapLine}>{t("recap.top_opponent", { name: recap.top_opponent.user.full_name, count: recap.top_opponent.matches })}</Text>}
+          {recap.longest && <Text style={styles.recapLine}>{t("recap.longest", { score: recap.longest.score, name: recap.longest.opponent.full_name })}</Text>}
+          {recap.best_win && <Text style={styles.recapLine}>{t("recap.best_win", { gap: recap.best_win.gap, name: recap.best_win.opponent.full_name })}</Text>}
+        </View>
+      )}
+
       {support && (
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>{t("support.title")}</Text>
@@ -286,6 +314,7 @@ const styles = StyleSheet.create({
   logoutBtn: { backgroundColor: "#fff", padding: 14, borderRadius: 8, alignItems: "center", borderWidth: 1, borderColor: "#e5e5e5" },
   logoutText: { color: "#dc2626", fontWeight: "600" },
   dangerZone: { marginTop: 24, gap: 6 },
+  recapLine: { fontSize: 13, color: "#3f3f46", marginTop: 8 },
   dangerTitle: { fontSize: 14, fontWeight: "600", color: "#3f3f46" },
   dangerLead: { fontSize: 12, color: "#71717a", lineHeight: 17 },
   dangerLink: { color: "#dc2626", fontSize: 13, fontWeight: "600", paddingVertical: 6 },

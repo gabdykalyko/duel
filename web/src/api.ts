@@ -826,3 +826,23 @@ export async function getFaq(locale?: string): Promise<FaqItem[]> {
   const res = await api.get("/faq", { params: { locale } })
   return res.data.questions
 }
+
+// --- The year in numbers ---
+
+export interface Recap {
+  year: number
+  matches: number
+  wins?: number
+  losses?: number
+  /** Null while the rating is still calibrating. */
+  rating?: { from: number; to: number; delta: number } | null
+  courts?: number
+  top_opponent?: { user: PublicUser; matches: number } | null
+  longest?: { games: number; score: string; opponent: PublicUser; won: boolean } | null
+  best_win?: { gap: number; opponent: PublicUser } | null
+}
+
+export async function getRecap(year?: number): Promise<Recap> {
+  const res = await api.get("/me/recap", { params: { year } })
+  return res.data.recap
+}

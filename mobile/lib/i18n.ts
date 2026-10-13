@@ -4,6 +4,16 @@ import { initReactI18next } from "react-i18next"
 const resources = {
   en: {
     translation: {
+      recap: {
+        title: "Your {{year}} on Duel",
+        matches: "matches",
+        wins_losses: "wins – losses",
+        rating: "rating {{from}} → {{to}}",
+        courts: "courts",
+        top_opponent: "Most often: {{name}} · {{count}} matches",
+        longest: "Longest match: {{score}}, opponent — {{name}}",
+        best_win: "Best win: {{gap}} points above you — {{name}}",
+      },
       faq: {
         title: "Questions and answers",
         lead: "What people ask about Duel, answered once.",
@@ -280,6 +290,16 @@ const resources = {
   },
   ru: {
     translation: {
+      recap: {
+        title: "Ваш {{year}} в Duel",
+        matches: "матчи",
+        wins_losses: "победы – поражения",
+        rating: "рейтинг {{from}} → {{to}}",
+        courts: "корты",
+        top_opponent: "Чаще всего: {{name}} · матчей: {{count}}",
+        longest: "Самый длинный матч: {{score}}, соперник — {{name}}",
+        best_win: "Лучшая победа: соперник сильнее на {{gap}} — {{name}}",
+      },
       faq: {
         title: "Вопросы и ответы",
         lead: "О чём спрашивают про Duel — отвечено один раз.",
@@ -558,6 +578,16 @@ const resources = {
   },
   kk: {
     translation: {
+      recap: {
+        title: "Duel-дегі {{year}} жылыңыз",
+        matches: "матч",
+        wins_losses: "жеңіс – жеңіліс",
+        rating: "рейтинг {{from}} → {{to}}",
+        courts: "корт",
+        top_opponent: "Жиі ойнағаныңыз: {{name}} · матч: {{count}}",
+        longest: "Ең ұзақ матч: {{score}}, қарсылас — {{name}}",
+        best_win: "Ең жақсы жеңіс: қарсылас {{gap}} ұпайға күшті — {{name}}",
+      },
       faq: {
         title: "Сұрақтар мен жауаптар",
         lead: "Duel туралы не сұрайды — бір рет жауап берілген.",

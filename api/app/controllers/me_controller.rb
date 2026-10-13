@@ -21,6 +21,13 @@ class MeController < ApplicationController
     render json: { message: I18n.t("auth.deleted") }
   end
 
+  # The year in numbers (Recap); the current year unless asked for another.
+  def recap
+    sport = Sport.find_by!(slug: params[:sport] || "tennis")
+    year = params[:year].presence&.to_i || Time.zone.today.year
+    render json: { recap: Recap.new(current_user, year: year, sport: sport).to_h }
+  end
+
   def upload_photo
     error = photo_upload_error(params[:photo])
     return render(json: { errors: [ error ] }, status: :unprocessable_entity) if error

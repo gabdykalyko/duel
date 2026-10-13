@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   delete "me/photo", to: "me#remove_photo"
   patch  "me/level", to: "me#set_level"
   post   "me/onboarding/skip", to: "me#skip_onboarding"
+  get    "me/recap", to: "me#recap"
 
   resources :sports, only: [ :index ]
   resources :courts, only: [ :index ]

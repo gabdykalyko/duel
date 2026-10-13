@@ -6,6 +6,7 @@ import { useAuth } from "../auth"
 import { deletePhoto, listCities, listMatches, unwrapError, updateMe, uploadPhoto, type User, type CityOption } from "../api"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WriteToDeveloper from "../components/WriteToDeveloper"
+import RecapCard from "../components/RecapCard"
 
 export default function MePage() {
   const { t, i18n } = useTranslation()
@@ -194,6 +195,8 @@ export default function MePage() {
           </div>
         )}
       </Card>
+
+      <RecapCard />
 
       <Card>
         <h2 className="text-lg font-bold mb-1">{t("support.title")}</h2>
