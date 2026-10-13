@@ -281,17 +281,26 @@ Status as of 13 October 2026.
    [decisions.md](decisions.md#hosting-one-server-in-kazakhstan-shared-with-dentistry)).
    Comes with moving photos from Cloudinary to PS Cloud's object storage and
    serving the web client from the same server.
-2. **Real-phone testing flow polished** — cloudflared tunnel for the
+2. **Move the phone app to the current Expo SDK** — it is on SDK 54
+   (React Native 0.81, expo-router 6), and the Expo Go in the stores opens
+   only the current SDK: 57 as of 13 October 2026, with 58 tagged `next`. Until
+   then the app cannot be opened on a real phone through Expo Go at all, only
+   through a development build. Upgrade one SDK at a time
+   (`npx expo install expo@^55 --fix`, then 56, 57), reading each release's
+   breaking changes — the legacy React Native architecture and expo-router's
+   major versions are the likely ones — with `npx expo-doctor`, `tsc`, lint
+   and the web export green after each step, then open it in Expo Go.
+3. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).
 
-3. **What to take from others** — the order proposed in
+4. **What to take from others** — the order proposed in
    [the 13 October research](research-2026-10-13.md); items 1–3 and the
    league itself are done (Sprints 22–24). What is left needs people, not
    code: run a first season with two or three coaches. Push and Sentry go
    with the deploy.
 
-4. **Before launch, in code** — done (Sprint 26): per-player limits, codes
+5. **Before launch, in code** — done (Sprint 26): per-player limits, codes
    that cannot be pumped, deadlock retries, and the agent setup (a guard hook,
    an allowlist of safe commands, `add-endpoint` and `verify-screen` skills).
 
