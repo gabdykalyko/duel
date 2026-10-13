@@ -566,6 +566,8 @@ export type NotificationKind =
   | "league_finished"
   /** `data.milestone`: first_match, calibrated, tenth_match, upset, welcome_back. */
   | "milestone"
+  /** News from the operator: `data.text` is already in the reader's language. */
+  | "announcement"
 
 export interface Notification {
   id: number
@@ -600,6 +602,9 @@ export interface Notification {
     score?: number
     gap?: number
     days?: number
+    /** On announcements. */
+    text?: string
+    link?: string | null
   }
   read_at: string | null
   created_at: string

@@ -29,6 +29,7 @@ function destination(n: Notification): Href | null {
   if (n.kind === "open_game_closed") return "/games" as Href
   if (n.kind === "league_started" || n.kind === "league_finished") return "/league" as Href
   if (n.kind === "milestone") return "/me" as Href
+  if (n.kind === "announcement") return (n.data.link || null) as Href | null
   if (n.data.conversation_id) return `/chat/${n.data.conversation_id}` as Href
   if (n.data.challenge_id || n.data.match_id) return "/challenges"
   return null
@@ -96,7 +97,7 @@ export default function Notifications() {
           <Pressable style={[ styles.row, !item.read_at && styles.rowUnread ]} onPress={() => open(item)}>
             <View style={{ flex: 1 }}>
               <Text style={styles.body}>
-                {t(textKey(item), {
+                {item.kind === "announcement" ? item.data.text : t(textKey(item), {
                   actor: item.data.actor_full_name || "—",
                   sport: item.data.sport_name || "",
                   reported: item.data.reported_name || "—",

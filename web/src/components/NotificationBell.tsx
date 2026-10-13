@@ -121,7 +121,7 @@ export default function NotificationBell() {
                   }`}
                 >
                   <p className="text-sm">
-                    {t(textKey(n), {
+                    {n.kind === "announcement" ? n.data.text : t(textKey(n), {
                       actor: n.data.actor_full_name || "?",
                       sport: n.data.sport_name || "—",
                       reported: n.data.reported_name || "?",

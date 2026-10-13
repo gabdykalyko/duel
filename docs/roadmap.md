@@ -306,6 +306,9 @@ Status as of 13 October 2026.
   score that is now public), the tenth match, a first win over someone 150+
   points stronger (only between calibrated ratings) and a return after 30+
   days; each once per player, from `Milestones` after a rating moves
+- News from the courts: an announcement written in Avo (ru, optional kk / en,
+  optional city and in-app link), sent with "Отправить" as one notification
+  per player in their language; never two within a week
 
 ## Up next (in roughly this order)
 
@@ -347,7 +350,7 @@ and can sound like it. Ideas to pick from, roughly cheapest first:
   what Duel does differently; grow it from the questions people actually ask in that chat,
   answered once, in ru / kk / en: why the rating jumped, what NR means, how a
   league season works, what happens to a no-show.
-- **News from the courts** — a short note when something happens: a season
+- **News from the courts** — done (Sprint 28) — a short note when something happens: a season
   opens, a new court is in the directory, a tournament in town. Sent from Avo as
   an in-app notification, never more than one a week.
 - **Your season in numbers** — at the end of a league season or a year: matches,

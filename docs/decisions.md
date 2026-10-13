@@ -407,6 +407,18 @@ don't second-guess them later when the reasons fade.
   ticket system or an email address would be a wall.
 - **Blocks apply**: the developer can block an abusive player like anyone can.
 
+### The operator speaks rarely, and in the player's language
+- **News** (`Announcement`) is written in Avo and sent once, as one
+  notification per player — everyone, or one city — in their language with
+  Russian as the fallback, linking only inside the app. `MIN_INTERVAL` keeps it
+  to one a week: a channel that is not abused is one people read.
+- **Milestones** speak only at moments that matter and only once each; an
+  "upset" needs two calibrated ratings, since a gap between guesses means
+  nothing.
+- **What's new** and **Questions and answers** live in YAML next to the code
+  (`config/changelog.yml`, `config/faq.yml`) in three languages, served by
+  the API to both clients — one source, reviewed like code.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction

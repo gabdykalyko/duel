@@ -19,6 +19,8 @@ class NotificationSerializer
       "/league"
     when "milestone"
       "/me"
+    when "announcement"
+      n.data["link"].presence
     when "open_game_closed"
       "/games"
     when "report_filed"
