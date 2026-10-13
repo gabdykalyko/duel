@@ -38,6 +38,15 @@ class MatchSerializer
     { player1: m.rating_delta(:player1), player2: m.rating_delta(:player2) }
   end
 
+  # The viewer's own answer to "would you play them again?" (nil before they
+  # answer). Never the opponent's.
+  attribute :my_feedback do |m|
+    viewer = params[:viewer]
+    next nil unless viewer
+
+    m.feedbacks.find { |f| f.user_id == viewer.id }&.again
+  end
+
   # Only meaningful alongside rating_outcome == "skipped_gap"; sent so clients
   # don't have to hardcode the threshold in three languages.
   attribute :rating_gap_cap do |_m|

@@ -3,6 +3,7 @@ import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
+  sendMatchFeedback,
   shareMatch,
   acceptChallenge,
   attendChallenge,
@@ -258,6 +259,7 @@ export default function ChallengesScreen() {
                     </Text>
                   )}
                   {m.status === "confirmed" && <ShareButtons load={() => shareMatch(m.id)} onError={setError} />}
+                  {m.status === "confirmed" && <PlayAgain match={m} onError={setError} />}
                   {m.status === "reported" && m.reporter_id !== user.id && (
                     <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                       <Pressable style={styles.primaryBtn} onPress={() => wrap(() => confirmMatch(m.id))}>
@@ -337,6 +339,41 @@ export default function ChallengesScreen() {
           onReported={() => { setReportingFor(null); load() }}
         />
       )}
+    </View>
+  )
+}
+
+// Hinge's "We met": private, and a no keeps that player's postings out of your
+// feed. Not a rating of the person — nobody else ever sees the answer.
+function PlayAgain({ match, onError }: { match: Match; onError: (e: string) => void }) {
+  const { t } = useTranslation()
+  const [answer, setAnswer] = useState<boolean | null>(match.my_feedback ?? null)
+  const [editing, setEditing] = useState(false)
+
+  const send = async (again: boolean) => {
+    try {
+      setAnswer((await sendMatchFeedback(match.id, again)).my_feedback ?? again)
+      setEditing(false)
+    } catch (e) {
+      onError(unwrapError(e).message)
+    }
+  }
+
+  if (answer !== null && !editing) {
+    return (
+      <Text style={{ marginTop: 10, fontSize: 12, color: "#71717a", lineHeight: 17 }}>
+        {t(answer ? "matches.again_thanks_yes" : "matches.again_thanks_no")}{" "}
+        <Text style={{ textDecorationLine: "underline" }} onPress={() => setEditing(true)}>{t("matches.again_change")}</Text>
+      </Text>
+    )
+  }
+  return (
+    <View style={{ marginTop: 10, gap: 6 }}>
+      <Text style={{ fontSize: 13 }}>{t("matches.again_question")}</Text>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Pressable style={styles.secondaryBtn} onPress={() => send(true)}><Text style={styles.secondaryBtnText}>{t("matches.again_yes")}</Text></Pressable>
+        <Pressable style={styles.secondaryBtn} onPress={() => send(false)}><Text style={styles.secondaryBtnText}>{t("matches.again_no")}</Text></Pressable>
+      </View>
     </View>
   )
 }

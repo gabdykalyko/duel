@@ -19,7 +19,9 @@ class OpenGamesController < ApplicationController
       games = games.where(user: current_user).upcoming.where.not(status: :withdrawn)
     else
       games = games.listed.where.not(user: current_user)
-      hidden = current_user.hidden_user_ids
+      # Blocked or gone, and — privately — players this one said they would not
+      # play again.
+      hidden = current_user.hidden_user_ids | current_user.not_again_ids
       games = games.where.not(user_id: hidden) if hidden.any?
       games = games.where(city: params[:city]) if params[:city].present?
     end

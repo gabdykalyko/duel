@@ -2,17 +2,17 @@ class MatchesController < ApplicationController
   before_action :authenticate_user!
   include PerPlayerLimits
   limit_per_player :share, to: 30, within: 1.hour
-  before_action :set_match, only: [ :show, :confirm, :dispute, :correct, :share ]
+  before_action :set_match, only: [ :show, :confirm, :dispute, :correct, :share, :feedback ]
 
   def index
     matches = Match.involving(current_user)
-                   .includes(:player1, :player2, :winner, :sport)
+                   .includes(:player1, :player2, :winner, :sport, :feedbacks)
                    .order(played_at: :desc)
-    render json: { matches: matches.map { |m| MatchSerializer.new(m).serializable_hash } }
+    render json: { matches: matches.map { |m| serialize(m) } }
   end
 
   def show
-    render json: { match: MatchSerializer.new(@match).serializable_hash }
+    render json: { match: serialize(@match) }
   end
 
   def create
@@ -42,7 +42,7 @@ class MatchesController < ApplicationController
         actor_full_name: current_user.full_name || current_user.email,
         you_won: match.winner_id == other.id
       })
-      render json: { match: MatchSerializer.new(match).serializable_hash }, status: :created
+      render json: { match: serialize(match) }, status: :created
     else
       render json: { errors: match.errors.full_messages }, status: :unprocessable_entity
     end
@@ -61,6 +61,17 @@ class MatchesController < ApplicationController
     retry
   end
 
+  # "Would you play them again?" — private to the one answering; can be changed.
+  def feedback
+    return render_invalid_state unless @match.status_confirmed?
+
+    again = ActiveModel::Type::Boolean.new.cast(params[:again])
+    return render_invalid_state if again.nil?
+
+    @match.feedbacks.find_or_initialize_by(user: current_user).update!(again: again)
+    render json: { match: serialize(@match.reload) }
+  end
+
   def confirm
     return render_forbidden if @match.reporter_id == current_user.id
     return render_invalid_state unless claim_transition!(status: :confirmed, confirmed_at: Time.current)
@@ -72,7 +83,7 @@ class MatchesController < ApplicationController
       actor_full_name: current_user.full_name || current_user.email,
       you_won: @match.winner_id == @match.reporter_id
     })
-    render json: { match: MatchSerializer.new(@match).serializable_hash }
+    render json: { match: serialize(@match) }
   end
 
   def dispute
@@ -94,7 +105,7 @@ class MatchesController < ApplicationController
       })
     end
 
-    render json: { match: MatchSerializer.new(@match.reload).serializable_hash }
+    render json: { match: serialize(@match.reload) }
   end
 
   # PATCH /matches/:id/correct — the reporter's one chance to fix the score.
@@ -127,10 +138,16 @@ class MatchesController < ApplicationController
       challenge_id: @match.challenge_id,
       actor_full_name: current_user.full_name || current_user.email
     })
-    render json: { match: MatchSerializer.new(@match.reload).serializable_hash }
+    render json: { match: serialize(@match.reload) }
   end
 
   private
+
+  # The viewer goes along so the payload carries their own answer to "would
+  # you play them again?" and nobody else's.
+  def serialize(match)
+    MatchSerializer.new(match, params: { viewer: current_user }).serializable_hash
+  end
 
   def set_match
     @match = Match.involving(current_user).find(params[:id])

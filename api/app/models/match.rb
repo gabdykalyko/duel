@@ -61,6 +61,8 @@ class Match < ApplicationRecord
     status_disputed? && corrected_at.nil? && reporter_id == user.id
   end
 
+  has_many :feedbacks, class_name: "MatchFeedback", dependent: :delete_all
+
   def sets
     score_data.is_a?(Hash) ? score_data["sets"] : nil
   end

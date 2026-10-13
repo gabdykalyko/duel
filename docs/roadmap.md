@@ -318,6 +318,9 @@ Status as of 13 October 2026.
 - A bench for "Кто свободен": responses declined because the author took
   somebody else are told, once, when the slot frees up again — no automatic
   promotion, since being free on Monday says nothing about Thursday
+- "Сыграли бы с этим соперником ещё раз?" after a confirmed match (Hinge's
+  "We met"): private to the one answering, changeable, and a no keeps that
+  player's postings out of their own feed; next to it, a pointer to reporting
 
 ## Up next (in roughly this order)
 

@@ -155,6 +155,14 @@ class User < ApplicationRecord
 
   def support_contact? = id.present? && id == self.class.support_contact&.id
 
+  # Opponents this player said they would not play again. Private: it only
+  # keeps those players' postings out of this player's own feed.
+  def not_again_ids
+    MatchFeedback.where(user_id: id, again: false).joins(:match)
+                 .pluck(Arel.sql("CASE WHEN matches.player1_id = #{id.to_i} THEN matches.player2_id ELSE matches.player1_id END"))
+                 .uniq
+  end
+
   def suspended? = suspended_at.present?
   def deleted?   = deleted_at.present?
   def gone?      = suspended? || deleted?

@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 12
+  date: 2026-10-14
+  ru:
+    title: "«Сыграли бы ещё раз?»"
+    body: "После матча можно ответить, сыграли бы вы с этим соперником снова. Ответ видите только вы; если «нет» — его заявки перестанут попадаться вам в «Кто свободен»."
+  kk:
+    title: "«Тағы ойнар ма едіңіз?»"
+    body: "Матчтан кейін бұл қарсыласпен қайта ойнар-ойнамайтыныңызды белгілеуге болады. Жауапты тек сіз көресіз; «жоқ» десеңіз — оның өтінімдері «Кім бос» бөлімінде көрінбейді."
+  en:
+    title: "\"Would you play them again?\""
+    body: "After a match you can say whether you'd play that opponent again. Only you see the answer; a no keeps their posts out of your \"Who's free\"."
 - id: 11
   date: 2026-10-14
   ru:

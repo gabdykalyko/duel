@@ -419,6 +419,16 @@ don't second-guess them later when the reasons fade.
   (`config/changelog.yml`, `config/faq.yml`) in three languages, served by
   the API to both clients — one source, reviewed like code.
 
+### "Would you play them again?" is a private filter, not a rating
+- **Picked**: one private yes / no per player per confirmed match
+  (`match_feedbacks`). A no keeps that player's postings out of the answerer's
+  own "who's free" feed (`User#not_again_ids`); nothing else changes, and
+  nobody — the opponent least of all — sees the answer.
+- **Rejected**: anything visible about a person, for the reason the roadmap
+  gives against star ratings: on a small community it is noise, and it
+  invites retaliation for a loss. Something that was really wrong goes to a
+  report.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction

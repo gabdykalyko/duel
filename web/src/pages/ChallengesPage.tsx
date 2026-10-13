@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import {
+  sendMatchFeedback,
   shareMatch,
   attendChallenge,
   reportNoShow,
@@ -302,6 +303,39 @@ function ScheduleForm({ challenge, onDone, onCancel }: { challenge: Challenge; o
   )
 }
 
+// Hinge's "We met": private, and a no keeps that player's postings out of your
+// feed. Not a rating of the person — nobody else ever sees the answer.
+function PlayAgain({ match, onError }: { match: Match; onError: (e: string) => void }) {
+  const { t } = useTranslation()
+  const [answer, setAnswer] = useState<boolean | null>(match.my_feedback ?? null)
+  const [editing, setEditing] = useState(false)
+
+  const send = async (again: boolean) => {
+    try {
+      setAnswer((await sendMatchFeedback(match.id, again)).my_feedback ?? again)
+      setEditing(false)
+    } catch (e) {
+      onError(unwrapError(e).message)
+    }
+  }
+
+  if (answer !== null && !editing) {
+    return (
+      <p className="mt-3 text-xs text-muted-foreground">
+        {t(answer ? "matches.again_thanks_yes" : "matches.again_thanks_no")}{" "}
+        <button type="button" className="underline" onClick={() => setEditing(true)}>{t("matches.again_change")}</button>
+      </p>
+    )
+  }
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+      <span>{t("matches.again_question")}</span>
+      <Button variant="ghost" onClick={() => send(true)}>{t("matches.again_yes")}</Button>
+      <Button variant="ghost" onClick={() => send(false)}>{t("matches.again_no")}</Button>
+    </div>
+  )
+}
+
 function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { match: Match; currentUserId: number; onCorrect: () => void; onChange: () => void; setError: (e: string) => void }) {
   const { t } = useTranslation()
   const winner = match.winner_id === match.player1.id ? match.player1 : match.player2
@@ -362,6 +396,7 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
       )}
       {/* A confirmed result, to the chats where the players already are. */}
       {match.status === "confirmed" && <ShareButtons load={() => shareMatch(match.id)} onError={setError} />}
+      {match.status === "confirmed" && <PlayAgain match={match} onError={setError} />}
     </div>
   )
 }

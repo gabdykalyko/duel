@@ -477,6 +477,8 @@ export interface Match {
   rating_gap_cap: number
   /** Points each player gained or lost; null while that player was calibrating. */
   rating_deltas: { player1: number | null; player2: number | null }
+  /** The viewer's own answer to "would you play them again?"; null before answering. Nobody else sees it. */
+  my_feedback?: boolean | null
 }
 export async function reportMatch(challengeId: number, input: { winner_id: number; played_at?: string; score_data: Match["score_data"] }): Promise<Match> {
   const res = await api.post(`/challenges/${challengeId}/matches`, { match: input })
@@ -763,4 +765,10 @@ export async function getRecap(year?: number): Promise<Recap> {
 export async function shareRecap(year: number): Promise<MatchShareLink> {
   const res = await api.post("/me/recap/share", null, { params: { year } })
   return res.data.share
+}
+
+/** "Would you play them again?" — private; a no keeps their postings out of your feed. */
+export async function sendMatchFeedback(id: number, again: boolean): Promise<Match> {
+  const res = await api.post(`/matches/${id}/feedback`, { again })
+  return res.data.match
 }

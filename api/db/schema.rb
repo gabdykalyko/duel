@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_195000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_196000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -171,6 +171,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_195000) do
     t.datetime "updated_at", null: false
     t.index ["sport_id"], name: "index_league_seasons_on_sport_id"
     t.index ["status", "city"], name: "index_league_seasons_on_status_and_city"
+  end
+
+  create_table "match_feedbacks", force: :cascade do |t|
+    t.boolean "again", null: false
+    t.datetime "created_at", null: false
+    t.bigint "match_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["match_id", "user_id"], name: "index_match_feedbacks_on_match_id_and_user_id", unique: true
+    t.index ["match_id"], name: "index_match_feedbacks_on_match_id"
+    t.index ["user_id"], name: "index_match_feedbacks_on_user_id"
   end
 
   create_table "match_shares", force: :cascade do |t|
@@ -373,6 +384,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_195000) do
   add_foreign_key "league_entries", "league_seasons", column: "season_id"
   add_foreign_key "league_entries", "users"
   add_foreign_key "league_seasons", "sports"
+  add_foreign_key "match_feedbacks", "matches"
+  add_foreign_key "match_feedbacks", "users"
   add_foreign_key "match_shares", "matches"
   add_foreign_key "match_shares", "users"
   add_foreign_key "matches", "challenges"

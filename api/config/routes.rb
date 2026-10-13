@@ -56,6 +56,7 @@ Rails.application.routes.draw do
       patch :dispute
       patch :correct
       post  :share
+      post  :feedback
     end
   end
 
