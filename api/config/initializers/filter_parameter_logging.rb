@@ -4,5 +4,9 @@
 # Use this to limit dissemination of sensitive information.
 # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
 Rails.application.config.filter_parameters += [
-  :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
+  :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
+  # The phone number is the account, and a sign-in code is a password for five
+  # minutes: neither belongs in a log that a hosting dashboard keeps. `code` is
+  # matched exactly, so a court code or a country code still logs.
+  :phone, /\Acode\z/
 ]
