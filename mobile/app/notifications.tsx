@@ -74,7 +74,7 @@ export default function Notifications() {
     return (
       <View style={styles.center}>
         {header}
-        <Text style={{ color: "#71717a" }}>{t("notifications.empty", { defaultValue: "No notifications yet" })}</Text>
+        <Text style={{ color: "#71717a", textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("notifications.empty")}</Text>
       </View>
     )
   }

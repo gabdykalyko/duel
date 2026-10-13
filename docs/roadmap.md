@@ -299,6 +299,9 @@ Status as of 13 October 2026.
   what is not obvious (calibration, the gap cap, disputes, reliability,
   turn-up, the phone, the league, blocking, deleting, price), on web (footer)
   and mobile (profile), ending in "Didn't find it? Write to the developer"
+- Empty pages say what to do next, in a voice: "Пока никто не свободен. Будьте
+  первым — корт сам себя не забронирует", on both clients in three languages;
+  on mobile they no longer run to the screen's edges
 
 ## Up next (in roughly this order)
 
@@ -346,7 +349,7 @@ and can sound like it. Ideas to pick from, roughly cheapest first:
 - **Your season in numbers** — at the end of a league season or a year: matches,
   courts, the opponent you played most, the longest match, the biggest upset.
   Made to be shared, like the match card.
-- **Empty pages with a voice** — "Nobody's free yet. Be the first — the court
+- **Empty pages with a voice** — done (Sprint 28) — "Nobody's free yet. Be the first — the court
   won't book itself" instead of "No results".
 - **Small rituals** — a note on the first match, the tenth, the first win over a
   higher-rated player; a "welcome back" after a month away.

@@ -26,7 +26,7 @@ export default function Chat() {
   if (convos.length === 0) {
     return (
       <View style={styles.center}>
-        <Text style={{ color: "#71717a" }}>{t("chat.empty", { defaultValue: "No conversations yet" })}</Text>
+        <Text style={{ color: "#71717a", textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("chat.empty")}</Text>
       </View>
     )
   }

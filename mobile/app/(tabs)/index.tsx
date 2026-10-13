@@ -87,7 +87,7 @@ export default function Leaderboard() {
       {loading ? (
         <View style={styles.center}><Text>{t("common.loading")}</Text></View>
       ) : players.length === 0 ? (
-        <View style={styles.center}><Text>{t("leaderboard.empty")}</Text></View>
+        <View style={styles.center}><Text style={{ color: "#71717a", textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("leaderboard.empty")}</Text></View>
       ) : (
         <FlatList
           data={players}
