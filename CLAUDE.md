@@ -69,7 +69,10 @@ was.
 
 An edited Ruby file under `api/` is autocorrected by a hook
 (`.claude/hooks/format-ruby.sh`); what rubocop cannot fix comes back to you in
-the same turn.
+the same turn. Another hook (`guard-edits.sh`) refuses edits to `schema.rb`, a
+committed migration, keys and `.env`. Two skills carry the routine:
+`add-endpoint` (the checklist across API and both clients) and `verify-screen`
+(running the apps and looking at a screen in a headless browser).
 
 ## Running things
 

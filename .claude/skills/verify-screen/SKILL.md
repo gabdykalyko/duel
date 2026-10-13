@@ -1,0 +1,63 @@
+---
+name: verify-screen
+description: Run Duel's API, web client and mobile web build locally and look at a changed screen in a headless browser, signed in as a real dev user, at phone and desktop width. Use after any change to web/ or mobile/ that shows up on a screen, before saying it is done.
+---
+
+# Verify a screen
+
+CLAUDE.md says a screen change is run, not just compiled. This is how, without
+a phone or a person clicking.
+
+## 1. Start what the screen needs
+
+```bash
+# Postgres 16 on 5433 (see docs/development.md). Then:
+cd api && bin/rails db:migrate && bin/rails server -p 3030 -b 127.0.0.1   # background
+cd web && npm run dev                                                      # background, :5180
+# Mobile: a static web build of the Expo app, served on :8081
+cd mobile && npx expo export --platform web --output-dir <scratch>/mobile-dist
+npx --yes serve@14.2.4 -l 8081 <scratch>/mobile-dist                        # background
+```
+
+`serve` does not know expo-router's dynamic routes (`/players/[id]`): open the
+app at `/` and click through to them instead of loading the URL.
+
+## 2. Sign in without a code
+
+Both clients keep the JWT in `localStorage` under `duel.token`. Mint one for a
+dev user instead of going through the code:
+
+```bash
+cd api && bin/rails runner 'puts Warden::JWTAuth::UserEncoder.new.call(User.find(ID), :user, nil).first' > <scratch>/token.txt
+```
+
+Seed whatever the screen needs the same way (a confirmed match, a season, a
+posting) — real models, real callbacks — and say in the report what was seeded.
+
+## 3. Look
+
+A Playwright script outside the repo (`npx --yes playwright@1.47.2`, Chromium
+headless shell): open the base URL, set `localStorage` (`duel.token`, and
+`i18nextLng` / `?lng=` for the language), go to the page, act, screenshot.
+
+- Widths: 390 px (phone) and 1280 px (desktop) for web; 390 px for mobile.
+- Check `document.documentElement.scrollWidth` equals the viewport at 390 px.
+- Read the screenshots. Check the text, not just that something rendered:
+  translations (ru and kk at least), names not declined wrongly ("с Дамир"),
+  numbers that agree between the two clients and with the API.
+- `window.confirm` dialogs: accept them with `page.on("dialog")`.
+- Both sides of an interaction: the player who acted and the one who is told
+  (their notification text, their card).
+
+On WSL, the headless shell may need `libnspr4 libnss3 libasound2`; without
+sudo, `apt-get download` them, unpack with `dpkg-deb -x` into a scratch
+directory and put its `usr/lib/x86_64-linux-gnu` on `LD_LIBRARY_PATH`.
+
+## 4. Report
+
+Say which pages, which widths, which languages, as whom, and what was seeded.
+If something could not be checked (a native-only API such as the share sheet,
+a messenger unfurling a link), say so instead of implying it was.
+
+Stop every server you started (by the PID on the port, not `pkill -f`, which
+matches its own shell).

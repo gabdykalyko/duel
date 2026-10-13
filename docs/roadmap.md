@@ -270,6 +270,9 @@ Status as of 13 October 2026.
   how long) and a daily ceiling for all codes that pauses sending and logs it
 - A failed code delivery no longer writes the whole number to the log
 - Jobs retry a deadlock instead of failing once
+- For agents: a hook that refuses edits to `schema.rb`, committed migrations,
+  keys and `.env`; an allowlist for tests, linters and read-only git; skills
+  for adding an endpoint end to end and for verifying a screen in a browser
 
 ## Up next (in roughly this order)
 
@@ -288,10 +291,9 @@ Status as of 13 October 2026.
    code: run a first season with two or three coaches. Push and Sentry go
    with the deploy.
 
-4. **Before launch, in code** — per-player limits, codes that cannot be
-   pumped and deadlock retries are done (Sprint 26). Left: the agent setup
-   items from the research (a guard on `schema.rb` and credentials, skills
-   for the routine work).
+4. **Before launch, in code** — done (Sprint 26): per-player limits, codes
+   that cannot be pumped, deadlock retries, and the agent setup (a guard hook,
+   an allowlist of safe commands, `add-endpoint` and `verify-screen` skills).
 
 ## Character — not a priority, but the point of difference
 
