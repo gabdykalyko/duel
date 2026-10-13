@@ -1,9 +1,20 @@
 name: CI
 
+# main on push, everything else through its pull request: with both on every
+# branch, each PR ran twice.
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
+
+# Nothing here writes to the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch or PR makes the older run moot.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 # Three independent projects in one repo, so a job each, plus one for secrets:
 # a failure points at the thing that broke instead of at "the build".
@@ -13,20 +24,28 @@ jobs:
   # fingerprint, with the reason.
   secrets:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
+      # Pinned by version and by checksum, so a replaced release asset cannot
+      # run in CI. A bump changes both lines; the hash is in the release's
+      # gitleaks_<version>_checksums.txt.
       - name: Gitleaks
         env:
-          GITLEAKS_VERSION: 8.21.2
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
         run: |
-          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz gitleaks
+          curl -sSLo gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar xzf gitleaks.tar.gz gitleaks
           ./gitleaks git --no-banner --redact --verbose .
 
   api:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: api
@@ -80,6 +99,7 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
@@ -89,7 +109,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
 
@@ -109,12 +129,16 @@ jobs:
       - name: ESLint
         run: npm run lint
 
+      - name: Translations
+        run: node ../scripts/check-i18n.mjs src/i18n.ts src
+
       # `build` is `tsc -b && vite build`, so this covers type checking too.
       - name: Build
         run: npm run build
 
   mobile:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: mobile
@@ -124,7 +148,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: mobile/package-lock.json
 
@@ -142,3 +166,6 @@ jobs:
 
       - name: ESLint
         run: npm run lint
+
+      - name: Translations
+        run: node ../scripts/check-i18n.mjs lib/i18n.ts app components lib

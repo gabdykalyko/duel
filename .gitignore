@@ -18,3 +18,7 @@ node_modules/
 
 # Misc
 /tmp/
+
+# Claude Code: personal settings and notes stay on the machine
+.claude/settings.local.json
+CLAUDE.local.md
