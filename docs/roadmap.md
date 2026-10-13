@@ -228,6 +228,21 @@ Status as of 13 October 2026.
   block); they use the browser's confirm there now. Web's match line read
   "Ерлан Касымов кто выиграл" and now reads "Победа: Ерлан Касымов"
 
+### Sprint 23 — Who turns up
+- Reminders before an agreed game, a day and two hours ahead (in-app until
+  push lands); scheduled on accept and caught by the sweep if lost; never
+  "tomorrow" on the day
+- "I'll be there" from each side, and the other is told
+- "They didn't come" for the player who did, within a week of the time; the
+  absent player is told and can report it
+- Either player can call off an agreed game; inside the last day it counts as a
+  missed game, and the app says so before you confirm
+- Profiles show turn-up ("Явка: 14 из 15") and rating reliability (%); lists
+  and profiles mark an even match, and a profile gives your chance to win
+  when both scores are public
+- A posting can name a level range; the feed says when it is not your level
+- Notifications for a corrected or voided match now open the games page
+
 ## Up next (in roughly this order)
 
 1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,
@@ -240,9 +255,8 @@ Status as of 13 October 2026.
    `docs/development.md`).
 
 3. **What to take from others** — the order proposed in
-   [the 13 October research](research-2026-10-13.md); items 1–2 are done
-   (Sprint 22). Next: reminders and turn-up rate, then push with the deploy,
-   then a first league.
+   [the 13 October research](research-2026-10-13.md); items 1–3 are done
+   (Sprints 22–23). Next: push with the deploy, then a first league.
 
 ## Known gaps, not yet scheduled
 

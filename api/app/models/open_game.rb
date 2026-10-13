@@ -20,6 +20,14 @@ class OpenGame < ApplicationRecord
 
   enum :status, { open: 0, filled: 1, withdrawn: 2 }, prefix: true
 
+  # Who the author wants to play: a range of the same four bands the
+  # onboarding answer uses. Either end left empty is open. Nobody outside it is
+  # stopped from answering — the author picks anyway — but the feed says
+  # whether a posting is in the reader's range (Playtomic's open matches work
+  # the same way).
+  enum :min_level, Rating.self_declared_levels, prefix: :from, validate: { allow_nil: true }
+  enum :max_level, Rating.self_declared_levels, prefix: :up_to, validate: { allow_nil: true }
+
   # Enough to offer this week and next; a posting further out is a wish, not a
   # plan, and would sit at the bottom of the feed for a fortnight.
   HORIZON = 14.days
@@ -38,12 +46,21 @@ class OpenGame < ApplicationRecord
   validate :starts_in_the_future, on: :create
   validate :starts_within_horizon, on: :create
   validate :within_listed_limit, on: :create
+  validate :level_range_in_order
 
   before_validation :fill_place_from_court
 
   scope :upcoming, -> { where("open_games.starts_at > ?", Time.current) }
   # What the feed shows, and what counts against the limit.
   scope :listed, -> { status_open.upcoming }
+
+  # Whether a player whose rating sits in `level` (Rating#level_band) is who
+  # the author asked for.
+  def fits_level?(level)
+    index = Rating.level_index(level)
+    (min_level.nil? || index >= Rating.level_index(min_level)) &&
+      (max_level.nil? || index <= Rating.level_index(max_level))
+  end
 
   def listed?
     status_open? && starts_at > Time.current
@@ -128,5 +145,12 @@ class OpenGame < ApplicationRecord
     return unless user
     return if OpenGame.listed.where(user_id: user_id).count < MAX_LISTED_PER_USER
     errors.add(:base, :too_many_open_games, count: MAX_LISTED_PER_USER)
+  end
+
+  def level_range_in_order
+    return if min_level.nil? || max_level.nil?
+    return if Rating.level_index(min_level) <= Rating.level_index(max_level)
+
+    errors.add(:max_level, :below_min_level)
   end
 end

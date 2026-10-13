@@ -157,12 +157,18 @@ export default function MePage() {
                 {copied ? t("invite.copied") : t("invite.copy")}
               </button>
             </div>
+            {user.turnout.attended + user.turnout.missed > 0 && (
+              <p className="text-xs text-muted-foreground" title={t("players.turnout_hint")}>
+                {t("players.turnout", { attended: user.turnout.attended, total: user.turnout.attended + user.turnout.missed })}
+              </p>
+            )}
             {user.ratings.map((r) => (
               <div key={r.id} className="flex justify-between items-center py-2 border-b border-border last:border-0">
                 <div>
                   <div className="font-medium">{r.sport_name}</div>
                   <div className="text-xs text-muted-foreground">
                     {r.matches_played} {t("leaderboard.matches").toLowerCase()}
+                    {r.matches_played > 0 && <> · {t("players.reliability", { pct: r.reliability })}</>}
                   </div>
                 </div>
                 <div className="text-right">

@@ -15,11 +15,26 @@ import {
   type Court,
   type OpenGame,
   type Sport,
+  type Level,
 } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
 import { combineWhen } from "../lib/when"
+
+const LEVELS: Level[] = ["beginner", "intermediate", "advanced", "pro"]
+
+/** "Средний – продвинутый", "от продвинутого", or nothing when open both ways. */
+function LevelRange({ game }: { game: OpenGame }) {
+  const { t } = useTranslation()
+  const { min_level: min, max_level: max } = game
+  if (!min && !max) return null
+  const text =
+    min && max ? (min === max ? t(`levels.${min}`) : `${t(`levels.${min}`)} – ${t(`levels.${max}`)}`)
+      : min ? t("games.level_from_only", { level: t(`levels.${min}`) })
+      : t("games.level_to_only", { level: t(`levels.${max}`) })
+  return <span>{t("games.level_label")}: {text}</span>
+}
 
 // Matches OpenGame::HORIZON and NOTE_LIMIT on the API.
 const HORIZON_DAYS = 14
@@ -219,6 +234,17 @@ function GameCard({ game, onChange }: { game: OpenGame; onChange: () => void }) 
             </div>
           </div>
           <p className="text-sm mt-2">📍 {game.location}</p>
+          {(game.min_level || game.max_level || game.even_match || game.fits_my_level === false) && !game.is_mine && (
+            <p className="text-xs mt-1 flex flex-wrap gap-x-3 gap-y-1">
+              {(game.min_level || game.max_level) && (
+                <span className={game.fits_my_level === false ? "text-muted-foreground" : ""}>
+                  <LevelRange game={game} />
+                  {game.fits_my_level === false && <> · {t("games.out_of_range")}</>}
+                </span>
+              )}
+              {game.even_match && <span className="text-green-700 dark:text-green-500 font-medium">⚖ {t("players.even_match")}</span>}
+            </p>
+          )}
           {game.note && <p className="text-sm mt-1 text-muted-foreground whitespace-pre-line">{game.note}</p>}
           {game.pending_responses > 0 && !game.my_response && (
             <p className="text-xs text-muted-foreground mt-2">{t("games.responses", { count: game.pending_responses })}</p>
@@ -325,6 +351,8 @@ function PostForm({
   const [courts, setCourts] = useState<Court[]>([])
   const [location, setLocation] = useState("")
   const [note, setNote] = useState("")
+  const [minLevel, setMinLevel] = useState<Level | "">("")
+  const [maxLevel, setMaxLevel] = useState<Level | "">("")
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -356,6 +384,8 @@ function PostForm({
         location: location.trim(),
         court_id: court?.id ?? null,
         note: note.trim() || null,
+        min_level: minLevel || null,
+        max_level: maxLevel || null,
       })
       onPosted()
     } catch (err) {
@@ -395,6 +425,21 @@ function PostForm({
                 <option key={c.id} value={c.label} />
               ))}
             </datalist>
+          </div>
+        </div>
+        {/* Optional: who the author wants to play. Nobody outside it is stopped
+            from answering; the feed just says so. */}
+        <div>
+          <span className="block text-sm font-medium mb-1.5">{t("games.level_label")}</span>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <select aria-label={t("games.level_from")} value={minLevel} onChange={(e) => setMinLevel(e.target.value as Level | "")} className={selectCls}>
+              <option value="">{t("games.level_from")}: {t("games.level_any")}</option>
+              {LEVELS.map((l) => <option key={l} value={l}>{t("games.level_from")}: {t(`levels.${l}`)}</option>)}
+            </select>
+            <select aria-label={t("games.level_to")} value={maxLevel} onChange={(e) => setMaxLevel(e.target.value as Level | "")} className={selectCls}>
+              <option value="">{t("games.level_to")}: {t("games.level_any")}</option>
+              {LEVELS.map((l) => <option key={l} value={l}>{t("games.level_to")}: {t(`levels.${l}`)}</option>)}
+            </select>
           </div>
         </div>
         <div>

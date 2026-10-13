@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_180200) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_090100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,18 +53,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_180200) do
   end
 
   create_table "challenges", force: :cascade do |t|
+    t.datetime "accepted_at"
+    t.bigint "cancelled_by_id"
+    t.boolean "cancelled_late", default: false, null: false
+    t.datetime "challenger_confirmed_at"
     t.bigint "challenger_id", null: false
     t.datetime "created_at", null: false
     t.string "location"
     t.text "message"
+    t.datetime "no_show_reported_at"
+    t.bigint "no_show_user_id"
     t.bigint "open_game_id"
+    t.datetime "opponent_confirmed_at"
     t.bigint "opponent_id", null: false
     t.datetime "proposed_at", null: false
+    t.datetime "reminded_day_at"
+    t.datetime "reminded_soon_at"
     t.datetime "scheduled_for"
     t.bigint "sport_id", null: false
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.index ["cancelled_by_id"], name: "index_challenges_on_cancelled_by_id"
     t.index ["challenger_id"], name: "index_challenges_on_challenger_id"
+    t.index ["no_show_user_id"], name: "index_challenges_on_no_show_user_id"
     t.index ["open_game_id", "challenger_id"], name: "index_challenges_on_one_live_response_per_game", unique: true, where: "((open_game_id IS NOT NULL) AND (status = ANY (ARRAY[0, 1])))"
     t.index ["open_game_id"], name: "index_challenges_on_open_game_id"
     t.index ["opponent_id"], name: "index_challenges_on_opponent_id"
@@ -166,6 +177,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_180200) do
     t.bigint "court_id"
     t.datetime "created_at", null: false
     t.string "location", null: false
+    t.integer "max_level"
+    t.integer "min_level"
     t.text "note"
     t.bigint "sport_id", null: false
     t.datetime "starts_at", null: false
@@ -270,7 +283,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_180200) do
   add_foreign_key "blocks", "users", column: "blocker_id"
   add_foreign_key "challenges", "open_games"
   add_foreign_key "challenges", "sports"
+  add_foreign_key "challenges", "users", column: "cancelled_by_id"
   add_foreign_key "challenges", "users", column: "challenger_id"
+  add_foreign_key "challenges", "users", column: "no_show_user_id"
   add_foreign_key "challenges", "users", column: "opponent_id"
   add_foreign_key "conversations", "users", column: "requester_id"
   add_foreign_key "conversations", "users", column: "user1_id"

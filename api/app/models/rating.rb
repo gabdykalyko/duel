@@ -44,6 +44,45 @@ class Rating < ApplicationRecord
     [ GLICKO2_SCALE * Math.sqrt(phi**2 + volatility**2 * periods), MAX_RD ].min
   end
 
+  # The deviation as a percentage a player can read: 0% for a stranger at
+  # RD 350, 100% at RD 50, about where a regular's settles (DUPR and UTR show
+  # the same idea as a "reliability" figure).
+  RELIABLE_RD = 50.0
+
+  def reliability
+    ((MAX_RD - current_rd) / (MAX_RD - RELIABLE_RD) * 100).clamp(0, 100).round
+  end
+
+  # Glicko's expected score: the chance `mine` beats `theirs`, with both
+  # deviations widening the bell. Between 35% and 65% is a game either could
+  # win — WTN's "game zone".
+  EVEN_CHANCE = (0.35..0.65)
+
+  def self.win_chance(mine, theirs)
+    q = Math.log(10) / 400
+    combined_rd = Math.sqrt(mine.current_rd**2 + theirs.current_rd**2)
+    g = 1 / Math.sqrt(1 + 3 * q**2 * combined_rd**2 / Math::PI**2)
+    1 / (1 + 10**(-g * (mine.mu - theirs.mu) / 400))
+  end
+
+  def self.even?(mine, theirs)
+    EVEN_CHANCE.cover?(win_chance(mine, theirs))
+  end
+
+  # Where the rating sits among the four onboarding answers. The starting
+  # points (STARTING_MU) sit in the middle of each band, so a new player is in
+  # the band they chose until results move them out of it.
+  LEVEL_FLOORS = { "intermediate" => 1400.0, "advanced" => 1600.0, "pro" => 1800.0 }.freeze
+
+  def level_band
+    LEVEL_FLOORS.reverse_each { |level, floor| return level if mu >= floor }
+    "beginner"
+  end
+
+  def self.level_index(level)
+    self_declared_levels.fetch(level.to_s)
+  end
+
   # Glicko-2 mu maps to the familiar 1500-scale that clients display.
   def display_score
     mu.round

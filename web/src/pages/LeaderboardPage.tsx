@@ -117,7 +117,14 @@ export default function LeaderboardPage() {
                         </div>
                       )}
                       <div>
-                        <div className="font-medium">{p.user.full_name || "—"}</div>
+                        <div className="font-medium">
+                          {p.user.full_name || "—"}
+                          {p.even_match && (
+                            <span className="ml-2 text-xs font-medium text-green-700 dark:text-green-500" title={t("players.even_match_hint")}>
+                              ⚖ {t("players.even_match")}
+                            </span>
+                          )}
+                        </div>
                         <div className="text-xs text-muted-foreground">
                           {[p.user.district, p.user.city].filter(Boolean).join(", ") || "\u00a0"}
                         </div>

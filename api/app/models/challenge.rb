@@ -12,8 +12,30 @@ class Challenge < ApplicationRecord
     declined:  2,
     cancelled: 3,
     played:    4,
-    expired:   5
+    expired:   5,
+    # The game was agreed and one of them did not come; recorded by the other.
+    no_show:   6
   }, prefix: true
+
+  belongs_to :cancelled_by, class_name: "User", optional: true
+  belongs_to :no_show_user, class_name: "User", optional: true
+
+  # Reminders before an agreed game (Spond and Meetup both remind; a free game
+  # is missed about a third more often than a paid one). Each is sent only if
+  # the game was agreed before its window opened — a game accepted an hour
+  # before it starts needs no "tomorrow" message — and only until the next
+  # window opens, so a lost job caught late never says "tomorrow" on the day.
+  REMINDERS = {
+    "day"  => { before: 24.hours, until: 2.hours, column: :reminded_day_at },
+    "soon" => { before: 2.hours,  until: 0.hours, column: :reminded_soon_at }
+  }.freeze
+
+  # Calling a game off inside this is a late cancellation, and counts against
+  # turn-up the way a no-show does (Playtomic's line, too).
+  LATE_CANCEL_WITHIN = 24.hours
+
+  # How long after the agreed time the one who came can say the other did not.
+  NO_SHOW_WINDOW = 7.days
 
   # A pending challenge nobody answered goes stale. If a time was proposed it
   # expires then — accepting after the fact means nothing; otherwise it expires
@@ -38,6 +60,52 @@ class Challenge < ApplicationRecord
       now: Time.current, stale: EXPIRE_AFTER.ago
     )
   }
+
+  # Accepted games whose reminder is due and unsent — how OverdueSweepJob
+  # catches a reminder whose job was lost.
+  scope :due_reminder, ->(kind) {
+    window = REMINDERS.fetch(kind)
+    status_accepted.where(window[:column] => nil)
+                   .where(scheduled_for: (Time.current + window[:until])..(Time.current + window[:before]))
+                   .where("challenges.accepted_at < challenges.scheduled_for - make_interval(secs => ?)", window[:before].to_i)
+  }
+
+  def participant?(user)
+    user.id == challenger_id || user.id == opponent_id
+  end
+
+  def reminder_due?(kind)
+    window = REMINDERS.fetch(kind)
+    status_accepted? && scheduled_for.present? && self[window[:column]].nil? &&
+      accepted_at.present? && accepted_at < scheduled_for - window[:before] &&
+      Time.current.between?(scheduled_for - window[:before], scheduled_for - window[:until])
+  end
+
+  def confirmed_by?(user)
+    (user.id == challenger_id ? challenger_confirmed_at : opponent_confirmed_at).present?
+  end
+
+  # "I'll be there" is only for an agreed game with a time still ahead.
+  def confirmable_by?(user)
+    participant?(user) && status_accepted? && scheduled_for.present? &&
+      scheduled_for > Time.current && !confirmed_by?(user)
+  end
+
+  def confirm_attendance!(user)
+    column = user.id == challenger_id ? :challenger_confirmed_at : :opponent_confirmed_at
+    update!(column => Time.current)
+  end
+
+  # Only once the time has come and gone, only for a while after, and only if
+  # nothing was played: a recorded match settles that both were there.
+  def no_show_reportable_by?(user)
+    participant?(user) && status_accepted? && scheduled_for.present? &&
+      Time.current.between?(scheduled_for, scheduled_for + NO_SHOW_WINDOW) && match.nil?
+  end
+
+  def late_to_cancel?
+    status_accepted? && scheduled_for.present? && scheduled_for - Time.current < LATE_CANCEL_WITHIN
+  end
 
   def opponent_for(user)
     user.id == challenger_id ? opponent : challenger

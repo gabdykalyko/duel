@@ -37,7 +37,7 @@ RSpec.describe Challenge, type: :model do
 
     it "knows every state the product uses" do
       expect(described_class.statuses.keys)
-        .to match_array(%w[pending accepted declined cancelled played expired])
+        .to match_array(%w[pending accepted declined cancelled played expired no_show])
     end
   end
 

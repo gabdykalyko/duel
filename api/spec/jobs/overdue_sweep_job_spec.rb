@@ -88,7 +88,7 @@ RSpec.describe OverdueSweepJob, type: :job do
     create(:match, sport: sport, reported_at: 1.hour.ago)
 
     expect(described_class.perform_now).to eq(
-      matches_to_confirm: 0, challenges_to_expire: 0, disputes_to_void: 0
+      matches_to_confirm: 0, challenges_to_expire: 0, disputes_to_void: 0, reminders: 0
     )
   end
 

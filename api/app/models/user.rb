@@ -133,6 +133,18 @@ class User < ApplicationRecord
     update!(suspended_at: nil, suspension_reason: nil)
   end
 
+  # Agreed games this player turned up for, and ones they did not: a no-show
+  # the other side recorded, or a cancellation inside the last day. A fact about
+  # showing up, not an opinion of the person — the reason there are no stars.
+  def turnout
+    games = Challenge.involving(self)
+    attended = games.status_played.count +
+               games.status_no_show.where.not(no_show_user_id: id).count
+    missed   = games.status_no_show.where(no_show_user_id: id).count +
+               games.status_cancelled.where(cancelled_by_id: id, cancelled_late: true).count
+    { attended: attended, missed: missed }
+  end
+
   def suspended? = suspended_at.present?
   def deleted?   = deleted_at.present?
   def gone?      = suspended? || deleted?

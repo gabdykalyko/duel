@@ -1,6 +1,6 @@
 class ChallengesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_challenge, only: [ :show, :accept, :decline, :cancel ]
+  before_action :set_challenge, only: [ :show, :accept, :decline, :cancel, :attend, :no_show ]
 
   def index
     challenges = current_user.challenges
@@ -47,13 +47,14 @@ class ChallengesController < ApplicationController
       Challenge.transaction do
         declined = game.fill_with!(@challenge)
         raise ActiveRecord::Rollback if declined.nil?
-        @challenge.update!(status: :accepted)
+        @challenge.update!(status: :accepted, accepted_at: Time.current)
       end
       return render_invalid_state if declined.nil?
       OpenGame.tell_closed(declined, current_user)
     else
-      @challenge.update!(status: :accepted)
+      @challenge.update!(status: :accepted, accepted_at: Time.current)
     end
+    GameReminderJob.schedule_for(@challenge)
     Notification.create_safely(@challenge.challenger, :challenge_accepted, common_payload)
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
@@ -66,14 +67,59 @@ class ChallengesController < ApplicationController
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
 
+  # A sent challenge can be taken back by whoever sent it. An agreed game can be
+  # called off by either player — before, the one who accepted had no way out
+  # but not to come. Inside the last day it counts as a late cancellation.
   def cancel
-    return render_forbidden unless @challenge.challenger_id == current_user.id
-    return render_invalid_state unless @challenge.status_pending? || @challenge.status_accepted?
+    if @challenge.status_pending?
+      return render_forbidden unless @challenge.challenger_id == current_user.id
+    elsif @challenge.status_accepted?
+      return render_forbidden unless @challenge.participant?(current_user)
+    else
+      return render_invalid_state
+    end
+
     was_accepted = @challenge.status_accepted?
-    @challenge.update!(status: :cancelled)
-    # The responder who took a posting backed out — put the slot back up.
-    @challenge.open_game&.reopen! if was_accepted
-    Notification.create_safely(@challenge.opponent, :challenge_cancelled, common_payload)
+    @challenge.update!(
+      status:         :cancelled,
+      cancelled_by:   current_user,
+      cancelled_late: @challenge.late_to_cancel?
+    )
+    if was_accepted && (game = @challenge.open_game)
+      # The responder backed out: the slot goes back up. The author called off
+      # their own posting's game: it comes down.
+      if current_user.id == @challenge.challenger_id
+        game.reopen!
+      else
+        game.update!(status: :withdrawn) if game.status_filled?
+      end
+    end
+    Notification.create_safely(@challenge.opponent_for(current_user), :challenge_cancelled, common_payload)
+    render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
+  end
+
+  # "I'll be there." Tells the other player, which is the point of it.
+  def attend
+    return render_invalid_state unless @challenge.confirmable_by?(current_user)
+
+    @challenge.confirm_attendance!(current_user)
+    Notification.create_safely(@challenge.opponent_for(current_user), :game_attending, common_payload.merge(
+      scheduled_for: @challenge.scheduled_for.iso8601
+    ))
+    render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
+  end
+
+  # The one who came says the other did not. One side's word, so the other is
+  # told at once and can report it if it is untrue; it closes the challenge and
+  # counts against the absent player's turn-up.
+  def no_show
+    return render_invalid_state unless @challenge.no_show_reportable_by?(current_user)
+
+    absent = @challenge.opponent_for(current_user)
+    @challenge.update!(status: :no_show, no_show_user: absent, no_show_reported_at: Time.current)
+    Notification.create_safely(absent, :no_show_reported, common_payload.merge(
+      scheduled_for: @challenge.scheduled_for.iso8601
+    ))
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
 

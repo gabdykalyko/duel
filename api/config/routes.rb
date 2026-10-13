@@ -28,6 +28,8 @@ Rails.application.routes.draw do
       patch :accept
       patch :decline
       patch :cancel
+      patch :attend
+      patch :no_show
     end
     resources :matches, only: [ :create ]
   end

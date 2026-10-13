@@ -27,6 +27,7 @@ export interface User {
   invite_token: string
   photo_url: string | null
   ratings: Rating[]
+  turnout: Turnout
   show_in_leaderboard: boolean
   show_full_name: boolean
   show_phone_to_opponents: boolean
@@ -73,12 +74,30 @@ export interface Rating {
   provisional: boolean
   matches_to_calibrate: number
   confidence: "low" | "medium" | "high"
+  /** The rating deviation as a percentage: 0 for a stranger, 100 for a regular. */
+  reliability: number
+}
+
+/** Agreed games turned up for, and missed (a recorded no-show or a cancellation inside the last day). */
+export interface Turnout {
+  attended: number
+  missed: number
 }
 
 export interface Challenge {
   id: number
-  status: "pending" | "accepted" | "declined" | "cancelled" | "played" | "expired"
+  status: "pending" | "accepted" | "declined" | "cancelled" | "played" | "expired" | "no_show"
   proposed_at: string
+  accepted_at: string | null
+  /** Who said "I'll be there", by role. */
+  confirmed: { challenger: boolean; opponent: boolean }
+  cancelled_by_id: number | null
+  /** Called off inside the last day before the game. */
+  cancelled_late: boolean
+  /** The player recorded as not having come. */
+  no_show_user_id: number | null
+  /** Until when the player who came can record that the other did not. */
+  no_show_until: string | null
   scheduled_for: string | null
   location: string | null
   /** When an unanswered challenge lapses. Null once it has been answered. */
@@ -125,6 +144,13 @@ export interface PlayerListItem {
   provisional: boolean
   matches_to_calibrate: number
   confidence: "low" | "medium" | "high"
+  reliability: number
+  /** A game either of you could win: the viewer's chance is between 35% and 65%. */
+  even_match: boolean
+  /** The viewer's chance, in percent. Only on a profile, and only when both scores are public. */
+  win_chance?: number | null
+  /** Only on a profile. */
+  turnout?: Turnout
   matches_played: number
   level: Level | null
   user: PublicUser
@@ -377,6 +403,18 @@ export async function cancelChallenge(id: number): Promise<Challenge> {
   return res.data.challenge
 }
 
+/** "I'll be there" — the other player is told. */
+export async function attendChallenge(id: number): Promise<Challenge> {
+  const res = await api.patch(`/challenges/${id}/attend`)
+  return res.data.challenge
+}
+
+/** The game's time has passed and the other player did not come. */
+export async function reportNoShow(id: number): Promise<Challenge> {
+  const res = await api.patch(`/challenges/${id}/no_show`)
+  return res.data.challenge
+}
+
 // --- Open games ---
 
 /**
@@ -401,7 +439,15 @@ export interface OpenGame {
     provisional: boolean
     matches_to_calibrate: number
     level: Level | null
+    reliability: number
   }
+  /** Who the author wants to play; null at either end is open. */
+  min_level: Level | null
+  max_level: Level | null
+  /** Whether the viewer's rating is inside that range. Null without a rating. */
+  fits_my_level: boolean | null
+  /** Whether the author is a game the viewer could win or lose. */
+  even_match: boolean | null
   is_mine: boolean
   pending_responses: number
   /** The viewer's own live response, if any. */
@@ -423,6 +469,8 @@ export async function createOpenGame(input: {
   location: string
   court_id?: number | null
   note?: string | null
+  min_level?: Level | null
+  max_level?: Level | null
 }): Promise<OpenGame> {
   const res = await api.post("/open_games", { open_game: input })
   return res.data.open_game
@@ -566,6 +614,10 @@ export type NotificationKind =
   | "report_filed"
   | "open_game_responded"
   | "open_game_closed"
+  /** `data.reminder` is "day" or "soon". */
+  | "game_reminder"
+  | "game_attending"
+  | "no_show_reported"
 
 export interface Notification {
   id: number
@@ -584,6 +636,10 @@ export interface Notification {
     reason?: ReportReason
     open_game_id?: number
     starts_at?: string
+    /** On game reminders, attendance and no-shows. */
+    scheduled_for?: string
+    location?: string | null
+    reminder?: "day" | "soon"
   }
   read_at: string | null
   created_at: string

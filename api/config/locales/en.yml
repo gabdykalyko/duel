@@ -31,6 +31,7 @@ en:
   activerecord:
     errors:
       messages:
+        below_min_level: "cannot be below the lower bound"
         must_be_a_player: "must be one of the two players"
         must_differ_from_player1: "must be a different player"
         must_differ_from_challenger: "must be a different player"
@@ -64,6 +65,8 @@ en:
         location: "Place"
         city: "City"
         note: "Note"
+        min_level: "Level from"
+        max_level: "Level up to"
       challenge:
         scheduled_for: "Playing time"
         location: "Court"

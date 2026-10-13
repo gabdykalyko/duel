@@ -31,4 +31,8 @@ class RatingSerializer
   attribute :confidence do |rating|
     rating.confidence
   end
+
+  attribute :reliability do |rating|
+    rating.reliability
+  end
 end

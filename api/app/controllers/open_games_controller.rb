@@ -96,11 +96,21 @@ class OpenGamesController < ApplicationController
   end
 
   def serialize(game)
-    OpenGameSerializer.new(game, params: { viewer: current_user }).serializable_hash
+    OpenGameSerializer.new(game, params: { viewer: current_user, viewer_rating: viewer_rating(game.sport_id) })
+                      .serializable_hash
+  end
+
+  # One query per sport however long the feed is.
+  def viewer_rating(sport_id)
+    @viewer_ratings ||= {}
+    return @viewer_ratings[sport_id] if @viewer_ratings.key?(sport_id)
+
+    @viewer_ratings[sport_id] = current_user.ratings.find_by(sport_id: sport_id)
   end
 
   def game_params
-    params.require(:open_game).permit(:sport_id, :court_id, :starts_at, :city, :location, :note)
+    params.require(:open_game).permit(:sport_id, :court_id, :starts_at, :city, :location, :note,
+                                      :min_level, :max_level)
   end
 
   def render_error(key, status)

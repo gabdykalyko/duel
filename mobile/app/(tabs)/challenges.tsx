@@ -4,6 +4,7 @@ import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   acceptChallenge,
+  attendChallenge,
   cancelChallenge,
   type Challenge,
   confirmMatch,
@@ -14,9 +15,11 @@ import {
   listMatches,
   type Match,
   reportMatch,
+  reportNoShow,
   unwrapError,
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
+import { confirmDestructive } from "../../lib/confirm"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -62,12 +65,45 @@ export default function ChallengesScreen() {
   if (!user) return null
 
   const matchFor = (c: Challenge) => matches.find((m) => m.challenge_id === c.id)
+  const isAhead = (c: Challenge) => !!c.scheduled_for && new Date(c.scheduled_for).getTime() > Date.now()
+  const myRole = (c: Challenge) => (c.challenger.id === user.id ? "challenger" : "opponent")
+  const theirRole = (c: Challenge) => (c.challenger.id === user.id ? "opponent" : "challenger")
+  const canReportNoShow = (c: Challenge) =>
+    c.status === "accepted" && !!c.scheduled_for && !isAhead(c) &&
+    !!c.no_show_until && new Date(c.no_show_until).getTime() > Date.now() && !matchFor(c)
+
+  // Inside the last day a cancellation counts against turn-up; say so first.
+  const onCancel = async (c: Challenge) => {
+    const late = c.status === "accepted" && c.scheduled_for &&
+      new Date(c.scheduled_for).getTime() - Date.now() < 24 * 3600 * 1000
+    if (late) {
+      const ok = await confirmDestructive({
+        title: t("challenges.cancel"),
+        message: t("challenges.cancel_late_confirm"),
+        confirmLabel: t("challenges.cancel"),
+        cancelLabel: t("common.cancel"),
+      })
+      if (!ok) return
+    }
+    wrap(() => cancelChallenge(c.id))
+  }
+
+  const onNoShow = async (c: Challenge) => {
+    const ok = await confirmDestructive({
+      title: t("challenges.no_show"),
+      message: t("challenges.no_show_confirm"),
+      confirmLabel: t("challenges.no_show"),
+      cancelLabel: t("common.cancel"),
+    })
+    if (ok) wrap(() => reportNoShow(c.id))
+  }
 
   // Whose move it is — the question the direction tabs were answering only by
   // accident. Sorting by it puts the to-do list on top.
   const turnOf = (c: Challenge) => {
     const m = matchFor(c)
     if (c.status === "pending") return c.opponent.id === user?.id ? "you" : "them"
+    if (c.status === "accepted" && !m && isAhead(c)) return c.confirmed[myRole(c)] ? "them" : "you"
     if (c.status === "accepted" && !m) return "you"
     if (m?.status === "reported") return m.reporter_id === user?.id ? "them" : "you"
     if (m?.status === "disputed") return m.correctable && m.reporter_id === user?.id ? "you" : "them"
@@ -77,6 +113,7 @@ export default function ChallengesScreen() {
   const hintFor = (c: Challenge) => {
     const m = matchFor(c)
     if (c.status === "pending") return c.opponent.id === user?.id ? "challenges.your_move" : "challenges.their_move"
+    if (c.status === "accepted" && !m && isAhead(c)) return c.confirmed[myRole(c)] ? "challenges.game_ahead" : "challenges.confirm_attendance"
     if (c.status === "accepted" && !m) return "challenges.report_it"
     if (m?.status === "reported") return m.reporter_id === user?.id ? "challenges.awaiting_confirm" : "challenges.confirm_it"
     return null
@@ -102,14 +139,18 @@ export default function ChallengesScreen() {
           return (
             <View style={styles.card}>
               {/* The card is about a person, so their name is the way to them. */}
-              <Pressable
-                onPress={() => router.push(`/players/${opp.id}`)}
-                style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-                hitSlop={8}
-              >
-                <Text style={{ fontSize: 16, fontWeight: "600" }}>{opp.full_name || "—"}</Text>
-                <Text style={{ fontSize: 16, color: "#a1a1aa" }}>›</Text>
-              </Pressable>
+              {opp.deleted ? (
+                <Text style={{ fontSize: 16, fontWeight: "600", color: "#71717a" }}>{opp.full_name}</Text>
+              ) : (
+                <Pressable
+                  onPress={() => router.push(`/players/${opp.id}`)}
+                  style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+                  hitSlop={8}
+                >
+                  <Text style={{ fontSize: 16, fontWeight: "600" }}>{opp.full_name || "—"}</Text>
+                  <Text style={{ fontSize: 16, color: "#a1a1aa" }}>›</Text>
+                </Pressable>
+              )}
               <Text style={{ color: "#71717a", fontSize: 12 }}>
                 {item.sport.name} · {t(`challenges.status.${item.status}`, { defaultValue: item.status })}
                 {item.open_game_id ? ` · ${t(item.challenger.id === user?.id ? "challenges.by_their_posting" : "challenges.by_posting")}` : ""}
@@ -125,6 +166,20 @@ export default function ChallengesScreen() {
                   {item.scheduled_for && item.location ? "   " : ""}
                   {item.location ? `📍 ${item.location}` : ""}
                 </Text>
+              )}
+              {item.status === "accepted" && isAhead(item) && (item.confirmed.challenger || item.confirmed.opponent) && (
+                <View style={{ marginTop: 6, gap: 2 }}>
+                  {item.confirmed[myRole(item)] && <Text style={styles.okText}>✓ {t("challenges.you_confirmed")}</Text>}
+                  {item.confirmed[theirRole(item)] && <Text style={styles.okText}>✓ {t("challenges.they_confirmed")}</Text>}
+                </View>
+              )}
+              {item.status === "no_show" && (
+                <Text style={styles.mutedNote}>
+                  {t(item.no_show_user_id === user.id ? "challenges.no_show_you" : "challenges.no_show_them")}
+                </Text>
+              )}
+              {item.status === "cancelled" && item.cancelled_late && item.cancelled_by_id === user.id && (
+                <Text style={styles.mutedNote}>{t("challenges.cancelled_late_you")}</Text>
               )}
               {item.status === "pending" && item.expires_at && (
                 <Text style={{ marginTop: 4, fontSize: 11, color: "#a1a1aa" }}>
@@ -195,7 +250,7 @@ export default function ChallengesScreen() {
                 </View>
               )}
 
-              <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
                 {item.status === "pending" && !isChallenger && (
                   <>
                     <Pressable style={styles.primaryBtn} onPress={() => wrap(() => acceptChallenge(item.id))}>
@@ -206,14 +261,24 @@ export default function ChallengesScreen() {
                     </Pressable>
                   </>
                 )}
-                {(item.status === "pending" || item.status === "accepted") && isChallenger && (
-                  <Pressable style={styles.secondaryBtn} onPress={() => wrap(() => cancelChallenge(item.id))}>
-                    <Text style={styles.secondaryBtnText}>{t("challenges.cancel", { defaultValue: "Cancel" })}</Text>
+                {item.status === "accepted" && isAhead(item) && !item.confirmed[myRole(item)] && (
+                  <Pressable style={styles.primaryBtn} onPress={() => wrap(() => attendChallenge(item.id))}>
+                    <Text style={styles.primaryBtnText}>{t("challenges.attend")}</Text>
                   </Pressable>
                 )}
                 {item.status === "accepted" && !m && (
-                  <Pressable style={styles.primaryBtn} onPress={() => setReportingFor(item)}>
-                    <Text style={styles.primaryBtnText}>{t("challenges.report_match", { defaultValue: "Report match" })}</Text>
+                  <Pressable style={isAhead(item) ? styles.secondaryBtn : styles.primaryBtn} onPress={() => setReportingFor(item)}>
+                    <Text style={isAhead(item) ? styles.secondaryBtnText : styles.primaryBtnText}>{t("challenges.report_match")}</Text>
+                  </Pressable>
+                )}
+                {canReportNoShow(item) && (
+                  <Pressable style={styles.secondaryBtn} onPress={() => onNoShow(item)}>
+                    <Text style={styles.secondaryBtnText}>{t("challenges.no_show")}</Text>
+                  </Pressable>
+                )}
+                {((item.status === "pending" && isChallenger) || (item.status === "accepted" && !m)) && (
+                  <Pressable style={styles.secondaryBtn} onPress={() => onCancel(item)}>
+                    <Text style={styles.secondaryBtnText}>{t("challenges.cancel")}</Text>
                   </Pressable>
                 )}
               </View>
@@ -322,6 +387,8 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
 }
 
 const styles = StyleSheet.create({
+  okText: { fontSize: 12, color: "#15803d" },
+  mutedNote: { marginTop: 6, fontSize: 12, color: "#71717a" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   tabs: { flexDirection: "row", padding: 12, gap: 8, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
   tab: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, backgroundColor: "#f4f4f5" },

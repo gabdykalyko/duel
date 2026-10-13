@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import {
+  attendChallenge,
+  reportNoShow,
   acceptChallenge,
   cancelChallenge,
   type Challenge,
@@ -37,12 +39,17 @@ export default function ChallengesPage() {
   const [correcting, setCorrecting] = useState<{ challenge: Challenge; match: Match } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  // "Now" as of the last load, so a render stays pure and the buttons that
+  // depend on the game's time agree with the data they were drawn from.
+  const [now, setNow] = useState(() => Date.now())
+
   const refresh = async () => {
     setLoading(true)
     try {
       const [c, m] = await Promise.all([listChallenges(), listMatches()])
       setChallenges(c)
       setMatches(m)
+      setNow(Date.now())
     } finally {
       setLoading(false)
     }
@@ -60,15 +67,36 @@ export default function ChallengesPage() {
   const onDecline = async (id: number) => {
     try { await declineChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
   }
-  const onCancel = async (id: number) => {
-    try { await cancelChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
+  // Inside the last day a cancellation counts against your turn-up; say so
+  // before, not after.
+  const onCancel = async (c: Challenge) => {
+    const late = c.status === "accepted" && c.scheduled_for &&
+      new Date(c.scheduled_for).getTime() - now < 24 * 3600 * 1000
+    if (late && !confirm(t("challenges.cancel_late_confirm"))) return
+    try { await cancelChallenge(c.id); refresh() } catch (e) { setError(unwrapError(e).message) }
   }
+  const onAttend = async (id: number) => {
+    try { await attendChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
+  }
+  const onNoShow = async (id: number) => {
+    if (!confirm(t("challenges.no_show_confirm"))) return
+    try { await reportNoShow(id); refresh() } catch (e) { setError(unwrapError(e).message) }
+  }
+
+  const isAhead = (c: Challenge) => !!c.scheduled_for && new Date(c.scheduled_for).getTime() > now
+  const myRole = (c: Challenge) => (c.challenger.id === user.id ? "challenger" : "opponent")
+  const theirRole = (c: Challenge) => (c.challenger.id === user.id ? "opponent" : "challenger")
+  const canReportNoShow = (c: Challenge) =>
+    c.status === "accepted" && !!c.scheduled_for && !isAhead(c) &&
+    !!c.no_show_until && new Date(c.no_show_until).getTime() > now &&
+    !matches.some((m) => m.challenge_id === c.id)
 
   // What the person looking at this is expected to do, if anything. Ordering by
   // it puts the whole to-do list on top and everything else out of the way.
   const turnOf = (c: Challenge) => {
     const m = matches.find((x) => x.challenge_id === c.id)
     if (c.status === "pending") return c.opponent.id === user.id ? "you" : "them"
+    if (c.status === "accepted" && !m && isAhead(c)) return c.confirmed[myRole(c)] ? "them" : "you"
     if (c.status === "accepted" && !m) return "you"
     if (m?.status === "reported") return m.reporter_id === user.id ? "them" : "you"
     if (m?.status === "disputed") return m.correctable && m.reporter_id === user.id ? "you" : "them"
@@ -78,6 +106,7 @@ export default function ChallengesPage() {
   const hint = (c: Challenge) => {
     const m = matches.find((x) => x.challenge_id === c.id)
     if (c.status === "pending") return c.opponent.id === user.id ? "challenges.your_move" : "challenges.their_move"
+    if (c.status === "accepted" && !m && isAhead(c)) return c.confirmed[myRole(c)] ? "challenges.game_ahead" : "challenges.confirm_attendance"
     if (c.status === "accepted" && !m) return "challenges.report_it"
     if (m?.status === "reported") return m.reporter_id === user.id ? "challenges.awaiting_confirm" : "challenges.confirm_it"
     return null
@@ -115,9 +144,13 @@ export default function ChallengesPage() {
                         </div>
                       )}
                       <div>
-                        <Link to={`/players/${opp.id}`} className="font-medium hover:underline">
-                          {opp.full_name || "—"}
-                        </Link>
+                        {opp.deleted ? (
+                          <span className="font-medium text-muted-foreground">{opp.full_name}</span>
+                        ) : (
+                          <Link to={`/players/${opp.id}`} className="font-medium hover:underline">
+                            {opp.full_name || "—"}
+                          </Link>
+                        )}
                         <div className="text-xs text-muted-foreground">
                           {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
                           {c.open_game_id && <> · {t(isChallenger ? "challenges.by_their_posting" : "challenges.by_posting")}</>}
@@ -141,6 +174,20 @@ export default function ChallengesPage() {
                       </p>
                     )}
                     {c.message && <p className="text-sm mt-2 text-muted-foreground">{c.message}</p>}
+                    {c.status === "accepted" && isAhead(c) && (c.confirmed.challenger || c.confirmed.opponent) && (
+                      <p className="text-xs mt-2 flex flex-wrap gap-x-3 text-green-700 dark:text-green-500">
+                        {c.confirmed[myRole(c)] && <span>✓ {t("challenges.you_confirmed")}</span>}
+                        {c.confirmed[theirRole(c)] && <span>✓ {t("challenges.they_confirmed")}</span>}
+                      </p>
+                    )}
+                    {c.status === "no_show" && (
+                      <p className="text-xs mt-2 text-muted-foreground">
+                        {t(c.no_show_user_id === user.id ? "challenges.no_show_you" : "challenges.no_show_them")}
+                      </p>
+                    )}
+                    {c.status === "cancelled" && c.cancelled_late && c.cancelled_by_id === user.id && (
+                      <p className="text-xs mt-2 text-muted-foreground">{t("challenges.cancelled_late_you")}</p>
+                    )}
                     {myMatch && (
                       <MatchBlock match={myMatch} currentUserId={user.id} onCorrect={() => setCorrecting({ challenge: c, match: myMatch })} onChange={refresh} setError={setError} />
                     )}
@@ -152,11 +199,17 @@ export default function ChallengesPage() {
                         <Button variant="ghost" onClick={() => onDecline(c.id)}>{t("challenges.decline")}</Button>
                       </>
                     )}
-                    {(c.status === "pending" || c.status === "accepted") && isChallenger && (
-                      <Button variant="ghost" onClick={() => onCancel(c.id)}>{t("challenges.cancel")}</Button>
+                    {c.status === "accepted" && isAhead(c) && !c.confirmed[myRole(c)] && (
+                      <Button onClick={() => onAttend(c.id)}>{t("challenges.attend")}</Button>
                     )}
                     {c.status === "accepted" && !myMatch && (
-                      <Button onClick={() => setReportingFor(c)}>{t("challenges.report_match")}</Button>
+                      <Button variant={isAhead(c) ? "ghost" : "primary"} onClick={() => setReportingFor(c)}>{t("challenges.report_match")}</Button>
+                    )}
+                    {canReportNoShow(c) && (
+                      <Button variant="ghost" onClick={() => onNoShow(c.id)}>{t("challenges.no_show")}</Button>
+                    )}
+                    {((c.status === "pending" && isChallenger) || (c.status === "accepted" && !myMatch)) && (
+                      <Button variant="ghost" onClick={() => onCancel(c)}>{t("challenges.cancel")}</Button>
                     )}
                   </div>
                 </div>

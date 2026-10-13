@@ -139,6 +139,11 @@ export default function Me() {
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>{t("me.ratings")}</Text>
+        {user.turnout.attended + user.turnout.missed > 0 && (
+          <Text style={{ color: "#71717a", fontSize: 12, marginTop: 4 }}>
+            {t("players.turnout", { attended: user.turnout.attended, total: user.turnout.attended + user.turnout.missed })}
+          </Text>
+        )}
         {user.ratings.length === 0 ? (
           <Text style={{ color: "#71717a", marginTop: 8 }}>{t("me.no_ratings")}</Text>
         ) : (
@@ -147,6 +152,9 @@ export default function Me() {
               <View>
                 <Text style={{ fontWeight: "600" }}>{r.sport_name}</Text>
                 <Text style={{ color: "#71717a", fontSize: 12 }}>{r.matches_played} {t("leaderboard.matches")}</Text>
+                {r.matches_played > 0 && (
+                  <Text style={{ color: "#71717a", fontSize: 12 }}>{t("players.reliability", { pct: r.reliability })}</Text>
+                )}
               </View>
               {r.provisional ? (
                 // The hint is a sentence; it wraps under the label instead of

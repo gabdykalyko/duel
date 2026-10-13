@@ -19,7 +19,7 @@ class OverdueSweepJob < ApplicationJob
   queue_as :default
 
   def perform
-    swept = { matches_to_confirm: 0, challenges_to_expire: 0, disputes_to_void: 0 }
+    swept = { matches_to_confirm: 0, challenges_to_expire: 0, disputes_to_void: 0, reminders: 0 }
 
     Match.past_auto_confirm.find_each do |match|
       MatchAutoConfirmJob.perform_later(match.id)
@@ -34,6 +34,13 @@ class OverdueSweepJob < ApplicationJob
     Match.past_dispute_void.find_each do |match|
       MatchDisputeExpiryJob.perform_later(match.id)
       swept[:disputes_to_void] += 1
+    end
+
+    Challenge::REMINDERS.each_key do |kind|
+      Challenge.due_reminder(kind).find_each do |challenge|
+        GameReminderJob.perform_later(challenge.id, kind)
+        swept[:reminders] += 1
+      end
     end
 
     Rails.logger.info("[sweep] #{swept.to_json}") if swept.values.sum.positive?

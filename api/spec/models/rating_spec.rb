@@ -120,4 +120,27 @@ RSpec.describe Rating, type: :model do
       expect(rating.confidence).to eq "high"
     end
   end
+
+  describe "reading a rating" do
+    it "turns the deviation into a percentage: none for a stranger, all for a regular" do
+      expect(build(:rating, rd: 350.0).reliability).to eq 0
+      expect(build(:rating, rd: 50.0).reliability).to eq 100
+      expect(build(:rating, rd: 200.0).reliability).to eq 50
+    end
+
+    it "gives the chance of winning from both ratings and both deviations" do
+      a = build(:rating, mu: 1500.0, rd: 60.0)
+      b = build(:rating, mu: 1600.0, rd: 60.0)
+
+      expect(described_class.win_chance(a, a)).to eq 0.5
+      expect(described_class.win_chance(a, b)).to be_within(0.01).of(0.36)
+      expect(described_class.win_chance(a, b) + described_class.win_chance(b, a)).to be_within(1e-9).of(1)
+    end
+
+    it "places a rating in the band its starting point came from" do
+      described_class::STARTING_MU.each do |level, mu|
+        expect(build(:rating, mu: mu).level_band).to eq level
+      end
+    end
+  end
 end

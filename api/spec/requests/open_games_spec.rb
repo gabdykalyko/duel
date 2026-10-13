@@ -217,4 +217,49 @@ RSpec.describe "Open games", type: :request do
       expect(game.reload).to be_status_open
     end
   end
+
+  describe "a level range" do
+    def feed_for(user)
+      get "/open_games", headers: auth_headers_for(user), as: :json
+      json["open_games"]
+    end
+
+    it "is kept on the posting and says whether the reader is in it" do
+      post_game(min_level: "intermediate", max_level: "advanced")
+      expect(response).to have_http_status(:created)
+      expect(json["open_game"]).to include("min_level" => "intermediate", "max_level" => "advanced")
+
+      bob.rating_for(sport).update!(mu: 1500.0)    # intermediate
+      carol.rating_for(sport).update!(mu: 1300.0)  # beginner
+
+      expect(feed_for(bob).first["fits_my_level"]).to be true
+      expect(feed_for(carol).first["fits_my_level"]).to be false
+    end
+
+    it "fits everybody when left open" do
+      post_game
+      carol.rating_for(sport).update!(mu: 1300.0)
+
+      expect(feed_for(carol).first["fits_my_level"]).to be true
+    end
+
+    it "refuses a range upside down, and a level that does not exist, in words" do
+      post_game(min_level: "advanced", max_level: "beginner")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["errors"].join).to include("нижней границы")
+
+      post_game(min_level: "legend")
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "does not stop somebody outside it from answering" do
+      post_game(min_level: "pro")
+      game = OpenGame.last
+      carol.rating_for(sport).update!(mu: 1300.0)
+
+      respond_to_game(game, as: carol)
+
+      expect(response).to have_http_status(:created)
+    end
+  end
 end

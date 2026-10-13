@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { router, Stack } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   type CityOption,
   type Court,
   createOpenGame,
+  type Level,
   listCities,
   listCourts,
   listSports,
@@ -18,6 +19,7 @@ import WhenField from "../../components/WhenField"
 // Matches OpenGame::HORIZON and NOTE_LIMIT on the API.
 const HORIZON_DAYS = 14
 const NOTE_LIMIT = 300
+const LEVELS: Level[] = ["beginner", "intermediate", "advanced", "pro"]
 
 export default function NewOpenGame() {
   const { t } = useTranslation()
@@ -29,6 +31,8 @@ export default function NewOpenGame() {
   const [when, setWhen] = useState<Date | null>(null)
   const [location, setLocation] = useState("")
   const [note, setNote] = useState("")
+  const [minLevel, setMinLevel] = useState<Level | null>(null)
+  const [maxLevel, setMaxLevel] = useState<Level | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -68,6 +72,8 @@ export default function NewOpenGame() {
         location: location.trim(),
         court_id: court?.id ?? null,
         note: note.trim() || null,
+        min_level: minLevel,
+        max_level: maxLevel,
       })
       router.back()
     } catch (err) {
@@ -115,6 +121,22 @@ export default function NewOpenGame() {
         maxLength={200}
       />
 
+      {/* Optional: who the author wants to play. Nobody outside it is stopped
+          from answering; the feed just says so. */}
+      <Text style={styles.label}>{t("games.level_label")}</Text>
+      {([ [ "level_from", minLevel, setMinLevel ], [ "level_to", maxLevel, setMaxLevel ] ] as const).map(([key, value, set]) => (
+        <View key={key} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Text style={styles.chipLead}>{t(`games.${key}`)}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+            {[ null, ...LEVELS ].map((l) => (
+              <Pressable key={l ?? "any"} style={[styles.chip, value === l && styles.chipActive]} onPress={() => set(l)}>
+                <Text style={[styles.chipText, value === l && styles.chipTextActive]}>{l ? t(`levels.${l}`) : t("games.level_any")}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ))}
+
       <Text style={styles.label}>{t("games.note_label")}</Text>
       <TextInput
         style={[styles.input, { minHeight: 80, textAlignVertical: "top" }]}
@@ -138,7 +160,8 @@ export default function NewOpenGame() {
 const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: "600", marginTop: 6 },
   hint: { fontSize: 12, color: "#71717a" },
-  chipRow: { gap: 8, paddingVertical: 2 },
+  chipRow: { gap: 8, paddingVertical: 2, alignItems: "center" },
+  chipLead: { fontSize: 13, color: "#71717a", minWidth: 36 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: "#e4e4e7", backgroundColor: "#fff" },
   chipActive: { backgroundColor: "#7c3aed", borderColor: "#7c3aed" },
   chipText: { fontSize: 13, color: "#3f3f46" },

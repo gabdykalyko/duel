@@ -161,6 +161,7 @@ export default function PlayerPage() {
                 {t("rating.calibrating_hint", { count: player.matches_to_calibrate })}
               </p>
             )}
+            <PlayerFacts player={player} isMe={isMe} />
             {player.user.phone && (
               <p className="text-sm mt-2">
                 <span className="text-muted-foreground">{t("players.phone")}: </span>
@@ -321,6 +322,30 @@ export default function PlayerPage() {
           </p>
         )}
       </Card>
+    </div>
+  )
+}
+
+// What a stranger wants to know before agreeing to meet: how sure the number
+// is, whether this player turns up, and whether it would be a game.
+function PlayerFacts({ player, isMe }: { player: PlayerListItem; isMe: boolean }) {
+  const { t } = useTranslation()
+  const turnout = player.turnout
+  const total = turnout ? turnout.attended + turnout.missed : 0
+  return (
+    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      {player.matches_played > 0 && (
+        <span title={t("players.reliability_hint")}>{t("players.reliability", { pct: player.reliability })}</span>
+      )}
+      {turnout && total > 0 && (
+        <span title={t("players.turnout_hint")}>{t("players.turnout", { attended: turnout.attended, total })}</span>
+      )}
+      {!isMe && player.even_match && (
+        <span className="text-green-700 dark:text-green-500 font-medium">⚖ {t("players.even_match")}</span>
+      )}
+      {!isMe && player.win_chance != null && (
+        <span>{t("players.win_chance", { pct: player.win_chance })}</span>
+      )}
     </div>
   )
 }

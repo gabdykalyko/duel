@@ -22,6 +22,7 @@ class PlayersController < ApplicationController
     return head :not_found if hidden_ids.include?(player.id)
 
     rating = player.ratings.find_by(sport: sport)
+    mine   = viewer_rating(sport) unless player.id == current_user.id
 
     render json: {
       player: {
@@ -30,6 +31,12 @@ class PlayersController < ApplicationController
         provisional:          rating.nil? || rating.provisional?,
         matches_to_calibrate: rating&.matches_to_calibrate || Rating::PROVISIONAL_AFTER,
         confidence:           rating&.confidence || "low",
+        reliability:          rating&.reliability || 0,
+        even_match:           even_match(mine, rating),
+        # A percentage is a score in disguise, so only between two players
+        # whose scores are both public.
+        win_chance:           win_chance(mine, rating),
+        turnout:              player.turnout,
         matches_played:       rating&.matches_played || 0,
         level:                rating&.self_declared_level,
         # The one door for contact details, so there is one place to audit.
@@ -57,6 +64,8 @@ class PlayersController < ApplicationController
     ratings = ratings.where(users: { district: params[:district] }) if params[:district].present?
     ratings = ratings.where(users: { city: params[:city] })         if params[:city].present?
 
+    mine = viewer_rating(sport)
+
     page     = [ params.fetch(:page, 1).to_i, 1 ].max
     per_page = [ [ params.fetch(:per_page, PER_PAGE).to_i, MAX_PER_PAGE ].min, 1 ].max
 
@@ -73,6 +82,8 @@ class PlayersController < ApplicationController
           provisional:          rating.provisional?,
           matches_to_calibrate: rating.matches_to_calibrate,
           confidence:           rating.confidence,
+          reliability:          rating.reliability,
+          even_match:           rating.user_id == current_user.id ? false : even_match(mine, rating),
           matches_played:       rating.matches_played,
           level:                rating.self_declared_level,
           user:                 PublicUserSerializer.new(rating.user).serializable_hash
@@ -89,6 +100,19 @@ class PlayersController < ApplicationController
   end
 
   private
+
+  def viewer_rating(sport)
+    current_user.ratings.find_by(sport: sport)
+  end
+
+  def even_match(mine, theirs)
+    mine.present? && theirs.present? && Rating.even?(mine, theirs)
+  end
+
+  def win_chance(mine, theirs)
+    return nil if mine.nil? || theirs.nil? || mine.provisional? || theirs.provisional?
+    (Rating.win_chance(mine, theirs) * 100).round
+  end
 
   def hidden_ids
     @hidden_ids ||= user_signed_in? ? current_user.hidden_user_ids : []

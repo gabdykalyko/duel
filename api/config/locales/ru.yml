@@ -41,6 +41,7 @@ ru:
   activerecord:
     errors:
       messages:
+        below_min_level: "не может быть ниже нижней границы"
         must_be_a_player: "должен быть одним из двух игроков"
         must_differ_from_player1: "должен отличаться от первого игрока"
         must_differ_from_challenger: "должен отличаться от того, кто бросает вызов"
@@ -74,6 +75,8 @@ ru:
         location: "Место"
         city: "Город"
         note: "Комментарий"
+        min_level: "Уровень от"
+        max_level: "Уровень до"
       challenge:
         scheduled_for: "Время игры"
         location: "Корт"

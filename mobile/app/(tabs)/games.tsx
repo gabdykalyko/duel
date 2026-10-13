@@ -132,6 +132,17 @@ export default function Games() {
   )
 }
 
+// "Уровень: средний – продвинутый", or nothing when open both ways.
+function levelRangeText(game: OpenGame, t: (key: string, opts?: Record<string, unknown>) => string): string {
+  const { min_level: min, max_level: max } = game
+  if (!min && !max) return ""
+  const text =
+    min && max ? (min === max ? t(`levels.${min}`) : `${t(`levels.${min}`)} – ${t(`levels.${max}`)}`)
+      : min ? t("games.level_from_only", { level: t(`levels.${min}`) })
+      : t("games.level_to_only", { level: t(`levels.${max}`) })
+  return `${t("games.level_label")}: ${text}`
+}
+
 function GameCard({ game, onChange }: { game: OpenGame; onChange: () => Promise<void> }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
@@ -177,6 +188,13 @@ function GameCard({ game, onChange }: { game: OpenGame; onChange: () => Promise<
             </View>
           </Pressable>
           <Text style={styles.body}>📍 {game.location}</Text>
+          {(game.min_level || game.max_level || game.even_match) && (
+            <Text style={{ fontSize: 12, marginTop: 4, color: game.fits_my_level === false ? "#a1a1aa" : "#52525b" }}>
+              {levelRangeText(game, t)}
+              {game.fits_my_level === false ? ` · ${t("games.out_of_range")}` : ""}
+              {game.even_match ? <Text style={{ color: "#15803d", fontWeight: "600" }}>{(game.min_level || game.max_level) ? "   " : ""}⚖ {t("players.even_match")}</Text> : null}
+            </Text>
+          )}
           {game.note ? <Text style={[styles.body, { color: "#52525b" }]}>{game.note}</Text> : null}
           {game.pending_responses > 0 && !game.my_response && (
             <Text style={styles.meta}>{t("games.responses", { count: game.pending_responses })}</Text>

@@ -6,15 +6,22 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
   type Notification,
-  type NotificationKind,
 } from "../api"
 
 const POLL_MS = 15000
 
-function textKey(kind: NotificationKind, you_won?: boolean): string {
-  if (kind === "match_reported") return you_won ? "notifications.match_reported_won" : "notifications.match_reported_lost"
-  if (kind === "match_confirmed") return you_won ? "notifications.match_confirmed_won" : "notifications.match_confirmed_lost"
+function textKey(n: Notification): string {
+  const { kind, data } = n
+  if (kind === "match_reported") return data.you_won ? "notifications.match_reported_won" : "notifications.match_reported_lost"
+  if (kind === "match_confirmed") return data.you_won ? "notifications.match_confirmed_won" : "notifications.match_confirmed_lost"
+  if (kind === "game_reminder") return `notifications.game_reminder_${data.reminder === "soon" ? "soon" : "day"}`
   return `notifications.${kind}`
+}
+
+// "сб, 18 окт., 19:00" — the game's own time, in the reader's language.
+function formatGameTime(iso: string | undefined, lang: string): string {
+  if (!iso) return ""
+  return new Date(iso).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 }
 
 export default function NotificationBell() {
@@ -113,10 +120,12 @@ export default function NotificationBell() {
                   }`}
                 >
                   <p className="text-sm">
-                    {t(textKey(n.kind, n.data.you_won), {
+                    {t(textKey(n), {
                       actor: n.data.actor_full_name || "?",
                       sport: n.data.sport_name || "—",
                       reported: n.data.reported_name || "?",
+                      when: formatGameTime(n.data.scheduled_for, i18n.resolvedLanguage || "ru"),
+                      where: n.data.location ? `, ${n.data.location}` : "",
                     })}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">{formatTime(n.created_at)}</p>

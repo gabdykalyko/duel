@@ -4,7 +4,7 @@
 class OpenGameSerializer
   include Alba::Resource
 
-  attributes :id, :starts_at, :city, :location, :court_id, :note, :created_at
+  attributes :id, :starts_at, :city, :location, :court_id, :note, :created_at, :min_level, :max_level
 
   attribute :state do |game|
     game.state
@@ -26,8 +26,25 @@ class OpenGameSerializer
       score:                rating&.public_score,
       provisional:          rating.nil? || rating.provisional?,
       matches_to_calibrate: rating&.matches_to_calibrate || Rating::PROVISIONAL_AFTER,
-      level:                rating&.self_declared_level
+      level:                rating&.self_declared_level,
+      reliability:          rating&.reliability || 0
     }
+  end
+
+  # Against the reader's own rating, passed as `viewer_rating`: whether the
+  # posting is in their range, and whether the author is a game either could
+  # win. Nil when the reader has no rating in this sport.
+  attribute :fits_my_level do |game|
+    mine = params[:viewer_rating]
+    mine && game.fits_level?(mine.level_band)
+  end
+
+  attribute :even_match do |game|
+    mine = params[:viewer_rating]
+    theirs = game.user.ratings.find { |r| r.sport_id == game.sport_id }
+    next nil if mine.nil? || theirs.nil? || game.user_id == mine.user_id
+
+    Rating.even?(mine, theirs)
   end
 
   attribute :is_mine do |game|

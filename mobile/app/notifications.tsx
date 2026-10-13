@@ -7,14 +7,21 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
   type Notification,
-  type NotificationKind,
 } from "../lib/api"
 
 // Same wording the web bell uses, so the two clients say the same thing.
-function textKey(kind: NotificationKind, youWon?: boolean): string {
-  if (kind === "match_reported") return youWon ? "notifications.match_reported_won" : "notifications.match_reported_lost"
-  if (kind === "match_confirmed") return youWon ? "notifications.match_confirmed_won" : "notifications.match_confirmed_lost"
+function textKey(n: Notification): string {
+  const { kind, data } = n
+  if (kind === "match_reported") return data.you_won ? "notifications.match_reported_won" : "notifications.match_reported_lost"
+  if (kind === "match_confirmed") return data.you_won ? "notifications.match_confirmed_won" : "notifications.match_confirmed_lost"
+  if (kind === "game_reminder") return `notifications.game_reminder_${data.reminder === "soon" ? "soon" : "day"}`
   return `notifications.${kind}`
+}
+
+// "сб, 18 окт., 19:00" — the game's own time, in the reader's language.
+function formatGameTime(iso: string | undefined, lang: string): string {
+  if (!iso) return ""
+  return new Date(iso).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 }
 
 function destination(n: Notification): Href | null {
@@ -86,11 +93,12 @@ export default function Notifications() {
           <Pressable style={[ styles.row, !item.read_at && styles.rowUnread ]} onPress={() => open(item)}>
             <View style={{ flex: 1 }}>
               <Text style={styles.body}>
-                {t(textKey(item.kind, item.data.you_won), {
+                {t(textKey(item), {
                   actor: item.data.actor_full_name || "—",
                   sport: item.data.sport_name || "",
                   reported: item.data.reported_name || "—",
-                  defaultValue: item.kind,
+                  when: formatGameTime(item.data.scheduled_for, i18n.resolvedLanguage || "ru"),
+                  where: item.data.location ? `, ${item.data.location}` : "",
                 })}
               </Text>
               <Text style={styles.when}>

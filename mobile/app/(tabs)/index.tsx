@@ -106,6 +106,7 @@ export default function Leaderboard() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{item.user.full_name || "—"}</Text>
                 {item.user.city && <Text style={styles.city}>{item.user.city}</Text>}
+                {item.even_match && <Text style={{ fontSize: 11, color: "#15803d", fontWeight: "600" }}>⚖ {t("players.even_match")}</Text>}
               </View>
               <View style={{ alignItems: "flex-end" }}>
                 {item.provisional ? (

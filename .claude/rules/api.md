@@ -33,7 +33,8 @@ paths:
 - Match-affecting fields are validated in the model; the controller checks
   `match.status_confirmed?` before a recalculation.
 - Every scheduled transition is a job up to two weeks out, and a lost one is
-  silent. A new one goes into `OverdueSweepJob` too.
+  silent. A new one goes into `OverdueSweepJob` too — game reminders do
+  (`Challenge.due_reminder`, `GameReminderJob`).
 - A list of conversations takes `blocked_ids:` so `can_send_message?` does not
   query blocks per row.
 - `OpenGame#fill_with!` is row-locked; a posting has no expiry job —

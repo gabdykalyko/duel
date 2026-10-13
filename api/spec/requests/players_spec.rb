@@ -276,4 +276,45 @@ RSpec.describe "Players (leaderboard)", type: :request do
       expect(large).to eq small
     end
   end
+
+  describe "who is a game either could win" do
+    def settle(user, mu)
+      user.rating_for(sport).update!(mu: mu, rd: 60.0, matches_played: 10)
+      user
+    end
+
+    before { settle(viewer, 1500.0) }
+
+    it "marks an even opponent and not a much stronger one" do
+      even   = settle(create(:user), 1540.0)
+      strong = settle(create(:user), 1800.0)
+
+      get "/players/#{even.id}", headers: headers, as: :json
+      expect(json["player"]["even_match"]).to be true
+      expect(json["player"]["win_chance"]).to be_between(35, 50)
+
+      get "/players/#{strong.id}", headers: headers, as: :json
+      expect(json["player"]["even_match"]).to be false
+      expect(json["player"]["win_chance"]).to be < 35
+    end
+
+    it "gives no percentage while either score is hidden" do
+      newcomer = create(:user)
+
+      get "/players/#{newcomer.id}", headers: headers, as: :json
+
+      expect(json["player"]["win_chance"]).to be_nil
+      expect(json["player"]["reliability"]).to eq 0
+    end
+
+    it "marks rows in the list without a query per row" do
+      settle(create(:user, show_in_leaderboard: true), 1520.0)
+      get "/players", headers: headers, as: :json
+      expect(json["players"].first).to include("even_match" => true, "reliability" => be > 90)
+
+      3.times { |i| settle(create(:user), 1500.0 + i) }
+      expect(count_queries { get "/players", headers: headers, as: :json })
+        .to eq(count_queries { get "/players", headers: headers, as: :json })
+    end
+  end
 end

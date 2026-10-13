@@ -27,6 +27,10 @@ class UserSerializer
     user.full_name
   end
 
+  attribute :turnout do |user|
+    user.turnout
+  end
+
   attribute :photo_url do |user|
     next nil unless user.photo.attached?
     host = ENV.fetch("APP_HOST", "localhost:3030")

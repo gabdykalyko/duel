@@ -316,6 +316,34 @@ don't second-guess them later when the reasons fade.
   and a separate signal source. Glicko-2's RD already does most of the
   work for free.
 
+### Turning up is a fact, not a review
+- **Picked**: an agreed game has reminders (a day and two hours before, in-app
+  until push lands), an "I'll be there" from each side, and a no-show that the
+  player who came records within a week of the time. A profile shows
+  "Явка: 14 из 15" — games played against no-shows and calls-off inside the
+  last day. Playtomic and Footy Addicts both count this; Meetup's figures put
+  no-shows on free events near 30%.
+- **Rejected**: star ratings of people (still, see Known gaps in the roadmap),
+  and a confirmed "I'll be there" from both before a no-show can be recorded —
+  the point is the game somebody did not come to.
+- **Trust**: a no-show is one side's word. The other side is told at once and
+  can report it; the counter is a fact the operator can audit in Avo.
+- **Either player may call off an agreed game.** Before, only the sender
+  could, so the one who accepted had no way out but not to come.
+
+### Reliability, even matches and a level on a posting
+- **Reliability** is the current RD read as a percentage, 0% at 350 and 100%
+  at 50 (DUPR and UTR show the same idea). It fades with time away because
+  the RD does.
+- **Even match** is Glicko's expected score between 35% and 65% (WTN's "game
+  zone"). The exact percentage is shown only between two calibrated players —
+  it is a score in disguise.
+- **A posting may name a level range** in the four onboarding bands; the band
+  of a player comes from their mu. It is advice, not a gate: Playtomic lets a
+  player outside the range ask, and here the author picks anyway.
+- **Not yet**: rated versus friendly games, which needs a match that does not
+  move ratings.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction

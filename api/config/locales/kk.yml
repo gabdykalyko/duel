@@ -41,6 +41,7 @@ kk:
   activerecord:
     errors:
       messages:
+        below_min_level: "төменгі шектен төмен бола алмайды"
         must_be_a_player: "екі ойыншының бірі болуы керек"
         must_differ_from_player1: "бірінші ойыншыдан өзгеше болуы керек"
         must_differ_from_challenger: "шақыру жіберушіден өзгеше болуы керек"
@@ -74,6 +75,8 @@ kk:
         location: "Орын"
         city: "Қала"
         note: "Түсініктеме"
+        min_level: "Деңгей бастап"
+        max_level: "Деңгей дейін"
       challenge:
         scheduled_for: "Ойын уақыты"
         location: "Корт"

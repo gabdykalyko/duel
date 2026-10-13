@@ -218,6 +218,23 @@ export default function PlayerScreen() {
                 {t("rating.calibrating_hint", { count: player.matches_to_calibrate, defaultValue: `${player.matches_to_calibrate} more matches` })}
               </Text>
             )}
+            {/* What a stranger wants to know before agreeing to meet: how sure
+                the number is, whether this player turns up, and whether it
+                would be a game. */}
+            <View style={{ marginTop: 6, gap: 2 }}>
+              {player.matches_played > 0 && (
+                <Text style={styles.fact}>{t("players.reliability", { pct: player.reliability })}</Text>
+              )}
+              {player.turnout && player.turnout.attended + player.turnout.missed > 0 && (
+                <Text style={styles.fact}>
+                  {t("players.turnout", { attended: player.turnout.attended, total: player.turnout.attended + player.turnout.missed })}
+                </Text>
+              )}
+              {!isMe && player.even_match && <Text style={[ styles.fact, styles.even ]}>⚖ {t("players.even_match")}</Text>}
+              {!isMe && player.win_chance != null && (
+                <Text style={styles.fact}>{t("players.win_chance", { pct: player.win_chance })}</Text>
+              )}
+            </View>
           </View>
         </View>
 
@@ -400,6 +417,8 @@ const styles = StyleSheet.create({
   name: { fontSize: 22, fontWeight: "700" },
   city: { fontSize: 13, color: "#71717a", marginTop: 2 },
   score: { fontSize: 28, fontWeight: "700" },
+  fact: { fontSize: 12, color: "#71717a" },
+  even: { color: "#15803d", fontWeight: "600" },
   matches: { fontSize: 12, color: "#71717a" },
   rank: { fontSize: 12, color: "#71717a" },
   primaryBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center" },
