@@ -26,6 +26,9 @@ en:
     description: "A match on Duel · %{when}%{where}. Ratings, opponents and a league for amateur tennis."
     message: "We played a match on Duel: %{winner} — %{loser}, %{score}"
     months: [~, "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  support:
+    greeting: "Hi! I make Duel. Write about anything: what is awkward, what is missing, what broke, what you wish it did. I answer myself, usually within a day."
+    unavailable: "Writing to the developer is not available right now — try later"
   users:
     deleted_name: "Deleted player"
   errors:

@@ -1,14 +1,20 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
 import * as ImagePicker from "expo-image-picker"
+import { router, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../lib/auth"
-import { deletePhoto, type Locale, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
+import { deletePhoto, getSupport, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
 import { confirmDestructive, notify } from "../../lib/confirm"
 
 export default function Me() {
   const { t, i18n } = useTranslation()
   const { user, logout, deleteAccount, refresh } = useAuth()
+  // Whether somebody is set up to answer "Write to the developer".
+  const [support, setSupport] = useState(false)
+  useEffect(() => {
+    getSupport().then((s) => setSupport(s.available)).catch(() => setSupport(false))
+  }, [])
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({
@@ -172,6 +178,25 @@ export default function Me() {
           ))
         )}
       </View>
+
+      {support && (
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>{t("support.title")}</Text>
+          <Text style={{ color: "#71717a", fontSize: 13, marginTop: 4, lineHeight: 19 }}>{t("support.lead")}</Text>
+          <Pressable
+            style={{ backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 }}
+            onPress={async () => {
+              try {
+                router.push(`/chat/${await openSupportConversation()}` as Href)
+              } catch (err) {
+                notify(unwrapError(err).message)
+              }
+            }}
+          >
+            <Text style={{ color: "#fff", fontWeight: "600" }}>{t("support.button")}</Text>
+          </Pressable>
+        </View>
+      )}
 
       <Pressable style={styles.logoutBtn} onPress={logout}>
         <Text style={styles.logoutText}>{t("me.logout")}</Text>

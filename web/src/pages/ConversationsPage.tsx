@@ -53,6 +53,7 @@ export default function ConversationsPage() {
                   <div className="flex justify-between items-baseline">
                     <span className={`font-medium ${c.unread_count > 0 ? "text-foreground" : ""}`}>
                       {c.other_user.full_name || "—"}
+                      {c.support && <span className="ml-2 text-xs font-medium text-primary">{t("support.badge")}</span>}
                     </span>
                     <span className="text-xs text-muted-foreground">{formatTime(c.last_message_at)}</span>
                   </div>

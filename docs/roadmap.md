@@ -284,6 +284,15 @@ Status as of 13 October 2026.
   token was read, so the inbox came up empty on launch. Every request now
   waits for that one read
 
+### Sprint 28 — Write to the developer
+- "Написать разработчику" in the profile on both apps and in the web footer:
+  a conversation with the developer's account, opened at once, greeted in the
+  player's language, marked "Разработчик Duel"; `SUPPORT_USER_ID` or the first
+  admin
+- A message could show twice in a chat: the socket's copy often arrives before
+  the sender's own POST answers, and only the socket path checked for a
+  duplicate. Every path now merges by id, on web and mobile
+
 ## Up next (in roughly this order)
 
 1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,
@@ -313,7 +322,7 @@ Status as of 13 October 2026.
 Most sports apps read like a form. Duel is small, local and made by one person,
 and can sound like it. Ideas to pick from, roughly cheapest first:
 
-- **Write to the developer** — a conversation with the person who makes Duel,
+- **Write to the developer** — done (Sprint 28). A conversation with the person who makes Duel,
   from the profile and the help pages. The chat already exists; this is a
   well-known account on the other end and a button. Answers in hours, not a
   ticket number.

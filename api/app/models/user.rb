@@ -145,6 +145,16 @@ class User < ApplicationRecord
     { attended: attended, missed: missed }
   end
 
+  # The person who makes Duel, on the other end of "Write to the developer":
+  # SUPPORT_USER_ID if set, otherwise the first active admin. Nil when there is
+  # nobody, and the button is not offered.
+  def self.support_contact
+    (ENV["SUPPORT_USER_ID"].presence && active.find_by(id: ENV["SUPPORT_USER_ID"])) ||
+      admins.active.order(:id).first
+  end
+
+  def support_contact? = id.present? && id == self.class.support_contact&.id
+
   def suspended? = suspended_at.present?
   def deleted?   = deleted_at.present?
   def gone?      = suspended? || deleted?

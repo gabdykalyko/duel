@@ -15,6 +15,16 @@ import { subscribeToConversation } from "../cable"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner } from "../components/ui"
 
+// A message can reach this screen three ways — the POST response, the socket
+// and the fallback poll — in any order: the socket's copy often lands before
+// the sender's own POST has answered. Every path goes through here, so each
+// message shows once.
+function mergeMessages(prev: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
+  const seen = new Set(prev.map((m) => m.id))
+  const fresh = incoming.filter((m) => !seen.has(m.id))
+  return fresh.length ? [...prev, ...fresh] : prev
+}
+
 export default function ChatPage() {
   const { id } = useParams()
   const conversationId = Number(id)
@@ -54,11 +64,7 @@ export default function ChatPage() {
       onConnected: () => setLiveFor(conversationId),
       onDisconnected: () => setLiveFor(null),
       onMessage: (incoming) => {
-        setMessages((prev) => {
-          // The sender already has it from the POST response.
-          if (prev.some((m) => m.id === incoming.id)) return prev
-          return [...prev, { ...incoming, is_mine: incoming.sender_id === user.id }]
-        })
+        setMessages((prev) => mergeMessages(prev, [{ ...incoming, is_mine: incoming.sender_id === user.id }]))
         markConversationRead(conversationId).catch(() => {})
       },
     })
@@ -74,7 +80,7 @@ export default function ChatPage() {
       try {
         const fresh = await listMessages(conversationId, lastId)
         if (fresh.length > 0) {
-          setMessages((prev) => [...prev, ...fresh])
+          setMessages((prev) => mergeMessages(prev, fresh))
           markConversationRead(conversationId).catch(() => {})
         }
       } catch {
@@ -98,7 +104,7 @@ export default function ChatPage() {
     setError(null)
     try {
       const msg = await sendMessage(conversationId, trimmed)
-      setMessages((prev) => [...prev, msg])
+      setMessages((prev) => mergeMessages(prev, [msg]))
       setBody("")
     } catch (err) {
       setError(unwrapError(err).message)
@@ -131,6 +137,7 @@ export default function ChatPage() {
           )}
           <Link to={`/players/${convo.other_user.id}`} className="font-medium hover:underline">
             {convo.other_user.full_name || "—"}
+            {convo.support && <span className="ml-2 text-xs font-medium text-primary">{t("support.badge")}</span>}
           </Link>
         </div>
 

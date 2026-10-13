@@ -42,7 +42,10 @@ export default function Chat() {
             <Text>{(item.other_user.first_name?.[0] || "?").toUpperCase()}</Text>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.name} numberOfLines={1}>{item.other_user.full_name || "—"}</Text>
+            <Text style={styles.name} numberOfLines={1}>
+              {item.other_user.full_name || "—"}
+              {item.support ? <Text style={{ color: "#7c3aed", fontSize: 12 }}>  {t("support.badge")}</Text> : null}
+            </Text>
             <Text style={styles.preview} numberOfLines={1}>{item.last_message?.body || ""}</Text>
           </View>
           {item.unread_count > 0 && (

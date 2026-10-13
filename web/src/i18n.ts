@@ -5,6 +5,12 @@ import { initReactI18next } from "react-i18next"
 const resources = {
   en: {
     translation: {
+      support: {
+        title: "Write to the developer",
+        lead: "Duel is made by one person. What's awkward, what's missing, what broke — write, I'll answer myself.",
+        button: "Write",
+        badge: "Duel developer",
+      },
       league: {
         title: "League",
         lead: "A season of a few weeks: players are split by rating into divisions of 4–6, and everyone plays everyone at a time the two of you choose. League matches count for your rating.",
@@ -424,6 +430,12 @@ const resources = {
   },
   ru: {
     translation: {
+      support: {
+        title: "Написать разработчику",
+        lead: "Duel делает один человек. Что неудобно, чего не хватает, что сломалось — напишите, отвечу сам.",
+        button: "Написать",
+        badge: "Разработчик Duel",
+      },
       league: {
         title: "Лига",
         lead: "Сезон на несколько недель: игроки делятся по рейтингу на дивизионы по 4–6 человек, каждый играет с каждым в удобное обоим время. Матчи лиги идут в рейтинг.",
@@ -848,6 +860,12 @@ const resources = {
   },
   kk: {
     translation: {
+      support: {
+        title: "Әзірлеушіге жазу",
+        lead: "Duel-ді бір адам жасайды. Не ыңғайсыз, не жетіспейді, не бұзылды — жазыңыз, өзім жауап беремін.",
+        button: "Жазу",
+        badge: "Duel әзірлеушісі",
+      },
       league: {
         title: "Лига",
         lead: "Бірнеше аптаға созылатын маусым: ойыншылар рейтинг бойынша 4–6 адамнан дивизиондарға бөлінеді, әркім әркіммен екеуіне ыңғайлы уақытта ойнайды. Лига матчтары рейтингке есептеледі.",

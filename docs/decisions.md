@@ -396,6 +396,17 @@ don't second-guess them later when the reasons fade.
 - **Not yet**: watching the share of sent codes that are entered — a falling
   ratio is how pumping shows up — needs a real provider's numbers first.
 
+### "Write to the developer" is a chat, not a form
+- **Picked**: a button in the profile (and the web footer) that opens a
+  conversation with the developer's own player account — `SUPPORT_USER_ID`, or
+  the first admin. It opens accepted, without the one-message limit, with a
+  greeting in the player's language sent from that account. The developer
+  answers from the ordinary app; both sides see "Разработчик Duel" on it.
+- **Why**: Duel is small and made by one person, and saying so is the point
+  of difference from apps that read like a form. The chat already existed; a
+  ticket system or an email address would be a wall.
+- **Blocks apply**: the developer can block an abusive player like anyone can.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { useAuth } from "../auth"
 import { deletePhoto, listCities, listMatches, unwrapError, updateMe, uploadPhoto, type User, type CityOption } from "../api"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
+import WriteToDeveloper from "../components/WriteToDeveloper"
 
 export default function MePage() {
   const { t, i18n } = useTranslation()
@@ -192,6 +193,14 @@ export default function MePage() {
             ))}
           </div>
         )}
+      </Card>
+
+      <Card>
+        <h2 className="text-lg font-bold mb-1">{t("support.title")}</h2>
+        <p className="text-sm text-muted-foreground mb-3">{t("support.lead")}</p>
+        <WriteToDeveloper className="inline-flex items-center h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90">
+          {t("support.button")}
+        </WriteToDeveloper>
       </Card>
 
       <DeleteAccountCard />

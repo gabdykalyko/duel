@@ -127,6 +127,8 @@ export interface Conversation {
   other_user: PublicUser
   can_send: boolean
   last_message: { id: number; body: string; sender_id: number; created_at: string } | null
+  /** The other end is the developer ("Write to the developer"). */
+  support: boolean
 }
 
 export interface ChatMessage {
@@ -679,4 +681,17 @@ export function whatsappUrl(link: MatchShareLink): string {
 
 export function telegramUrl(link: MatchShareLink): string {
   return `https://t.me/share/url?url=${encodeURIComponent(link.url)}&text=${encodeURIComponent(link.message)}`
+}
+
+// --- Write to the developer ---
+
+export async function getSupport(): Promise<{ available: boolean; contact: PublicUser | null }> {
+  const res = await api.get("/support")
+  return res.data
+}
+
+/** Opens (or reopens) the conversation with the developer; returns its id. */
+export async function openSupportConversation(): Promise<number> {
+  const res = await api.post("/support/conversation")
+  return res.data.conversation.id
 }

@@ -5,6 +5,7 @@ import { useAuth } from "../auth"
 import { listConversations } from "../api"
 import type { Locale } from "../api"
 import NotificationBell from "./NotificationBell"
+import WriteToDeveloper from "./WriteToDeveloper"
 import { TELEGRAM } from "../pages/AboutPage"
 
 export default function Layout() {
@@ -105,6 +106,7 @@ export default function Layout() {
           <Link to="/about" className="hover:text-foreground transition-colors">{t("nav.about")}</Link>
           <Link to="/rules" className="hover:text-foreground transition-colors">{t("nav.rules")}</Link>
           <Link to="/rating" className="hover:text-foreground transition-colors">{t("rating.title")}</Link>
+          {user && <WriteToDeveloper className="hover:text-foreground transition-colors" />}
           <a
             href={`https://t.me/${TELEGRAM}`}
             target="_blank"

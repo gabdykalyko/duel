@@ -74,6 +74,10 @@ Rails.application.routes.draw do
   end
   post "conversations/with/:user_id", to: "conversations#open"
 
+  # "Write to the developer" — see SupportController.
+  get  "support", to: "support#show"
+  post "support/conversation", to: "support#create"
+
   resources :blocks, only: [ :index, :create ]
   delete "blocks/:user_id", to: "blocks#destroy"
 

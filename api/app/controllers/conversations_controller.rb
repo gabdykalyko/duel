@@ -94,6 +94,8 @@ class ConversationsController < ApplicationController
       last_message_at: convo.last_message_at,
       unread_count:    unread_count || convo.unread_count_for(current_user),
       other_user:      PublicUserSerializer.new(convo.other_user(current_user)).serializable_hash,
+      # The other end is the developer: clients label it so.
+      support:         convo.other_user(current_user).id == support_contact_id,
       can_send:        convo.can_send_message?(current_user, blocked_ids: blocked_ids, has_messages: has_messages),
       last_message:    last && {
         id:         last.id,
@@ -102,6 +104,12 @@ class ConversationsController < ApplicationController
         created_at: last.created_at
       }
     }
+  end
+
+  def support_contact_id
+    return @support_contact_id if defined?(@support_contact_id)
+
+    @support_contact_id = User.support_contact&.id
   end
 
   def render_forbidden
