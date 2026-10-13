@@ -76,6 +76,8 @@ Rails.application.routes.draw do
 
   # "What's new", from config/changelog.yml.
   get "changelog", to: "changelog#index"
+  # Questions and answers, from config/faq.yml.
+  get "faq", to: "faq#index"
 
   # "Write to the developer" — see SupportController.
   get  "support", to: "support#show"

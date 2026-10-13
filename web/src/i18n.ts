@@ -5,6 +5,11 @@ import { initReactI18next } from "react-i18next"
 const resources = {
   en: {
     translation: {
+      faq: {
+        title: "Questions and answers",
+        lead: "What people ask about Duel, answered once.",
+        not_found: "Didn't find the answer?",
+      },
       whats_new: {
         title: "What's new",
         lead: "What changed in Duel, in plain words. The newest first.",
@@ -436,6 +441,11 @@ const resources = {
   },
   ru: {
     translation: {
+      faq: {
+        title: "Вопросы и ответы",
+        lead: "О чём спрашивают про Duel — отвечено один раз.",
+        not_found: "Не нашли ответ?",
+      },
       whats_new: {
         title: "Что нового",
         lead: "Что изменилось в Duel — простыми словами, сначала свежее.",
@@ -872,6 +882,11 @@ const resources = {
   },
   kk: {
     translation: {
+      faq: {
+        title: "Сұрақтар мен жауаптар",
+        lead: "Duel туралы не сұрайды — бір рет жауап берілген.",
+        not_found: "Жауап таппадыңыз ба?",
+      },
       whats_new: {
         title: "Не жаңалық",
         lead: "Duel-де не өзгерді — қарапайым сөзбен, алдымен ең жаңасы.",

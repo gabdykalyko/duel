@@ -9,6 +9,7 @@ import ChallengesPage from "./pages/ChallengesPage"
 import OpenGamesPage from "./pages/OpenGamesPage"
 import LeaguePage from "./pages/LeaguePage"
 import WhatsNewPage from "./pages/WhatsNewPage"
+import FaqPage from "./pages/FaqPage"
 import PlayerPage from "./pages/PlayerPage"
 import ConversationsPage from "./pages/ConversationsPage"
 import ChatPage from "./pages/ChatPage"
@@ -41,6 +42,7 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/whats-new" element={<WhatsNewPage />} />
+            <Route path="/faq" element={<FaqPage />} />
             <Route path="/i/:token" element={<InvitePage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/leaderboard" element={<LeaderboardPage />} />

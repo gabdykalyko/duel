@@ -710,3 +710,17 @@ export async function getChangelog(locale?: string): Promise<ChangelogEntry[]> {
   const res = await api.get("/changelog", { params: { locale } })
   return res.data.entries
 }
+
+// --- Questions and answers ---
+
+export interface FaqItem {
+  id: string
+  question: string
+  answer: string
+}
+
+/** In the interface's language. */
+export async function getFaq(locale?: string): Promise<FaqItem[]> {
+  const res = await api.get("/faq", { params: { locale } })
+  return res.data.questions
+}

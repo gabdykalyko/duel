@@ -108,6 +108,7 @@ export default function Layout() {
           <Link to="/about" className="hover:text-foreground transition-colors">{t("nav.about")}</Link>
           <Link to="/rules" className="hover:text-foreground transition-colors">{t("nav.rules")}</Link>
           <Link to="/rating" className="hover:text-foreground transition-colors">{t("rating.title")}</Link>
+          <Link to="/faq" className="hover:text-foreground transition-colors">{t("faq.title")}</Link>
           <Link to="/whats-new" className="hover:text-foreground transition-colors relative">
             {t("whats_new.title")}
             {changelogUnseen && <span className="absolute -top-0.5 -right-2 size-1.5 rounded-full bg-primary" aria-label={t("whats_new.new")} />}

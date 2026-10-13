@@ -295,6 +295,10 @@ Status as of 13 October 2026.
 - "Что нового": `api/config/changelog.yml`, written by hand per release in
   ru / kk / en, shown on web (footer) and mobile (profile) in the interface's
   language, with a dot until the newest entry has been opened on that device
+- "Вопросы и ответы": `api/config/faq.yml`, ten questions in ru / kk / en about
+  what is not obvious (calibration, the gap cap, disputes, reliability,
+  turn-up, the phone, the league, blocking, deleting, price), on web (footer)
+  and mobile (profile), ending in "Didn't find it? Write to the developer"
 
 ## Up next (in roughly this order)
 
@@ -332,7 +336,8 @@ and can sound like it. Ideas to pick from, roughly cheapest first:
 - **What's new** — done (Sprint 28). A changelog in plain words ("Now you can share a result to
   WhatsApp"), one entry per release, with a dot on the menu until read. Written
   by hand, kept in the repo next to the code that shipped it.
-- **Questions and answers** — the questions people actually asked in that chat,
+- **Questions and answers** — done (Sprint 28), seeded with ten questions about
+  what Duel does differently; grow it from the questions people actually ask in that chat,
   answered once, in ru / kk / en: why the rating jumped, what NR means, how a
   league season works, what happens to a no-show.
 - **News from the courts** — a short note when something happens: a season

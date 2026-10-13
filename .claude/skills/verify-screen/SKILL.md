@@ -14,7 +14,7 @@ a phone or a person clicking.
 # Postgres 16 on 5433 (see docs/development.md). Then:
 cd api && bin/rails db:migrate && bin/rails server -p 3030 -b 127.0.0.1   # background
 cd web && npm run dev                                                      # background, :5180
-# Mobile: a static web build of the Expo app, served on :8081
+# Mobile: a static web build of the Expo app, served on :8091
 cd mobile && npx expo export --platform web --output-dir <scratch>/mobile-dist
 npx --yes serve@14.2.4 -l 8091 <scratch>/mobile-dist                        # background
 ```

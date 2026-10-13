@@ -1,0 +1,103 @@
+# Questions and answers, in the order people meet them. Start from what Duel
+# does that other apps do not; replace with what players actually ask in
+# "Write to the developer" as those questions come in.
+- id: no_rating
+  ru:
+    q: "Почему у меня нет рейтинга, а написано «Калибровка»?"
+    a: "Первые пять подтверждённых матчей система ещё ищет ваш уровень: после первой победы рейтинг может сдвинуться примерно на 170 очков. Показывать такое число как настоящее было бы нечестно, поэтому его видно только после пятого матча."
+  kk:
+    q: "Неге менде рейтинг жоқ, «Калибровка» деп тұр?"
+    a: "Алғашқы бес расталған матчта жүйе әлі деңгейіңізді іздейді: алғашқы жеңістен кейін рейтинг шамамен 170 ұпайға жылжуы мүмкін. Мұндай санды нағыз деп көрсету әділетсіз болар еді, сондықтан ол бесінші матчтан кейін ғана көрінеді."
+  en:
+    q: "Why do I have no rating, just \"Calibrating\"?"
+    a: "For your first five confirmed matches the system is still finding your level: one win can move you by about 170 points. Showing that as a real number would not be honest, so it appears after the fifth match."
+- id: frozen
+  ru:
+    q: "Матч записан, а рейтинг не изменился. Почему?"
+    a: "Либо соперник ещё не подтвердил результат — через 48 часов он подтвердится сам, — либо разница в рейтинге больше 400 очков. Такой матч сохраняется, но рейтинг не двигает: так нельзя набирать очки на заведомо слабых или договорных играх."
+  kk:
+    q: "Матч жазылды, бірақ рейтинг өзгермеді. Неге?"
+    a: "Не қарсылас нәтижені әлі растамады — 48 сағаттан кейін ол өзі расталады, — не рейтингтер айырмасы 400 ұпайдан асады. Мұндай матч сақталады, бірақ рейтингті жылжытпайды: осылайша әлсіздерден немесе келісілген ойындардан ұпай жинауға болмайды."
+  en:
+    q: "The match is recorded but my rating didn't move. Why?"
+    a: "Either your opponent hasn't confirmed it yet — it confirms itself after 48 hours — or your ratings are more than 400 points apart. Such a match is kept but moves no rating, so nobody can farm points off much weaker players or arranged games."
+- id: dispute
+  ru:
+    q: "Соперник записал неправильный счёт"
+    a: "Нажмите «Оспорить». У того, кто записал, будет одна попытка исправить счёт. Если вы оспорите и исправленный вариант, матч аннулируется: рейтинг ни у кого не изменится, и игру можно записать заново."
+  kk:
+    q: "Қарсылас есепті қате жазды"
+    a: "«Дау айту» батырмасын басыңыз. Жазған адамның есепті түзетуге бір мүмкіндігі болады. Егер түзетілген нұсқаға да дау айтсаңыз, матч жойылады: ешкімнің рейтингі өзгермейді, ойынды қайта жазуға болады."
+  en:
+    q: "My opponent recorded the wrong score"
+    a: "Press \"Dispute\". Whoever recorded it gets one chance to correct the score. If you dispute the correction too, the match is written off: nobody's rating changes, and the game can be recorded again."
+- id: reliability
+  ru:
+    q: "Что такое «надёжность рейтинга»?"
+    a: "Насколько система уверена в вашем числе. Она растёт с каждым матчем и понемногу снижается, если долго не играть: рейтинг годичной давности говорит о вас меньше, чем вчерашний."
+  kk:
+    q: "«Рейтинг сенімділігі» дегеніміз не?"
+    a: "Жүйенің сіздің саныңызға қаншалықты сенімді екені. Ол әр матчпен өседі және ұзақ ойнамасаңыз біртіндеп төмендейді: бір жыл бұрынғы рейтинг кешегіге қарағанда сіз туралы аз айтады."
+  en:
+    q: "What is \"rating reliability\"?"
+    a: "How sure the system is about your number. It grows with every match and slowly drops if you don't play: a rating from a year ago says less about you than yesterday's."
+- id: turnout
+  ru:
+    q: "Что такое «явка» и что будет, если не прийти?"
+    a: "Явка — сколько договорённых игр вы сыграли из всех. Если не пришли, соперник может это отметить, и это попадёт в вашу явку. Отменить игру можно в любой момент, но меньше чем за сутки отмена тоже засчитывается как пропуск. Звёзд и отзывов о людях в Duel нет — только этот факт."
+  kk:
+    q: "«Келу көрсеткіші» деген не және келмесем не болады?"
+    a: "Келу көрсеткіші — келісілген ойындардың қаншасын ойнағаныңыз. Келмесеңіз, қарсылас мұны белгілей алады, және ол көрсеткішке түседі. Ойынды кез келген уақытта болдырмауға болады, бірақ бір тәуліктен аз уақыт қалғанда бұл да өткізіп алу болып есептеледі. Duel-де адамдарға жұлдыз бен пікір жоқ — тек осы факт."
+  en:
+    q: "What is \"turn-up\" and what happens if I don't come?"
+    a: "Turn-up is how many of your agreed games you played. If you don't come, your opponent can record it, and it counts in your turn-up. You can call a game off any time, but inside the last day that counts as a missed game too. Duel has no stars or reviews of people — just this fact."
+- id: phone
+  ru:
+    q: "Кто видит мой номер телефона?"
+    a: "Никто, пока вы сами не включите «Делиться телефоном» в профиле. И даже тогда — только те, с кем вы договорились об игре или уже сыграли, и только если никто из вас не заблокировал другого."
+  kk:
+    q: "Телефон нөмірімді кім көреді?"
+    a: "Профильде «Телефонмен бөлісу» дегенді өзіңіз қоспайынша ешкім көрмейді. Сонда да — тек ойынға келіскен немесе бірге ойнаған адамдар, және екеуіңіз бір-біріңізді бұғаттамаған болсаңыз ғана."
+  en:
+    q: "Who can see my phone number?"
+    a: "Nobody, unless you turn on \"Share phone\" in your profile. Even then, only people you agreed a game with or played, and only if neither of you has blocked the other."
+- id: league
+  ru:
+    q: "Как устроена лига?"
+    a: "Сезон длится несколько недель. Записавшихся делят по рейтингу на дивизионы по 4–6 человек, каждый играет с каждым в удобное обоим время. За победу 3 очка, за поражение 1 — сыграть важнее, чем не прийти. В конце сезона все получают итоговое место."
+  kk:
+    q: "Лига қалай жұмыс істейді?"
+    a: "Маусым бірнеше аптаға созылады. Жазылғандар рейтинг бойынша 4–6 адамнан дивизиондарға бөлінеді, әркім әркіммен екеуіне ыңғайлы уақытта ойнайды. Жеңіс үшін 3 ұпай, жеңіліс үшін 1 — ойнау келмеуден маңыздырақ. Маусым соңында бәрі қорытынды орын алады."
+  en:
+    q: "How does the league work?"
+    a: "A season lasts a few weeks. Players who sign up are split by rating into divisions of 4–6, and everyone plays everyone at a time that suits you both. A win is 3 points, a loss 1 — playing beats not turning up. At the end everyone gets a final place."
+- id: block
+  ru:
+    q: "Мне пишут неприятные вещи"
+    a: "Откройте профиль человека и нажмите «Заблокировать»: он больше не сможет вам писать и вызывать вас, а вы пропадёте из его списков. Он об этом не узнает. Если нужно, чтобы разобрался я, нажмите «Пожаловаться» — это тоже незаметно для него."
+  kk:
+    q: "Маған жағымсыз нәрселер жазады"
+    a: "Адамның профилін ашып, «Бұғаттау» батырмасын басыңыз: ол сізге енді жаза да, шақыра да алмайды, ал сіз оның тізімдерінен жоғаласыз. Ол бұл туралы білмейді. Менің араласуым керек болса, «Шағымдану» батырмасын басыңыз — бұл да оған білінбейді."
+  en:
+    q: "Someone is writing unpleasant things to me"
+    a: "Open their profile and press \"Block\": they can no longer message or challenge you, and you disappear from their lists. They are not told. If you want me to look into it, press \"Report\" — they are not told about that either."
+- id: delete
+  ru:
+    q: "Как удалить аккаунт?"
+    a: "Профиль → «Удалить аккаунт» внизу. Имя, фото, номер и профиль сотрутся сразу, на всех устройствах вы выйдете. Матчи останутся у соперников под именем «Удалённый игрок»."
+  kk:
+    q: "Аккаунтты қалай жоюға болады?"
+    a: "Профиль → төменде «Аккаунтты жою». Атыңыз, фотоңыз, нөміріңіз бен профиліңіз бірден өшіріледі, барлық құрылғылардан шығасыз. Матчтар қарсыластарыңызда «Жойылған ойыншы» деген атпен қалады."
+  en:
+    q: "How do I delete my account?"
+    a: "Profile → \"Delete account\" at the bottom. Your name, photo, number and profile are erased at once and every device is signed out. Matches stay with your opponents under \"Deleted player\"."
+- id: price
+  ru:
+    q: "Сколько это стоит?"
+    a: "Нисколько. Duel бесплатный. Корт оплачиваете вы с соперником, как договоритесь."
+  kk:
+    q: "Бұл қанша тұрады?"
+    a: "Ештеңе. Duel тегін. Кортты қарсыласыңыз екеуіңіз келісіп төлейсіздер."
+  en:
+    q: "How much does it cost?"
+    a: "Nothing. Duel is free. You and your opponent pay for the court however you agree."

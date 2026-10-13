@@ -207,6 +207,11 @@ export default function Me() {
         </View>
       )}
 
+      <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center" }]} onPress={() => router.push("/faq" as Href)}>
+        <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("faq.title")}</Text>
+        <Text style={{ color: "#a1a1aa", fontSize: 18 }}>›</Text>
+      </Pressable>
+
       <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center" }]} onPress={() => router.push("/whats-new" as Href)}>
         <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("whats_new.title")}</Text>
         {changelogUnseen && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#7c3aed", marginRight: 8 }} />}
