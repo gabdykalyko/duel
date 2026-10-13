@@ -21,7 +21,7 @@ class NotificationSerializer
       "/me"
     when "announcement"
       n.data["link"].presence
-    when "open_game_closed"
+    when "open_game_closed", "open_game_reopened"
       "/games"
     when "report_filed"
       # Only an operator ever gets this one; their own profile view is the

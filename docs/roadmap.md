@@ -314,6 +314,11 @@ Status as of 13 October 2026.
   most, the longest match and the best win over someone stronger; it can be
   sent to WhatsApp or Telegram as a card with the sharer's own numbers only
 
+### Sprint 29 — From the research, continued
+- A bench for "Кто свободен": responses declined because the author took
+  somebody else are told, once, when the slot frees up again — no automatic
+  promotion, since being free on Monday says nothing about Thursday
+
 ## Up next (in roughly this order)
 
 1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,

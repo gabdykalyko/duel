@@ -26,7 +26,7 @@ function formatGameTime(iso: string | undefined, lang: string): string {
 }
 
 function destination(n: Notification): Href | null {
-  if (n.kind === "open_game_closed") return "/games" as Href
+  if (n.kind === "open_game_closed" || n.kind === "open_game_reopened") return "/games" as Href
   if (n.kind === "league_started" || n.kind === "league_finished") return "/league" as Href
   if (n.kind === "milestone") return "/me" as Href
   if (n.kind === "announcement") return (n.data.link || null) as Href | null

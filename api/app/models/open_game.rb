@@ -83,7 +83,9 @@ class OpenGame < ApplicationRecord
 
       update!(status: :filled)
       others = challenges.status_pending.where.not(id: challenge.id).to_a
-      others.each { |c| c.update!(status: :declined) }
+      # Declined because the slot is taken, not because the author said no:
+      # they are the bench if it frees up again (reopen!).
+      others.each { |c| c.update!(status: :declined, bumped_at: Time.current) }
       others
     end
   end
@@ -104,10 +106,18 @@ class OpenGame < ApplicationRecord
 
   # The accepted responder backed out. If the time is still ahead, the slot
   # goes back on the feed rather than quietly disappearing.
+  # Those who answered and lost the slot hear that it is free again, once —
+  # the bench Spond and OpenSports keep, without auto-promoting anybody: a
+  # person who was free on Monday may not be on Thursday.
   def reopen!
-    with_lock do
-      update!(status: :open) if status_filled? && starts_at > Time.current
+    reopened = with_lock do
+      next false unless status_filled? && starts_at > Time.current
+
+      update!(status: :open)
+      true
     end
+    tell_the_bench if reopened
+    reopened
   end
 
   # A responder whose answer stopped mattering — the author picked somebody
@@ -124,6 +134,21 @@ class OpenGame < ApplicationRecord
   end
 
   private
+
+  def tell_the_bench
+    bench = challenges.status_declined.where.not(bumped_at: nil).includes(:challenger).to_a
+    bench.each do |c|
+      Notification.create_safely(c.challenger, :open_game_reopened, {
+        challenge_id:    c.id,
+        open_game_id:    id,
+        actor_full_name: user.full_name,
+        scheduled_for:   starts_at.iso8601,
+        location:        location
+      })
+    end
+    challenges.where(id: bench.map(&:id)).update_all(bumped_at: nil)
+  end
+
 
   def fill_place_from_court
     return unless court

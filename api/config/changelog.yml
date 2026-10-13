@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 11
+  date: 2026-10-14
+  ru:
+    title: "Если место освободится — вам напишут"
+    body: "Откликнулись на заявку, а автор выбрал другого? Если тот отменит игру, вы узнаете, что место снова свободно."
+  kk:
+    title: "Орын босаса — сізге хабарлаймыз"
+    body: "Өтінімге жауап бердіңіз, бірақ автор басқаны таңдады ма? Егер ол ойынды болдырмаса, орын қайта бос екенін білесіз."
+  en:
+    title: "If the slot frees up, you'll hear"
+    body: "Answered a post but the author picked someone else? If they call the game off, you'll be told the slot is free again."
 - id: 10
   date: 2026-10-14
   ru:

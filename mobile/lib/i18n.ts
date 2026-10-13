@@ -254,6 +254,7 @@ const resources = {
         already: "You have already reported this player.",
       },
       notifications: {
+        open_game_reopened: "The slot for {{when}}{{where}} is free again — {{actor}} is looking for a partner. Answer again if you can still play.",
         milestone_first_match: "Your first match on Duel is in. It only gets more interesting from here.",
         milestone_calibrated: "Calibration done: your rating is {{score}}, and it now shows on the leaderboard.",
         milestone_tenth_match: "Ten matches! Your rating says quite a lot about you by now.",
@@ -542,6 +543,7 @@ const resources = {
         already: "Вы уже пожаловались на этого игрока.",
       },
       notifications: {
+        open_game_reopened: "Место в игре {{when}}{{where}} снова свободно — {{actor}} ищет партнёра. Откликнитесь заново, если ещё можете.",
         milestone_first_match: "Первый матч в Duel записан. Дальше — только интереснее.",
         milestone_calibrated: "Калибровка пройдена: ваш рейтинг — {{score}}. Теперь он виден в таблице.",
         milestone_tenth_match: "Десять матчей! Рейтинг уже довольно точно говорит о вас.",
@@ -828,6 +830,7 @@ const resources = {
         already: "Сіз бұл ойыншыға шағымданып қойғансыз.",
       },
       notifications: {
+        open_game_reopened: "{{when}}{{where}} ойынында орын қайта бос — {{actor}} серіктес іздейді. Әлі ойнай алсаңыз, қайта жауап беріңіз.",
         milestone_first_match: "Duel-дегі алғашқы матч жазылды. Әрі қарай — қызығырақ.",
         milestone_calibrated: "Калибровка аяқталды: рейтингіңіз — {{score}}. Енді ол кестеде көрінеді.",
         milestone_tenth_match: "Он матч! Рейтинг сіз туралы енді айтарлықтай дәл айтады.",

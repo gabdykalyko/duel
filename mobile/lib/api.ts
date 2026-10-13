@@ -568,6 +568,8 @@ export type NotificationKind =
   | "milestone"
   /** News from the operator: `data.text` is already in the reader's language. */
   | "announcement"
+  /** A posting you answered and lost is free again. */
+  | "open_game_reopened"
 
 export interface Notification {
   id: number

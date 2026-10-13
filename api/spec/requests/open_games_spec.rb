@@ -196,6 +196,30 @@ RSpec.describe "Open games", type: :request do
       get "/open_games", headers: auth_headers_for(carol)
       expect(json["open_games"].map { |g| g["id"] }).to eq [ game.id ]
     end
+
+    it "tells whoever lost the slot that it is free again, once, and lets them answer anew" do
+      patch "/challenges/#{bobs.id}/accept", headers: auth_headers_for(author), as: :json
+      patch "/challenges/#{bobs.id}/cancel", headers: auth_headers_for(bob), as: :json
+
+      expect(carol.notifications.last).to be_kind_open_game_reopened
+      expect(NotificationSerializer.new(carol.notifications.last).serializable_hash["href"]).to eq "/games"
+
+      respond_to_game(game, as: carol)
+      expect(response).to have_http_status(:created)
+
+      # Taken and freed again: the bench was told already and has answered.
+      patch "/challenges/#{Challenge.where(challenger: carol).last.id}/accept", headers: auth_headers_for(author), as: :json
+      patch "/challenges/#{Challenge.where(challenger: carol).last.id}/cancel", headers: auth_headers_for(carol), as: :json
+      expect(carol.notifications.where(kind: :open_game_reopened).count).to eq 1
+    end
+
+    it "does not call back somebody the author turned down" do
+      patch "/challenges/#{carols.id}/decline", headers: auth_headers_for(author), as: :json
+      patch "/challenges/#{bobs.id}/accept", headers: auth_headers_for(author), as: :json
+      patch "/challenges/#{bobs.id}/cancel", headers: auth_headers_for(bob), as: :json
+
+      expect(carol.notifications.kind_open_game_reopened).to be_empty
+    end
   end
 
   describe "withdrawing" do
