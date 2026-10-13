@@ -57,6 +57,24 @@ don't second-guess them later when the reasons fade.
   there are no real users to migrate.
 - **Unchanged**: EAS builds the phone app. It is a build service, not a host.
 
+### Web and mobile: a separate web client and an Expo app on one API
+- Decided 2026-10-13, when dentistry chose how to become a web and mobile
+  product and the same question was put to Duel.
+- **Picked**: what Duel already is. A React SPA in `web/` and an Expo app in
+  `mobile/`, both on the one REST + Action Cable API. Screens are written
+  twice; rules are not, because every rule lives in the API and both clients
+  only render its answers and its errors.
+- **Rejected**: one Expo codebase for iOS, Android and web (react-native-web,
+  the way Bluesky ships). The web client is an SPA with nothing to rank in
+  search, so the rewrite would buy little, and Expo's web output is still the
+  weakest of its three targets.
+- **Rejected**: Hotwire Native. It wraps server-rendered views, and the API
+  renders none. A native shell around web screens also risks App Store
+  guideline 4.2, "minimum functionality".
+- **Shared with dentistry**: the playbook, not code — EAS profiles, Sentry,
+  the shape of the push-token table, the release checklist in
+  [deployment.md](deployment.md#mobile-release-checklist).
+
 ## Auth
 
 ### Devise + devise-jwt with session middleware re-enabled
@@ -453,8 +471,8 @@ don't second-guess them later when the reasons fade.
 - **Tradeoff**: occasionally annoying — every type-only import needs
   the `type` keyword.
 
-### No tests yet
-- **Acknowledged debt**. Generators created RSpec scaffolding, factories
-  exist, no specs written. Highest-leverage next code work is RSpec
-  coverage of `RatingRecalculator` and the challenge / match state
-  machine.
+### No tests yet (superseded)
+- **Paid off in Sprint 7.** Specs now cover `RatingRecalculator`, the
+  challenge / match / conversation state machines and the main endpoints,
+  and CI runs them on every push. The entry stays so the order of events is
+  readable.
