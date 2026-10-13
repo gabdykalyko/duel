@@ -5,6 +5,9 @@ import { useTranslation } from "react-i18next"
 import {
   acceptChallenge,
   attendChallenge,
+  type LeagueSeason,
+  listLeagueSeasons,
+  scheduleChallenge,
   cancelChallenge,
   type Challenge,
   confirmMatch,
@@ -20,6 +23,7 @@ import {
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
 import { confirmDestructive } from "../../lib/confirm"
+import WhenField from "../../components/WhenField"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -40,11 +44,16 @@ export default function ChallengesScreen() {
   const [reportingFor, setReportingFor] = useState<Challenge | null>(null)
   const [correcting, setCorrecting] = useState<{ challenge: Challenge; match: Match } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [scheduling, setScheduling] = useState<Challenge | null>(null)
+  const [seasons, setSeasons] = useState<LeagueSeason[]>([])
 
   const load = useCallback(async () => {
     const [c, m] = await Promise.all([listChallenges(), listMatches()])
     setChallenges(c)
     setMatches(m)
+    // The league is one more way into games, so its door is here rather than
+    // a sixth tab.
+    listLeagueSeasons().then(setSeasons).catch(() => setSeasons([]))
   }, [])
 
   useEffect(() => {
@@ -114,6 +123,7 @@ export default function ChallengesScreen() {
     const m = matchFor(c)
     if (c.status === "pending") return c.opponent.id === user?.id ? "challenges.your_move" : "challenges.their_move"
     if (c.status === "accepted" && !m && isAhead(c)) return c.confirmed[myRole(c)] ? "challenges.game_ahead" : "challenges.confirm_attendance"
+    if (c.status === "accepted" && !m && c.league && !c.scheduled_for) return "challenges.agree_time"
     if (c.status === "accepted" && !m) return "challenges.report_it"
     if (m?.status === "reported") return m.reporter_id === user?.id ? "challenges.awaiting_confirm" : "challenges.confirm_it"
     return null
@@ -127,6 +137,7 @@ export default function ChallengesScreen() {
       {error && <Text style={styles.errorBanner}>{error}</Text>}
       <FlatList
         data={sorted}
+        ListHeaderComponent={<LeagueBanner seasons={seasons} city={user.city} />}
         keyExtractor={(c) => String(c.id)}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -154,6 +165,7 @@ export default function ChallengesScreen() {
               <Text style={{ color: "#71717a", fontSize: 12 }}>
                 {item.sport.name} · {t(`challenges.status.${item.status}`, { defaultValue: item.status })}
                 {item.open_game_id ? ` · ${t(item.challenger.id === user?.id ? "challenges.by_their_posting" : "challenges.by_posting")}` : ""}
+                {item.league ? ` · ${t("challenges.league_tag", { division: item.league.division_name })}` : ""}
               </Text>
               {hintFor(item) && (
                 <Text style={{ fontSize: 12, marginTop: 2, color: turnOf(item) === "you" ? "#7c3aed" : "#a1a1aa", fontWeight: turnOf(item) === "you" ? "600" : "400" }}>
@@ -271,6 +283,11 @@ export default function ChallengesScreen() {
                     <Text style={isAhead(item) ? styles.secondaryBtnText : styles.primaryBtnText}>{t("challenges.report_match")}</Text>
                   </Pressable>
                 )}
+                {item.status === "accepted" && !m && (!item.scheduled_for || isAhead(item)) && (
+                  <Pressable style={styles.secondaryBtn} onPress={() => setScheduling(item)}>
+                    <Text style={styles.secondaryBtnText}>{t(item.scheduled_for ? "challenges.reschedule" : "challenges.schedule")}</Text>
+                  </Pressable>
+                )}
                 {canReportNoShow(item) && (
                   <Pressable style={styles.secondaryBtn} onPress={() => onNoShow(item)}>
                     <Text style={styles.secondaryBtnText}>{t("challenges.no_show")}</Text>
@@ -296,6 +313,13 @@ export default function ChallengesScreen() {
           onReported={() => { setCorrecting(null); load() }}
         />
       )}
+      {scheduling && (
+        <ScheduleModal
+          challenge={scheduling}
+          onClose={() => setScheduling(null)}
+          onSaved={() => { setScheduling(null); load() }}
+        />
+      )}
       {reportingFor && (
         <ReportMatchModal
           challenge={reportingFor}
@@ -305,6 +329,75 @@ export default function ChallengesScreen() {
         />
       )}
     </View>
+  )
+}
+
+// One line on top of Games: the season you are in, one open for sign-up in
+// your city, or the last one you finished. Nothing at all when there is none.
+function LeagueBanner({ seasons, city }: { seasons: LeagueSeason[]; city: string | null }) {
+  const { t } = useTranslation()
+  const mine = seasons.find((s) => s.my_entry && s.status === "active")
+  const open = seasons.find((s) => s.status === "registration" && (s.city === city || s.my_entry))
+  const done = seasons.find((s) => s.status === "finished" && s.my_entry?.final_place)
+  const season = mine ?? open ?? done
+  if (!season) return null
+  const label = mine ? "league.banner_active" : open ? "league.banner_open" : "league.banner_finished"
+  return (
+    <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center", backgroundColor: "#faf5ff", borderColor: "#e9d5ff" }]} onPress={() => router.push("/league")}>
+      <Text style={{ fontSize: 18, marginRight: 8 }}>🏆</Text>
+      <Text style={{ flex: 1, fontWeight: "600", color: "#6d28d9" }}>
+        {t(label, { name: season.name, place: season.my_entry?.final_place })}
+      </Text>
+      <Text style={{ color: "#a78bfa", fontSize: 18 }}>›</Text>
+    </Pressable>
+  )
+}
+
+// Setting or moving the time of an agreed game — how a league pairing, which
+// starts with none, gets one. Both are asked to confirm again afterwards.
+function ScheduleModal({ challenge, onClose, onSaved }: { challenge: Challenge; onClose: () => void; onSaved: () => void }) {
+  const { t } = useTranslation()
+  const [when, setWhen] = useState<Date | null>(challenge.scheduled_for ? new Date(challenge.scheduled_for) : null)
+  const [location, setLocation] = useState(challenge.location ?? "")
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const save = async () => {
+    if (!when) { setError(t("challenges.schedule_pick")); return }
+    setBusy(true)
+    setError(null)
+    try {
+      await scheduleChallenge(challenge.id, { scheduled_for: when.toISOString(), location: location.trim() || null })
+      onSaved()
+    } catch (err) {
+      setError(unwrapError(err).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+      <View style={modalStyles.backdrop}>
+        <View style={modalStyles.sheet}>
+          <Text style={modalStyles.title}>{t(challenge.scheduled_for ? "challenges.reschedule" : "challenges.schedule")}</Text>
+          <WhenField value={when} onChange={setWhen} />
+          <TextInput
+            style={[modalStyles.scoreBox, { width: "100%", textAlign: "left", marginTop: 10 }]}
+            placeholder={t("challenges.location_placeholder", { defaultValue: "Almaty Arena, court 3" })}
+            value={location}
+            onChangeText={setLocation}
+            maxLength={200}
+          />
+          {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
+            <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text></Pressable>
+            <Pressable style={[styles.primaryBtn, busy && { opacity: 0.5 }]} onPress={save} disabled={busy}>
+              <Text style={styles.primaryBtnText}>{busy ? "…" : t("challenges.schedule_save")}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
   )
 }
 

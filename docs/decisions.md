@@ -344,6 +344,29 @@ don't second-guess them later when the reasons fade.
 - **Not yet**: rated versus friendly games, which needs a match that does not
   move ratings.
 
+### A league is seasons of ordinary games
+- **Picked**: a flex league (UTR Flex, Ultimate Tennis): a season of a few
+  weeks in one city, players split by rating into divisions of `division_size`
+  (3–8, groups as even as the numbers allow), everyone in a division plays
+  everyone, at a time the pair arranges. Each pairing is an accepted
+  `Challenge` with `league_division_id`, so arranging, reminders, no-shows,
+  recording and confirming are the loop that already exists, and a league
+  match is a rated match.
+- **Table**: 3 points for a win, 1 for a loss — turning up is worth something —
+  then set difference, game difference, wins. Computed from confirmed matches,
+  never stored until the season closes.
+- **Closing**: `CLOSE_AFTER` (72 hours) after the last day, so a result
+  reported at the deadline can still be confirmed (auto-confirm is 48 hours).
+  `LeagueSeasonCloseJob` is scheduled on start, `OverdueSweepJob` catches it if
+  lost, and Avo can close early. Unplayed pairings lapse; places are fixed.
+- **Run by hand for now**: the operator creates the season, splits and starts
+  it in Avo. Sign-up and the tables are in both apps. No fee, no promotion or
+  relegation between seasons yet — the research suggests a season fee is the
+  first money, after the product is ready.
+- **Setting a time is its own action** (`PATCH /challenges/:id/schedule`): a
+  pairing starts with none, and any agreed game can move. Moving it asks both
+  players to confirm again and restarts the reminders.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction

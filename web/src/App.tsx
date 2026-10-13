@@ -7,6 +7,7 @@ import LeaderboardPage from "./pages/LeaderboardPage"
 import MePage from "./pages/MePage"
 import ChallengesPage from "./pages/ChallengesPage"
 import OpenGamesPage from "./pages/OpenGamesPage"
+import LeaguePage from "./pages/LeaguePage"
 import PlayerPage from "./pages/PlayerPage"
 import ConversationsPage from "./pages/ConversationsPage"
 import ChatPage from "./pages/ChatPage"
@@ -45,6 +46,7 @@ export default function App() {
               <Route path="/welcome" element={<OnboardingPage />} />
               <Route path="/me" element={<MePage />} />
               <Route path="/games" element={<OpenGamesPage />} />
+              <Route path="/league" element={<LeaguePage />} />
               <Route path="/challenges" element={<ChallengesPage />} />
               <Route path="/chat" element={<ConversationsPage />} />
               <Route path="/chat/:id" element={<ChatPage />} />

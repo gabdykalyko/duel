@@ -30,6 +30,7 @@ Rails.application.routes.draw do
       patch :cancel
       patch :attend
       patch :no_show
+      patch :schedule
     end
     resources :matches, only: [ :create ]
   end
@@ -41,6 +42,11 @@ Rails.application.routes.draw do
       patch :withdraw
     end
   end
+
+  # A flex league: what is on, signing up, the tables. Seasons are run from Avo.
+  get    "league", to: "league#index"
+  post   "league/seasons/:id/entry", to: "league#join", as: :league_join
+  delete "league/seasons/:id/entry", to: "league#leave", as: :league_leave
 
   resources :matches, only: [ :index, :show ] do
     member do

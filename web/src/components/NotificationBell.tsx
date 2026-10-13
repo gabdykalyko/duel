@@ -126,6 +126,11 @@ export default function NotificationBell() {
                       reported: n.data.reported_name || "?",
                       when: formatGameTime(n.data.scheduled_for, i18n.resolvedLanguage || "ru"),
                       where: n.data.location ? `, ${n.data.location}` : "",
+                      season: n.data.season_name || "",
+                      division: n.data.division_name || "",
+                      opponents: n.data.opponents ?? 0,
+                      place: n.data.place ?? "?",
+                      players: n.data.players ?? "?",
                     })}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">{formatTime(n.created_at)}</p>

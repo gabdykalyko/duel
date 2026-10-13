@@ -17,6 +17,7 @@ en:
   users:
     deleted_name: "Deleted player"
   errors:
+    league_started: "The season has started — you cannot leave it now"
     forbidden: "Forbidden"
     invalid_state: "Invalid state for this action"
     cant_respond_to_own_game: "This is your own posting"
@@ -31,6 +32,8 @@ en:
   activerecord:
     errors:
       messages:
+        after_start: "must be after the start"
+        registration_closed: "is closed for sign-up"
         below_min_level: "cannot be below the lower bound"
         must_be_a_player: "must be one of the two players"
         must_differ_from_player1: "must be a different player"
@@ -58,6 +61,10 @@ en:
         reporter: "Reporter"
         player2: "Second player"
         score_data: "Score"
+      league/entry:
+        season: "Season"
+      league/season:
+        ends_at: "End"
       open_game:
         user: "Author"
         sport: "Sport"

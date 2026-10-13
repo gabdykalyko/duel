@@ -98,6 +98,8 @@ export interface Challenge {
   no_show_user_id: number | null
   /** Until when the player who came can record that the other did not. */
   no_show_until: string | null
+  /** Set on a league pairing. */
+  league: { season_id: number; season_name: string; division_name: string } | null
   scheduled_for: string | null
   location: string | null
   /** When an unanswered challenge lapses. Null once it has been answered. */
@@ -618,6 +620,9 @@ export type NotificationKind =
   | "game_reminder"
   | "game_attending"
   | "no_show_reported"
+  | "game_scheduled"
+  | "league_started"
+  | "league_finished"
 
 export interface Notification {
   id: number
@@ -640,6 +645,13 @@ export interface Notification {
     scheduled_for?: string
     location?: string | null
     reminder?: "day" | "soon"
+    /** On league notifications. */
+    season_id?: number
+    season_name?: string
+    division_name?: string
+    opponents?: number
+    place?: number
+    players?: number
   }
   read_at: string | null
   created_at: string
@@ -684,4 +696,57 @@ export async function sendMessage(conversationId: number, body: string): Promise
 export async function markConversationRead(conversationId: number): Promise<Conversation> {
   const res = await api.post(`/conversations/${conversationId}/read`)
   return res.data.conversation
+}
+
+// --- League ---
+
+export interface LeagueStandingRow {
+  place: number
+  user: PublicUser
+  played: number
+  wins: number
+  losses: number
+  sets_won: number
+  sets_lost: number
+  games_won: number
+  games_lost: number
+  points: number
+}
+
+export interface LeagueSeason {
+  id: number
+  name: string
+  city: string
+  starts_at: string
+  /** The last day to play. */
+  ends_at: string
+  /** When the season is closed and places are fixed. */
+  closes_at: string
+  status: "registration" | "active" | "finished"
+  division_size: number
+  entries_count: number
+  my_entry: { division_id: number | null; final_place: number | null } | null
+  /** Empty until the season starts. */
+  divisions: { id: number; name: string; standings: LeagueStandingRow[] }[]
+}
+
+export async function listLeagueSeasons(sport = "tennis"): Promise<LeagueSeason[]> {
+  const res = await api.get("/league", { params: { sport } })
+  return res.data.seasons
+}
+
+export async function joinLeagueSeason(id: number): Promise<LeagueSeason> {
+  const res = await api.post(`/league/seasons/${id}/entry`)
+  return res.data.season
+}
+
+export async function leaveLeagueSeason(id: number): Promise<LeagueSeason> {
+  const res = await api.delete(`/league/seasons/${id}/entry`)
+  return res.data.season
+}
+
+/** Set or move the time (and optionally the court) of an agreed game. */
+export async function scheduleChallenge(id: number, input: { scheduled_for: string; location?: string | null }): Promise<Challenge> {
+  const res = await api.patch(`/challenges/${id}/schedule`, { challenge: input })
+  return res.data.challenge
 }

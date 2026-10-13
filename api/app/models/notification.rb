@@ -18,7 +18,10 @@ class Notification < ApplicationRecord
     open_game_closed:      13,
     game_reminder:         14,
     game_attending:        15,
-    no_show_reported:      16
+    no_show_reported:      16,
+    game_scheduled:        17,
+    league_started:        18,
+    league_finished:       19
   }, prefix: true
 
   scope :unread, -> { where(read_at: nil) }

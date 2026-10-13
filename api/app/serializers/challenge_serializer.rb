@@ -4,6 +4,12 @@ class ChallengeSerializer
   attributes :id, :status, :proposed_at, :scheduled_for, :location, :message, :open_game_id, :created_at,
              :accepted_at, :cancelled_by_id, :cancelled_late, :no_show_user_id
 
+  # A league pairing: which season and division, so the card can say so.
+  attribute :league do |challenge|
+    division = challenge.league_division
+    division && { season_id: division.season_id, season_name: division.season.name, division_name: division.name }
+  end
+
   # Who said "I'll be there". Keyed by role, so each client reads its own side
   # and the other's without the serializer knowing who is asking.
   attribute :confirmed do |challenge|

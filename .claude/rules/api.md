@@ -18,6 +18,7 @@ paths:
 | Conversation gating, blocks | `app/models/conversation.rb` (`can_send_message?`), `app/controllers/players_controller.rb` |
 | Open postings | `app/models/open_game.rb`, `app/controllers/open_games_controller.rb` |
 | Reports | `app/models/report.rb`, `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
+| League | `app/models/league/` (`Season`, `Standings`), `app/controllers/league_controller.rb`, `app/avo/actions/*_league_season.rb` |
 | Live chat | `app/channels/` |
 | Spec helpers, factories | `spec/support/`, `spec/factories/` |
 
@@ -55,6 +56,8 @@ paths:
 - **The socket authenticates on the same JWT** (`?token=`), decoded by
   `Warden::JWTAuth::UserDecoder` in `ApplicationCable::Connection`, so the
   logout denylist applies to it.
+- **Every Avo resource needs a controller** in `app/controllers/avo/`, or its
+  page is a NameError; `spec/requests/avo_spec.rb` opens them all.
 - **Avo needs Propshaft + Cookies + Session + Flash** middleware; check `/avo`
   loads after touching them. Avo fails closed (`AdminCredentials`): `admin` /
   `admin` only in dev and test.

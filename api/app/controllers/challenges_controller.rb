@@ -1,12 +1,12 @@
 class ChallengesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_challenge, only: [ :show, :accept, :decline, :cancel, :attend, :no_show ]
+  before_action :set_challenge, only: [ :show, :accept, :decline, :cancel, :attend, :no_show, :schedule ]
 
   def index
     challenges = current_user.challenges
     challenges = challenges.where(status: params[:status]) if params[:status].present?
 
-    challenges = challenges.includes(:challenger, :opponent, :sport).order(created_at: :desc)
+    challenges = challenges.includes(:challenger, :opponent, :sport, league_division: :season).order(created_at: :desc)
     render json: { challenges: challenges.map { |c| ChallengeSerializer.new(c).serializable_hash } }
   end
 
@@ -95,6 +95,35 @@ class ChallengesController < ApplicationController
       end
     end
     Notification.create_safely(@challenge.opponent_for(current_user), :challenge_cancelled, common_payload)
+    render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
+  end
+
+  # Setting or moving the time and court of an agreed game — how a league
+  # pairing, which starts with neither, gets them, and how any game moves when
+  # plans change. Starts the reminders over and asks both to confirm again.
+  def schedule
+    return render_forbidden unless @challenge.participant?(current_user)
+    return render_invalid_state unless @challenge.status_accepted? && @challenge.match.nil?
+
+    at = Time.zone.parse(params.dig(:challenge, :scheduled_for).to_s) rescue nil
+    if at.nil? || at <= Time.current
+      @challenge.errors.add(:scheduled_for, :must_be_in_the_future)
+      return render json: { errors: @challenge.errors.full_messages }, status: :unprocessable_entity
+    end
+
+    location = params.dig(:challenge, :location)
+    @challenge.assign_attributes(
+      scheduled_for: at,
+      challenger_confirmed_at: nil, opponent_confirmed_at: nil,
+      reminded_day_at: nil, reminded_soon_at: nil
+    )
+    @challenge.location = location.to_s.strip.presence if params[:challenge]&.key?(:location)
+    return render json: { errors: @challenge.errors.full_messages }, status: :unprocessable_entity unless @challenge.save
+
+    GameReminderJob.schedule_for(@challenge)
+    Notification.create_safely(@challenge.opponent_for(current_user), :game_scheduled, common_payload.merge(
+      scheduled_for: at.iso8601, location: @challenge.location
+    ))
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
 

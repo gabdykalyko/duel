@@ -17,6 +17,7 @@ kk:
   users:
     deleted_name: "Жойылған ойыншы"
   errors:
+    league_started: "Маусым басталып кетті — одан шығу мүмкін емес"
     # Rails' own validation messages. Without these every "can't be blank" read
     # in English under a Kazakh interface.
     messages:
@@ -41,6 +42,8 @@ kk:
   activerecord:
     errors:
       messages:
+        after_start: "басталғаннан кейін болуы керек"
+        registration_closed: "жазылуға жабық"
         below_min_level: "төменгі шектен төмен бола алмайды"
         must_be_a_player: "екі ойыншының бірі болуы керек"
         must_differ_from_player1: "бірінші ойыншыдан өзгеше болуы керек"
@@ -68,6 +71,10 @@ kk:
         reporter: "Нәтижені енгізген"
         player2: "Екінші ойыншы"
         score_data: "Есеп"
+      league/entry:
+        season: "Маусым"
+      league/season:
+        ends_at: "Аяқталуы"
       open_game:
         user: "Автор"
         sport: "Спорт түрі"

@@ -17,6 +17,7 @@ ru:
   users:
     deleted_name: "Удалённый игрок"
   errors:
+    league_started: "Сезон уже начался — выйти из него нельзя"
     # Rails' own validation messages. Without these every "can't be blank" read
     # in English under a Russian interface.
     messages:
@@ -41,6 +42,8 @@ ru:
   activerecord:
     errors:
       messages:
+        after_start: "должно быть позже начала"
+        registration_closed: "закрыт для записи"
         below_min_level: "не может быть ниже нижней границы"
         must_be_a_player: "должен быть одним из двух игроков"
         must_differ_from_player1: "должен отличаться от первого игрока"
@@ -68,6 +71,10 @@ ru:
         reporter: "Автор записи"
         player2: "Второй игрок"
         score_data: "Счёт"
+      league/entry:
+        season: "Сезон"
+      league/season:
+        ends_at: "Окончание"
       open_game:
         user: "Автор"
         sport: "Вид спорта"

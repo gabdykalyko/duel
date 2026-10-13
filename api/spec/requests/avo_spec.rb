@@ -1,0 +1,36 @@
+require "rails_helper"
+
+# Avo needs a controller per resource. Without one the page is a NameError the
+# first time an operator opens it — which is how the open-postings and league
+# pages shipped. Every resource opens, list and record.
+RSpec.describe "Avo", type: :request do
+  let(:auth) { { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials("admin", "admin") } }
+
+  resources = Dir[Rails.root.join("app/avo/resources/*.rb")].map { |f| File.basename(f, ".rb") }
+
+  it "has a resource for every file, and nothing else to check" do
+    expect(resources).to include("league_season", "open_game", "user")
+  end
+
+  resources.each do |name|
+    it "opens #{name.pluralize}, the list and a record" do
+      record = case name
+      when "league_season"   then create(:league_season)
+      when "league_division" then League::Division.create!(season: create(:league_season), name: "A", position: 0)
+      when "league_entry"    then League::Entry.create!(season: create(:league_season), user: create(:user))
+      when "jwt_denylist"    then nil
+      else
+                 factory = name.to_sym
+                 FactoryBot.factories.registered?(factory) ? create(factory) : nil
+      end
+
+      get "/avo/resources/#{name.pluralize}", headers: auth
+      expect(response).to have_http_status(:ok)
+
+      next unless record
+
+      get "/avo/resources/#{name.pluralize}/#{record.id}", headers: auth
+      expect(response).to have_http_status(:ok)
+    end
+  end
+end

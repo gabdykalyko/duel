@@ -60,6 +60,7 @@ export default function Layout() {
             <NavLink to="/leaderboard" className={linkCls}>{t("nav.leaderboard")}</NavLink>
             {user && <NavLink to="/games" className={linkCls}>{t("nav.games")}</NavLink>}
             {user && <NavLink to="/challenges" className={linkCls}>{t("nav.challenges")}</NavLink>}
+            {user && <NavLink to="/league" className={linkCls}>{t("nav.league")}</NavLink>}
             {user && (
               <NavLink to="/chat" className={linkCls}>
                 <span>{t("chat.title")}</span>

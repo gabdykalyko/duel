@@ -12,8 +12,11 @@ class NotificationSerializer
       "/challenges"
     when "challenge_received", "challenge_accepted", "challenge_declined", "challenge_cancelled"
       "/challenges"
-    when "open_game_responded", "game_reminder", "game_attending", "no_show_reported", "match_corrected", "match_voided"
+    when "open_game_responded", "game_reminder", "game_attending", "no_show_reported", "match_corrected", "match_voided",
+         "game_scheduled"
       "/challenges"
+    when "league_started", "league_finished"
+      "/league"
     when "open_game_closed"
       "/games"
     when "report_filed"

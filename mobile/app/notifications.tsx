@@ -26,6 +26,7 @@ function formatGameTime(iso: string | undefined, lang: string): string {
 
 function destination(n: Notification): Href | null {
   if (n.kind === "open_game_closed") return "/games" as Href
+  if (n.kind === "league_started" || n.kind === "league_finished") return "/league" as Href
   if (n.data.conversation_id) return `/chat/${n.data.conversation_id}` as Href
   if (n.data.challenge_id || n.data.match_id) return "/challenges"
   return null
@@ -99,6 +100,11 @@ export default function Notifications() {
                   reported: item.data.reported_name || "—",
                   when: formatGameTime(item.data.scheduled_for, i18n.resolvedLanguage || "ru"),
                   where: item.data.location ? `, ${item.data.location}` : "",
+                  season: item.data.season_name || "",
+                  division: item.data.division_name || "",
+                  opponents: item.data.opponents ?? 0,
+                  place: item.data.place ?? "?",
+                  players: item.data.players ?? "?",
                 })}
               </Text>
               <Text style={styles.when}>

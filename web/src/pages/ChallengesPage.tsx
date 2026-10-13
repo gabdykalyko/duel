@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import {
   attendChallenge,
   reportNoShow,
+  scheduleChallenge,
   acceptChallenge,
   cancelChallenge,
   type Challenge,
@@ -19,6 +20,8 @@ import {
 } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input } from "../components/ui"
+import WhenPicker from "../components/WhenPicker"
+import { combineWhen } from "../lib/when"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -42,6 +45,7 @@ export default function ChallengesPage() {
   // "Now" as of the last load, so a render stays pure and the buttons that
   // depend on the game's time agree with the data they were drawn from.
   const [now, setNow] = useState(() => Date.now())
+  const [scheduling, setScheduling] = useState<number | null>(null)
 
   const refresh = async () => {
     setLoading(true)
@@ -107,6 +111,7 @@ export default function ChallengesPage() {
     const m = matches.find((x) => x.challenge_id === c.id)
     if (c.status === "pending") return c.opponent.id === user.id ? "challenges.your_move" : "challenges.their_move"
     if (c.status === "accepted" && !m && isAhead(c)) return c.confirmed[myRole(c)] ? "challenges.game_ahead" : "challenges.confirm_attendance"
+    if (c.status === "accepted" && !m && c.league && !c.scheduled_for) return "challenges.agree_time"
     if (c.status === "accepted" && !m) return "challenges.report_it"
     if (m?.status === "reported") return m.reporter_id === user.id ? "challenges.awaiting_confirm" : "challenges.confirm_it"
     return null
@@ -154,6 +159,7 @@ export default function ChallengesPage() {
                         <div className="text-xs text-muted-foreground">
                           {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
                           {c.open_game_id && <> · {t(isChallenger ? "challenges.by_their_posting" : "challenges.by_posting")}</>}
+                          {c.league && <> · <Link to="/league" className="hover:underline">{t("challenges.league_tag", { division: c.league.division_name })}</Link></>}
                         </div>
                         {hint(c) && (
                           <div className={`text-xs mt-0.5 ${turnOf(c) === "you" ? "text-primary font-medium" : "text-muted-foreground"}`}>
@@ -188,6 +194,9 @@ export default function ChallengesPage() {
                     {c.status === "cancelled" && c.cancelled_late && c.cancelled_by_id === user.id && (
                       <p className="text-xs mt-2 text-muted-foreground">{t("challenges.cancelled_late_you")}</p>
                     )}
+                    {scheduling === c.id && (
+                      <ScheduleForm challenge={c} onDone={() => { setScheduling(null); refresh() }} onCancel={() => setScheduling(null)} />
+                    )}
                     {myMatch && (
                       <MatchBlock match={myMatch} currentUserId={user.id} onCorrect={() => setCorrecting({ challenge: c, match: myMatch })} onChange={refresh} setError={setError} />
                     )}
@@ -204,6 +213,11 @@ export default function ChallengesPage() {
                     )}
                     {c.status === "accepted" && !myMatch && (
                       <Button variant={isAhead(c) ? "ghost" : "primary"} onClick={() => setReportingFor(c)}>{t("challenges.report_match")}</Button>
+                    )}
+                    {c.status === "accepted" && !myMatch && (!c.scheduled_for || isAhead(c)) && scheduling !== c.id && (
+                      <Button variant="ghost" onClick={() => setScheduling(c.id)}>
+                        {t(c.scheduled_for ? "challenges.reschedule" : "challenges.schedule")}
+                      </Button>
                     )}
                     {canReportNoShow(c) && (
                       <Button variant="ghost" onClick={() => onNoShow(c.id)}>{t("challenges.no_show")}</Button>
@@ -242,6 +256,46 @@ export default function ChallengesPage() {
           }}
         />
       )}
+    </div>
+  )
+}
+
+// Setting or moving the time of an agreed game — how a league pairing, which
+// starts with none, gets one. Both are asked to confirm again afterwards.
+function ScheduleForm({ challenge, onDone, onCancel }: { challenge: Challenge; onDone: () => void; onCancel: () => void }) {
+  const { t } = useTranslation()
+  const initial = challenge.scheduled_for ? new Date(challenge.scheduled_for) : undefined
+  const [date, setDate] = useState<Date | undefined>(initial)
+  const [time, setTime] = useState(
+    initial ? `${String(initial.getHours()).padStart(2, "0")}:${String(initial.getMinutes()).padStart(2, "0")}` : "",
+  )
+  const [location, setLocation] = useState(challenge.location ?? "")
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const save = async () => {
+    const at = combineWhen(date, time)
+    if (!at) { setError(t("challenges.schedule_pick")); return }
+    setBusy(true)
+    setError(null)
+    try {
+      await scheduleChallenge(challenge.id, { scheduled_for: at, location: location.trim() || null })
+      onDone()
+    } catch (e) {
+      setError(unwrapError(e).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="mt-3 p-3 rounded bg-muted/40 space-y-2">
+      <WhenPicker date={date} onDateChange={setDate} time={time} onTimeChange={setTime} />
+      <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t("challenges.location_placeholder")} maxLength={200} />
+      <ErrorBanner message={error} />
+      <div className="flex gap-2 justify-end">
+        <Button variant="ghost" type="button" onClick={onCancel}>{t("common.cancel")}</Button>
+        <Button type="button" disabled={busy} onClick={save}>{busy ? t("common.loading") : t("challenges.schedule_save")}</Button>
+      </div>
     </div>
   )
 }

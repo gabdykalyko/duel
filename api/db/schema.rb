@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_090100) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,6 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_090100) do
     t.datetime "challenger_confirmed_at"
     t.bigint "challenger_id", null: false
     t.datetime "created_at", null: false
+    t.bigint "league_division_id"
     t.string "location"
     t.text "message"
     t.datetime "no_show_reported_at"
@@ -75,6 +76,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_090100) do
     t.datetime "updated_at", null: false
     t.index ["cancelled_by_id"], name: "index_challenges_on_cancelled_by_id"
     t.index ["challenger_id"], name: "index_challenges_on_challenger_id"
+    t.index ["league_division_id"], name: "index_challenges_on_league_division_id"
     t.index ["no_show_user_id"], name: "index_challenges_on_no_show_user_id"
     t.index ["open_game_id", "challenger_id"], name: "index_challenges_on_one_live_response_per_game", unique: true, where: "((open_game_id IS NOT NULL) AND (status = ANY (ARRAY[0, 1])))"
     t.index ["open_game_id"], name: "index_challenges_on_open_game_id"
@@ -117,6 +119,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_090100) do
     t.string "jti"
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylists_on_jti"
+  end
+
+  create_table "league_divisions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.integer "position", null: false
+    t.bigint "season_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["season_id", "position"], name: "index_league_divisions_on_season_id_and_position", unique: true
+    t.index ["season_id"], name: "index_league_divisions_on_season_id"
+  end
+
+  create_table "league_entries", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "division_id"
+    t.integer "final_place"
+    t.bigint "season_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["division_id"], name: "index_league_entries_on_division_id"
+    t.index ["season_id", "user_id"], name: "index_league_entries_on_season_id_and_user_id", unique: true
+    t.index ["season_id"], name: "index_league_entries_on_season_id"
+    t.index ["user_id"], name: "index_league_entries_on_user_id"
+  end
+
+  create_table "league_seasons", force: :cascade do |t|
+    t.string "city", null: false
+    t.datetime "created_at", null: false
+    t.integer "division_size", default: 5, null: false
+    t.datetime "ends_at", null: false
+    t.datetime "finished_at"
+    t.string "name", null: false
+    t.bigint "sport_id", null: false
+    t.datetime "starts_at", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["sport_id"], name: "index_league_seasons_on_sport_id"
+    t.index ["status", "city"], name: "index_league_seasons_on_status_and_city"
   end
 
   create_table "matches", force: :cascade do |t|
@@ -281,6 +321,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_090100) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blocks", "users", column: "blocked_id"
   add_foreign_key "blocks", "users", column: "blocker_id"
+  add_foreign_key "challenges", "league_divisions"
   add_foreign_key "challenges", "open_games"
   add_foreign_key "challenges", "sports"
   add_foreign_key "challenges", "users", column: "cancelled_by_id"
@@ -290,6 +331,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_090100) do
   add_foreign_key "conversations", "users", column: "requester_id"
   add_foreign_key "conversations", "users", column: "user1_id"
   add_foreign_key "conversations", "users", column: "user2_id"
+  add_foreign_key "league_divisions", "league_seasons", column: "season_id"
+  add_foreign_key "league_entries", "league_divisions", column: "division_id"
+  add_foreign_key "league_entries", "league_seasons", column: "season_id"
+  add_foreign_key "league_entries", "users"
+  add_foreign_key "league_seasons", "sports"
   add_foreign_key "matches", "challenges"
   add_foreign_key "matches", "sports"
   add_foreign_key "matches", "users", column: "player1_id"

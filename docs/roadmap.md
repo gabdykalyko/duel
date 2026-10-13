@@ -243,6 +243,17 @@ Status as of 13 October 2026.
 - A posting can name a level range; the feed says when it is not your level
 - Notifications for a corrected or voided match now open the games page
 
+### Sprint 24 — A league
+- Seasons in Avo: create, "Разбить на дивизионы" by rating, "Запустить сезон"
+  (one agreed game per pair, everyone notified), closing on its own 72 hours
+  after the last day (or early from Avo) with places fixed and announced
+- Sign-up, tables and final places on web (`/league`, in the menu) and mobile
+  (a banner on top of Games, then a league screen)
+- Any agreed game can be given a time and court, or moved; both are asked to
+  confirm again and reminders start over
+- Avo's open-postings page never opened (no controller); a spec now opens every
+  Avo resource
+
 ## Up next (in roughly this order)
 
 1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,
@@ -255,8 +266,10 @@ Status as of 13 October 2026.
    `docs/development.md`).
 
 3. **What to take from others** — the order proposed in
-   [the 13 October research](research-2026-10-13.md); items 1–3 are done
-   (Sprints 22–23). Next: push with the deploy, then a first league.
+   [the 13 October research](research-2026-10-13.md); items 1–3 and the
+   league itself are done (Sprints 22–24). What is left needs people, not
+   code: run a first season with two or three coaches. Push and Sentry go
+   with the deploy.
 
 ## Known gaps, not yet scheduled
 

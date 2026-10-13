@@ -4,6 +4,8 @@ class Challenge < ApplicationRecord
   belongs_to :sport
   # Set when this challenge answers an open posting — see OpenGame.
   belongs_to :open_game, optional: true
+  # Set on the pairings a league season creates — see League::Season.
+  belongs_to :league_division, class_name: "League::Division", optional: true
   has_one :match, dependent: :nullify
 
   enum :status, {
