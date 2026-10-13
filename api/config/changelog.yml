@@ -5,13 +5,13 @@
   date: 2026-10-14
   ru:
     title: "Ваш год в цифрах"
-    body: "В профиле появились итоги года: сколько матчей, как сдвинулся рейтинг, на скольких кортах, с кем чаще всего и лучшая победа."
+    body: "В профиле появились итоги года: сколько матчей, как сдвинулся рейтинг, на скольких кортах, с кем чаще всего и лучшая победа. Итоги можно отправить в WhatsApp или Telegram."
   kk:
     title: "Жылыңыз сандармен"
-    body: "Профильде жыл қорытындысы пайда болды: қанша матч, рейтинг қалай жылжыды, қанша корт, кіммен жиі ойнадыңыз және ең жақсы жеңіс."
+    body: "Профильде жыл қорытындысы пайда болды: қанша матч, рейтинг қалай жылжыды, қанша корт, кіммен жиі ойнадыңыз және ең жақсы жеңіс. Қорытындыны WhatsApp немесе Telegram-ға жіберуге болады."
   en:
     title: "Your year in numbers"
-    body: "Your profile now shows the year so far: how many matches, how your rating moved, how many courts, who you played most and your best win."
+    body: "Your profile now shows the year so far: how many matches, how your rating moved, how many courts, who you played most and your best win. You can send it to WhatsApp or Telegram."
 - id: 9
   date: 2026-10-14
   ru:

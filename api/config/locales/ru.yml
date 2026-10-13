@@ -16,6 +16,17 @@ ru:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share_year:
+    label: "МОЙ ГОД В DUEL"
+    matches: "матчи"
+    record: "победы – поражения"
+    rating: "рейтинг"
+    courts: "корты"
+    best_win: "Лучшая победа: соперник сильнее на %{gap}"
+    longest: "Самый длинный матч: %{score}"
+    title: "%{name}: мой %{year} в Duel"
+    description: "Матчи: %{matches}, победы: %{wins}. Рейтинг, соперники и лига для любителей тенниса."
+    message: "Мой %{year} в Duel: матчи — %{matches}, победы — %{wins}"
   share:
     won: "ПОБЕДА"
     opponent: "Соперник: %{name}"

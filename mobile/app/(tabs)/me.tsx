@@ -4,9 +4,10 @@ import * as ImagePicker from "expo-image-picker"
 import { router, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../lib/auth"
-import { deletePhoto, getChangelog, getRecap, getSupport, type Recap, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
+import { deletePhoto, getChangelog, getRecap, getSupport, type Recap, shareRecap, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
 import { confirmDestructive, notify } from "../../lib/confirm"
 import { changelogSeenId } from "../../lib/changelog"
+import ShareButtons from "../../components/ShareButtons"
 
 export default function Me() {
   const { t, i18n } = useTranslation()
@@ -213,6 +214,7 @@ export default function Me() {
           {recap.top_opponent && <Text style={styles.recapLine}>{t("recap.top_opponent", { name: recap.top_opponent.user.full_name, count: recap.top_opponent.matches })}</Text>}
           {recap.longest && <Text style={styles.recapLine}>{t("recap.longest", { score: recap.longest.score, name: recap.longest.opponent.full_name })}</Text>}
           {recap.best_win && <Text style={styles.recapLine}>{t("recap.best_win", { gap: recap.best_win.gap, name: recap.best_win.opponent.full_name })}</Text>}
+          <ShareButtons load={() => shareRecap(recap.year)} onError={notify} />
         </View>
       )}
 

@@ -756,3 +756,9 @@ export async function getRecap(year?: number): Promise<Recap> {
   const res = await api.get("/me/recap", { params: { year } })
   return res.data.recap
 }
+
+/** A link to the year in numbers for WhatsApp or Telegram, like a match's. */
+export async function shareRecap(year: number): Promise<MatchShareLink> {
+  const res = await api.post("/me/recap/share", null, { params: { year } })
+  return res.data.share
+}

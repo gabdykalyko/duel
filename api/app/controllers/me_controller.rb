@@ -1,5 +1,7 @@
 class MeController < ApplicationController
   before_action :authenticate_user!
+  include PerPlayerLimits
+  limit_per_player :share_recap, to: 30, within: 1.hour
 
   def show
     render json: { user: UserSerializer.new(current_user).serializable_hash }
@@ -26,6 +28,19 @@ class MeController < ApplicationController
     sport = Sport.find_by!(slug: params[:sport] || "tennis")
     year = params[:year].presence&.to_i || Time.zone.today.year
     render json: { recap: Recap.new(current_user, year: year, sport: sport).to_h }
+  end
+
+  # A link to this year's numbers for WhatsApp or Telegram; asking again
+  # returns the same link.
+  def share_recap
+    year = params[:year].presence&.to_i || Time.zone.today.year
+    share = RecapShare.find_or_create_by!(user: current_user, year: year)
+    card = YearCard.new(share)
+    return render json: { error: I18n.t("errors.invalid_state") }, status: :unprocessable_entity if card.recap[:matches].zero?
+
+    render json: { share: { url: share.url, image_url: "#{share.url}/card.png", message: card.message } }
+  rescue ActiveRecord::RecordNotUnique
+    retry
   end
 
   def upload_photo

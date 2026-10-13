@@ -19,6 +19,7 @@ Rails.application.routes.draw do
   patch  "me/level", to: "me#set_level"
   post   "me/onboarding/skip", to: "me#skip_onboarding"
   get    "me/recap", to: "me#recap"
+  post   "me/recap/share", to: "me#share_recap"
 
   resources :sports, only: [ :index ]
   resources :courts, only: [ :index ]
@@ -66,6 +67,9 @@ Rails.application.routes.draw do
   # A shared match: the page WhatsApp and Telegram unfurl, and its picture.
   get "s/:token", to: "share#show", as: :share, format: false
   get "s/:token/card.png", to: "share#image", as: :share_image, format: false
+  # A shared year in numbers.
+  get "s/y/:token", to: "year_share#show", as: :year_share, format: false
+  get "s/y/:token/card.png", to: "year_share#image", as: :year_share_image, format: false
 
   resources :conversations, only: [ :index, :show ] do
     resources :messages, only: [ :index, :create ]

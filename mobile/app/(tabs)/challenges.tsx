@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
-import { FlatList, Linking, Modal, Platform, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from "react-native"
+import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
-  type MatchShareLink,
   shareMatch,
-  telegramUrl,
-  whatsappUrl,
   acceptChallenge,
   attendChallenge,
   type LeagueSeason,
@@ -28,6 +25,7 @@ import {
 import { useAuth } from "../../lib/auth"
 import { confirmDestructive } from "../../lib/confirm"
 import WhenField from "../../components/WhenField"
+import ShareButtons from "../../components/ShareButtons"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -259,7 +257,7 @@ export default function ChallengesScreen() {
                       {t("matches.voided_hint", { defaultValue: "Nobody's rating changed." })}
                     </Text>
                   )}
-                  {m.status === "confirmed" && <ShareRow matchId={m.id} onError={setError} />}
+                  {m.status === "confirmed" && <ShareButtons load={() => shareMatch(m.id)} onError={setError} />}
                   {m.status === "reported" && m.reporter_id !== user.id && (
                     <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                       <Pressable style={styles.primaryBtn} onPress={() => wrap(() => confirmMatch(m.id))}>
@@ -338,41 +336,6 @@ export default function ChallengesScreen() {
           onClose={() => setReportingFor(null)}
           onReported={() => { setReportingFor(null); load() }}
         />
-      )}
-    </View>
-  )
-}
-
-// A confirmed result, to the chats where the players already are. The link
-// unfurls into a card in WhatsApp and Telegram; the API draws it. On a phone
-// the system sheet offers every other app as well.
-function ShareRow({ matchId, onError }: { matchId: number; onError: (e: string) => void }) {
-  const { t } = useTranslation()
-  const [link, setLink] = useState<MatchShareLink | null>(null)
-
-  const load = async () => {
-    try { setLink(await shareMatch(matchId)) } catch (e) { onError(unwrapError(e).message) }
-  }
-
-  if (!link) {
-    return (
-      <Pressable style={[styles.secondaryBtn, { alignSelf: "flex-start", marginTop: 8 }]} onPress={load}>
-        <Text style={styles.secondaryBtnText}>↗ {t("matches.share")}</Text>
-      </Pressable>
-    )
-  }
-  return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-      <Pressable style={[styles.primaryBtn, { backgroundColor: "#25D366" }]} onPress={() => Linking.openURL(whatsappUrl(link))}>
-        <Text style={styles.primaryBtnText}>WhatsApp</Text>
-      </Pressable>
-      <Pressable style={[styles.primaryBtn, { backgroundColor: "#229ED9" }]} onPress={() => Linking.openURL(telegramUrl(link))}>
-        <Text style={styles.primaryBtnText}>Telegram</Text>
-      </Pressable>
-      {Platform.OS !== "web" && (
-        <Pressable style={styles.secondaryBtn} onPress={() => Share.share({ message: `${link.message}\n${link.url}` })}>
-          <Text style={styles.secondaryBtnText}>{t("matches.share_more")}</Text>
-        </Pressable>
       )}
     </View>
   )

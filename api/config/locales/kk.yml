@@ -16,6 +16,17 @@ kk:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share_year:
+    label: "DUEL-ДЕГІ ЖЫЛЫМ"
+    matches: "матч"
+    record: "жеңіс – жеңіліс"
+    rating: "рейтинг"
+    courts: "корт"
+    best_win: "Ең жақсы жеңіс: қарсылас %{gap} ұпайға күшті"
+    longest: "Ең ұзақ матч: %{score}"
+    title: "%{name}: Duel-дегі %{year} жылым"
+    description: "Матч: %{matches}, жеңіс: %{wins}. Теннис әуесқойларына арналған рейтинг, қарсыластар және лига."
+    message: "Duel-дегі %{year} жылым: матч — %{matches}, жеңіс — %{wins}"
   share:
     won: "ЖЕҢІС"
     opponent: "Қарсылас: %{name}"

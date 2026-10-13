@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { getRecap, type Recap } from "../api"
+import { getRecap, type Recap, shareRecap } from "../api"
+import ShareButtons from "./ShareButtons"
 import { Card } from "./ui"
 
 function Stat({ value, label }: { value: string | number; label: string }) {
@@ -37,6 +38,7 @@ export default function RecapCard() {
         {recap.longest && <li>{t("recap.longest", { score: recap.longest.score, name: recap.longest.opponent.full_name })}</li>}
         {recap.best_win && <li>{t("recap.best_win", { gap: recap.best_win.gap, name: recap.best_win.opponent.full_name })}</li>}
       </ul>
+      <ShareButtons load={() => shareRecap(recap.year)} onError={(e) => alert(e)} />
     </Card>
   )
 }

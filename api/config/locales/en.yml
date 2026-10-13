@@ -16,6 +16,17 @@ en:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share_year:
+    label: "MY YEAR ON DUEL"
+    matches: "matches"
+    record: "wins – losses"
+    rating: "rating"
+    courts: "courts"
+    best_win: "Best win: an opponent %{gap} points above"
+    longest: "Longest match: %{score}"
+    title: "%{name}: my %{year} on Duel"
+    description: "Matches: %{matches}, wins: %{wins}. Ratings, opponents and a league for amateur tennis."
+    message: "My %{year} on Duel: %{matches} matches, %{wins} wins"
   share:
     won: "WIN"
     opponent: "Opponent: %{name}"

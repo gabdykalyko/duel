@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_193000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -286,6 +286,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_190000) do
     t.index ["user_id"], name: "index_ratings_on_user_id"
   end
 
+  create_table "recap_shares", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "token", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.integer "year", null: false
+    t.index ["token"], name: "index_recap_shares_on_token", unique: true
+    t.index ["user_id", "year"], name: "index_recap_shares_on_user_id_and_year", unique: true
+    t.index ["user_id"], name: "index_recap_shares_on_user_id"
+  end
+
   create_table "reports", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "details"
@@ -377,6 +388,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_190000) do
   add_foreign_key "open_games", "users"
   add_foreign_key "ratings", "sports"
   add_foreign_key "ratings", "users"
+  add_foreign_key "recap_shares", "users"
   add_foreign_key "reports", "users", column: "reported_id"
   add_foreign_key "reports", "users", column: "reporter_id"
 end

@@ -2,10 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import {
-  type MatchShareLink,
   shareMatch,
-  telegramUrl,
-  whatsappUrl,
   attendChallenge,
   reportNoShow,
   scheduleChallenge,
@@ -25,6 +22,7 @@ import {
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
+import ShareButtons from "../components/ShareButtons"
 import { combineWhen } from "../lib/when"
 
 function formatWhen(iso: string, lang?: string) {
@@ -304,42 +302,6 @@ function ScheduleForm({ challenge, onDone, onCancel }: { challenge: Challenge; o
   )
 }
 
-// A confirmed result, to the chats where the players already are. The link
-// unfurls into a card in WhatsApp and Telegram; the API draws it.
-function ShareRow({ matchId, setError }: { matchId: number; setError: (e: string) => void }) {
-  const { t } = useTranslation()
-  const [link, setLink] = useState<MatchShareLink | null>(null)
-  const [copied, setCopied] = useState(false)
-
-  const open = async () => {
-    try { setLink(await shareMatch(matchId)) } catch (e) { setError(unwrapError(e).message) }
-  }
-
-  if (!link) {
-    return (
-      <div className="mt-2">
-        <Button variant="ghost" onClick={open}>↗ {t("matches.share")}</Button>
-      </div>
-    )
-  }
-  const linkCls = "inline-flex items-center h-9 px-3 rounded-md text-sm font-medium text-white"
-  return (
-    <div className="flex flex-wrap gap-2 mt-2">
-      <a href={whatsappUrl(link)} target="_blank" rel="noreferrer" className={`${linkCls} bg-[#25D366]`}>WhatsApp</a>
-      <a href={telegramUrl(link)} target="_blank" rel="noreferrer" className={`${linkCls} bg-[#229ED9]`}>Telegram</a>
-      <Button
-        variant="ghost"
-        onClick={async () => {
-          await navigator.clipboard.writeText(`${link.message}\n${link.url}`)
-          setCopied(true)
-        }}
-      >
-        {copied ? t("matches.share_copied") : t("matches.share_copy")}
-      </Button>
-    </div>
-  )
-}
-
 function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { match: Match; currentUserId: number; onCorrect: () => void; onChange: () => void; setError: (e: string) => void }) {
   const { t } = useTranslation()
   const winner = match.winner_id === match.player1.id ? match.player1 : match.player2
@@ -398,7 +360,8 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
           <Button variant="danger" onClick={onDispute}>{t("matches.dispute")}</Button>
         </div>
       )}
-      {match.status === "confirmed" && <ShareRow matchId={match.id} setError={setError} />}
+      {/* A confirmed result, to the chats where the players already are. */}
+      {match.status === "confirmed" && <ShareButtons load={() => shareMatch(match.id)} onError={setError} />}
     </div>
   )
 }

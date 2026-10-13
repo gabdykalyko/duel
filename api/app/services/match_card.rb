@@ -18,18 +18,7 @@ class MatchCard
     @locale = User::AVAILABLE_LOCALES.include?(share.user.locale) ? share.user.locale : "ru"
   end
 
-  # Active Storage blocks libvips' untrusted loaders process-wide, SVG among
-  # them, because uploads go through it. This unblocks only the in-memory SVG
-  # loader, which nothing but this class feeds, and only with markup it wrote
-  # itself; the file and stream loaders that an upload would reach stay blocked.
-  #
-  # Required here, not at the top: a machine without libvips can still boot and
-  # eager-load the app, and only drawing the picture needs it.
-  def png
-    require "vips"
-    Vips.block("VipsForeignLoadSvgBuffer", false)
-    Vips::Image.svgload_buffer(svg).write_to_buffer(".png")
-  end
+  def png = SvgRaster.png(svg)
 
   def svg
     I18n.with_locale(@locale) { draw }

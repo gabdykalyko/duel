@@ -311,7 +311,8 @@ Status as of 13 October 2026.
   per player in their language; never two within a week
 - "Ваш 2026 в Duel" on the profile, both apps: matches, wins and losses, the
   rating's move over the year (once it is public), courts, the opponent met
-  most, the longest match and the best win over someone stronger
+  most, the longest match and the best win over someone stronger; it can be
+  sent to WhatsApp or Telegram as a card with the sharer's own numbers only
 
 ## Up next (in roughly this order)
 
@@ -356,7 +357,7 @@ and can sound like it. Ideas to pick from, roughly cheapest first:
 - **News from the courts** — done (Sprint 28) — a short note when something happens: a season
   opens, a new court is in the directory, a tournament in town. Sent from Avo as
   an in-app notification, never more than one a week.
-- **Your season in numbers** — the year is done (Sprint 28); a share card for it and a per-season version are left — at the end of a league season or a year: matches,
+- **Your season in numbers** — the year and its share card are done (Sprint 28); a per-season version is left — at the end of a league season or a year: matches,
   courts, the opponent you played most, the longest match, the biggest upset.
   Made to be shared, like the match card.
 - **Empty pages with a voice** — done (Sprint 28) — "Nobody's free yet. Be the first — the court
