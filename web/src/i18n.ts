@@ -5,6 +5,12 @@ import { initReactI18next } from "react-i18next"
 const resources = {
   en: {
     translation: {
+      whats_new: {
+        title: "What's new",
+        lead: "What changed in Duel, in plain words. The newest first.",
+        ask: "Missing something?",
+        new: "new",
+      },
       support: {
         title: "Write to the developer",
         lead: "Duel is made by one person. What's awkward, what's missing, what broke — write, I'll answer myself.",
@@ -430,6 +436,12 @@ const resources = {
   },
   ru: {
     translation: {
+      whats_new: {
+        title: "Что нового",
+        lead: "Что изменилось в Duel — простыми словами, сначала свежее.",
+        ask: "Чего-то не хватает?",
+        new: "новое",
+      },
       support: {
         title: "Написать разработчику",
         lead: "Duel делает один человек. Что неудобно, чего не хватает, что сломалось — напишите, отвечу сам.",
@@ -860,6 +872,12 @@ const resources = {
   },
   kk: {
     translation: {
+      whats_new: {
+        title: "Не жаңалық",
+        lead: "Duel-де не өзгерді — қарапайым сөзбен, алдымен ең жаңасы.",
+        ask: "Бірдеңе жетіспей ме?",
+        new: "жаңа",
+      },
       support: {
         title: "Әзірлеушіге жазу",
         lead: "Duel-ді бір адам жасайды. Не ыңғайсыз, не жетіспейді, не бұзылды — жазыңыз, өзім жауап беремін.",

@@ -292,6 +292,9 @@ Status as of 13 October 2026.
 - A message could show twice in a chat: the socket's copy often arrives before
   the sender's own POST answers, and only the socket path checked for a
   duplicate. Every path now merges by id, on web and mobile
+- "Что нового": `api/config/changelog.yml`, written by hand per release in
+  ru / kk / en, shown on web (footer) and mobile (profile) in the interface's
+  language, with a dot until the newest entry has been opened on that device
 
 ## Up next (in roughly this order)
 
@@ -326,7 +329,7 @@ and can sound like it. Ideas to pick from, roughly cheapest first:
   from the profile and the help pages. The chat already exists; this is a
   well-known account on the other end and a button. Answers in hours, not a
   ticket number.
-- **What's new** — a changelog in plain words ("Now you can share a result to
+- **What's new** — done (Sprint 28). A changelog in plain words ("Now you can share a result to
   WhatsApp"), one entry per release, with a dot on the menu until read. Written
   by hand, kept in the repo next to the code that shipped it.
 - **Questions and answers** — the questions people actually asked in that chat,

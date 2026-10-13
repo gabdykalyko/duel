@@ -695,3 +695,18 @@ export async function openSupportConversation(): Promise<number> {
   const res = await api.post("/support/conversation")
   return res.data.conversation.id
 }
+
+// --- What's new ---
+
+export interface ChangelogEntry {
+  id: number
+  date: string
+  title: string
+  body: string
+}
+
+/** In the interface's language, which may differ from the profile's. */
+export async function getChangelog(locale?: string): Promise<ChangelogEntry[]> {
+  const res = await api.get("/changelog", { params: { locale } })
+  return res.data.entries
+}

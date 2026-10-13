@@ -74,6 +74,9 @@ Rails.application.routes.draw do
   end
   post "conversations/with/:user_id", to: "conversations#open"
 
+  # "What's new", from config/changelog.yml.
+  get "changelog", to: "changelog#index"
+
   # "Write to the developer" — see SupportController.
   get  "support", to: "support#show"
   post "support/conversation", to: "support#create"

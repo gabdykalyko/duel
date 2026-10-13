@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
 import * as ImagePicker from "expo-image-picker"
-import { router, type Href } from "expo-router"
+import { router, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../lib/auth"
-import { deletePhoto, getSupport, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
+import { deletePhoto, getChangelog, getSupport, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
 import { confirmDestructive, notify } from "../../lib/confirm"
+import { changelogSeenId } from "../../lib/changelog"
 
 export default function Me() {
   const { t, i18n } = useTranslation()
@@ -15,6 +16,14 @@ export default function Me() {
   useEffect(() => {
     getSupport().then((s) => setSupport(s.available)).catch(() => setSupport(false))
   }, [])
+  // A dot on "What's new" until its newest entry has been opened here;
+  // re-checked whenever the profile comes back into view.
+  const [changelogUnseen, setChangelogUnseen] = useState(false)
+  useFocusEffect(useCallback(() => {
+    Promise.all([getChangelog(), changelogSeenId()])
+      .then(([entries, seen]) => setChangelogUnseen((entries[0]?.id ?? 0) > seen))
+      .catch(() => setChangelogUnseen(false))
+  }, []))
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({
@@ -197,6 +206,12 @@ export default function Me() {
           </Pressable>
         </View>
       )}
+
+      <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center" }]} onPress={() => router.push("/whats-new" as Href)}>
+        <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("whats_new.title")}</Text>
+        {changelogUnseen && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#7c3aed", marginRight: 8 }} />}
+        <Text style={{ color: "#a1a1aa", fontSize: 18 }}>›</Text>
+      </Pressable>
 
       <Pressable style={styles.logoutBtn} onPress={logout}>
         <Text style={styles.logoutText}>{t("me.logout")}</Text>

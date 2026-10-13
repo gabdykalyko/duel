@@ -6,11 +6,13 @@ import { listConversations } from "../api"
 import type { Locale } from "../api"
 import NotificationBell from "./NotificationBell"
 import WriteToDeveloper from "./WriteToDeveloper"
+import { useChangelogUnseen } from "../lib/changelog"
 import { TELEGRAM } from "../pages/AboutPage"
 
 export default function Layout() {
   const { t, i18n } = useTranslation()
   const { user, logout } = useAuth()
+  const changelogUnseen = useChangelogUnseen()
   const nav = useNavigate()
   const [unread, setUnread] = useState(0)
 
@@ -106,6 +108,10 @@ export default function Layout() {
           <Link to="/about" className="hover:text-foreground transition-colors">{t("nav.about")}</Link>
           <Link to="/rules" className="hover:text-foreground transition-colors">{t("nav.rules")}</Link>
           <Link to="/rating" className="hover:text-foreground transition-colors">{t("rating.title")}</Link>
+          <Link to="/whats-new" className="hover:text-foreground transition-colors relative">
+            {t("whats_new.title")}
+            {changelogUnseen && <span className="absolute -top-0.5 -right-2 size-1.5 rounded-full bg-primary" aria-label={t("whats_new.new")} />}
+          </Link>
           {user && <WriteToDeveloper className="hover:text-foreground transition-colors" />}
           <a
             href={`https://t.me/${TELEGRAM}`}

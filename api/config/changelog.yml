@@ -1,0 +1,69 @@
+# "What's new", in plain words, newest first. One entry per change a player
+# would notice — not every commit. Written by hand when a release goes out;
+# the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 7
+  date: 2026-10-14
+  ru:
+    title: "Можно написать разработчику"
+    body: "В профиле появилась кнопка «Написать разработчику». Пишите что угодно — что неудобно, чего не хватает, что сломалось. Отвечаю сам."
+  kk:
+    title: "Әзірлеушіге жазуға болады"
+    body: "Профильде «Әзірлеушіге жазу» батырмасы пайда болды. Кез келген нәрсені жазыңыз — не ыңғайсыз, не жетіспейді, не бұзылды. Өзім жауап беремін."
+  en:
+    title: "You can write to the developer"
+    body: "There is a \"Write to the developer\" button in your profile. Write about anything — what's awkward, what's missing, what broke. I answer myself."
+- id: 6
+  date: 2026-10-13
+  ru:
+    title: "Результат — в WhatsApp и Telegram"
+    body: "У подтверждённого матча есть кнопка «Поделиться». В чате ссылка превращается в карточку со счётом и вашим изменением рейтинга."
+  kk:
+    title: "Нәтиже — WhatsApp пен Telegram-ға"
+    body: "Расталған матчта «Бөлісу» батырмасы бар. Чатта сілтеме есеп пен рейтингіңіздің өзгерісі бар карточкаға айналады."
+  en:
+    title: "Results to WhatsApp and Telegram"
+    body: "A confirmed match has a \"Share\" button. In a chat the link turns into a card with the score and your rating change."
+- id: 5
+  date: 2026-10-13
+  ru:
+    title: "Лига"
+    body: "Сезоны на несколько недель: дивизионы по рейтингу, каждый играет с каждым в удобное время, таблица и итоговые места. Записывайтесь в разделе «Лига»."
+  kk:
+    title: "Лига"
+    body: "Бірнеше аптаға созылатын маусымдар: рейтинг бойынша дивизиондар, әркім әркіммен ыңғайлы уақытта ойнайды, кесте және қорытынды орындар. «Лига» бөлімінде жазылыңыз."
+  en:
+    title: "A league"
+    body: "Seasons of a few weeks: divisions by rating, everyone plays everyone at a time that suits you both, a table and final places. Sign up under \"League\"."
+- id: 4
+  date: 2026-10-13
+  ru:
+    title: "Напоминания и «подтверждаю, буду»"
+    body: "За сутки и за два часа до игры придёт напоминание, а соперник увидит, что вы подтвердили. В профиле — явка и надёжность рейтинга, в списках — «равный соперник»."
+  kk:
+    title: "Еске салу және «растаймын, келемін»"
+    body: "Ойынға бір тәулік және екі сағат қалғанда еске салу келеді, ал қарсылас сіздің растағаныңызды көреді. Профильде — келу көрсеткіші мен рейтинг сенімділігі, тізімдерде — «тең қарсылас»."
+  en:
+    title: "Reminders, and \"I'll be there\""
+    body: "A reminder comes a day and two hours before a game, and your opponent sees that you confirmed. Profiles show turn-up and rating reliability; lists mark an even match."
+- id: 3
+  date: 2026-10-13
+  ru:
+    title: "Рейтинг считается точнее"
+    body: "Мы нашли и исправили ошибку в формуле: рейтинг двигался сильнее, чем должен. Теперь после матча видно, на сколько он изменился."
+  kk:
+    title: "Рейтинг дәлірек есептеледі"
+    body: "Формуладағы қатені тауып, түзеттік: рейтинг қажетінен көбірек өзгеретін. Енді матчтан кейін оның қаншаға өзгергені көрінеді."
+  en:
+    title: "Ratings are calculated correctly"
+    body: "We found and fixed a mistake in the formula: ratings moved more than they should. After a match you now see how much yours changed."
+- id: 2
+  date: 2026-10-13
+  ru:
+    title: "Кто свободен"
+    body: "Напишите, когда и где можете играть — откликнется тот, кто свободен. Или откликнитесь на чужую заявку."
+  kk:
+    title: "Кім бос"
+    body: "Қашан және қайда ойнай алатыныңызды жазыңыз — бос адам жауап береді. Немесе басқаның өтініміне жауап беріңіз."
+  en:
+    title: "Who's free"
+    body: "Post when and where you can play, and whoever is free picks it up. Or answer someone else's post."

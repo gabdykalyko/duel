@@ -16,7 +16,7 @@ cd api && bin/rails db:migrate && bin/rails server -p 3030 -b 127.0.0.1   # back
 cd web && npm run dev                                                      # background, :5180
 # Mobile: a static web build of the Expo app, served on :8081
 cd mobile && npx expo export --platform web --output-dir <scratch>/mobile-dist
-npx --yes serve@14.2.4 -l 8081 <scratch>/mobile-dist                        # background
+npx --yes serve@14.2.4 -l 8091 <scratch>/mobile-dist                        # background
 ```
 
 `serve` does not know expo-router's dynamic routes (`/players/[id]`): open the
@@ -37,8 +37,14 @@ posting) — real models, real callbacks — and say in the report what was seed
 ## 3. Look
 
 A Playwright script outside the repo (`npx --yes playwright@1.47.2`, Chromium
-headless shell): open the base URL, set `localStorage` (`duel.token`, and
-`i18nextLng` / `?lng=` for the language), go to the page, act, screenshot.
+headless shell): open the base URL, set `localStorage` (`duel.token`; the web
+client's language is `duel.lang`, or `?lng=kk` in the URL — not `i18nextLng`),
+go to the page, act, screenshot. Without a language set, web follows the
+browser's, which in a headless browser is English.
+
+Port 8081 may belong to another project's Metro on this machine; serve the
+mobile build elsewhere (8091) and start the API with
+`DUEL_CORS_ORIGINS="http://localhost:8091,http://localhost:5180"`.
 
 - Widths: 390 px (phone) and 1280 px (desktop) for web; 390 px for mobile.
 - Check `document.documentElement.scrollWidth` equals the viewport at 390 px.

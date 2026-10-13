@@ -106,3 +106,8 @@ paths:
   first user signed in win over later `Authorization` headers.
 - Two request specs assert a *constant* query count (leaderboard, inbox), as
   does the open-postings feed. A list endpoint gets one too.
+
+## Releases
+
+- A change a player would notice gets an entry in `config/changelog.yml`
+  ("What's new") in ru / kk / en, in plain words, with the next id.
