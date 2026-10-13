@@ -7,7 +7,8 @@ RSpec.describe "What's new", type: :request do
     expect(response).to have_http_status(:ok)
     ids = json["entries"].map { |e| e["id"] }
     expect(ids).to eq ids.sort.reverse
-    expect(json["entries"].first["title"]).to eq "Әзірлеушіге жазуға болады"
+    newest = YAML.safe_load_file(Rails.root.join("config/changelog.yml"), permitted_classes: [ Date ]).max_by { |e| e["id"] }
+    expect(json["entries"].first["title"]).to eq newest.dig("kk", "title")
   end
 
   it "has every entry in ru, kk and en, with unique ids" do
