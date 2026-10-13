@@ -274,6 +274,16 @@ Status as of 13 October 2026.
   keys and `.env`; an allowlist for tests, linters and read-only git; skills
   for adding an endpoint end to end and for verifying a screen in a browser
 
+### Sprint 27 — The phone app on the current Expo SDK
+- SDK 54 → 55 → 56 → 57, one commit each: React Native 0.86, React 19.2,
+  expo-router 57, TypeScript 6; `expo-doctor` 21/21, so the app opens in the
+  Expo Go that the stores ship again
+- The new architecture and edge-to-edge are no longer options (SDK 55); the
+  React Navigation packages are gone (SDK 56)
+- A race the stricter lint rules exposed: screens fetched before the stored
+  token was read, so the inbox came up empty on launch. Every request now
+  waits for that one read
+
 ## Up next (in roughly this order)
 
 1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,
@@ -281,15 +291,9 @@ Status as of 13 October 2026.
    [decisions.md](decisions.md#hosting-one-server-in-kazakhstan-shared-with-dentistry)).
    Comes with moving photos from Cloudinary to PS Cloud's object storage and
    serving the web client from the same server.
-2. **Move the phone app to the current Expo SDK** — it is on SDK 54
-   (React Native 0.81, expo-router 6), and the Expo Go in the stores opens
-   only the current SDK: 57 as of 13 October 2026, with 58 tagged `next`. Until
-   then the app cannot be opened on a real phone through Expo Go at all, only
-   through a development build. Upgrade one SDK at a time
-   (`npx expo install expo@^55 --fix`, then 56, 57), reading each release's
-   breaking changes — the legacy React Native architecture and expo-router's
-   major versions are the likely ones — with `npx expo-doctor`, `tsc`, lint
-   and the web export green after each step, then open it in Expo Go.
+2. **Move the phone app to the current Expo SDK** — done (Sprint 27): on
+   SDK 57. SDK 58 is tagged `next`; when it becomes `latest`, the same way
+   (its expo-router guide is "SDK 57 to 58").
 3. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).

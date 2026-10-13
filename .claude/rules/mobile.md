@@ -3,7 +3,7 @@ paths:
   - "mobile/**"
 ---
 
-# Mobile rules (Expo SDK 54, `mobile/`)
+# Mobile rules (Expo SDK 57, `mobile/`)
 
 - Screens are files under `app/` (expo-router). Five tabs in `app/(tabs)/`;
   notifications sit behind the header bell (`components/NotificationBell.tsx`)
@@ -18,7 +18,13 @@ paths:
   `docs/deployment.md`. `ios.bundleIdentifier` and `android.package` never
   change once published.
 - Expo-pinned packages move with `npx expo install --fix` at an SDK upgrade,
-  not one by one.
+  not one by one — and one SDK at a time; Expo Go in the stores opens only the
+  current SDK, so falling behind means the app cannot be opened on a phone.
+- Since SDK 56 app code imports navigation from `expo-router` entry points
+  (`expo-router/react-navigation`), never from `@react-navigation/*`.
+- Every request waits for the stored token (`storedTokenRead` in `lib/api.ts`):
+  screens fetch before AuthProvider's effect runs, so do not move the token
+  read back into a component.
 - A phone on WSL2 needs a tunnel for both Metro and the API
   (`docs/development.md`).
 - Done: `npx tsc --noEmit && npm run lint`, and the screen looked at — Expo Go

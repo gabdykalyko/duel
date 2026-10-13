@@ -18,7 +18,7 @@ docs/     Setup, design decisions, roadmap
 | -------- | ----------------------------------------------------- |
 | API      | Rails 8.1, Postgres 16, Redis, Devise + JWT, Avo      |
 | Web      | React 19, Vite, TypeScript, Tailwind v4               |
-| Mobile   | Expo SDK 54, React Native 0.81, expo-router           |
+| Mobile   | Expo SDK 57, React Native 0.86, expo-router           |
 | Ratings  | Glicko-2 via the `glicko2` gem + custom +400 gap cap  |
 | i18n     | ru (default) · kk · en                                |
 

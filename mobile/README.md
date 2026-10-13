@@ -1,6 +1,6 @@
 # mobile — Duel's Expo app
 
-Expo SDK 54 + React Native 0.81 + expo-router, talking to the Rails API in
+Expo SDK 57 + React Native 0.86 + expo-router, talking to the Rails API in
 `../api`. Runs on iOS, Android and the web target.
 
 ## Running it

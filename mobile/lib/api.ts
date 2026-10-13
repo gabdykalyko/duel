@@ -176,8 +176,17 @@ async function setStoredToken(token: string | null) {
 }
 
 let memoToken: string | null = null
+
+// Read once, as soon as this module loads, and every request waits for it.
+// Screens mount and fetch before AuthProvider's effect runs (children's
+// effects run first), so a token read from there arrived after the first
+// requests and they went out anonymous: 401, and an empty inbox on launch.
+const storedTokenRead: Promise<void> = getStoredToken()
+  .then((token) => { memoToken = memoToken ?? token })
+  .catch(() => {})
+
 export async function loadToken(): Promise<string | null> {
-  memoToken = await getStoredToken()
+  await storedTokenRead
   return memoToken
 }
 export function getTokenSync(): string | null {
@@ -190,7 +199,8 @@ export async function setToken(token: string | null) {
 
 export const api = axios.create({ baseURL: API_BASE })
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use(async (config) => {
+  await storedTokenRead
   if (memoToken) config.headers.Authorization = `Bearer ${memoToken}`
   return config
 })
