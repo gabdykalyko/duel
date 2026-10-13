@@ -1,6 +1,39 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 10
+  date: 2026-10-14
+  ru:
+    title: "Ваш год в цифрах"
+    body: "В профиле появились итоги года: сколько матчей, как сдвинулся рейтинг, на скольких кортах, с кем чаще всего и лучшая победа."
+  kk:
+    title: "Жылыңыз сандармен"
+    body: "Профильде жыл қорытындысы пайда болды: қанша матч, рейтинг қалай жылжыды, қанша корт, кіммен жиі ойнадыңыз және ең жақсы жеңіс."
+  en:
+    title: "Your year in numbers"
+    body: "Your profile now shows the year so far: how many matches, how your rating moved, how many courts, who you played most and your best win."
+- id: 9
+  date: 2026-10-14
+  ru:
+    title: "Duel замечает важные моменты"
+    body: "Первый матч, конец калибровки, десятый матч, победа над тем, кто заметно сильнее, возвращение после перерыва — о каждом придёт короткое сообщение."
+  kk:
+    title: "Duel маңызды сәттерді байқайды"
+    body: "Алғашқы матч, калибровканың аяқталуы, оныншы матч, айтарлықтай күшті қарсыласты жеңу, үзілістен кейін оралу — әрқайсысы туралы қысқа хабар келеді."
+  en:
+    title: "Duel notices the moments that matter"
+    body: "Your first match, the end of calibration, the tenth match, a win over someone clearly stronger, coming back after a break — each gets a short note."
+- id: 8
+  date: 2026-10-14
+  ru:
+    title: "Вопросы и ответы"
+    body: "Почему нет рейтинга, почему он не изменился, что делать с неправильным счётом, кто видит телефон — ответы собраны в одном месте."
+  kk:
+    title: "Сұрақтар мен жауаптар"
+    body: "Неге рейтинг жоқ, неге ол өзгермеді, қате есеппен не істеу керек, телефонды кім көреді — жауаптар бір жерге жиналды."
+  en:
+    title: "Questions and answers"
+    body: "Why there is no rating, why it didn't move, what to do about a wrong score, who sees your phone — the answers are in one place."
 - id: 7
   date: 2026-10-14
   ru:
