@@ -195,8 +195,11 @@ Status as of 1 September 2026.
 
 ## Up next (in roughly this order)
 
-1. **Actually deploy it** — the blueprints have never been applied. Expect to
-   fix a plan name or a path on the first run, and to pay for the worker.
+1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,
+   rather than the Render / Vercel blueprints, which were never applied (see
+   [decisions.md](decisions.md#hosting-one-server-in-kazakhstan-shared-with-dentistry)).
+   Comes with moving photos from Cloudinary to PS Cloud's object storage and
+   serving the web client from the same server.
 2. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).

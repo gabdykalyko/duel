@@ -1,5 +1,17 @@
 # Deploying Duel
 
+> **The host has changed (2026-10-13).** Duel will run on one PS Cloud server
+> in Kazakhstan, deployed with Coolify and shared with `dentistry`. The web
+> client is served from that server too, and photos move from Cloudinary to
+> PS Cloud's object storage. The reasons are in
+> [decisions.md](decisions.md#hosting-one-server-in-kazakhstan-shared-with-dentistry).
+>
+> What follows describes the Render / Vercel blueprints. They were written but
+> never applied, and they stay until the Coolify setup replaces them. The
+> variables table and the EAS section still hold. So does the reasoning about
+> the worker and the sweep, even though the free-plan traps themselves go away
+> on our own server.
+
 Three pieces, three hosts: the API and its worker on **Render**
 ([render.yaml](../render.yaml)), the web client on **Vercel**
 ([web/vercel.json](../web/vercel.json)), the phone app through **EAS**

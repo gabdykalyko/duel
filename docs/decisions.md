@@ -22,10 +22,40 @@ don't second-guess them later when the reasons fade.
 
 ### `--skip-solid` and `--skip-kamal` on `rails new`
 - **Picked**: classic Sidekiq + Redis queue path, plan to deploy on
-  Render / Vercel rather than Kamal.
+  Render / Vercel rather than Kamal. (The hosting half is superseded: see
+  "Hosting" below. Sidekiq and Redis stay.)
 - **Rejected**: Rails 8 defaults (solid_queue, solid_cache,
   solid_cable). They're great but we already had Redis on the radar;
   no need to mix paradigms.
+
+### Hosting: one server in Kazakhstan, shared with dentistry
+- Decided 2026-10-13. This replaces the Render / Vercel plan above, which was
+  never applied.
+- **Picked**: one PS Cloud (ps.kz) server in Kazakhstan, with Coolify on top of
+  it for push-to-deploy, SSL, logs and database backups. The same server runs
+  `dentistry`, so the two projects share one bill. Database backups go to a
+  second provider (Hoster.kz), so that one outage cannot take the database and
+  its copy together.
+- **Why not Render**: Kazakhstan's personal-data law wants citizens' personal
+  data stored in the country, and Duel holds phone numbers and profile photos
+  of Almaty players. A `.kz` domain is also understood to require hosting in
+  Kazakhstan. Neither has been checked with a lawyer. Both point the same way.
+- **Why not the other local options**: Yandex Cloud's Kazakhstan region and the
+  Russian-owned VPS hosts with Almaty data centres (Timeweb, RuVDS) depend on
+  infrastructure in Russia. That dependency was showing as outages at the time
+  of the decision.
+- **What it fixes on the way**: the two free-plan traps in `deployment.md` go
+  away. Redis on our own server persists to disk, so Sidekiq's scheduled set
+  survives a restart. The worker is one more container instead of the one
+  paid line on the bill. The sweep stays anyway, run as a Coolify scheduled
+  task, for the reason given below.
+- **Web client from the same server, not Vercel**: same origin for the API and
+  the WebSocket, so `DUEL_CORS_ORIGINS` and the separate `VITE_CABLE_URL`
+  stop being a trap. A `.kz` domain would rule out Vercel anyway.
+- **Photos leave Cloudinary** for PS Cloud's S3-compatible storage, because a
+  profile photo is personal data and Cloudinary is abroad. Easiest now, while
+  there are no real users to migrate.
+- **Unchanged**: EAS builds the phone app. It is a build service, not a host.
 
 ## Auth
 

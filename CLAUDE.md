@@ -30,7 +30,7 @@ docs/     Architecture, decisions, roadmap
 | Glicko-2                 | `api/app/services/rating_recalculator.rb`                     |
 | Auto-confirm match (48h) | `api/app/jobs/match_auto_confirm_job.rb`                      |
 | Catching a lost job      | `api/app/jobs/overdue_sweep_job.rb`, `bin/rails duel:sweep`   |
-| Deploy                   | `render.yaml`, `web/vercel.json`, `mobile/eas.json`, `docs/deployment.md` |
+| Deploy                   | `docs/deployment.md` (moving to PS Cloud + Coolify; `render.yaml` and `web/vercel.json` are superseded), `mobile/eas.json` |
 | Auth (phone + one-time code) | `api/app/controllers/otp_controller.rb`, `api/app/models/phone_verification.rb` |
 | Code delivery adapters   | `api/app/services/otp_delivery.rb`                            |
 | Privacy enforcement      | `api/app/serializers/public_user_serializer.rb`               |
