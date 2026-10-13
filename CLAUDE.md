@@ -68,18 +68,14 @@ docs/     Architecture, decisions, roadmap
 
 ## Important decisions (more in `docs/decisions.md`)
 
-- **Glicko-2** for rating, not Elo. Ratings are (mu, rd, volatility);
-  RD encodes confidence and volatility encodes streakiness.
+- **Glicko-2**, not Elo: (mu, rd, volatility).
 - **+400 mu gap cap** in `RatingRecalculator`: match still recorded but
   ratings unchanged when gap is too wide. Anti-sandbag. The match carries
   `rating_outcome` (`pending` / `applied` / `skipped_gap`) so clients can
   explain a frozen rating instead of leaving players guessing.
-- **Answering is accepting.** One inbox, no accept/decline. Anyone may
-  write; until you are answered you get exactly one message
-  (`Conversation#can_send_message?`). Blocking is how a conversation is
-  refused, and it closes ones already open.
-- **Privacy is opt-out by default**: leaderboard, full name, city,
-  district default on; phone share defaults off — see phone sharing above.
+- **Answering is accepting**: one message until answered
+  (`Conversation#can_send_message?`); a block refuses and closes.
+- **Privacy is opt-out**, except the phone, which is opt-in.
 - **The phone number is the account.** No passwords anywhere. `devise_for
   :users, skip: :all` keeps the warden mapping and generates no routes;
   `POST /otp/verify` is the JWT dispatch request. See `docs/decisions.md`.
@@ -119,11 +115,8 @@ docs/     Architecture, decisions, roadmap
   `Warden::JWTAuth::UserDecoder` in `ApplicationCable::Connection` — so the
   signature, the scope and the logout denylist are all checked the same way a
   REST request checks them.
-- **A report is silent, and separate from a block.** Blocking protects the
-  person who uses it and tells nobody; a report reaches the operator and
-  changes nothing between the two players. The reported player is never
-  notified, and `GET /reports` returns only your own. One open report per
-  pair (partial unique index) plus `Report::DAILY_LIMIT` per day.
+- **A report is silent and separate from a block**: the reported player is
+  never told; one open report per pair plus `Report::DAILY_LIMIT`.
 - **A block closes conversations that already exist**, not just new ones:
   `Conversation#can_send_message?` re-checks it, so `MessagesController`
   gets it for free. Pass `blocked_ids:` when listing many conversations.
@@ -170,21 +163,35 @@ docs/     Architecture, decisions, roadmap
   would otherwise let the first user signed in win over later `Authorization`
   headers.
 
+## Boundaries
+
+- **Always**: put a rule in the API, never only in a client; reuse
+  `PublicUserSerializer` for anything that shows a user; add a spec with a
+  behaviour change; record a choice with a rejected alternative in
+  `docs/decisions.md`.
+- **Ask first**: a schema change on a table with data in it, a new gem or npm
+  package, anything in auth or token handling, deleting files, changing the
+  bundle id.
+- **Never**: commit secrets or `.env`; weaken the phone-as-account rule or
+  the one-door phone sharing to make a screen easier; drop the chat poll or
+  the overdue sweep.
+
+## Verification
+
+Done means the checks CI runs pass locally for every project you touched:
+
+- `cd api && bundle exec rubocop && bundle exec rspec`
+- `cd web && npm run lint && npm run build` (the build runs `tsc -b`)
+- `cd mobile && npx tsc --noEmit && npm run lint`
+
+A screen change is run, not just compiled: web in the browser, mobile in
+Expo (simulator or Expo Go), and the report says what was looked at. If a
+platform could not be checked, say which and why, rather than implying it
+was.
+
 ## Running things
 
-See `docs/development.md` for the full setup. Short version of the
-common loop:
-
-```bash
-# Terminal 1 — API
-cd api && bin/rails server -p 3030 -b 127.0.0.1
-
-# Terminal 2 — Web
-cd web && npm run dev
-
-# Terminal 3 — Mobile
-cd mobile && npx expo start
-```
-
-Avo admin: `http://localhost:3030/avo`, basic auth defaults
-`admin` / `admin` in dev (override via `AVO_USERNAME` / `AVO_PASSWORD`).
+Full setup in `docs/development.md`. The loop: API `cd api && bin/rails
+server -p 3030 -b 127.0.0.1`, web `cd web && npm run dev`, mobile
+`cd mobile && npx expo start`. Avo is at `localhost:3030/avo`, `admin` /
+`admin` in dev.
