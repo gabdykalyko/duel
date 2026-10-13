@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 1 September 2026.
+Status as of 13 October 2026.
 
 ## Done
 
@@ -192,6 +192,19 @@ Status as of 1 September 2026.
   product's timing happens at all
 - The phone app is called Duel rather than `mobile`, and has a bundle id — the
   one thing that cannot be changed after the first store submission
+
+### Sprint 21 — Who's free
+- A player posts a time, a court and a note — what the court costs, who pays,
+  the surface — and anyone in the city can answer it. Web page and mobile tab,
+  in ru / kk / en
+- Answering sends the author an ordinary challenge for that time and place, so
+  the whole match loop applies unchanged. The author picks one; the others are
+  told the game is taken
+- A posting needs no timer: it is listed while its time is ahead
+- Three listed postings per player, two weeks ahead at most; blocked players do
+  not see each other's
+- The date and time controls are one component on each client now, shared by
+  the challenge form and the posting form
 
 ## Up next (in roughly this order)
 

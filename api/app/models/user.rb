@@ -52,6 +52,7 @@ class User < ApplicationRecord
   has_many :reports_received,    class_name: "Report", foreign_key: :reported_id, dependent: :destroy
 
   has_many :notifications, dependent: :destroy
+  has_many :open_games, dependent: :destroy
 
   scope :admins, -> { where(admin: true) }
 

@@ -5,7 +5,7 @@ const resources = {
   en: {
     translation: {
       app_name: "Duel",
-      tabs: { leaderboard: "Players", chat: "Chats", me: "Me" },
+      tabs: { games: "Who's free", leaderboard: "Players", chat: "Chats", me: "Me" },
       auth: {
         first_name: "First name", last_name: "Last name", city: "City",
         phone_title: "Enter your number",
@@ -52,7 +52,22 @@ const resources = {
         rating_capped: "Ratings unchanged — the two of you are more than {{cap}} points apart",
         invalid_score: "Enter at least one set as two whole numbers",
       },
+      games: {
+        title: "Who's free", lead: "Post when and where you can play — whoever is free picks it up. Or answer someone else's.",
+        post: "I'm free", publish: "Post it", mine: "Your postings", all_cities: "All cities", city: "City",
+        note_label: "Note (optional)", note_placeholder: "Court is 8000 ₸/h, we split it · clay · I'll bring balls",
+        note_hint: "What the court costs and who pays, the surface, what level you are after.",
+        fill_when_where: "Pick a date, a time and a place", posted: "Posted",
+        empty: "Nobody has posted a game here yet", empty_hint: "Post your own — say when you are free and where, and somebody will answer.",
+        respond: "I'll play", respond_send: "Send", respond_placeholder: "A word to the author (optional)",
+        responses_one: "{{count}} player has already responded", responses_other: "{{count}} players have already responded",
+        you_responded: "You responded — waiting for an answer", you_are_playing: "You're playing — see Challenges",
+        pick_from_one: "{{count}} response — choose in Challenges", pick_from_other: "{{count}} responses — choose in Challenges",
+        no_responses_yet: "No responses yet", filled: "Partner found — see Challenges",
+        withdraw: "Take down", withdraw_confirm: "Take this posting down? Anyone who responded will be told.",
+      },
       challenges: {
+        title: "Challenges", by_posting: "From your posting", by_their_posting: "Answer to their posting",
         your_move: "Waiting for your answer", their_move: "Waiting for them to answer",
         report_it: "Play it, then record the result",
         confirm_it: "Confirm or dispute the result",
@@ -156,6 +171,8 @@ const resources = {
         match_corrected: "{{actor}} corrected the match result — confirm or dispute it",
         match_voided: "A disputed match was written off. Nobody's rating changed.",
         report_filed: "{{actor}} reported {{reported}}",
+        open_game_responded: "{{actor}} wants to play at your posted time — accept or decline in Challenges",
+        open_game_closed: "{{actor}}'s game is taken — they picked another partner or took the posting down",
       },
       levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", pro: "Pro" },
       common: { loading: "Loading...", error: "Something went wrong", done: "Done" },
@@ -164,7 +181,7 @@ const resources = {
   ru: {
     translation: {
       app_name: "Duel",
-      tabs: { leaderboard: "Игроки", chat: "Чаты", me: "Я" },
+      tabs: { games: "Кто свободен", leaderboard: "Игроки", chat: "Чаты", me: "Я" },
       auth: {
         first_name: "Имя", last_name: "Фамилия", city: "Город",
         phone_title: "Введите номер",
@@ -211,7 +228,22 @@ const resources = {
         rating_capped: "Рейтинг не изменился — разрыв между вами больше {{cap}} очков",
         invalid_score: "Укажите счёт хотя бы одного сета целыми числами",
       },
+      games: {
+        title: "Кто свободен", lead: "Напишите, когда и где можете играть — откликнется тот, кто свободен. Или откликнитесь на чужую заявку.",
+        post: "Я свободен", publish: "Опубликовать", mine: "Ваши заявки", all_cities: "Все города", city: "Город",
+        note_label: "Комментарий (необязательно)", note_placeholder: "Корт 8000 ₸/час, делим пополам · грунт · мячи мои",
+        note_hint: "Сколько стоит корт и кто платит, покрытие, какой уровень ищете.",
+        fill_when_where: "Выберите дату, время и место", posted: "Опубликовано",
+        empty: "Здесь пока никто не выложил игру", empty_hint: "Выложите свою — напишите, когда и где вы свободны, и кто-нибудь откликнется.",
+        respond: "Сыграю", respond_send: "Отправить", respond_placeholder: "Пара слов автору (необязательно)",
+        responses_one: "Уже откликнулся {{count}} игрок", responses_few: "Уже откликнулись {{count}} игрока", responses_many: "Уже откликнулись {{count}} игроков",
+        you_responded: "Вы откликнулись — ждём ответа", you_are_playing: "Вы играете — см. «Игры»",
+        pick_from_one: "{{count}} отклик — выберите в «Играх»", pick_from_few: "{{count}} отклика — выберите в «Играх»", pick_from_many: "{{count}} откликов — выберите в «Играх»",
+        no_responses_yet: "Откликов пока нет", filled: "Партнёр найден — см. «Игры»",
+        withdraw: "Снять", withdraw_confirm: "Снять заявку? Тем, кто откликнулся, придёт уведомление.",
+      },
       challenges: {
+        title: "Игры", by_posting: "По вашей заявке", by_their_posting: "Отклик на заявку",
         your_move: "Ждёт вашего ответа", their_move: "Ждём ответа соперника",
         report_it: "Сыграйте и запишите результат",
         confirm_it: "Подтвердите или оспорьте результат",
@@ -317,6 +349,8 @@ const resources = {
         match_corrected: "{{actor}} исправил результат — подтвердите или оспорьте",
         match_voided: "Оспоренный матч аннулирован. Рейтинги не изменились.",
         report_filed: "{{actor}} пожаловался на {{reported}}",
+        open_game_responded: "{{actor}} хочет сыграть в ваше время — примите или отклоните в «Играх»",
+        open_game_closed: "Игра {{actor}} занята — выбран другой партнёр или заявка снята",
       },
       levels: { beginner: "Начинающий", intermediate: "Средний", advanced: "Продвинутый", pro: "Профи" },
       common: { loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово" },
@@ -325,7 +359,7 @@ const resources = {
   kk: {
     translation: {
       app_name: "Duel",
-      tabs: { leaderboard: "Ойыншылар", chat: "Чаттар", me: "Мен" },
+      tabs: { games: "Кім бос", leaderboard: "Ойыншылар", chat: "Чаттар", me: "Мен" },
       auth: {
         first_name: "Аты", last_name: "Тегі", city: "Қала",
         phone_title: "Нөміріңізді енгізіңіз",
@@ -372,7 +406,22 @@ const resources = {
         rating_capped: "Рейтинг өзгерген жоқ — араларыңдағы айырма {{cap}} ұпайдан асады",
         invalid_score: "Кемінде бір сеттің есебін бүтін сандармен енгізіңіз",
       },
+      games: {
+        title: "Кім бос", lead: "Қашан және қайда ойнай алатыныңызды жазыңыз — бос адам жауап береді. Немесе басқа біреудің өтініміне жауап беріңіз.",
+        post: "Мен боспын", publish: "Жариялау", mine: "Сіздің өтінімдеріңіз", all_cities: "Барлық қалалар", city: "Қала",
+        note_label: "Түсініктеме (міндетті емес)", note_placeholder: "Корт 8000 ₸/сағ, тең бөлеміз · грунт · доптар менде",
+        note_hint: "Корт қанша тұрады және кім төлейді, жабыны, қандай деңгей іздейсіз.",
+        fill_when_where: "Күнді, уақытты және орынды таңдаңыз", posted: "Жарияланды",
+        empty: "Мұнда әзірге ешкім ойын жарияламады", empty_hint: "Өзіңіздікін жариялаңыз — қашан және қайда бос екеніңізді жазыңыз, біреу жауап береді.",
+        respond: "Ойнаймын", respond_send: "Жіберу", respond_placeholder: "Авторға бір-екі сөз (міндетті емес)",
+        responses_one: "{{count}} ойыншы жауап берді", responses_other: "{{count}} ойыншы жауап берді",
+        you_responded: "Сіз жауап бердіңіз — жауап күтілуде", you_are_playing: "Сіз ойнайсыз — «Ойындар» бөлімін қараңыз",
+        pick_from_one: "{{count}} жауап — «Ойындар» бөлімінде таңдаңыз", pick_from_other: "{{count}} жауап — «Ойындар» бөлімінде таңдаңыз",
+        no_responses_yet: "Әзірге жауап жоқ", filled: "Серіктес табылды — «Ойындар» бөлімін қараңыз",
+        withdraw: "Алып тастау", withdraw_confirm: "Өтінімді алып тастайсыз ба? Жауап бергендерге хабарлама барады.",
+      },
       challenges: {
+        title: "Ойындар", by_posting: "Сіздің өтініміңіз бойынша", by_their_posting: "Өтінімге жауап",
         your_move: "Сіздің жауабыңызды күтуде", their_move: "Қарсыластың жауабын күтудеміз",
         report_it: "Ойнап, нәтижені жазыңыз",
         confirm_it: "Нәтижені растаңыз немесе дауласыңыз",
@@ -476,6 +525,8 @@ const resources = {
         match_corrected: "{{actor}} нәтижені түзетті — растаңыз немесе дауласыңыз",
         match_voided: "Дауланған матч жойылды. Рейтингтер өзгерген жоқ.",
         report_filed: "{{actor}} {{reported}} туралы шағымданды",
+        open_game_responded: "{{actor}} сіздің уақытыңызда ойнағысы келеді — «Ойындар» бөлімінде қабылдаңыз не бас тартыңыз",
+        open_game_closed: "{{actor}} ойыны бос емес — басқа серіктес таңдалды немесе өтінім алынды",
       },
       levels: { beginner: "Бастаушы", intermediate: "Орташа", advanced: "Тәжірибелі", pro: "Кәсіби" },
       common: { loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын" },

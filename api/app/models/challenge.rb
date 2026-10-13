@@ -2,6 +2,8 @@ class Challenge < ApplicationRecord
   belongs_to :challenger, class_name: "User"
   belongs_to :opponent,   class_name: "User"
   belongs_to :sport
+  # Set when this challenge answers an open posting — see OpenGame.
+  belongs_to :open_game, optional: true
   has_one :match, dependent: :nullify
 
   enum :status, {

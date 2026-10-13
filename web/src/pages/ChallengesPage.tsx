@@ -120,6 +120,7 @@ export default function ChallengesPage() {
                         </Link>
                         <div className="text-xs text-muted-foreground">
                           {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
+                          {c.open_game_id && <> · {t(isChallenger ? "challenges.by_their_posting" : "challenges.by_posting")}</>}
                         </div>
                         {hint(c) && (
                           <div className={`text-xs mt-0.5 ${turnOf(c) === "you" ? "text-primary font-medium" : "text-muted-foreground"}`}>

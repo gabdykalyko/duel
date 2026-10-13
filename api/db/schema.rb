@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_01_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_000000) do
     t.datetime "created_at", null: false
     t.string "location"
     t.text "message"
+    t.bigint "open_game_id"
     t.bigint "opponent_id", null: false
     t.datetime "proposed_at", null: false
     t.datetime "scheduled_for"
@@ -64,6 +65,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_000000) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["challenger_id"], name: "index_challenges_on_challenger_id"
+    t.index ["open_game_id", "challenger_id"], name: "index_challenges_on_one_live_response_per_game", unique: true, where: "((open_game_id IS NOT NULL) AND (status = ANY (ARRAY[0, 1])))"
+    t.index ["open_game_id"], name: "index_challenges_on_open_game_id"
     t.index ["opponent_id"], name: "index_challenges_on_opponent_id"
     t.index ["sport_id"], name: "index_challenges_on_sport_id"
     t.index ["status"], name: "index_challenges_on_status"
@@ -157,6 +160,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_000000) do
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
+  create_table "open_games", force: :cascade do |t|
+    t.string "city", null: false
+    t.bigint "court_id"
+    t.datetime "created_at", null: false
+    t.string "location", null: false
+    t.text "note"
+    t.bigint "sport_id", null: false
+    t.datetime "starts_at", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["court_id"], name: "index_open_games_on_court_id"
+    t.index ["sport_id"], name: "index_open_games_on_sport_id"
+    t.index ["status", "starts_at"], name: "index_open_games_on_status_and_starts_at"
+    t.index ["user_id"], name: "index_open_games_on_user_id"
+  end
+
   create_table "phone_verifications", force: :cascade do |t|
     t.integer "attempts", default: 0, null: false
     t.integer "channel", default: 0, null: false
@@ -243,6 +263,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_000000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blocks", "users", column: "blocked_id"
   add_foreign_key "blocks", "users", column: "blocker_id"
+  add_foreign_key "challenges", "open_games"
   add_foreign_key "challenges", "sports"
   add_foreign_key "challenges", "users", column: "challenger_id"
   add_foreign_key "challenges", "users", column: "opponent_id"
@@ -258,6 +279,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_000000) do
   add_foreign_key "messages", "conversations"
   add_foreign_key "messages", "users", column: "sender_id"
   add_foreign_key "notifications", "users"
+  add_foreign_key "open_games", "courts"
+  add_foreign_key "open_games", "sports"
+  add_foreign_key "open_games", "users"
   add_foreign_key "ratings", "sports"
   add_foreign_key "ratings", "users"
   add_foreign_key "reports", "users", column: "reported_id"

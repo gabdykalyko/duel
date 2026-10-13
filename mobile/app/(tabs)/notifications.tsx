@@ -18,6 +18,7 @@ function textKey(kind: NotificationKind, youWon?: boolean): string {
 }
 
 function destination(n: Notification): Href | null {
+  if (n.kind === "open_game_closed") return "/games" as Href
   if (n.data.conversation_id) return `/chat/${n.data.conversation_id}` as Href
   if (n.data.challenge_id || n.data.match_id) return "/challenges"
   return null

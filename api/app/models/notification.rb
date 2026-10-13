@@ -13,7 +13,9 @@ class Notification < ApplicationRecord
     conversation_accepted:  8,
     match_corrected:        9,
     match_voided:          10,
-    report_filed:          11
+    report_filed:          11,
+    open_game_responded:   12,
+    open_game_closed:      13
   }, prefix: true
 
   scope :unread, -> { where(read_at: nil) }

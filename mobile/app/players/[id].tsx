@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { Alert, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
+import { Alert, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
 import { router, Stack, useLocalSearchParams } from "expo-router"
-import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { useTranslation } from "react-i18next"
 import {
   blockUser,
@@ -22,20 +21,12 @@ import {
   unwrapError,
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
-
-// A sensible first offer when the picker opens on nothing: tomorrow evening,
-// which is when courts in Almaty actually get booked.
-function defaultWhen() {
-  const d = new Date()
-  d.setDate(d.getDate() + 1)
-  d.setHours(19, 0, 0, 0)
-  return d
-}
+import WhenField from "../../components/WhenField"
 
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const playerId = Number(id)
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [player, setPlayer] = useState<PlayerListItem | null>(null)
   const [notFound, setNotFound] = useState(false)
@@ -46,7 +37,6 @@ export default function PlayerScreen() {
   const [message, setMessage] = useState("")
   const [location, setLocation] = useState("")
   const [when, setWhen] = useState<Date | null>(null)
-  const [picking, setPicking] = useState<"date" | "time" | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [showReport, setShowReport] = useState(false)
@@ -79,14 +69,6 @@ export default function PlayerScreen() {
   }, [playerId, user])
 
   const scheduledFor = useMemo(() => (when ? when.toISOString() : null), [when])
-
-  // Android hands back a dialog result and closes itself; iOS renders inline
-  // and stays until it is dismissed.
-  const onPicked = (event: DateTimePickerEvent, selected?: Date) => {
-    if (Platform.OS === "android") setPicking(null)
-    if (event.type === "dismissed" || !selected) return
-    setWhen(selected)
-  }
 
   if (notFound) {
     return (
@@ -340,55 +322,7 @@ export default function PlayerScreen() {
         {showChallenge && user && !isMe && (
           <View style={{ marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", paddingTop: 16 }}>
             <Text style={styles.fieldLabel}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
-            {/* A week of chips could not express "next Saturday" or 19:00, and
-                those are most of the games. The platform's own calendar can. */}
-            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-              <Pressable style={styles.field} onPress={() => setPicking("date")}>
-                <Text style={when ? styles.fieldValue : styles.fieldPlaceholder}>
-                  {when
-                    ? when.toLocaleDateString(i18n.resolvedLanguage || "ru", { weekday: "short", day: "numeric", month: "long" })
-                    : t("challenges.pick_date", { defaultValue: "Pick a date" })}
-                </Text>
-              </Pressable>
-              <Pressable style={[styles.field, { flex: 0, minWidth: 92 }]} onPress={() => setPicking("time")}>
-                <Text style={when ? styles.fieldValue : styles.fieldPlaceholder}>
-                  {when
-                    ? when.toLocaleTimeString(i18n.resolvedLanguage || "ru", { hour: "2-digit", minute: "2-digit" })
-                    : t("challenges.pick_time", { defaultValue: "Time" })}
-                </Text>
-              </Pressable>
-              {when && (
-                <Pressable onPress={() => setWhen(null)} hitSlop={8}>
-                  <Text style={{ color: "#71717a", fontSize: 13 }}>{t("challenges.clear_when", { defaultValue: "Clear" })}</Text>
-                </Pressable>
-              )}
-            </View>
-
-            {picking !== null && (Platform.OS === "ios" ? (
-              <Modal transparent animationType="slide" visible onRequestClose={() => setPicking(null)}>
-                <Pressable style={styles.sheetBackdrop} onPress={() => setPicking(null)} />
-                <View style={styles.sheet}>
-                  <DateTimePicker
-                    value={when ?? defaultWhen()}
-                    mode={picking}
-                    display={picking === "date" ? "inline" : "spinner"}
-                    minimumDate={picking === "date" ? new Date() : undefined}
-                    locale={i18n.resolvedLanguage || "ru"}
-                    onChange={onPicked}
-                  />
-                  <Pressable style={styles.primaryBtn} onPress={() => setPicking(null)}>
-                    <Text style={styles.primaryBtnText}>{t("common.done", { defaultValue: "Done" })}</Text>
-                  </Pressable>
-                </View>
-              </Modal>
-            ) : (
-              <DateTimePicker
-                value={when ?? defaultWhen()}
-                mode={picking}
-                minimumDate={picking === "date" ? new Date() : undefined}
-                onChange={onPicked}
-              />
-            ))}
+            <WhenField value={when} onChange={setWhen} clearable />
 
             <Text style={styles.fieldLabel}>{t("challenges.location_label", { defaultValue: "Where" })}</Text>
             {courts.length > 0 && (
@@ -438,9 +372,6 @@ export default function PlayerScreen() {
 
 const styles = StyleSheet.create({
   fieldLabel: { fontSize: 14, fontWeight: "600" },
-  field: { flex: 1, borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "#fff" },
-  fieldValue: { fontSize: 14, color: "#18181b" },
-  fieldPlaceholder: { fontSize: 14, color: "#a1a1aa" },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
   sheet: { backgroundColor: "#fff", padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "85%" },
   sheetTitle: { fontSize: 18, fontWeight: "700" },

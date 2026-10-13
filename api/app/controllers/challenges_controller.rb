@@ -39,7 +39,21 @@ class ChallengesController < ApplicationController
   def accept
     return render_forbidden unless @challenge.opponent_id == current_user.id
     return render_invalid_state unless @challenge.status_pending?
-    @challenge.update!(status: :accepted)
+
+    # An answer to an open posting: the first one accepted takes the slot, and
+    # the others are told it is gone.
+    if (game = @challenge.open_game)
+      declined = nil
+      Challenge.transaction do
+        declined = game.fill_with!(@challenge)
+        raise ActiveRecord::Rollback if declined.nil?
+        @challenge.update!(status: :accepted)
+      end
+      return render_invalid_state if declined.nil?
+      OpenGame.tell_closed(declined, current_user)
+    else
+      @challenge.update!(status: :accepted)
+    end
     Notification.create_safely(@challenge.challenger, :challenge_accepted, common_payload)
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
@@ -55,7 +69,10 @@ class ChallengesController < ApplicationController
   def cancel
     return render_forbidden unless @challenge.challenger_id == current_user.id
     return render_invalid_state unless @challenge.status_pending? || @challenge.status_accepted?
+    was_accepted = @challenge.status_accepted?
     @challenge.update!(status: :cancelled)
+    # The responder who took a posting backed out — put the slot back up.
+    @challenge.open_game&.reopen! if was_accepted
     Notification.create_safely(@challenge.opponent, :challenge_cancelled, common_payload)
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end

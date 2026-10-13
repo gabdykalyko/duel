@@ -1,0 +1,132 @@
+# "Free on Saturday at nine, Almaty Arena, court is 8000 an hour and we split
+# it." A challenge starts from a person; this starts from a time and a place,
+# and lets whoever is free pick it up.
+#
+# Answering one is not a new state machine. A response is an ordinary
+# challenge from the responder to the author, prefilled with this time and
+# court, so accepting it, recording the match and moving the ratings all work
+# the way they already do. Accepting one response fills the posting and
+# declines the rest.
+#
+# Nothing has to expire it. A posting is listed while its time is still ahead,
+# which is a WHERE clause, not a job — so there is no timer to lose and nothing
+# for OverdueSweepJob to catch. The responses are challenges, and expire at the
+# same moment through ChallengeExpiryJob like any other.
+class OpenGame < ApplicationRecord
+  belongs_to :user
+  belongs_to :sport
+  belongs_to :court, optional: true
+  has_many :challenges, dependent: :nullify
+
+  enum :status, { open: 0, filled: 1, withdrawn: 2 }, prefix: true
+
+  # Enough to offer this week and next; a posting further out is a wish, not a
+  # plan, and would sit at the bottom of the feed for a fortnight.
+  HORIZON = 14.days
+
+  # A player with ten postings up is advertising, not looking for a game.
+  MAX_LISTED_PER_USER = 3
+
+  NOTE_LIMIT = 300
+
+  validates :starts_at, :city, :location, presence: true
+  # The same list the profile and the leaderboard filter use, so a feed filtered
+  # by the viewer's city finds what was posted there.
+  validates :city, inclusion: { in: Cities::ALL }, allow_blank: true
+  validates :location, length: { maximum: 200 }
+  validates :note, length: { maximum: NOTE_LIMIT }
+  validate :starts_in_the_future, on: :create
+  validate :starts_within_horizon, on: :create
+  validate :within_listed_limit, on: :create
+
+  before_validation :fill_place_from_court
+
+  scope :upcoming, -> { where("open_games.starts_at > ?", Time.current) }
+  # What the feed shows, and what counts against the limit.
+  scope :listed, -> { status_open.upcoming }
+
+  def listed?
+    status_open? && starts_at > Time.current
+  end
+
+  # What a client should call this posting right now. "past" is derived, not
+  # stored, because nothing runs at the moment a posting's time arrives.
+  def state
+    return status if !status_open? || starts_at > Time.current
+    "past"
+  end
+
+  # Accepting a response. Locks the posting so two responses accepted at once
+  # cannot both win; returns the responses that were declined so the caller can
+  # tell those players, or nil if the posting was no longer open.
+  def fill_with!(challenge)
+    transaction do
+      lock!
+      return nil unless listed?
+
+      update!(status: :filled)
+      others = challenges.status_pending.where.not(id: challenge.id).to_a
+      others.each { |c| c.update!(status: :declined) }
+      others
+    end
+  end
+
+  # The author takes it down. Pending responses are declined, for the same
+  # reason as above: they were answers to something that is no longer there.
+  def withdraw!
+    transaction do
+      lock!
+      return nil unless status_open?
+
+      update!(status: :withdrawn)
+      pending = challenges.status_pending.to_a
+      pending.each { |c| c.update!(status: :declined) }
+      pending
+    end
+  end
+
+  # The accepted responder backed out. If the time is still ahead, the slot
+  # goes back on the feed rather than quietly disappearing.
+  def reopen!
+    with_lock do
+      update!(status: :open) if status_filled? && starts_at > Time.current
+    end
+  end
+
+  # A responder whose answer stopped mattering — the author picked somebody
+  # else, or took the posting down — hears it rather than watching it expire.
+  def self.tell_closed(challenges, author)
+    challenges.each do |c|
+      Notification.create_safely(c.challenger, :open_game_closed, {
+        challenge_id:    c.id,
+        open_game_id:    c.open_game_id,
+        actor_full_name: author.full_name,
+        sport_name:      c.sport.name(:en)
+      })
+    end
+  end
+
+  private
+
+  def fill_place_from_court
+    return unless court
+    self.location = court.label if location.blank?
+    self.city = court.city if city.blank?
+  end
+
+  def starts_in_the_future
+    return if starts_at.blank?
+    errors.add(:starts_at, :must_be_in_the_future) if starts_at <= Time.current
+  end
+
+  def starts_within_horizon
+    return if starts_at.blank?
+    errors.add(:starts_at, :too_far_ahead, days: HORIZON.in_days.to_i) if starts_at > HORIZON.from_now
+  end
+
+  def within_listed_limit
+    return unless user
+    return if OpenGame.listed.where(user_id: user_id).count < MAX_LISTED_PER_USER
+    errors.add(:base, :too_many_open_games, count: MAX_LISTED_PER_USER)
+  end
+end

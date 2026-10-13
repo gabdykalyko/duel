@@ -82,6 +82,8 @@ export interface Challenge {
   /** When an unanswered challenge lapses. Null once it has been answered. */
   expires_at: string | null
   message: string | null
+  /** Set when this challenge answers an open posting (see `OpenGame`). */
+  open_game_id: number | null
   created_at: string
   sport: Sport
   challenger: PublicUser
@@ -365,6 +367,67 @@ export async function cancelChallenge(id: number): Promise<Challenge> {
   return res.data.challenge
 }
 
+// --- Open games ---
+
+/**
+ * "Free then, there — who's in?" Answering one sends its author an ordinary
+ * challenge for that time and place; the author accepts one from the
+ * challenges inbox, which fills the posting and declines the rest.
+ */
+export interface OpenGame {
+  id: number
+  starts_at: string
+  city: string
+  location: string
+  court_id: number | null
+  /** Free text from the author: what the court costs, who pays, the surface. */
+  note: string | null
+  /** "past" is derived: a posting simply stops being listed once its time comes. */
+  state: "open" | "filled" | "withdrawn" | "past"
+  sport: Sport
+  author: PublicUser
+  author_rating: {
+    score: number | null
+    provisional: boolean
+    matches_to_calibrate: number
+    level: Level | null
+  }
+  is_mine: boolean
+  pending_responses: number
+  /** The viewer's own live response, if any. */
+  my_response: { challenge_id: number; status: "pending" | "accepted" } | null
+  created_at: string
+}
+
+export async function listOpenGames(params: { sport?: string; city?: string; mine?: boolean } = {}): Promise<OpenGame[]> {
+  const res = await api.get("/open_games", {
+    params: { sport: params.sport ?? "tennis", city: params.city || undefined, mine: params.mine ? 1 : undefined },
+  })
+  return res.data.open_games
+}
+
+export async function createOpenGame(input: {
+  sport_id: number
+  starts_at: string
+  city: string
+  location: string
+  court_id?: number | null
+  note?: string | null
+}): Promise<OpenGame> {
+  const res = await api.post("/open_games", { open_game: input })
+  return res.data.open_game
+}
+
+export async function respondToOpenGame(id: number, message?: string | null): Promise<Challenge> {
+  const res = await api.post(`/open_games/${id}/respond`, { open_game: { message: message || null } })
+  return res.data.challenge
+}
+
+export async function withdrawOpenGame(id: number): Promise<OpenGame> {
+  const res = await api.patch(`/open_games/${id}/withdraw`)
+  return res.data.open_game
+}
+
 // --- Matches ---
 
 export async function reportMatch(
@@ -491,6 +554,8 @@ export type NotificationKind =
   | "match_voided"
   /** Operators only. */
   | "report_filed"
+  | "open_game_responded"
+  | "open_game_closed"
 
 export interface Notification {
   id: number
@@ -507,6 +572,8 @@ export interface Notification {
     reported_id?: number
     reported_name?: string
     reason?: ReportReason
+    open_game_id?: number
+    starts_at?: string
   }
   read_at: string | null
   created_at: string

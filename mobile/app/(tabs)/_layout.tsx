@@ -22,6 +22,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="games"
+        options={{
+          title: t("games.title"),
+          tabBarLabel: t("tabs.games"),
+          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>🎾</Text>,
+        }}
+      />
+      <Tabs.Screen
         name="challenges"
         options={{
           title: t("challenges.title", { defaultValue: "Challenges" }),

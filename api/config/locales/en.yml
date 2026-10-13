@@ -13,6 +13,11 @@ en:
       whatsapp: "WhatsApp"
       telegram: "Telegram"
   errors:
+    forbidden: "Forbidden"
+    invalid_state: "Invalid state for this action"
+    cant_respond_to_own_game: "This is your own posting"
+    open_game_closed: "This posting is already closed"
+    already_responded: "You have already responded to this posting"
     photo_required: "Pick a file"
     photo_too_large: "The photo is larger than %{max} MB"
     photo_unsupported_type: "That is not a photo. JPEG, PNG, WebP or HEIC will do."
@@ -30,6 +35,8 @@ en:
         must_be_a_participant: "must be a participant in the conversation"
         must_differ_from_blocker: "must be a different user"
         must_be_in_the_future: "must be a time that has not passed yet"
+        too_far_ahead: "can be at most %{days} days ahead"
+        too_many_open_games: "You can have at most %{count} open postings at a time"
         not_a_kazakh_mobile: "must be a Kazakh mobile number"
         invalid_sets: "must list at least one set as two whole-number game counts"
         must_differ_from_reporter: "must be a different user"
@@ -46,6 +53,11 @@ en:
         reporter: "Reporter"
         player2: "Second player"
         score_data: "Score"
+      open_game:
+        starts_at: "Game time"
+        location: "Place"
+        city: "City"
+        note: "Note"
       challenge:
         scheduled_for: "Playing time"
         location: "Court"

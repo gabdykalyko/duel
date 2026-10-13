@@ -281,6 +281,36 @@ don't second-guess them later when the reasons fade.
 - The `role` filter on `GET /challenges` went with them rather than lingering
   as a parameter nothing calls.
 
+### Open postings: "free then, there — who's in?"
+- Decided 2026-10-13. A challenge starts from a person; most pickup tennis
+  starts from a free evening and a court. `OpenGame` is that: a time, a place
+  and a note — what the court costs, who pays, the surface — that anyone in the
+  city can pick up.
+- **A response is a challenge, not a new state machine.** Answering sends the
+  author an ordinary `Challenge` prefilled with the time and the court, tagged
+  with `open_game_id`. Accepting, recording, confirming, rating and sharing the
+  phone all work as they already did, and the author picks from the challenges
+  inbox they already read.
+- **The author chooses, not the first to tap.** The feed shows each author's
+  level, but only the author sees who answered. First-come would give the slot
+  to whoever refreshes fastest and leave the author no way to say no without
+  taking the posting down. Accepting one response fills the posting under a
+  row lock and declines the rest, and those players are told so
+  (`open_game_closed`) instead of watching their answer expire.
+- **Nothing expires a posting.** It is listed while its time is ahead, which is
+  a `WHERE` clause. No job, so nothing for `OverdueSweepJob` to catch; the
+  responses are challenges and expire through `ChallengeExpiryJob` at the
+  posting's time like any other.
+- **The price is free text.** "Free", "we split it", "I pay", "8000 an hour"
+  are all real answers, and a number field would hold only one of them. A
+  structured field earns its place only when somebody wants to filter by it.
+- **Limits**: three listed postings per player, two weeks ahead at most, and the
+  city from the same canonical list the profile uses, so a feed filtered by city
+  finds what was posted in it. Blocking hides postings both ways, as on the
+  leaderboard.
+- If the accepted responder cancels, the posting goes back up while its time is
+  still ahead.
+
 ### Answering is accepting
 - **Picked**: one inbox, no accept or decline. Anyone may write; the person
   written to answers or does not, and answering is what opens the conversation

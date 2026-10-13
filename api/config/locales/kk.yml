@@ -13,6 +13,11 @@ kk:
       whatsapp: "WhatsApp"
       telegram: "Telegram"
   errors:
+    forbidden: "Рұқсат жоқ"
+    invalid_state: "Бұл әрекет қазір қолжетімсіз"
+    cant_respond_to_own_game: "Бұл сіздің өз өтініміңіз"
+    open_game_closed: "Өтінім жабылды"
+    already_responded: "Сіз бұл өтінімге жауап бердіңіз"
     photo_required: "Файлды таңдаңыз"
     photo_too_large: "Фото %{max} МБ-тан үлкен"
     photo_unsupported_type: "Бұл фотосурет емес. JPEG, PNG, WebP немесе HEIC жарайды."
@@ -30,6 +35,8 @@ kk:
         must_be_a_participant: "әңгіменің қатысушысы болуы керек"
         must_differ_from_blocker: "бұғаттаушыдан өзгеше болуы керек"
         must_be_in_the_future: "әлі өтпеген уақыт болуы керек"
+        too_far_ahead: "%{days} күннен кейін болмауы керек"
+        too_many_open_games: "Бір уақытта %{count} ашық өтінімнен артық болмайды"
         not_a_kazakh_mobile: "қазақстандық мобильді нөмір болуы керек"
         invalid_sets: "кемінде бір сет екі бүтін саннан тұруы керек"
         must_differ_from_reporter: "шағымданушыдан өзгеше болуы керек"
@@ -46,6 +53,11 @@ kk:
         reporter: "Нәтижені енгізген"
         player2: "Екінші ойыншы"
         score_data: "Есеп"
+      open_game:
+        starts_at: "Ойын уақыты"
+        location: "Орын"
+        city: "Қала"
+        note: "Түсініктеме"
       challenge:
         scheduled_for: "Ойын уақыты"
         location: "Корт"

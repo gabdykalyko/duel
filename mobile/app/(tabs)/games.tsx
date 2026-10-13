@@ -1,0 +1,293 @@
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { Alert, Image, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from "react-native"
+import { router, useFocusEffect } from "expo-router"
+import { useTranslation } from "react-i18next"
+import {
+  type CityOption,
+  listCities,
+  listOpenGames,
+  type OpenGame,
+  respondToOpenGame,
+  unwrapError,
+  withdrawOpenGame,
+} from "../../lib/api"
+import { useAuth } from "../../lib/auth"
+
+function dayKey(d: Date) {
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+}
+
+export default function Games() {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage || "ru"
+  const { user } = useAuth()
+  const [city, setCity] = useState(user?.city ?? "")
+  const [cities, setCities] = useState<CityOption[]>([])
+  const [games, setGames] = useState<OpenGame[]>([])
+  const [mine, setMine] = useState<OpenGame[]>([])
+  const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const load = useCallback(async () => {
+    const [feed, own] = await Promise.all([listOpenGames({ city }), listOpenGames({ mine: true })])
+    setGames(feed)
+    setMine(own)
+  }, [city])
+
+  useEffect(() => {
+    listCities().then((r) => setCities(r.cities)).catch(() => setCities([]))
+  }, [])
+
+  // Back from the posting form, the new one should already be there.
+  useFocusEffect(
+    useCallback(() => {
+      load().catch(() => {}).finally(() => setLoading(false))
+    }, [load]),
+  )
+
+  const onRefresh = async () => {
+    setRefreshing(true)
+    try { await load() } catch { /* transient */ } finally { setRefreshing(false) }
+  }
+
+  // "Today", "Tomorrow", then the date — how people actually say when.
+  const sections = useMemo(() => {
+    const today = new Date()
+    const tomorrow = new Date()
+    tomorrow.setDate(today.getDate() + 1)
+    const label = (d: Date) => {
+      if (dayKey(d) === dayKey(today)) return t("challenges.today")
+      if (dayKey(d) === dayKey(tomorrow)) return t("challenges.tomorrow")
+      const s = d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" })
+      return s.charAt(0).toUpperCase() + s.slice(1)
+    }
+    const out: { key: string; title: string; data: OpenGame[] }[] = []
+    for (const g of games) {
+      const d = new Date(g.starts_at)
+      const key = dayKey(d)
+      const last = out[out.length - 1]
+      if (last?.key === key) last.data.push(g)
+      else out.push({ key, title: label(d), data: [g] })
+    }
+    return out
+  }, [games, lang, t])
+
+  const header = (
+    <View>
+      <View style={styles.intro}>
+        <Text style={styles.lead}>{t("games.lead")}</Text>
+        <Pressable style={styles.primaryBtn} onPress={() => router.push("/games/new")}>
+          <Text style={styles.primaryBtnText}>{t("games.post")}</Text>
+        </Pressable>
+      </View>
+
+      {mine.length > 0 && (
+        <View style={{ paddingHorizontal: 12, paddingBottom: 8, gap: 8 }}>
+          <Text style={styles.sectionTitle}>{t("games.mine")}</Text>
+          {mine.map((g) => (
+            <MyGameCard key={g.id} game={g} onChange={load} />
+          ))}
+        </View>
+      )}
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+        <Pressable style={[styles.chip, city === "" && styles.chipActive]} onPress={() => setCity("")}>
+          <Text style={city === "" ? styles.chipActiveText : styles.chipText}>{t("games.all_cities")}</Text>
+        </Pressable>
+        {cities.map((c) => (
+          <Pressable
+            key={c.value}
+            style={[styles.chip, city === c.value && styles.chipActive]}
+            onPress={() => setCity(city === c.value ? "" : c.value)}
+          >
+            <Text style={city === c.value ? styles.chipActiveText : styles.chipText}>{c.label}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  )
+
+  if (loading) return <View style={styles.center}><Text>{t("common.loading")}</Text></View>
+
+  return (
+    <SectionList
+      style={{ flex: 1, backgroundColor: "#fafafa" }}
+      sections={sections}
+      keyExtractor={(g) => String(g.id)}
+      keyboardShouldPersistTaps="handled"
+      stickySectionHeadersEnabled={false}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      ListHeaderComponent={header}
+      ListEmptyComponent={
+        <View style={styles.empty}>
+          <Text style={{ fontWeight: "600" }}>{t("games.empty")}</Text>
+          <Text style={{ color: "#71717a", textAlign: "center", marginTop: 6 }}>{t("games.empty_hint")}</Text>
+        </View>
+      }
+      renderSectionHeader={({ section }) => <Text style={[styles.sectionTitle, { paddingHorizontal: 12, paddingTop: 12 }]}>{section.title}</Text>}
+      renderItem={({ item }) => <GameCard game={item} onChange={load} />}
+      contentContainerStyle={{ paddingBottom: 24 }}
+    />
+  )
+}
+
+function GameCard({ game, onChange }: { game: OpenGame; onChange: () => Promise<void> }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage || "ru"
+  const [answering, setAnswering] = useState(false)
+  const [message, setMessage] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const r = game.author_rating
+
+  const send = async () => {
+    setSubmitting(true)
+    setError(null)
+    try {
+      await respondToOpenGame(game.id, message)
+      setAnswering(false)
+      await onChange()
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <View style={styles.card}>
+      <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
+        <Text style={styles.time} numberOfLines={1}>{new Date(game.starts_at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}</Text>
+        <View style={{ flex: 1 }}>
+          <Pressable style={{ flexDirection: "row", gap: 10, alignItems: "center" }} onPress={() => router.push(`/players/${game.author.id}`)}>
+            {game.author.photo_url ? (
+              <Image source={{ uri: game.author.photo_url }} style={styles.avatar} />
+            ) : (
+              <View style={[styles.avatar, styles.avatarFallback]}>
+                <Text style={styles.avatarText}>{(game.author.first_name?.[0] || "?").toUpperCase()}</Text>
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name}>{game.author.full_name || "—"}</Text>
+              <Text style={styles.meta}>
+                {r.provisional ? t("rating.calibrating", { defaultValue: "Calibrating" }) : r.score}
+                {r.level ? ` · ${t(`levels.${r.level}`)}` : ""}
+              </Text>
+            </View>
+          </Pressable>
+          <Text style={styles.body}>📍 {game.location}</Text>
+          {game.note ? <Text style={[styles.body, { color: "#52525b" }]}>{game.note}</Text> : null}
+          {game.pending_responses > 0 && !game.my_response && (
+            <Text style={styles.meta}>{t("games.responses", { count: game.pending_responses })}</Text>
+          )}
+        </View>
+      </View>
+
+      {game.my_response ? (
+        <Pressable onPress={() => router.push("/challenges")} style={{ marginTop: 10 }}>
+          <Text style={styles.link}>
+            {t(game.my_response.status === "accepted" ? "games.you_are_playing" : "games.you_responded")}
+          </Text>
+        </Pressable>
+      ) : answering ? (
+        <View style={{ marginTop: 10, gap: 8 }}>
+          <TextInput
+            style={styles.input}
+            placeholder={t("games.respond_placeholder")}
+            value={message}
+            onChangeText={setMessage}
+            maxLength={500}
+            autoFocus
+          />
+          {error && <Text style={styles.error}>{error}</Text>}
+          <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
+            <Pressable style={styles.secondaryBtn} onPress={() => setAnswering(false)}>
+              <Text style={styles.secondaryBtnText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
+            </Pressable>
+            <Pressable style={[styles.primaryBtn, submitting && { opacity: 0.5 }]} onPress={send} disabled={submitting}>
+              <Text style={styles.primaryBtnText}>{submitting ? "…" : t("games.respond_send")}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <Pressable style={[styles.primaryBtn, { marginTop: 10 }]} onPress={() => setAnswering(true)}>
+          <Text style={styles.primaryBtnText}>{t("games.respond")}</Text>
+        </Pressable>
+      )}
+    </View>
+  )
+}
+
+function MyGameCard({ game, onChange }: { game: OpenGame; onChange: () => Promise<void> }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage || "ru"
+  const when = new Date(game.starts_at).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+
+  const withdraw = () => {
+    Alert.alert("", t("games.withdraw_confirm"), [
+      { text: t("common.cancel", { defaultValue: "Cancel" }), style: "cancel" },
+      {
+        text: t("games.withdraw"),
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await withdrawOpenGame(game.id)
+            await onChange()
+          } catch (err) {
+            Alert.alert(unwrapError(err).message)
+          }
+        },
+      },
+    ])
+  }
+
+  const status =
+    game.state === "filled" ? t("games.filled")
+      : game.pending_responses > 0 ? t("games.pick_from", { count: game.pending_responses })
+        : t("games.no_responses_yet")
+
+  return (
+    <View style={[styles.card, { marginHorizontal: 0, backgroundColor: "#f5f3ff" }]}>
+      <Text style={{ fontWeight: "600" }}>{when} · {game.location}</Text>
+      {game.note ? <Text style={styles.meta} numberOfLines={1}>{game.note}</Text> : null}
+      <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6, gap: 8 }}>
+        <Pressable style={{ flex: 1 }} onPress={() => router.push("/challenges")} disabled={game.state === "open" && game.pending_responses === 0}>
+          <Text style={game.state === "open" && game.pending_responses === 0 ? styles.meta : styles.link}>{status}</Text>
+        </Pressable>
+        {game.state === "open" && (
+          <Pressable onPress={withdraw} hitSlop={8}>
+            <Text style={{ color: "#71717a", fontSize: 13 }}>{t("games.withdraw")}</Text>
+          </Pressable>
+        )}
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, justifyContent: "center", alignItems: "center" },
+  intro: { padding: 12, gap: 10 },
+  lead: { fontSize: 13, color: "#71717a", lineHeight: 18 },
+  sectionTitle: { fontSize: 13, fontWeight: "600", color: "#71717a" },
+  chipRow: { flexDirection: "row", gap: 6, paddingHorizontal: 12, paddingVertical: 4 },
+  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: "#f4f4f5" },
+  chipActive: { backgroundColor: "#7c3aed" },
+  chipText: { color: "#52525b", fontSize: 12, fontWeight: "600" },
+  chipActiveText: { color: "#fff", fontSize: 12, fontWeight: "600" },
+  empty: { padding: 32, alignItems: "center" },
+  card: { backgroundColor: "#fff", borderRadius: 12, padding: 14, marginHorizontal: 12, marginTop: 8, borderWidth: 1, borderColor: "#e5e5e5" },
+  time: { fontSize: 17, fontWeight: "700", minWidth: 58, fontVariant: ["tabular-nums"] },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#e4e4e7" },
+  avatarFallback: { justifyContent: "center", alignItems: "center" },
+  avatarText: { fontWeight: "700", color: "#52525b" },
+  name: { fontSize: 15, fontWeight: "600" },
+  meta: { fontSize: 12, color: "#71717a", marginTop: 2 },
+  body: { fontSize: 14, marginTop: 6 },
+  link: { fontSize: 13, color: "#7c3aed", fontWeight: "600" },
+  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 14 },
+  error: { color: "#dc2626" },
+  primaryBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center" },
+  primaryBtnText: { color: "#fff", fontWeight: "600" },
+  secondaryBtn: { backgroundColor: "#f4f4f5", padding: 12, borderRadius: 8, alignItems: "center" },
+  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
+})

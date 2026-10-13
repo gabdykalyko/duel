@@ -13,6 +13,11 @@ ru:
       whatsapp: "WhatsApp"
       telegram: "Telegram"
   errors:
+    forbidden: "Нет доступа"
+    invalid_state: "Это действие сейчас недоступно"
+    cant_respond_to_own_game: "Это ваша собственная заявка"
+    open_game_closed: "Заявка уже закрыта"
+    already_responded: "Вы уже откликнулись на эту заявку"
     photo_required: "Выберите файл"
     photo_too_large: "Фото больше %{max} МБ"
     photo_unsupported_type: "Это не фотография. Подойдёт JPEG, PNG, WebP или HEIC."
@@ -30,6 +35,8 @@ ru:
         must_be_a_participant: "должен быть участником переписки"
         must_differ_from_blocker: "должен отличаться от того, кто блокирует"
         must_be_in_the_future: "должно быть временем, которое ещё не наступило"
+        too_far_ahead: "не может быть дальше чем через %{days} дней"
+        too_many_open_games: "Можно держать не больше %{count} открытых заявок одновременно"
         not_a_kazakh_mobile: "должен быть казахстанским мобильным номером"
         invalid_sets: "должен содержать хотя бы один сет из двух целых чисел"
         must_differ_from_reporter: "должен отличаться от того, кто жалуется"
@@ -46,6 +53,11 @@ ru:
         reporter: "Автор записи"
         player2: "Второй игрок"
         score_data: "Счёт"
+      open_game:
+        starts_at: "Время игры"
+        location: "Место"
+        city: "Город"
+        note: "Комментарий"
       challenge:
         scheduled_for: "Время игры"
         location: "Корт"

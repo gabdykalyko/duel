@@ -56,6 +56,7 @@ export default function Layout() {
           </Link>
           <nav className="flex gap-1 flex-1">
             <NavLink to="/leaderboard" className={linkCls}>{t("nav.leaderboard")}</NavLink>
+            {user && <NavLink to="/games" className={linkCls}>{t("nav.games")}</NavLink>}
             {user && <NavLink to="/challenges" className={linkCls}>{t("nav.challenges")}</NavLink>}
             {user && (
               <NavLink to="/chat" className={linkCls}>

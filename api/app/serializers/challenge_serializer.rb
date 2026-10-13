@@ -1,7 +1,7 @@
 class ChallengeSerializer
   include Alba::Resource
 
-  attributes :id, :status, :proposed_at, :scheduled_for, :location, :message, :created_at
+  attributes :id, :status, :proposed_at, :scheduled_for, :location, :message, :open_game_id, :created_at
 
   attribute :expires_at do |challenge|
     challenge.expires_at if challenge.status_pending?

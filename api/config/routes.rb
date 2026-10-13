@@ -31,6 +31,14 @@ Rails.application.routes.draw do
     resources :matches, only: [ :create ]
   end
 
+  # "Free then, there — who's in?" A response is a challenge to the author.
+  resources :open_games, only: [ :index, :show, :create ] do
+    member do
+      post  :respond
+      patch :withdraw
+    end
+  end
+
   resources :matches, only: [ :index, :show ] do
     member do
       patch :confirm

@@ -36,6 +36,7 @@ docs/     Architecture, decisions, roadmap
 | Privacy enforcement      | `api/app/serializers/public_user_serializer.rb`               |
 | Phone sharing            | `api/app/models/user.rb` (`shares_phone_with?`), `PublicUserSerializer.for_viewer` |
 | User model + signup hook | `api/app/models/user.rb` (`seed_default_ratings` after_create)|
+| Open postings ("who's free") | `api/app/models/open_game.rb`, `api/app/controllers/open_games_controller.rb`, `web/src/pages/OpenGamesPage.tsx`, `mobile/app/(tabs)/games.tsx` |
 | Conversation gating      | `api/app/models/conversation.rb` (status enum + `can_send_message?`) |
 | Live chat                | `api/app/channels/`, `web/src/cable.ts`, `mobile/lib/cable.ts` |
 | Block filtering          | `api/app/controllers/players_controller.rb`, conversation/challenge create paths |
@@ -128,6 +129,11 @@ docs/     Architecture, decisions, roadmap
   gets it for free. Pass `blocked_ids:` when listing many conversations.
 - **Avo fails closed** — see `AdminCredentials`. `admin`/`admin` applies in
   dev and test only; elsewhere an unset `AVO_USERNAME` locks Avo.
+- **A response to an open posting is a challenge.** `OpenGame` holds the time,
+  place and note; answering it creates a `Challenge` to the author with
+  `open_game_id` set, so the match loop is untouched. `ChallengesController#accept`
+  fills the posting (`OpenGame#fill_with!`, row-locked) and declines the other
+  responses. A posting has no expiry job — `OpenGame.listed` is a time filter.
 - **Match payload carries `challenge_id` and `reporter_id`.** Clients used
   to pair a match to a challenge by its two players, which attached a
   rematch to every earlier challenge between the same pair.
