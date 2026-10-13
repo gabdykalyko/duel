@@ -1,0 +1,44 @@
+# Weekly, grouped, at most five open at a time: upgrades arrive as small PRs
+# instead of as an advisory that has been sitting there for a month.
+# Security updates are not grouped or delayed; Dependabot raises those as
+# soon as an advisory lands.
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: /api
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      api-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      web-minor-and-patch:
+        update-types: [minor, patch]
+
+  # Expo pins most of its packages to the SDK, and `npx expo install --fix` is
+  # the way to move them. Expect Dependabot's bumps of expo-* packages to be
+  # closed in favour of an SDK upgrade.
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      mobile-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        update-types: [minor, patch]
