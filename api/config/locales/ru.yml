@@ -14,6 +14,16 @@ ru:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share:
+    won: "ПОБЕДА"
+    opponent: "Соперник: %{name}"
+    rating: "%{name}: рейтинг %{to} (%{delta})"
+    tagline: "Рейтинг, соперники и лига для любителей тенниса"
+    cta: "Присоединиться к Duel"
+    title: "%{winner} — %{loser}, %{score}"
+    description: "Матч в Duel · %{when}%{where}. Рейтинг, соперники и лига для любителей тенниса."
+    message: "Сыграли матч в Duel: %{winner} — %{loser}, %{score}"
+    months: [~, "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
   users:
     deleted_name: "Удалённый игрок"
   errors:

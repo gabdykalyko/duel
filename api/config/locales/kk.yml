@@ -14,6 +14,16 @@ kk:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share:
+    won: "ЖЕҢІС"
+    opponent: "Қарсылас: %{name}"
+    rating: "%{name}: рейтинг %{to} (%{delta})"
+    tagline: "Теннис әуесқойларына арналған рейтинг, қарсыластар және лига"
+    cta: "Duel-ге қосылу"
+    title: "%{winner} — %{loser}, %{score}"
+    description: "Duel-дегі матч · %{when}%{where}. Теннис әуесқойларына арналған рейтинг, қарсыластар және лига."
+    message: "Duel-де матч ойнадық: %{winner} — %{loser}, %{score}"
+    months: [~, "қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"]
   users:
     deleted_name: "Жойылған ойыншы"
   errors:

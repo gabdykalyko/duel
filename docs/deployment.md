@@ -68,6 +68,13 @@ lost job being invisible and a lost job being an hour late.
    | `AVO_USERNAME` / `AVO_PASSWORD` | your choice | `/avo` answers 403 to everyone |
    | `DUEL_CORS_ORIGINS` | the Vercel URL, comma-separated | The web client cannot call the API, and cannot open a WebSocket |
    | `APP_HOST` | `duel-api.onrender.com` | Photo URLs point at `localhost:3030` |
+   | `PUBLIC_SHARE_URL` | the public origin that serves `/s/*`, e.g. `https://duel.kz` | Shared match links point at `http://APP_HOST` |
+   | `WEB_APP_URL` | the web client's origin | "Join Duel" on a shared match card opens `localhost:5180` |
+
+   A shared match link (`/s/<token>`) is answered by the API, not the SPA:
+   WhatsApp and Telegram read its Open Graph tags and never run JavaScript. On
+   one host, route `/s/` to the API in the proxy and point `PUBLIC_SHARE_URL`
+   at the web domain, so the link people see is the product's, not the API's.
 
 3. Migrations run themselves: the image's entrypoint calls `db:prepare` when
    the command is the server.

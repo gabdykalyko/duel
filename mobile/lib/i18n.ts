@@ -77,6 +77,7 @@ const resources = {
         show_district: "Show my district",
       },
       matches: {
+        share: "Share", share_copy: "Copy link", share_copied: "Link copied", share_more: "More…",
         your_delta: "Your rating {{delta}}",
         confirm: "Confirm", dispute: "Dispute", report_title: "Report match result", winner: "Who won", score: "Score (sets)", won_by: "{{name}} won", add_set: "+ set",
         reported: "Awaiting confirmation", confirmed: "Confirmed", disputed: "Disputed",
@@ -330,6 +331,7 @@ const resources = {
         show_district: "Показывать район",
       },
       matches: {
+        share: "Поделиться", share_copy: "Скопировать ссылку", share_copied: "Ссылка скопирована", share_more: "Ещё…",
         your_delta: "Ваш рейтинг {{delta}}",
         confirm: "Подтвердить", dispute: "Оспорить", report_title: "Результат матча", winner: "Кто выиграл", score: "Счёт (сеты)", won_by: "Победа: {{name}}", add_set: "+ сет",
         reported: "Ожидает подтверждения", confirmed: "Подтверждено", disputed: "Оспорено",
@@ -585,6 +587,7 @@ const resources = {
         show_district: "Ауданды көрсету",
       },
       matches: {
+        share: "Бөлісу", share_copy: "Сілтемені көшіру", share_copied: "Сілтеме көшірілді", share_more: "Тағы…",
         your_delta: "Сіздің рейтингіңіз {{delta}}",
         confirm: "Растау", dispute: "Дау айту", report_title: "Матч нәтижесі", winner: "Кім жеңді", score: "Есеп (сеттер)", won_by: "Жеңіс: {{name}}", add_set: "+ сет",
         reported: "Растауды күтуде", confirmed: "Расталған", disputed: "Дауланған",

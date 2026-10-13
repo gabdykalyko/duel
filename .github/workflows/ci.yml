@@ -78,6 +78,11 @@ jobs:
           bundler-cache: true
           working-directory: api
 
+      # libvips draws the shared-match card (MatchCard), and the card needs a
+      # font with Cyrillic and Kazakh letters — the same two the Dockerfile adds.
+      - name: libvips and fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libvips42t64 fonts-dejavu-core
+
       - run: bin/rails db:create db:schema:load
 
       - name: Rubocop

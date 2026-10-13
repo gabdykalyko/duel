@@ -19,6 +19,7 @@ paths:
 | Open postings | `app/models/open_game.rb`, `app/controllers/open_games_controller.rb` |
 | Reports | `app/models/report.rb`, `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
 | League | `app/models/league/` (`Season`, `Standings`), `app/controllers/league_controller.rb`, `app/avo/actions/*_league_season.rb` |
+| Shared match card | `app/services/match_card.rb`, `app/controllers/share_controller.rb` (public `/s/:token`) |
 | Live chat | `app/channels/` |
 | Spec helpers, factories | `spec/support/`, `spec/factories/` |
 
@@ -84,6 +85,10 @@ paths:
   client derives it from `sender_id`.
 
 ## Dev environment
+
+- Drawing the shared match card needs libvips and a DejaVu font. CI installs
+  both; without them only `MatchCard#png` and its spec fail, the app still
+  boots (vips is required lazily).
 
 - ActiveJob and Action Cable are `:async` in development, i.e. in-process:
   auto-confirm fires only while the server runs, and a broadcast from

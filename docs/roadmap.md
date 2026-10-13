@@ -254,6 +254,15 @@ Status as of 13 October 2026.
 - Avo's open-postings page never opened (no controller); a spec now opens every
   Avo resource
 
+### Sprint 25 — Results people can send
+- "Поделиться" on a confirmed match, on web (WhatsApp, Telegram, copy link)
+  and mobile (WhatsApp, Telegram, the system sheet): a link that both
+  messengers unfurl into a picture of the result, in the sharer's language,
+  with their rating change, opening their invite card
+- A score now reads from the winner's side next to "Победа: …"; it used to be
+  from player 1's, so a winner could appear to have lost 3-6 2-6
+- A link to the web app can carry `?lng=kk` and opens in that language
+
 ## Up next (in roughly this order)
 
 1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,

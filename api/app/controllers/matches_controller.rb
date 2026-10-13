@@ -1,6 +1,6 @@
 class MatchesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_match, only: [ :show, :confirm, :dispute, :correct ]
+  before_action :set_match, only: [ :show, :confirm, :dispute, :correct, :share ]
 
   def index
     matches = Match.involving(current_user)
@@ -44,6 +44,19 @@ class MatchesController < ApplicationController
     else
       render json: { errors: match.errors.full_messages }, status: :unprocessable_entity
     end
+  end
+
+  # A link to this result for WhatsApp or Telegram, made by one of the two
+  # players and carrying their own rating change. Asking again returns the
+  # same link.
+  def share
+    return render_invalid_state unless @match.status_confirmed?
+
+    share = MatchShare.find_or_create_by!(match: @match, user: current_user)
+    card = MatchCard.new(share)
+    render json: { share: { url: share.url, image_url: "#{share.url}/card.png", message: card.message } }
+  rescue ActiveRecord::RecordNotUnique
+    retry
   end
 
   def confirm

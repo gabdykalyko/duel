@@ -53,6 +53,7 @@ Rails.application.routes.draw do
       patch :confirm
       patch :dispute
       patch :correct
+      post  :share
     end
   end
 
@@ -60,6 +61,10 @@ Rails.application.routes.draw do
 
   # Public, but only to someone who was handed the link.
   get "i/:token", to: "invites#show", as: :invite
+
+  # A shared match: the page WhatsApp and Telegram unfurl, and its picture.
+  get "s/:token", to: "share#show", as: :share, format: false
+  get "s/:token/card.png", to: "share#image", as: :share_image, format: false
 
   resources :conversations, only: [ :index, :show ] do
     resources :messages, only: [ :index, :create ]

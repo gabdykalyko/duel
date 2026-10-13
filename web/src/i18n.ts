@@ -309,6 +309,7 @@ const resources = {
         back_to_leaderboard: "Back to the leaderboard",
       },
       matches: {
+        share: "Share", share_copy: "Copy link", share_copied: "Link copied", share_more: "More…",
         won_by: "{{name}} won",
         your_delta: "your rating {{delta}}",
         winner: "Who won",
@@ -731,6 +732,7 @@ const resources = {
         back_to_leaderboard: "Вернуться к рейтингу",
       },
       matches: {
+        share: "Поделиться", share_copy: "Скопировать ссылку", share_copied: "Ссылка скопирована", share_more: "Ещё…",
         won_by: "Победа: {{name}}",
         your_delta: "ваш рейтинг {{delta}}",
         winner: "Кто выиграл",
@@ -1150,6 +1152,7 @@ const resources = {
         back_to_leaderboard: "Рейтингке оралу",
       },
       matches: {
+        share: "Бөлісу", share_copy: "Сілтемені көшіру", share_copied: "Сілтеме көшірілді", share_more: "Тағы…",
         won_by: "Жеңіс: {{name}}",
         your_delta: "сіздің рейтингіңіз {{delta}}",
         winner: "Кім жеңді",
@@ -1273,7 +1276,9 @@ i18n
     supportedLngs: ["ru", "kk", "en"],
     interpolation: { escapeValue: false },
     detection: {
-      order: ["localStorage", "navigator"],
+      // `?lng=kk` first: a shared card links here in the sharer's language, and
+      // a friend from a Kazakh-speaking chat should land on a Kazakh page.
+      order: ["querystring", "localStorage", "navigator"],
       caches: ["localStorage"],
       lookupLocalStorage: "duel.lang",
     },

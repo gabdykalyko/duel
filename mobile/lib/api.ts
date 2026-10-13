@@ -650,3 +650,23 @@ export async function scheduleChallenge(id: number, input: { scheduled_for: stri
   const res = await api.patch(`/challenges/${id}/schedule`, { challenge: input })
   return res.data.challenge
 }
+
+/** A link to a confirmed result for WhatsApp or Telegram, and a message to go with it. */
+export interface MatchShareLink {
+  url: string
+  image_url: string
+  message: string
+}
+
+export async function shareMatch(id: number): Promise<MatchShareLink> {
+  const res = await api.post(`/matches/${id}/share`)
+  return res.data.share
+}
+
+export function whatsappUrl(link: MatchShareLink): string {
+  return `https://wa.me/?text=${encodeURIComponent(`${link.message}\n${link.url}`)}`
+}
+
+export function telegramUrl(link: MatchShareLink): string {
+  return `https://t.me/share/url?url=${encodeURIComponent(link.url)}&text=${encodeURIComponent(link.message)}`
+}

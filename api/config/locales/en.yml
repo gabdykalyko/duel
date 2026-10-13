@@ -14,6 +14,16 @@ en:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share:
+    won: "WIN"
+    opponent: "Opponent: %{name}"
+    rating: "%{name}: rating %{to} (%{delta})"
+    tagline: "Ratings, opponents and a league for amateur tennis"
+    cta: "Join Duel"
+    title: "%{winner} — %{loser}, %{score}"
+    description: "A match on Duel · %{when}%{where}. Ratings, opponents and a league for amateur tennis."
+    message: "We played a match on Duel: %{winner} — %{loser}, %{score}"
+    months: [~, "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
   users:
     deleted_name: "Deleted player"
   errors:

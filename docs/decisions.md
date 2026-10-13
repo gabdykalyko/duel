@@ -367,6 +367,22 @@ don't second-guess them later when the reasons fade.
   pairing starts with none, and any agreed game can move. Moving it asks both
   players to confirm again and restarts the reminders.
 
+### A result goes to WhatsApp and Telegram as a link, not a file
+- **Picked**: `POST /matches/:id/share` gives a player a link, `/s/<token>`,
+  that both messengers unfurl into a 1200×630 card from the page's Open Graph
+  tags. The API draws it (`MatchCard`, SVG rasterised by libvips, which it
+  already has for photos; DejaVu for Cyrillic and Kazakh). The card's button
+  opens the sharer's public invite card, in the sharer's language.
+- **Why a link**: one tap in either app, the picture comes with it, and the
+  link keeps working as an invitation after the chat scrolls on. A downloaded
+  image would be a dead end.
+- **Privacy**: one link per player per match (`match_shares`), carrying only
+  the sharer's rating change; names as `PublicUserSerializer` shows them to a
+  signed-in stranger; no phone, no city, no opponent's rating. A voided match,
+  or a sharer who is suspended or deleted, takes the card down.
+- **libvips**: Active Storage blocks untrusted loaders process-wide; the card
+  unblocks only the in-memory SVG loader, which only it feeds.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction
