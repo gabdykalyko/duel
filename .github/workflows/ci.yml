@@ -5,9 +5,26 @@ on:
     branches: ['**']
   pull_request:
 
-# Three independent projects in one repo, so three jobs: a failure points at the
-# thing that broke instead of at "the build".
+# Three independent projects in one repo, so a job each, plus one for secrets:
+# a failure points at the thing that broke instead of at "the build".
 jobs:
+  # The whole history, not just the diff: a key committed and then deleted is
+  # still in every clone. A false positive goes in .gitleaksignore by
+  # fingerprint, with the reason.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        env:
+          GITLEAKS_VERSION: 8.21.2
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz gitleaks
+          ./gitleaks git --no-banner --redact --verbose .
+
   api:
     runs-on: ubuntu-latest
     defaults:

@@ -1,0 +1,5 @@
+# Devise's generator writes a commented-out example `config.secret_key` with a
+# random value. It is a comment and was never used: Devise falls back to
+# secret_key_base. Ignored by fingerprint, so a real key on any other line or
+# commit is still caught.
+c4ccad2686d7f9b110afb00f913dce2e0016217f:api/config/initializers/devise.rb:generic-api-key:17
