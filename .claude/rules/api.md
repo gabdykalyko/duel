@@ -1,0 +1,92 @@
+---
+paths:
+  - "api/**"
+---
+
+# API rules (Rails 8.1, `api/`)
+
+## Where things live
+
+| Concern | File |
+| --- | --- |
+| Routes | `config/routes.rb` |
+| Glicko-2, +400 cap, once per match | `app/services/rating_recalculator.rb` |
+| Auto-confirm (48h) / lost-job floor | `app/jobs/match_auto_confirm_job.rb`, `app/jobs/overdue_sweep_job.rb` (`bin/rails duel:sweep`) |
+| Phone + one-time code | `app/controllers/otp_controller.rb`, `app/models/phone_verification.rb`, `app/services/otp_delivery.rb` |
+| Privacy, phone sharing | `app/serializers/public_user_serializer.rb`, `User#shares_phone_with?` |
+| Signup hook | `User#seed_default_ratings` (after_create) |
+| Conversation gating, blocks | `app/models/conversation.rb` (`can_send_message?`), `app/controllers/players_controller.rb` |
+| Open postings | `app/models/open_game.rb`, `app/controllers/open_games_controller.rb` |
+| Reports | `app/models/report.rb`, `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
+| Live chat | `app/channels/` |
+| Spec helpers, factories | `spec/support/`, `spec/factories/` |
+
+## Conventions
+
+- Serializers are **alba**. Responses wrap entities: `{ user: ... }`,
+  `{ challenges: [...] }`. Anything that shows a user goes through
+  `PublicUserSerializer`.
+- `enum :status, ..., prefix: true`, so call sites read `match.status_confirmed?`.
+- Zeitwerk loads every `app/*` subdir; a new top-level one needs a restart.
+- Self-referential `t.references` (`challenger`, `opponent`, `player1`,
+  `blocker`, `requester`) always take `foreign_key: { to_table: :users }`.
+- Match-affecting fields are validated in the model; the controller checks
+  `match.status_confirmed?` before a recalculation.
+- Every scheduled transition is a job up to two weeks out, and a lost one is
+  silent. A new one goes into `OverdueSweepJob` too.
+- A list of conversations takes `blocked_ids:` so `can_send_message?` does not
+  query blocks per row.
+- `OpenGame#fill_with!` is row-locked; a posting has no expiry job —
+  `OpenGame.listed` is a time filter.
+- Reports: one open report per pair (partial unique index) plus
+  `Report::DAILY_LIMIT`; the reported player is never notified and
+  `GET /reports` returns only your own.
+
+## Wiring that looks removable and is not
+
+- **`devise_for :users, skip: :all`** keeps the warden mapping and generates
+  no routes; `POST /otp/verify` is the JWT dispatch request.
+- **Devise + JWT needs session middleware** in API mode
+  (`config/application.rb`); JWT clients ignore the cookie.
+- **The JWT is signed with `Rails.application.secret_key_base`** (or
+  `DEVISE_JWT_SECRET`), not `credentials.secret_key_base`, which is nil without
+  `master.key` and yields tokens that all fail with a bare 401.
+- **The socket authenticates on the same JWT** (`?token=`), decoded by
+  `Warden::JWTAuth::UserDecoder` in `ApplicationCable::Connection`, so the
+  logout denylist applies to it.
+- **Avo needs Propshaft + Cookies + Session + Flash** middleware; check `/avo`
+  loads after touching them. Avo fails closed (`AdminCredentials`): `admin` /
+  `admin` only in dev and test.
+- **`RatingRecalculator` takes a row lock** and refuses a match whose
+  `rating_outcome` has left `pending`; a racing confirm or a retried job used
+  to count a match twice.
+- **Uploads are checked with Marcel before they become a blob**, and `User`
+  re-validates for Avo (`PHOTO_CONTENT_TYPES`, `PHOTO_MAX_BYTES`).
+- **Production storage has no silent fallback.** Today it raises without
+  `CLOUDINARY_*` (`ALLOW_LOCAL_STORAGE=1` is the escape hatch). Photos are
+  moving to PS Cloud S3 (`docs/decisions.md` → Hosting): when that lands, the
+  same rule holds for `S3_*`; do not "fix" a missing Cloudinary key on the new
+  host.
+- **`phone` and `code` are filtered from logs**
+  (`config/initializers/filter_parameter_logging.rb`); keep it that way.
+- **`Message` broadcasts on `after_create_commit`** without `is_mine`; each
+  client derives it from `sender_id`.
+
+## Dev environment
+
+- ActiveJob and Action Cable are `:async` in development, i.e. in-process:
+  auto-confirm fires only while the server runs, and a broadcast from
+  `rails runner` never reaches a connected client. Production uses Sidekiq
+  (`config/sidekiq.yml`, `REDIS_URL`) and the redis cable adapter.
+- Tunnel hostnames for a phone on WSL2 are allowed in
+  `config/environments/development.rb`.
+
+## Tests
+
+- `bundle exec rubocop && bundle exec rspec`; CI also runs brakeman,
+  bundler-audit and `rails zeitwerk:check`.
+- `spec/support/api_helpers.rb` signs in over the real `/otp/request` and
+  `/otp/verify`, then drops the cookie jar, or Devise's session would let the
+  first user signed in win over later `Authorization` headers.
+- Two request specs assert a *constant* query count (leaderboard, inbox), as
+  does the open-postings feed. A list endpoint gets one too.
