@@ -8,10 +8,14 @@ en:
     too_many_requests: "Too many requests. Try again later."
     no_active_session: "No active session"
     delivery_failed: "We could not send the code over %{channel}. Check that this number has an account there, and try again."
+    suspended: "This account has been suspended by the administrator. If that is a mistake, write to us."
+    deleted: "Account deleted"
     channels:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  users:
+    deleted_name: "Deleted player"
   errors:
     forbidden: "Forbidden"
     invalid_state: "Invalid state for this action"

@@ -5,6 +5,13 @@ class User < ApplicationRecord
   # recover by email, and nothing to remember.
   devise :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
 
+  # Every token, REST and socket alike, resolves its user here. A suspended or
+  # deleted account resolves to nobody, so each of its tokens stops working at
+  # once without a denylist entry per device.
+  def self.find_for_jwt_authentication(sub)
+    active.find_by(id: sub)
+  end
+
   enum :gender, { male: 0, female: 1, other: 2, prefer_not_to_say: 3 }, prefix: true
 
   AVAILABLE_LOCALES = %w[ru kk en].freeze
@@ -12,7 +19,9 @@ class User < ApplicationRecord
 
   # The account is the phone number. Stored in one shape so that the many ways
   # people write a Kazakh mobile all resolve to the same person.
-  validates :phone, presence: true, uniqueness: true
+  # A deleted account gives its number up, so the same person can start over.
+  validates :phone, presence: true, unless: :deleted?
+  validates :phone, uniqueness: true, allow_nil: true
   validate  :phone_is_a_kazakh_mobile
   validates :email, uniqueness: true, allow_nil: true
 
@@ -55,6 +64,10 @@ class User < ApplicationRecord
   has_many :open_games, dependent: :destroy
 
   scope :admins, -> { where(admin: true) }
+  # Suspended by the operator or deleted by the player: either way, gone from
+  # every list and out of reach.
+  scope :active, -> { where(suspended_at: nil, deleted_at: nil) }
+  scope :gone,   -> { where.not(suspended_at: nil).or(where.not(deleted_at: nil)) }
 
   after_create :seed_default_ratings
 
@@ -94,11 +107,35 @@ class User < ApplicationRecord
       Match.where.not(status: :voided).where(player1_id: pair, player2_id: pair).exists?
   end
 
-  # Either-direction: ids that should be excluded from leaderboards/search.
+  # Ids that should be excluded from leaderboards and search, and that a
+  # conversation can no longer reach: blocked in either direction, or gone.
   def hidden_user_ids
     Block.where(blocker_id: id).pluck(:blocked_id) |
-      Block.where(blocked_id: id).pluck(:blocker_id)
+      Block.where(blocked_id: id).pluck(:blocker_id) |
+      User.gone.pluck(:id)
   end
+
+  # The operator's lever, from Avo. Takes effect on the next request: every
+  # token stops resolving (find_for_jwt_authentication) and the player drops out
+  # of every list (hidden_user_ids).
+  def suspend!(reason)
+    transaction do
+      lock!
+      return false if suspended?
+
+      update!(suspended_at: Time.current, suspension_reason: reason.presence)
+      OpenCommitments.release(self)
+    end
+    true
+  end
+
+  def unsuspend!
+    update!(suspended_at: nil, suspension_reason: nil)
+  end
+
+  def suspended? = suspended_at.present?
+  def deleted?   = deleted_at.present?
+  def gone?      = suspended? || deleted?
 
   def full_name
     [ first_name, last_name ].compact.join(" ").presence

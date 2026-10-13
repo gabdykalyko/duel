@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_13_180200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -117,6 +117,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_120000) do
     t.datetime "played_at", null: false
     t.bigint "player1_id", null: false
     t.bigint "player2_id", null: false
+    t.jsonb "rating_changes", default: {}, null: false
     t.integer "rating_outcome", default: 0, null: false
     t.datetime "reported_at", null: false
     t.bigint "reporter_id", null: false
@@ -193,6 +194,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_120000) do
 
   create_table "ratings", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "last_rated_at"
     t.integer "matches_played", default: 0, null: false
     t.float "mu", default: 1500.0, null: false
     t.float "rd", default: 350.0, null: false
@@ -236,6 +238,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_120000) do
     t.text "bio"
     t.string "city"
     t.datetime "created_at", null: false
+    t.datetime "deleted_at"
     t.string "district"
     t.date "dob"
     t.string "email"
@@ -245,13 +248,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_120000) do
     t.string "last_name"
     t.string "locale", default: "ru", null: false
     t.datetime "onboarded_at"
-    t.string "phone", null: false
+    t.string "phone"
     t.datetime "phone_verified_at"
     t.boolean "show_city", default: true, null: false
     t.boolean "show_district", default: true, null: false
     t.boolean "show_full_name", default: true, null: false
     t.boolean "show_in_leaderboard", default: true, null: false
     t.boolean "show_phone_to_opponents", default: false, null: false
+    t.datetime "suspended_at"
+    t.text "suspension_reason"
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["invite_token"], name: "index_users_on_invite_token", unique: true

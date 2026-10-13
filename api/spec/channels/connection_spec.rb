@@ -43,4 +43,11 @@ RSpec.describe ApplicationCable::Connection, type: :channel do
 
     expect { connect "/cable?token=#{token}" }.to have_rejected_connection
   end
+
+  it "refuses a token for a suspended player" do
+    token = token_for(user)
+    user.suspend!("spam")
+
+    expect { connect "/cable?token=#{token}" }.to have_rejected_connection
+  end
 end

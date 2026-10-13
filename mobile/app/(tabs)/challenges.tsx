@@ -138,6 +138,15 @@ export default function ChallengesScreen() {
                   <Text style={{ fontWeight: "600", fontSize: 13 }}>
                     {t("matches.won_by", { name: (m.winner_id === m.player1.id ? m.player1 : m.player2).full_name || "?" })}
                   </Text>
+                  {(() => {
+                    const delta = m.rating_deltas?.[m.player1.id === user.id ? "player1" : "player2"] ?? null
+                    if (delta === null) return null
+                    return (
+                      <Text style={{ marginTop: 2, fontSize: 12, fontWeight: "600", color: delta >= 0 ? "#16a34a" : "#dc2626" }}>
+                        {t("matches.your_delta", { delta: delta > 0 ? `+${delta}` : `${delta}` })}
+                      </Text>
+                    )
+                  })()}
                   {m.score_data?.sets && (
                     <Text style={{ marginTop: 2, fontFamily: "monospace" }}>
                       {m.score_data.sets.map(([a, b], i) => `${a}-${b}`).join(" · ")}

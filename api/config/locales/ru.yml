@@ -8,10 +8,14 @@ ru:
     too_many_requests: "Слишком много запросов. Попробуйте позже."
     no_active_session: "Активная сессия не найдена"
     delivery_failed: "Не удалось отправить код в %{channel}. Проверьте, что этот номер там зарегистрирован, и попробуйте ещё раз."
+    suspended: "Аккаунт заблокирован администратором. Если это ошибка, напишите нам."
+    deleted: "Аккаунт удалён"
     channels:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  users:
+    deleted_name: "Удалённый игрок"
   errors:
     # Rails' own validation messages. Without these every "can't be blank" read
     # in English under a Russian interface.

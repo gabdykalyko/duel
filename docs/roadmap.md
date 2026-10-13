@@ -209,6 +209,25 @@ Status as of 13 October 2026.
   left no room for a label. The buttons of the match loop on mobile — accept,
   report, confirm, dispute — were English in every language and now are not
 
+### Sprint 22 — What cannot be fixed later
+- **The rating engine was on the wrong scale.** The glicko2 gem takes Glicko-2's
+  internal units and was handed 1500 and 350 as they are, since Sprint 2: one
+  win at RD 90 moved 145 points instead of about 30. Fixed and pinned to
+  Glickman's numbers; the "first win moves you 200+" copy now says about 170
+- Every match keeps both ratings before and after; players see "+22" / "−22"
+  once their score is public
+- A rating left alone grows less certain (RD 60 → about 110 over a year away),
+  the way Glicko-2 intends; `last_rated_at` backfilled from confirmed matches
+- The operator can suspend a player from Avo, with a reason: every token stops,
+  the player leaves every list, postings come down, challenges in play are
+  called off with a notice to the other side
+- A player can delete their account from web and mobile: name, photo, number
+  and profile are erased, the row stays for opponents' history as
+  "Удалённый игрок", and the number can sign up again
+- Mobile's confirm dialogs did nothing on the web build (withdraw a posting,
+  block); they use the browser's confirm there now. Web's match line read
+  "Ерлан Касымов кто выиграл" and now reads "Победа: Ерлан Касымов"
+
 ## Up next (in roughly this order)
 
 1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,
@@ -221,9 +240,9 @@ Status as of 13 October 2026.
    `docs/development.md`).
 
 3. **What to take from others** — the order proposed in
-   [the 13 October research](research-2026-10-13.md): what cannot be fixed
-   later (rating delta per match, account deletion, suspension), then
-   reminders and turn-up rate, then push with the deploy, then a first league.
+   [the 13 October research](research-2026-10-13.md); items 1–2 are done
+   (Sprint 22). Next: reminders and turn-up rate, then push with the deploy,
+   then a first league.
 
 ## Known gaps, not yet scheduled
 

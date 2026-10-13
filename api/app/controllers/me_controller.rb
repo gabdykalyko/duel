@@ -13,6 +13,14 @@ class MeController < ApplicationController
     end
   end
 
+  # The stores require it, and so does the person: an account can be closed
+  # from inside the app, at once, without writing to anybody. Every token this
+  # account holds stops working with it.
+  def destroy
+    AccountDeletion.call(current_user)
+    render json: { message: I18n.t("auth.deleted") }
+  end
+
   def upload_photo
     error = photo_upload_error(params[:photo])
     return render(json: { errors: [ error ] }, status: :unprocessable_entity) if error

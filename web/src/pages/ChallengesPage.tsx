@@ -196,6 +196,7 @@ export default function ChallengesPage() {
 function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { match: Match; currentUserId: number; onCorrect: () => void; onChange: () => void; setError: (e: string) => void }) {
   const { t } = useTranslation()
   const winner = match.winner_id === match.player1.id ? match.player1 : match.player2
+  const myDelta = match.rating_deltas?.[match.player1.id === currentUserId ? "player1" : "player2"] ?? null
   // The API refuses both actions to whoever filed the result, so don't offer them.
   const canAct = match.status === "reported" && match.reporter_id !== currentUserId
 
@@ -211,7 +212,12 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
       <div className="flex justify-between items-center">
         <div>
           <span className="text-muted-foreground">{t(`matches.${match.status}`)}</span> ·{" "}
-          <strong>{winner.full_name || "?"}</strong> {t("matches.winner").toLowerCase()}
+          <strong>{t("matches.won_by", { name: winner.full_name || "?" })}</strong>
+          {myDelta !== null && (
+            <span className={`ml-2 tabular-nums font-medium ${myDelta >= 0 ? "text-green-600" : "text-red-600"}`}>
+              {t("matches.your_delta", { delta: myDelta > 0 ? `+${myDelta}` : `${myDelta}` })}
+            </span>
+          )}
         </div>
         {match.score_data?.sets && (
           <div className="font-mono">

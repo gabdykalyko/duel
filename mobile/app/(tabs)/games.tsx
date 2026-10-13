@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Alert, Image, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from "react-native"
+import { Image, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from "react-native"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -12,6 +12,7 @@ import {
   withdrawOpenGame,
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
+import { confirmDestructive, notify } from "../../lib/confirm"
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
@@ -223,22 +224,20 @@ function MyGameCard({ game, onChange }: { game: OpenGame; onChange: () => Promis
   const lang = i18n.resolvedLanguage || "ru"
   const when = new Date(game.starts_at).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 
-  const withdraw = () => {
-    Alert.alert("", t("games.withdraw_confirm"), [
-      { text: t("common.cancel", { defaultValue: "Cancel" }), style: "cancel" },
-      {
-        text: t("games.withdraw"),
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await withdrawOpenGame(game.id)
-            await onChange()
-          } catch (err) {
-            Alert.alert(unwrapError(err).message)
-          }
-        },
-      },
-    ])
+  const withdraw = async () => {
+    const ok = await confirmDestructive({
+      title: "",
+      message: t("games.withdraw_confirm"),
+      confirmLabel: t("games.withdraw"),
+      cancelLabel: t("common.cancel"),
+    })
+    if (!ok) return
+    try {
+      await withdrawOpenGame(game.id)
+      await onChange()
+    } catch (err) {
+      notify(unwrapError(err).message)
+    }
   }
 
   const status =

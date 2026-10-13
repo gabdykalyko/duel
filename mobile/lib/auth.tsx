@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import type { ReactNode } from "react"
-import { getMe, loadToken, logout as apiLogout, requestOtp, setToken, verifyOtp } from "./api"
+import { deleteAccount as apiDeleteAccount, getMe, loadToken, logout as apiLogout, requestOtp, setToken, verifyOtp } from "./api"
 import type { OtpChannel, User } from "./api"
 
 interface AuthState {
@@ -10,6 +10,7 @@ interface AuthState {
   /** Returns true when the number had no account yet. */
   verifyCode: (phone: string, code: string) => Promise<boolean>
   logout: () => Promise<void>
+  deleteAccount: () => Promise<void>
   refresh: () => Promise<void>
 }
 
@@ -53,9 +54,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }, [])
 
+  const deleteAccount = useCallback(async () => {
+    await apiDeleteAccount()
+    setUser(null)
+  }, [])
+
   const value = useMemo(
-    () => ({ user, loading, requestCode, verifyCode, logout, refresh }),
-    [user, loading, requestCode, verifyCode, logout, refresh],
+    () => ({ user, loading, requestCode, verifyCode, logout, deleteAccount, refresh }),
+    [user, loading, requestCode, verifyCode, logout, deleteAccount, refresh],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

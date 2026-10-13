@@ -119,9 +119,10 @@ RSpec.describe RatingRecalculator do
     end
   end
 
-  # Glicko-2 scales an opponent's influence by that opponent's deviation, so a
-  # settled player is already protected from someone whose level is unknown.
-  # This is why a self-assessed starting point is safe: no extra damping needed.
+  # Glicko-2 scales an opponent's influence by that opponent's deviation, g(RD),
+  # so a settled player is already protected from someone whose level is
+  # unknown: about 7 points instead of 10 at RD 60 against RD 350. This is why a
+  # self-assessed starting point is safe: no extra damping needed.
   describe "meeting a player the system knows nothing about" do
     def move_of_veteran(opponent_rd:, veteran_wins: true)
       rating(alice).update!(mu: 1600.0, rd: 60.0)
@@ -134,7 +135,7 @@ RSpec.describe RatingRecalculator do
       against_settled    = move_of_veteran(opponent_rd: 60.0)
       against_provisional = move_of_veteran(opponent_rd: 350.0)
 
-      expect(against_provisional.abs).to be < (against_settled.abs / 2)
+      expect(against_provisional.abs).to be < (against_settled.abs * 0.8)
     end
 
     it "damps a loss to an unknown player just as much as a win over one" do
@@ -185,6 +186,109 @@ RSpec.describe RatingRecalculator do
       match = build_match(winner: alice)
 
       expect(described_class.call(match)).to be false
+    end
+  end
+
+  describe "what the match keeps" do
+    before { set_ratings(1500.0, 1600.0) }
+
+    it "records both players before and after, which is where a +12 comes from" do
+      match = build_match(winner: alice)
+      described_class.call(match)
+
+      change = match.reload.rating_changes["player1"]
+      expect(change["mu_before"]).to eq 1500.0
+      expect(change["mu_after"]).to eq rating(alice).reload.mu
+      expect(change["rd_before"]).to eq 350.0
+      expect(match.rating_changes["player2"]["mu_after"]).to eq rating(bob).reload.mu
+    end
+
+    it "shows the delta only for a player whose score was already public" do
+      rating(alice).update!(matches_played: Rating::PROVISIONAL_AFTER)
+      match = build_match(winner: alice)
+      described_class.call(match)
+      match.reload
+
+      expected = rating(alice).reload.mu.round - 1500
+      expect(match.rating_delta(:player1)).to eq expected
+      expect(expected).to be > 0
+      expect(match.rating_delta(:player2)).to be_nil
+    end
+
+    it "sends the deltas to clients" do
+      rating(alice).update!(matches_played: Rating::PROVISIONAL_AFTER)
+      match = build_match(winner: alice)
+      described_class.call(match)
+
+      deltas = JSON.parse(MatchSerializer.new(match.reload).serialize)["rating_deltas"]
+      expect(deltas["player1"]).to be > 0
+      expect(deltas["player2"]).to be_nil
+    end
+
+    it "stamps when each rating last moved" do
+      match = build_match(winner: alice)
+      described_class.call(match)
+
+      expect(rating(alice).reload.last_rated_at).to be_within(1.second).of(match.played_at)
+    end
+
+    it "leaves the stamp alone when the gap cap freezes the ratings" do
+      set_ratings(1500.0, 2000.0)
+      described_class.call(build_match(winner: alice))
+
+      expect(rating(alice).reload.last_rated_at).to be_nil
+    end
+  end
+
+  describe "a player back after a long absence" do
+    it "moves further than one who played last week, because the system is less sure" do
+      set_ratings(1500.0, 1500.0)
+      [ alice, bob ].each { |u| rating(u).update!(rd: 60.0, matches_played: 20) }
+      rating(alice).update!(last_rated_at: 2.years.ago)
+      rating(bob).update!(last_rated_at: 1.week.ago)
+
+      described_class.call(build_match(winner: alice))
+
+      alice_gain = rating(alice).reload.mu - 1500.0
+      bob_loss   = 1500.0 - rating(bob).reload.mu
+      expect(alice_gain).to be > bob_loss * 2
+    end
+  end
+
+  # Until 13 October 2026 the recalculator fed 1500 and 350 to the gem as if
+  # they were already on Glicko-2's internal scale, and every rating moved by
+  # the wrong amount. These pin the conversion to Glickman's own numbers.
+  describe "the Glicko-2 scale" do
+    it "moves two settled, equal players by about ten points" do
+      [ alice, bob ].each { |u| rating(u).update!(mu: 1500.0, rd: 60.0) }
+      described_class.call(build_match(winner: alice))
+
+      expect(rating(alice).reload.mu).to be_within(1).of(1510)
+      expect(rating(bob).reload.mu).to be_within(1).of(1490)
+      expect(rating(alice).rd).to be_within(1).of(60)
+    end
+
+    it "moves two new players by about 160 and narrows their deviation to about 290" do
+      described_class.call(build_match(winner: alice))
+
+      expect(rating(alice).reload.mu).to be_within(2).of(1662)
+      expect(rating(alice).rd).to be_within(2).of(290)
+    end
+
+    it "agrees with the gem on Glickman's worked example" do
+      seed = Struct.new(:name, :rating, :rating_deviation, :volatility)
+      me = seed.new(:me, 1500, 200, 0.06)
+      period = Glicko2::RatingPeriod.from_objs(
+        [ me, seed.new(:a, 1400, 30, 0.06), seed.new(:b, 1550, 100, 0.06), seed.new(:c, 1700, 300, 0.06) ]
+      )
+      opponents = period.players.map(&:obj).drop(1)
+      period.game([ me, opponents[0] ], [ 1, 2 ])
+      period.game([ me, opponents[1] ], [ 2, 1 ])
+      period.game([ me, opponents[2] ], [ 2, 1 ])
+      mu, rd = period.generate_next(0.5).player(me).rating.to_glicko_rating
+
+      expect(mu).to be_within(0.1).of(1464.06)
+      expect(rd).to be_within(0.1).of(151.52)
     end
   end
 end

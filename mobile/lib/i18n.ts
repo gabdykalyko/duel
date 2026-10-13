@@ -21,6 +21,10 @@ const resources = {
       },
       leaderboard: { title: "Leaderboard", empty: "No players yet", matches: "matches", filter_city: "City", filter_level: "Level", any_level: "Any", any_city: "All cities" },
       me: {
+        delete_title: "Delete account",
+        delete_lead: "Your name, photo, number and profile are erased, and every device is signed out. Matches stay with your opponents, under \"Deleted player\". The same number can start a new account.",
+        delete_button: "Delete my account",
+        delete_confirm: "Delete your account for good? This cannot be undone.",
         logout: "Log out",
         ratings: "Ratings",
         no_ratings: "No matches yet",
@@ -43,6 +47,7 @@ const resources = {
         show_district: "Show my district",
       },
       matches: {
+        your_delta: "Your rating {{delta}}",
         confirm: "Confirm", dispute: "Dispute", report_title: "Report match result", winner: "Who won", score: "Score (sets)", won_by: "{{name}} won", add_set: "+ set",
         reported: "Awaiting confirmation", confirmed: "Confirmed", disputed: "Disputed",
         voided: "Voided",
@@ -92,7 +97,7 @@ const resources = {
         intro: "Duel uses Glicko-2 — the system behind Lichess and a number of national federations. It tracks not just how strong you are, but how sure it is about that.",
         sections: [
           { title: "Three numbers, not one", body: "Your rating is your strength on the familiar 1500 scale. Behind it sit two more numbers you never see: how uncertain the system still is about you, and how erratic your results are." },
-          { title: "Why there is no number at first", body: "Your first win can move you by more than 200 points — a number that jumps that far is a guess, not a rating. So the rating stays in calibration until five confirmed matches." },
+          { title: "Why there is no number at first", body: "Your first win can move you by about 170 points — a number that jumps that far is a guess, not a rating. So the rating stays in calibration until five confirmed matches." },
           { title: "Beating someone stronger is worth more", body: "Beating a player above you moves you a long way; beating someone well below you barely moves you at all." },
           { title: "Your rating settles down", body: "Early matches move it a great deal, later ones very little. Once the system has seen you play, it stops second-guessing itself over one bad afternoon." },
           { title: "Very uneven matches do not count", body: "If the gap is more than 400 points the match is recorded but neither rating changes — at that distance the result is a foregone conclusion." },
@@ -201,6 +206,10 @@ const resources = {
       },
       leaderboard: { title: "Рейтинг", empty: "Пока нет игроков", matches: "матчей", filter_city: "Город", filter_level: "Уровень", any_level: "Любой", any_city: "Все города" },
       me: {
+        delete_title: "Удаление аккаунта",
+        delete_lead: "Имя, фото, номер и профиль сотрутся, на всех устройствах вы выйдете. Матчи останутся у соперников под именем «Удалённый игрок». С этим же номером можно зарегистрироваться заново.",
+        delete_button: "Удалить аккаунт",
+        delete_confirm: "Удалить аккаунт навсегда? Это нельзя отменить.",
         logout: "Выйти",
         ratings: "Рейтинги",
         no_ratings: "Пока нет матчей",
@@ -223,6 +232,7 @@ const resources = {
         show_district: "Показывать район",
       },
       matches: {
+        your_delta: "Ваш рейтинг {{delta}}",
         confirm: "Подтвердить", dispute: "Оспорить", report_title: "Результат матча", winner: "Кто выиграл", score: "Счёт (сеты)", won_by: "Победа: {{name}}", add_set: "+ сет",
         reported: "Ожидает подтверждения", confirmed: "Подтверждено", disputed: "Оспорено",
         voided: "Аннулирован",
@@ -272,7 +282,7 @@ const resources = {
         intro: "Duel использует Glicko-2 — систему, на которой работают Lichess и ряд национальных федераций. Она хранит не только вашу силу, но и то, насколько сама в ней уверена.",
         sections: [
           { title: "Три числа, а не одно", body: "Рейтинг — ваша сила по привычной шкале около 1500. За ним стоят ещё два числа, которых вы не видите: насколько система в вас не уверена и насколько нестабильны ваши результаты." },
-          { title: "Почему сначала нет числа", body: "Первая же победа может сдвинуть вас больше чем на 200 очков — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей рейтинг остаётся на калибровке." },
+          { title: "Почему сначала нет числа", body: "Первая же победа может сдвинуть вас примерно на 170 очков — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей рейтинг остаётся на калибровке." },
           { title: "Победа над сильным стоит дороже", body: "Победа над игроком выше вас поднимает заметно; победа над гораздо более слабым почти не двигает." },
           { title: "Рейтинг постепенно устаивается", body: "Первые матчи двигают его сильно, последующие — слабо. Когда система уже видела вашу игру, она не пересматривает мнение из-за одного неудачного вечера." },
           { title: "Слишком неравные матчи не считаются", body: "Если разрыв больше 400 очков, матч записывается, но рейтинги не меняются — на такой дистанции результат предрешён." },
@@ -383,6 +393,10 @@ const resources = {
       },
       leaderboard: { title: "Рейтинг", empty: "Әлі ойыншы жоқ", matches: "матчтар", filter_city: "Қала", filter_level: "Деңгей", any_level: "Барлығы", any_city: "Барлық қалалар" },
       me: {
+        delete_title: "Аккаунтты жою",
+        delete_lead: "Атыңыз, фотоңыз, нөміріңіз бен профиліңіз өшіріледі, барлық құрылғылардан шығасыз. Матчтар қарсыластарыңызда «Жойылған ойыншы» деген атпен қалады. Осы нөмірмен қайта тіркелуге болады.",
+        delete_button: "Аккаунтты жою",
+        delete_confirm: "Аккаунтты біржола жою керек пе? Мұны қайтару мүмкін емес.",
         logout: "Шығу",
         ratings: "Рейтингтер",
         no_ratings: "Әлі матч жоқ",
@@ -405,6 +419,7 @@ const resources = {
         show_district: "Ауданды көрсету",
       },
       matches: {
+        your_delta: "Сіздің рейтингіңіз {{delta}}",
         confirm: "Растау", dispute: "Дау айту", report_title: "Матч нәтижесі", winner: "Кім жеңді", score: "Есеп (сеттер)", won_by: "Жеңіс: {{name}}", add_set: "+ сет",
         reported: "Растауды күтуде", confirmed: "Расталған", disputed: "Дауланған",
         voided: "Жойылды",
@@ -454,7 +469,7 @@ const resources = {
         intro: "Duel Glicko-2 жүйесін қолданады — Lichess пен бірқатар ұлттық федерациялар да сонда отыр. Ол күшіңізді ғана емес, оған қаншалық сенімді екенін де сақтайды.",
         sections: [
           { title: "Бір емес, үш сан", body: "Рейтинг — 1500 шкаласы бойынша күшіңіз. Оның артында сіз көрмейтін тағы екі сан бар: жүйенің сенімсіздігі және нәтижелеріңіздің тұрақсыздығы." },
-          { title: "Неге алдымен сан жоқ", body: "Алғашқы жеңіс сізді 200 ұпайдан астамға жылжыта алады — сонша секіретін сан болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін рейтинг калибрлеуде тұрады." },
+          { title: "Неге алдымен сан жоқ", body: "Алғашқы жеңіс сізді шамамен 170 ұпайға жылжыта алады — сонша секіретін сан болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін рейтинг калибрлеуде тұрады." },
           { title: "Күштіні жеңу қымбат тұрады", body: "Өзіңізден жоғарыны жеңу айтарлықтай көтереді; әлдеқайда әлсізді жеңу мүлде дерлік жылжытпайды." },
           { title: "Рейтинг біртіндеп орнығады", body: "Алғашқы матчтар оны қатты жылжытады, кейінгілері азғана. Жүйе ойыныңызды көрген соң бір сәтсіз кештен пікірін өзгертпейді." },
           { title: "Тым тең емес матчтар есептелмейді", body: "Айырма 400 ұпайдан асса, матч жазылады, бірақ рейтингтер өзгермейді — мұндай қашықтықта нәтиже алдын ала белгілі." },

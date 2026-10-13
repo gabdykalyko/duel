@@ -4,7 +4,7 @@
 # toggles, no contact details, and no way to reach anybody else from here.
 class InvitesController < ApplicationController
   def show
-    player = User.with_attached_photo.find_by!(invite_token: params[:token])
+    player = User.active.with_attached_photo.find_by!(invite_token: params[:token])
     sport  = Sport.find_by!(slug: params[:sport] || "tennis")
     rating = player.ratings.find_by(sport: sport)
 

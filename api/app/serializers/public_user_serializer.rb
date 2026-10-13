@@ -7,8 +7,18 @@ class PublicUserSerializer
     user.show_full_name ? user.last_name : nil
   end
 
+  # A deleted account still sits on the other side of old matches and chats;
+  # it is shown as what it is, not as a blank.
   attribute :full_name do |user|
-    user.show_full_name ? user.full_name : user.short_name
+    if user.deleted?
+      I18n.t("users.deleted_name")
+    else
+      user.show_full_name ? user.full_name : user.short_name
+    end
+  end
+
+  attribute :deleted do |user|
+    user.deleted?
   end
 
   attribute :city do |user|

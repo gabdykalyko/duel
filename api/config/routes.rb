@@ -12,7 +12,8 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resource :me, only: [ :show, :update ], controller: :me
+  # DELETE /me is account deletion — see AccountDeletion.
+  resource :me, only: [ :show, :update, :destroy ], controller: :me
   post   "me/photo", to: "me#upload_photo"
   delete "me/photo", to: "me#remove_photo"
   patch  "me/level", to: "me#set_level"

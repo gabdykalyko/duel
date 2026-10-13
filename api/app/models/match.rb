@@ -65,6 +65,17 @@ class Match < ApplicationRecord
     score_data.is_a?(Hash) ? score_data["sets"] : nil
   end
 
+  # How far the match moved a player's rating, in the points clients display.
+  # Nil while the rating was still provisional going in: the score was hidden
+  # then, and a 170-point swing off a guess is not news worth showing.
+  def rating_delta(slot)
+    change = rating_changes[slot.to_s]
+    return nil if change.blank?
+    return nil if change["matches_played_before"].to_i < Rating::PROVISIONAL_AFTER
+
+    change["mu_after"].round - change["mu_before"].round
+  end
+
   private
 
   # `presence: true` passed anything with a key, so `{"sets" => []}` — which the

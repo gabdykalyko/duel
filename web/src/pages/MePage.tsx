@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import type { ChangeEvent, FormEvent } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../auth"
 import { deletePhoto, listCities, listMatches, unwrapError, updateMe, uploadPhoto, type User, type CityOption } from "../api"
@@ -187,7 +187,43 @@ export default function MePage() {
           </div>
         )}
       </Card>
+
+      <DeleteAccountCard />
     </div>
+  )
+}
+
+// Out of the way at the bottom, behind a confirm, and then immediate: the
+// stores ask for in-app deletion, and so does anyone who wants to leave.
+function DeleteAccountCard() {
+  const { t } = useTranslation()
+  const { deleteAccount } = useAuth()
+  const navigate = useNavigate()
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const onDelete = async () => {
+    if (!confirm(t("me.delete_confirm"))) return
+    setBusy(true)
+    setError(null)
+    try {
+      await deleteAccount()
+      navigate("/", { replace: true })
+    } catch (err) {
+      setError(unwrapError(err).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card>
+      <h2 className="text-lg font-bold mb-2">{t("me.delete_title")}</h2>
+      <p className="text-sm text-muted-foreground mb-3">{t("me.delete_lead")}</p>
+      <ErrorBanner message={error} />
+      <Button variant="danger" onClick={onDelete} disabled={busy}>
+        {busy ? t("common.loading") : t("me.delete_button")}
+      </Button>
+    </Card>
   )
 }
 

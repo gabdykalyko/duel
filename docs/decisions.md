@@ -260,11 +260,42 @@ don't second-guess them later when the reasons fade.
   a court; a nickname removes the accountability that makes that tolerable, so
   anonymity here makes safety worse rather than better.
 
+### Glicko-2 on its own scale (fixed 13 October 2026)
+- **Found**: `RatingRecalculator` built `Glicko2::Rating.new(1500, 350, …)`,
+  but the gem's constructor takes Glicko-2's internal scale,
+  `(r − 1500) / 173.7178`. Every recalculation since Sprint 2 ran on numbers
+  173 times too large: one win at RD 90 moved a player 145 points where
+  Glickman's equations give about 30.
+- **Fixed**: `Glicko2::Rating.from_glicko_rating` in, `to_glicko_rating` out.
+  A spec pins the result to known values (two settled equals move ±10, two
+  new players +162 / RD 290), and another runs Glickman's worked example.
+- **Not migrated**: there are no real players yet; ratings computed before the
+  fix are not recomputed. Recompute from `matches` in played order if that
+  ever matters.
+
+### Every match keeps what it did to the ratings
+- **Picked**: `matches.rating_changes` (jsonb) — mu, RD and volatility before
+  and after for both players, plus `matches_played_before`. Clients get
+  `rating_deltas`, nil for a player who was still calibrating.
+- **Why now**: it cannot be reconstructed later. It is what a "+12", a share
+  card, and undoing a match (Lichess refunds points lost to a banned player
+  the same way) all need.
+
+### A rating left alone grows less certain
+- **Picked**: `ratings.last_rated_at` and `Rating#current_rd`, Glicko-2's own
+  inactivity rule with Lichess's period length: a settled RD of 60 drifts to
+  about 110 over a year away, capped at 350. Applied when a match is rated and
+  when confidence is shown; the stored RD only changes with a match.
+- **Rejected**: a nightly job that rewrites every RD — more writes, same
+  answer, and a lost run would be silent.
+
 ### Collusion is already capped by the +400 rule
 - **Measured**, not assumed: two players agreeing that one always wins reach a
-  409-point gap after **two** matches, at which point the cap freezes both
-  ratings. Forty further matches changed nothing; the winner topped out at 1705.
-  A fresh accomplice was worth another 70 points and cost an account.
+  441-point gap after **two** matches, at which point the cap freezes both
+  ratings; the winner stops at 1720. A fresh accomplice is worth another 100
+  points (two more matches, to 1819) and costs an account. Re-measured on
+  13 October 2026 after the Glicko-2 scale fix below; before it the figures
+  were 409, 1705 and 70, and the conclusion is the same.
 - **Bonus property**: only applied matches increment `matches_played`, so a
   colluding pair banks two counted matches and stops. You cannot leave NR by
   collusion — five counted matches require real opponents inside your range.
@@ -457,6 +488,22 @@ don't second-guess them later when the reasons fade.
   rules again, because Avo's file field attaches straight to the record.
 - **Rejected**: trusting the request's `Content-Type`. It is a header the
   uploader writes; a shell script named `me.png` used to be a valid avatar.
+
+### Suspending and deleting are one "leaving", with two differences
+- **Shared**: `User.find_for_jwt_authentication` resolves only active users, so
+  every token, REST and socket, stops at once; `hidden_user_ids` includes gone
+  users, so every list and every way to reach them closes with the block
+  machinery that already exists; `OpenCommitments` takes postings down and
+  calls off challenges in play, telling the other side.
+- **Suspension** (Avo action, with a reason only the operator sees) keeps
+  everything and is reversible. Signing in again answers "suspended" — only
+  after the code is right, so nobody learns it about a number they do not hold.
+- **Deletion** (`DELETE /me`, in both apps) keeps the row, since opponents'
+  matches, ratings and chats point at it, and erases name, photo, bio, city,
+  number and notifications; the player shows as "Удалённый игрок". The number
+  is freed for a new account. Messages they sent stay in the other person's
+  chat (Discourse's UserAnonymizer makes the same trade).
+- **Not yet**: a data export (`GET /me/export`); add before a public launch.
 
 ## Process
 

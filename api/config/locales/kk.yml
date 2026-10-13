@@ -8,10 +8,14 @@ kk:
     too_many_requests: "Сұраныс тым көп. Кейінірек көріңіз."
     no_active_session: "Белсенді сессия табылмады"
     delivery_failed: "Кодты %{channel} арқылы жіберу мүмкін болмады. Бұл нөмір сонда тіркелгенін тексеріп, қайталап көріңіз."
+    suspended: "Аккаунтты әкімші бұғаттады. Қате деп ойласаңыз, бізге жазыңыз."
+    deleted: "Аккаунт жойылды"
     channels:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  users:
+    deleted_name: "Жойылған ойыншы"
   errors:
     # Rails' own validation messages. Without these every "can't be blank" read
     # in English under a Kazakh interface.

@@ -40,9 +40,20 @@ class RatingRecalculator
 
       next_period = period.generate_next(TAU)
 
+      p1_before = snapshot(p1_rating)
+      p2_before = snapshot(p2_rating)
       apply_new_rating!(p1_rating, next_period.player(p1_rating))
       apply_new_rating!(p2_rating, next_period.player(p2_rating))
-      @match.update!(rating_outcome: :applied)
+
+      # Where both players stood before and after, kept on the match: the only
+      # place a "+12" can come from, and what undoing a match would restore.
+      @match.update!(
+        rating_outcome: :applied,
+        rating_changes: {
+          "player1" => change(p1_before, p1_rating),
+          "player2" => change(p2_before, p2_rating)
+        }
+      )
 
       true
     end
@@ -62,9 +73,17 @@ class RatingRecalculator
     ratings
   end
 
+  # The gem computes on Glicko-2's internal scale, (r - 1500) / 173.7178, and
+  # Glicko2::Rating.new takes values already on it. Until 13 October 2026 this
+  # passed 1500 and 350 straight in, so every rating moved by a formula fed
+  # numbers 173 times too large: +145 for one win at RD 90 where Glickman's
+  # equations give about +30.
+  #
+  # The deviation is the one as of the day the game was played, not as last
+  # stored: a player back after a year away is less certain than their row says.
   def build_glicko_player(rating)
     Glicko2::Player.new(
-      Glicko2::Rating.new(rating.mu, rating.rd, rating.volatility),
+      Glicko2::Rating.from_glicko_rating(rating.mu, rating.current_rd(@match.played_at), rating.volatility),
       rating
     )
   end
@@ -75,11 +94,27 @@ class RatingRecalculator
   end
 
   def apply_new_rating!(rating, glicko_player)
+    mu, rd = glicko_player.rating.to_glicko_rating
     rating.update!(
-      mu: glicko_player.mean,
-      rd: glicko_player.sd,
+      mu: mu,
+      rd: rd,
       volatility: glicko_player.volatility,
-      matches_played: rating.matches_played + 1
+      matches_played: rating.matches_played + 1,
+      # Matches can be confirmed out of order; the clock only moves forward.
+      last_rated_at: [ rating.last_rated_at, @match.played_at ].compact.max
     )
+  end
+
+  def snapshot(rating)
+    rating.slice(:mu, :rd, :volatility, :matches_played)
+  end
+
+  def change(before, rating)
+    {
+      "mu_before" => before["mu"], "mu_after" => rating.mu,
+      "rd_before" => before["rd"], "rd_after" => rating.rd,
+      "volatility_before" => before["volatility"], "volatility_after" => rating.volatility,
+      "matches_played_before" => before["matches_played"]
+    }
   end
 end

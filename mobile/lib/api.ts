@@ -55,6 +55,8 @@ export interface PublicUser {
    * the key itself does not appear.
    */
   phone?: string
+  /** The player deleted their account; `full_name` already says so. */
+  deleted: boolean
 }
 
 export interface Sport {
@@ -214,6 +216,12 @@ export async function logout(): Promise<void> {
   } finally {
     await setToken(null)
   }
+}
+
+/** Closes the account for good. Every token it held stops working. */
+export async function deleteAccount(): Promise<void> {
+  await api.delete("/me")
+  await setToken(null)
 }
 
 // --- Profile ---
@@ -416,6 +424,8 @@ export interface Match {
   /** "skipped_gap" means the +400 mu cap left both ratings where they were. */
   rating_outcome: "pending" | "applied" | "skipped_gap"
   rating_gap_cap: number
+  /** Points each player gained or lost; null while that player was calibrating. */
+  rating_deltas: { player1: number | null; player2: number | null }
 }
 export async function reportMatch(challengeId: number, input: { winner_id: number; played_at?: string; score_data: Match["score_data"] }): Promise<Match> {
   const res = await api.post(`/challenges/${challengeId}/matches`, { match: input })

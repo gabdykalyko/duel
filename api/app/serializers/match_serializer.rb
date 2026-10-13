@@ -33,6 +33,11 @@ class MatchSerializer
     m.auto_confirm_at if m.status_reported?
   end
 
+  # Points each player gained or lost; nil while that player was provisional.
+  attribute :rating_deltas do |m|
+    { player1: m.rating_delta(:player1), player2: m.rating_delta(:player2) }
+  end
+
   # Only meaningful alongside rating_outcome == "skipped_gap"; sent so clients
   # don't have to hardcode the threshold in three languages.
   attribute :rating_gap_cap do |_m|

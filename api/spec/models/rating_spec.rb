@@ -32,7 +32,7 @@ RSpec.describe Rating, type: :model do
       expect(build(:rating, matches_played: 9).matches_to_calibrate).to eq 0
     end
 
-    # A first win can move a new player by over 200 points. Publishing that as a
+    # A first win can move a new player by about 170 points. Publishing that as a
     # settled number is the rating lying about how much it knows.
     it "refuses to publish a score" do
       expect(build(:rating, mu: 1523.6, matches_played: 1).public_score).to be_nil
@@ -92,6 +92,32 @@ RSpec.describe Rating, type: :model do
 
     it "reads with a level_ prefix" do
       expect(build(:rating, self_declared_level: :intermediate)).to be_level_intermediate
+    end
+  end
+
+  describe "#current_rd" do
+    it "is the stored deviation for a rating that has never moved" do
+      expect(build(:rating, rd: 350.0, last_rated_at: nil).current_rd).to eq 350.0
+    end
+
+    it "grows while the player is away: a settled 60 is about 110 after a year" do
+      rating = build(:rating, rd: 60.0, volatility: 0.06, last_rated_at: 365.days.ago)
+
+      expect(rating.current_rd).to be_within(1).of(110)
+    end
+
+    it "never passes the deviation of a stranger" do
+      rating = build(:rating, rd: 60.0, volatility: 0.06, last_rated_at: 30.years.ago)
+
+      expect(rating.current_rd).to eq described_class::MAX_RD
+    end
+
+    it "lowers confidence for a rating nobody has tested in years" do
+      rating = build(:rating, rd: 60.0, volatility: 0.06, last_rated_at: 3.years.ago)
+
+      expect(rating.confidence).to eq "medium"
+      rating.last_rated_at = 1.day.ago
+      expect(rating.confidence).to eq "high"
     end
   end
 end

@@ -45,6 +45,10 @@ const resources = {
         wrong_credentials: "Email or password is wrong",
       },
       me: {
+        delete_title: "Delete account",
+        delete_lead: "Your name, photo, number and profile are erased, and every device is signed out. Matches stay with your opponents, under \"Deleted player\". This cannot be undone; the same number can start a new account.",
+        delete_button: "Delete my account",
+        delete_confirm: "Delete your account for good? This cannot be undone.",
         edit: "Edit profile",
         save: "Save",
         cancel: "Cancel",
@@ -140,7 +144,7 @@ const resources = {
           },
           {
             title: "Why there is no number at first",
-            body: "A brand new player could be anyone, and the system says so. Your first win can move you by more than 200 points — a number that jumps that far is a guess, not a rating. So the rating stays in calibration until five confirmed matches, and only then shows a figure.",
+            body: "A brand new player could be anyone, and the system says so. Your first win can move you by about 170 points — a number that jumps that far is a guess, not a rating. So the rating stays in calibration until five confirmed matches, and only then shows a figure.",
           },
           {
             title: "Beating someone stronger is worth more",
@@ -243,6 +247,8 @@ const resources = {
         back_to_leaderboard: "Back to the leaderboard",
       },
       matches: {
+        won_by: "{{name}} won",
+        your_delta: "your rating {{delta}}",
         winner: "Who won",
         you: "you",
         opponent: "opponent",
@@ -388,6 +394,10 @@ const resources = {
         wrong_credentials: "Неверный email или пароль",
       },
       me: {
+        delete_title: "Удаление аккаунта",
+        delete_lead: "Имя, фото, номер и профиль сотрутся, на всех устройствах вы выйдете. Матчи останутся у соперников под именем «Удалённый игрок». Отменить нельзя; с этим же номером можно зарегистрироваться заново.",
+        delete_button: "Удалить аккаунт",
+        delete_confirm: "Удалить аккаунт навсегда? Это нельзя отменить.",
         edit: "Редактировать",
         save: "Сохранить",
         cancel: "Отмена",
@@ -485,7 +495,7 @@ const resources = {
           },
           {
             title: "Почему сначала нет числа",
-            body: "О новом игроке система не знает ничего и честно это признаёт. Первая же победа может сдвинуть вас больше чем на 200 очков — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей рейтинг остаётся на калибровке и только потом показывает цифру.",
+            body: "О новом игроке система не знает ничего и честно это признаёт. Первая же победа может сдвинуть вас примерно на 170 очков — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей рейтинг остаётся на калибровке и только потом показывает цифру.",
           },
           {
             title: "Победа над сильным стоит дороже",
@@ -590,6 +600,8 @@ const resources = {
         back_to_leaderboard: "Вернуться к рейтингу",
       },
       matches: {
+        won_by: "Победа: {{name}}",
+        your_delta: "ваш рейтинг {{delta}}",
         winner: "Кто выиграл",
         you: "вы",
         opponent: "соперник",
@@ -736,6 +748,10 @@ const resources = {
         wrong_credentials: "Email немесе құпия сөз дұрыс емес",
       },
       me: {
+        delete_title: "Аккаунтты жою",
+        delete_lead: "Атыңыз, фотоңыз, нөміріңіз бен профиліңіз өшіріледі, барлық құрылғылардан шығасыз. Матчтар қарсыластарыңызда «Жойылған ойыншы» деген атпен қалады. Қайтару мүмкін емес; осы нөмірмен қайта тіркелуге болады.",
+        delete_button: "Аккаунтты жою",
+        delete_confirm: "Аккаунтты біржола жою керек пе? Мұны қайтару мүмкін емес.",
         edit: "Өңдеу",
         save: "Сақтау",
         cancel: "Болдырмау",
@@ -831,7 +847,7 @@ const resources = {
           },
           {
             title: "Неге алдымен сан жоқ",
-            body: "Жаңа ойыншы туралы жүйе ештеңе білмейді және мұны ашық айтады. Алғашқы жеңіс сізді 200 ұпайдан астамға жылжыта алады — сонша секіретін сан бұл болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін рейтинг калибрлеуде тұрады.",
+            body: "Жаңа ойыншы туралы жүйе ештеңе білмейді және мұны ашық айтады. Алғашқы жеңіс сізді шамамен 170 ұпайға жылжыта алады — сонша секіретін сан бұл болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін рейтинг калибрлеуде тұрады.",
           },
           {
             title: "Күштіні жеңу қымбат тұрады",
@@ -934,6 +950,8 @@ const resources = {
         back_to_leaderboard: "Рейтингке оралу",
       },
       matches: {
+        won_by: "Жеңіс: {{name}}",
+        your_delta: "сіздің рейтингіңіз {{delta}}",
         winner: "Кім жеңді",
         you: "сіз",
         opponent: "қарсылас",

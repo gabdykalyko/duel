@@ -4,10 +4,11 @@ import * as ImagePicker from "expo-image-picker"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../lib/auth"
 import { deletePhoto, type Locale, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
+import { confirmDestructive, notify } from "../../lib/confirm"
 
 export default function Me() {
   const { t, i18n } = useTranslation()
-  const { user, logout, refresh } = useAuth()
+  const { user, logout, deleteAccount, refresh } = useAuth()
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({
@@ -148,9 +149,11 @@ export default function Me() {
                 <Text style={{ color: "#71717a", fontSize: 12 }}>{r.matches_played} {t("leaderboard.matches")}</Text>
               </View>
               {r.provisional ? (
-                <View style={{ alignItems: "flex-end" }}>
+                // The hint is a sentence; it wraps under the label instead of
+                // pushing "Calibrating" off the card.
+                <View style={{ alignItems: "flex-end", flexShrink: 1, marginLeft: 12 }}>
                   <Text style={[ styles.score, { color: "#a1a1aa", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
-                  <Text style={{ fontSize: 11, color: "#a1a1aa" }}>
+                  <Text style={{ fontSize: 11, color: "#a1a1aa", textAlign: "right" }}>
                     {t("rating.calibrating_hint_self", { count: r.matches_to_calibrate, defaultValue: `${r.matches_to_calibrate} more matches` })}
                   </Text>
                 </View>
@@ -165,6 +168,31 @@ export default function Me() {
       <Pressable style={styles.logoutBtn} onPress={logout}>
         <Text style={styles.logoutText}>{t("me.logout")}</Text>
       </Pressable>
+
+      {/* The stores require deletion inside the app; it stays out of the way
+          at the bottom, behind a confirm. */}
+      <View style={styles.dangerZone}>
+        <Text style={styles.dangerTitle}>{t("me.delete_title")}</Text>
+        <Text style={styles.dangerLead}>{t("me.delete_lead")}</Text>
+        <Pressable
+          onPress={async () => {
+            const ok = await confirmDestructive({
+              title: t("me.delete_title"),
+              message: t("me.delete_confirm"),
+              confirmLabel: t("me.delete_button"),
+              cancelLabel: t("common.cancel"),
+            })
+            if (!ok) return
+            try {
+              await deleteAccount()
+            } catch (err) {
+              notify(unwrapError(err).message)
+            }
+          }}
+        >
+          <Text style={styles.dangerLink}>{t("me.delete_button")}</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   )
 }
@@ -204,6 +232,10 @@ const styles = StyleSheet.create({
   score: { fontSize: 22, fontWeight: "700" },
   logoutBtn: { backgroundColor: "#fff", padding: 14, borderRadius: 8, alignItems: "center", borderWidth: 1, borderColor: "#e5e5e5" },
   logoutText: { color: "#dc2626", fontWeight: "600" },
+  dangerZone: { marginTop: 24, gap: 6 },
+  dangerTitle: { fontSize: 14, fontWeight: "600", color: "#3f3f46" },
+  dangerLead: { fontSize: 12, color: "#71717a", lineHeight: 17 },
+  dangerLink: { color: "#dc2626", fontSize: 13, fontWeight: "600", paddingVertical: 6 },
   smallBtn: { backgroundColor: "#f4f4f5", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
   smallBtnText: { color: "#18181b", fontSize: 13, fontWeight: "600" },
   saveBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center" },

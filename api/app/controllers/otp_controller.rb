@@ -48,6 +48,11 @@ class OtpController < ApplicationController
     end
 
     user = User.find_by(phone: phone)
+    # Only someone who just proved they hold the number learns it is suspended.
+    if user&.suspended?
+      return render json: { error: I18n.t("auth.suspended") }, status: :forbidden
+    end
+
     created = user.nil?
     user ||= User.create!(phone: phone, locale: I18n.locale.to_s)
     user.update!(phone_verified_at: Time.current)

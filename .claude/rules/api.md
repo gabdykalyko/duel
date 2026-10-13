@@ -57,6 +57,13 @@ paths:
 - **Avo needs Propshaft + Cookies + Session + Flash** middleware; check `/avo`
   loads after touching them. Avo fails closed (`AdminCredentials`): `admin` /
   `admin` only in dev and test.
+- **The glicko2 gem works on Glicko-2's internal scale.** Go through
+  `Glicko2::Rating.from_glicko_rating` / `#to_glicko_rating`; passing 1500 and
+  350 to `Rating.new` ran every rating 173× off until 13 October 2026.
+- **Gone users resolve to nobody.** `User.find_for_jwt_authentication` returns
+  only `User.active`, and `hidden_user_ids` includes suspended and deleted
+  users. A new way for one player to reach another checks
+  `Conversation.allowed_between?`, which already says no to both.
 - **`RatingRecalculator` takes a row lock** and refuses a match whose
   `rating_outcome` has left `pending`; a racing confirm or a retried job used
   to count a match twice.

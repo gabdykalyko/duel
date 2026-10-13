@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Alert, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
+import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -21,6 +21,7 @@ import {
   unwrapError,
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
+import { confirmDestructive, notify } from "../../lib/confirm"
 import WhenField from "../../components/WhenField"
 
 export default function PlayerScreen() {
@@ -107,7 +108,7 @@ export default function PlayerScreen() {
         message: message || null,
       })
       setShowChallenge(false)
-      Alert.alert("✓", t("challenges.sent"))
+      notify(`✓ ${t("challenges.sent")}`)
     } catch (err) {
       setError(unwrapError(err).message)
     } finally {
@@ -126,23 +127,17 @@ export default function PlayerScreen() {
 
   const toggleBlock = async () => {
     if (!isBlocked) {
-      Alert.alert(
-        t("block.block"),
-        t("block.confirm"),
-        [
-          { text: t("common.cancel", { defaultValue: "Cancel" }), style: "cancel" },
-          {
-            text: t("block.block"),
-            style: "destructive",
-            onPress: async () => {
-              try {
-                await blockUser(player.user.id)
-                setIsBlocked(true)
-              } catch (err) { setError(unwrapError(err).message) }
-            },
-          },
-        ],
-      )
+      const ok = await confirmDestructive({
+        title: t("block.block"),
+        message: t("block.confirm"),
+        confirmLabel: t("block.block"),
+        cancelLabel: t("common.cancel"),
+      })
+      if (!ok) return
+      try {
+        await blockUser(player.user.id)
+        setIsBlocked(true)
+      } catch (err) { setError(unwrapError(err).message) }
       return
     }
     try {
@@ -165,7 +160,7 @@ export default function PlayerScreen() {
       if (blocked) setIsBlocked(true)
       setReported(true)
       setShowReport(false)
-      Alert.alert("✓", t("report.sent"))
+      notify(`✓ ${t("report.sent")}`)
     } catch (err) {
       setReportError(unwrapError(err).message)
     } finally {

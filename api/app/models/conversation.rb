@@ -28,7 +28,7 @@ class Conversation < ApplicationRecord
 
   # Anyone can request a chat with anyone — except blocked pairs.
   def self.allowed_between?(a, b)
-    !a.blocked?(b) && !a.blocked_by?(b)
+    !a.gone? && !b.gone? && !a.blocked?(b) && !a.blocked_by?(b)
   end
 
   def participant?(user)
