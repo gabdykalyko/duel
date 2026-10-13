@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
 import { Stack, useLocalSearchParams } from "expo-router"
-import { useHeaderHeight } from "@react-navigation/elements"
+import { useHeaderHeight } from "expo-router/react-navigation"
 import { useTranslation } from "react-i18next"
 import {
   type ChatMessage,

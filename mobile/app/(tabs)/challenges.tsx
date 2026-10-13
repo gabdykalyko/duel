@@ -50,19 +50,24 @@ export default function ChallengesScreen() {
   const [error, setError] = useState<string | null>(null)
   const [scheduling, setScheduling] = useState<Challenge | null>(null)
   const [seasons, setSeasons] = useState<LeagueSeason[]>([])
+  // "Now" as of the last load, so a render stays pure and the buttons that
+  // depend on a game's time agree with the data they were drawn from.
+  const [now, setNow] = useState(() => Date.now())
 
   const load = useCallback(async () => {
     const [c, m] = await Promise.all([listChallenges(), listMatches()])
     setChallenges(c)
     setMatches(m)
+    setNow(Date.now())
     // The league is one more way into games, so its door is here rather than
     // a sixth tab.
     listLeagueSeasons().then(setSeasons).catch(() => setSeasons([]))
   }, [])
 
+  // `loading` starts true; a reload keeps the list on screen until the new one
+  // arrives rather than flashing a spinner.
   useEffect(() => {
-    setLoading(true)
-    load().finally(() => setLoading(false))
+    Promise.resolve().then(load).finally(() => setLoading(false))
   }, [load])
 
   const onRefresh = async () => {
@@ -78,12 +83,12 @@ export default function ChallengesScreen() {
   if (!user) return null
 
   const matchFor = (c: Challenge) => matches.find((m) => m.challenge_id === c.id)
-  const isAhead = (c: Challenge) => !!c.scheduled_for && new Date(c.scheduled_for).getTime() > Date.now()
+  const isAhead = (c: Challenge) => !!c.scheduled_for && new Date(c.scheduled_for).getTime() > now
   const myRole = (c: Challenge) => (c.challenger.id === user.id ? "challenger" : "opponent")
   const theirRole = (c: Challenge) => (c.challenger.id === user.id ? "opponent" : "challenger")
   const canReportNoShow = (c: Challenge) =>
     c.status === "accepted" && !!c.scheduled_for && !isAhead(c) &&
-    !!c.no_show_until && new Date(c.no_show_until).getTime() > Date.now() && !matchFor(c)
+    !!c.no_show_until && new Date(c.no_show_until).getTime() > now && !matchFor(c)
 
   // Inside the last day a cancellation counts against turn-up; say so first.
   const onCancel = async (c: Challenge) => {

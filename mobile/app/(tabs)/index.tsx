@@ -28,9 +28,10 @@ export default function Leaderboard() {
     listCities().then((r) => setCities(r.cities)).catch(() => setCities([]))
   }, [])
 
+  // `loading` starts true; a reload keeps the list on screen until the new one
+  // arrives rather than flashing a spinner.
   useEffect(() => {
-    setLoading(true)
-    load().finally(() => setLoading(false))
+    Promise.resolve().then(load).finally(() => setLoading(false))
   }, [load])
 
   const onRefresh = async () => {

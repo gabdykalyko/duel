@@ -37,7 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  useEffect(() => { refresh() }, [refresh])
+  // On launch: a promise chain rather than a call to refresh(), so no state is
+  // set from the effect's own body (react-hooks/set-state-in-effect).
+  useEffect(() => {
+    Promise.resolve().then(refresh)
+  }, [refresh])
 
   const requestCode = useCallback(async (phone: string, channel?: OtpChannel) => {
     await requestOtp(phone, channel)
