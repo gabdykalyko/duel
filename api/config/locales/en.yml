@@ -54,6 +54,8 @@ en:
         player2: "Second player"
         score_data: "Score"
       open_game:
+        user: "Author"
+        sport: "Sport"
         starts_at: "Game time"
         location: "Place"
         city: "City"

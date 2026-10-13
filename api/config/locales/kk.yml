@@ -13,6 +13,16 @@ kk:
       whatsapp: "WhatsApp"
       telegram: "Telegram"
   errors:
+    # Rails' own validation messages. Without these every "can't be blank" read
+    # in English under a Kazakh interface.
+    messages:
+      blank: "бос болмауы керек"
+      required: "көрсетілуі керек"
+      too_long: "тым ұзын (%{count} таңбадан аспауы керек)"
+      too_short: "тым қысқа (кемінде %{count} таңба болуы керек)"
+      taken: "бос емес"
+      inclusion: "рұқсат етілмеген мән"
+      invalid: "пішімі дұрыс емес"
     forbidden: "Рұқсат жоқ"
     invalid_state: "Бұл әрекет қазір қолжетімсіз"
     cant_respond_to_own_game: "Бұл сіздің өз өтініміңіз"
@@ -54,6 +64,8 @@ kk:
         player2: "Екінші ойыншы"
         score_data: "Есеп"
       open_game:
+        user: "Автор"
+        sport: "Спорт түрі"
         starts_at: "Ойын уақыты"
         location: "Орын"
         city: "Қала"

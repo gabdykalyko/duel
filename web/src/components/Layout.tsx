@@ -42,19 +42,21 @@ export default function Layout() {
   // The active tab reads as a raised surface rather than a slab of brand colour:
   // the accent is reserved for what you should press, not for where you are.
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-2 rounded-lg text-sm relative transition-colors ${isActive ? "bg-secondary text-secondary-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`
+    `px-3 py-2 rounded-lg text-sm relative whitespace-nowrap shrink-0 transition-colors ${isActive ? "bg-secondary text-secondary-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <header className="border-b border-border bg-background">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-4">
+        {/* On a phone the tabs do not fit beside the logo and the controls, so
+            they take a row of their own and scroll sideways if they must. */}
+        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2">
           <Link to="/" className="flex items-center gap-2 font-semibold text-base tracking-tight">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-primary" aria-hidden="true">
               <path d="M4 20L20 4M9 4h11v11" />
             </svg>
             {t("app_name")}
           </Link>
-          <nav className="flex gap-1 flex-1">
+          <nav className="order-last sm:order-none w-full sm:w-auto sm:flex-1 flex gap-1 overflow-x-auto -mx-1 px-1 pt-1 sm:mx-0 sm:px-0 sm:pt-0 sm:overflow-visible">
             <NavLink to="/leaderboard" className={linkCls}>{t("nav.leaderboard")}</NavLink>
             {user && <NavLink to="/games" className={linkCls}>{t("nav.games")}</NavLink>}
             {user && <NavLink to="/challenges" className={linkCls}>{t("nav.challenges")}</NavLink>}
@@ -72,8 +74,9 @@ export default function Layout() {
           </nav>
           <select
             value={i18n.resolvedLanguage}
+            aria-label="Language"
             onChange={(e) => i18n.changeLanguage(e.target.value as Locale)}
-            className="text-sm bg-transparent border border-input rounded-lg px-2 py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="ml-auto sm:ml-0 text-sm bg-transparent border border-input rounded-lg px-2 py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="ru">RU</option>
             <option value="kk">KK</option>

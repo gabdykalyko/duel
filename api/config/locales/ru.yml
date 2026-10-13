@@ -13,6 +13,16 @@ ru:
       whatsapp: "WhatsApp"
       telegram: "Telegram"
   errors:
+    # Rails' own validation messages. Without these every "can't be blank" read
+    # in English under a Russian interface.
+    messages:
+      blank: "не может быть пустым"
+      required: "должен быть указан"
+      too_long: "слишком большой длины (не больше %{count} символов)"
+      too_short: "недостаточной длины (не меньше %{count} символов)"
+      taken: "уже существует"
+      inclusion: "имеет непредусмотренное значение"
+      invalid: "имеет неверный формат"
     forbidden: "Нет доступа"
     invalid_state: "Это действие сейчас недоступно"
     cant_respond_to_own_game: "Это ваша собственная заявка"
@@ -54,6 +64,8 @@ ru:
         player2: "Второй игрок"
         score_data: "Счёт"
       open_game:
+        user: "Автор"
+        sport: "Вид спорта"
         starts_at: "Время игры"
         location: "Место"
         city: "Город"
