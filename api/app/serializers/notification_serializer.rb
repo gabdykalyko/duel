@@ -17,6 +17,8 @@ class NotificationSerializer
       "/challenges"
     when "league_started", "league_finished"
       "/league"
+    when "milestone"
+      "/me"
     when "open_game_closed"
       "/games"
     when "report_filed"

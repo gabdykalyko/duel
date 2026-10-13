@@ -625,6 +625,8 @@ export type NotificationKind =
   | "game_scheduled"
   | "league_started"
   | "league_finished"
+  /** `data.milestone`: first_match, calibrated, tenth_match, upset, welcome_back. */
+  | "milestone"
 
 export interface Notification {
   id: number
@@ -654,6 +656,11 @@ export interface Notification {
     opponents?: number
     place?: number
     players?: number
+    /** On milestones. */
+    milestone?: "first_match" | "calibrated" | "tenth_match" | "upset" | "welcome_back"
+    score?: number
+    gap?: number
+    days?: number
   }
   read_at: string | null
   created_at: string

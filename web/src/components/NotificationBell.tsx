@@ -15,6 +15,7 @@ function textKey(n: Notification): string {
   if (kind === "match_reported") return data.you_won ? "notifications.match_reported_won" : "notifications.match_reported_lost"
   if (kind === "match_confirmed") return data.you_won ? "notifications.match_confirmed_won" : "notifications.match_confirmed_lost"
   if (kind === "game_reminder") return `notifications.game_reminder_${data.reminder === "soon" ? "soon" : "day"}`
+  if (kind === "milestone") return `notifications.milestone_${data.milestone}`
   return `notifications.${kind}`
 }
 
@@ -131,6 +132,9 @@ export default function NotificationBell() {
                       opponents: n.data.opponents ?? 0,
                       place: n.data.place ?? "?",
                       players: n.data.players ?? "?",
+                      score: n.data.score ?? "",
+                      gap: n.data.gap ?? "",
+                      days: n.data.days ?? "",
                     })}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">{formatTime(n.created_at)}</p>

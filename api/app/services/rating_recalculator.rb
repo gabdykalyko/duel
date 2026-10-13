@@ -19,6 +19,16 @@ class RatingRecalculator
   # the rating_outcome check each one moved the ratings again and counted the
   # match a second time.
   def call
+    applied = recalculate
+    # After the commit, so a milestone is never announced for a rating that
+    # rolled back.
+    Milestones.after(@match) if applied
+    applied
+  end
+
+  private
+
+  def recalculate
     Match.transaction do
       @match.lock!
 
@@ -59,7 +69,6 @@ class RatingRecalculator
     end
   end
 
-  private
 
   # Two matches sharing a player would otherwise read the same mu and one of the
   # writes would be lost. Locked in id order so concurrent pairs cannot deadlock
@@ -106,7 +115,7 @@ class RatingRecalculator
   end
 
   def snapshot(rating)
-    rating.slice(:mu, :rd, :volatility, :matches_played)
+    rating.slice(:mu, :rd, :volatility, :matches_played, :last_rated_at)
   end
 
   def change(before, rating)
@@ -114,7 +123,8 @@ class RatingRecalculator
       "mu_before" => before["mu"], "mu_after" => rating.mu,
       "rd_before" => before["rd"], "rd_after" => rating.rd,
       "volatility_before" => before["volatility"], "volatility_after" => rating.volatility,
-      "matches_played_before" => before["matches_played"]
+      "matches_played_before" => before["matches_played"],
+      "last_rated_at_before" => before["last_rated_at"]&.iso8601
     }
   end
 end

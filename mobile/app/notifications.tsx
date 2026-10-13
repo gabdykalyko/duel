@@ -15,6 +15,7 @@ function textKey(n: Notification): string {
   if (kind === "match_reported") return data.you_won ? "notifications.match_reported_won" : "notifications.match_reported_lost"
   if (kind === "match_confirmed") return data.you_won ? "notifications.match_confirmed_won" : "notifications.match_confirmed_lost"
   if (kind === "game_reminder") return `notifications.game_reminder_${data.reminder === "soon" ? "soon" : "day"}`
+  if (kind === "milestone") return `notifications.milestone_${data.milestone}`
   return `notifications.${kind}`
 }
 
@@ -27,6 +28,7 @@ function formatGameTime(iso: string | undefined, lang: string): string {
 function destination(n: Notification): Href | null {
   if (n.kind === "open_game_closed") return "/games" as Href
   if (n.kind === "league_started" || n.kind === "league_finished") return "/league" as Href
+  if (n.kind === "milestone") return "/me" as Href
   if (n.data.conversation_id) return `/chat/${n.data.conversation_id}` as Href
   if (n.data.challenge_id || n.data.match_id) return "/challenges"
   return null
@@ -105,6 +107,9 @@ export default function Notifications() {
                   opponents: item.data.opponents ?? 0,
                   place: item.data.place ?? "?",
                   players: item.data.players ?? "?",
+                  score: item.data.score ?? "",
+                  gap: item.data.gap ?? "",
+                  days: item.data.days ?? "",
                 })}
               </Text>
               <Text style={styles.when}>

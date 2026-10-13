@@ -302,6 +302,10 @@ Status as of 13 October 2026.
 - Empty pages say what to do next, in a voice: "Пока никто не свободен. Будьте
   первым — корт сам себя не забронирует", on both clients in three languages;
   on mobile they no longer run to the screen's edges
+- Small rituals: a note at the first match, the end of calibration (with the
+  score that is now public), the tenth match, a first win over someone 150+
+  points stronger (only between calibrated ratings) and a return after 30+
+  days; each once per player, from `Milestones` after a rating moves
 
 ## Up next (in roughly this order)
 
@@ -351,7 +355,7 @@ and can sound like it. Ideas to pick from, roughly cheapest first:
   Made to be shared, like the match card.
 - **Empty pages with a voice** — done (Sprint 28) — "Nobody's free yet. Be the first — the court
   won't book itself" instead of "No results".
-- **Small rituals** — a note on the first match, the tenth, the first win over a
+- **Small rituals** — done (Sprint 28) — a note on the first match, the tenth, the first win over a
   higher-rated player; a "welcome back" after a month away.
 
 ## Known gaps, not yet scheduled
