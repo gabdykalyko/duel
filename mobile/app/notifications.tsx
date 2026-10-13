@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native"
-import { router, useFocusEffect, type Href } from "expo-router"
+import { router, Stack, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   listNotifications,
@@ -8,7 +8,7 @@ import {
   markNotificationRead,
   type Notification,
   type NotificationKind,
-} from "../../lib/api"
+} from "../lib/api"
 
 // Same wording the web bell uses, so the two clients say the same thing.
 function textKey(kind: NotificationKind, youWon?: boolean): string {
@@ -58,11 +58,14 @@ export default function Notifications() {
     refresh()
   }
 
-  if (loading) return <View style={styles.center}><Text>{t("common.loading")}</Text></View>
+  const header = <Stack.Screen options={{ title: t("notifications.title", { defaultValue: "Notifications" }) }} />
+
+  if (loading) return <View style={styles.center}>{header}<Text>{t("common.loading")}</Text></View>
 
   if (items.length === 0) {
     return (
       <View style={styles.center}>
+        {header}
         <Text style={{ color: "#71717a" }}>{t("notifications.empty", { defaultValue: "No notifications yet" })}</Text>
       </View>
     )
@@ -70,6 +73,7 @@ export default function Notifications() {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#fff" }}>
+      {header}
       {unread > 0 && (
         <Pressable style={styles.markAll} onPress={markAll}>
           <Text style={styles.markAllText}>{t("notifications.mark_all_read", { defaultValue: "Mark all read" })}</Text>

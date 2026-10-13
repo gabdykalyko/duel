@@ -136,7 +136,7 @@ export default function ChallengesScreen() {
               {m && (
                 <View style={styles.matchBlock}>
                   <Text style={{ fontWeight: "600", fontSize: 13 }}>
-                    {(m.winner_id === m.player1.id ? m.player1 : m.player2).full_name || "?"} {t("matches.winner", { defaultValue: "won" })}
+                    {t("matches.won_by", { name: (m.winner_id === m.player1.id ? m.player1 : m.player2).full_name || "?" })}
                   </Text>
                   {m.score_data?.sets && (
                     <Text style={{ marginTop: 2, fontFamily: "monospace" }}>
@@ -296,14 +296,14 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
               {sets.length > 1 && <Pressable onPress={() => setSets(sets.filter((_, j) => j !== i))}><Text style={{ color: "#dc2626" }}>×</Text></Pressable>}
             </View>
           ))}
-          <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: "#7c3aed", marginTop: 4 }}>+ set</Text></Pressable>
+          <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: "#7c3aed", marginTop: 4 }}>{t("matches.add_set")}</Text></Pressable>
 
           {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
 
           <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
-            <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>Cancel</Text></Pressable>
+            <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text></Pressable>
             <Pressable style={[styles.primaryBtn, submitting && { opacity: 0.5 }]} onPress={submit} disabled={submitting}>
-              <Text style={styles.primaryBtnText}>{submitting ? "…" : "Save"}</Text>
+              <Text style={styles.primaryBtnText}>{submitting ? "…" : t("common.save")}</Text>
             </Pressable>
           </View>
         </View>

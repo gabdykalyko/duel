@@ -107,7 +107,7 @@ export default function PlayerScreen() {
         message: message || null,
       })
       setShowChallenge(false)
-      Alert.alert("✓", t("player.challenge_sent", { defaultValue: "Challenge sent" }))
+      Alert.alert("✓", t("challenges.sent"))
     } catch (err) {
       setError(unwrapError(err).message)
     } finally {

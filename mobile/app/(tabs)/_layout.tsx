@@ -1,6 +1,7 @@
 import { Tabs } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Text } from "react-native"
+import NotificationBell from "../../components/NotificationBell"
 
 export default function TabsLayout() {
   const { t } = useTranslation()
@@ -11,6 +12,7 @@ export default function TabsLayout() {
         headerTitleStyle: { fontWeight: "700" },
         tabBarActiveTintColor: "#7c3aed",
         tabBarInactiveTintColor: "#71717a",
+        headerRight: () => <NotificationBell />,
       }}
     >
       <Tabs.Screen
@@ -43,14 +45,6 @@ export default function TabsLayout() {
           title: t("tabs.chat"),
           tabBarLabel: t("tabs.chat"),
           tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>💬</Text>,
-        }}
-      />
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: t("notifications.title", { defaultValue: "Notifications" }),
-          tabBarLabel: t("notifications.title", { defaultValue: "Notifications" }),
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>🔔</Text>,
         }}
       />
       <Tabs.Screen

@@ -43,6 +43,8 @@ const resources = {
         show_district: "Show my district",
       },
       matches: {
+        confirm: "Confirm", dispute: "Dispute", report_title: "Report match result", winner: "Who won", score: "Score (sets)", won_by: "{{name}} won", add_set: "+ set",
+        reported: "Awaiting confirmation", confirmed: "Confirmed", disputed: "Disputed",
         voided: "Voided",
         correct: "Correct the score",
         correct_title: "Correct the result",
@@ -67,6 +69,8 @@ const resources = {
         withdraw: "Take down", withdraw_confirm: "Take this posting down? Anyone who responded will be told.",
       },
       challenges: {
+        accept: "Accept", decline: "Decline", cancel: "Cancel", report_match: "Report match", empty: "No games yet",
+        propose_challenge: "Challenge", message_label: "Message (optional)", send: "Send challenge", sent: "Challenge sent",
         title: "Challenges", by_posting: "From your posting", by_their_posting: "Answer to their posting",
         your_move: "Waiting for your answer", their_move: "Waiting for them to answer",
         report_it: "Play it, then record the result",
@@ -175,13 +179,13 @@ const resources = {
         open_game_closed: "{{actor}}'s game is taken — they picked another partner or took the posting down",
       },
       levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", pro: "Pro" },
-      common: { loading: "Loading...", error: "Something went wrong", done: "Done" },
+      common: { cancel: "Cancel", save: "Save", loading: "Loading...", error: "Something went wrong", done: "Done" },
     },
   },
   ru: {
     translation: {
       app_name: "Duel",
-      tabs: { games: "Кто свободен", leaderboard: "Игроки", chat: "Чаты", me: "Я" },
+      tabs: { games: "Заявки", leaderboard: "Игроки", chat: "Чаты", me: "Я" },
       auth: {
         first_name: "Имя", last_name: "Фамилия", city: "Город",
         phone_title: "Введите номер",
@@ -219,6 +223,8 @@ const resources = {
         show_district: "Показывать район",
       },
       matches: {
+        confirm: "Подтвердить", dispute: "Оспорить", report_title: "Результат матча", winner: "Кто выиграл", score: "Счёт (сеты)", won_by: "Победа: {{name}}", add_set: "+ сет",
+        reported: "Ожидает подтверждения", confirmed: "Подтверждено", disputed: "Оспорено",
         voided: "Аннулирован",
         correct: "Исправить счёт",
         correct_title: "Исправить результат",
@@ -243,6 +249,8 @@ const resources = {
         withdraw: "Снять", withdraw_confirm: "Снять заявку? Тем, кто откликнулся, придёт уведомление.",
       },
       challenges: {
+        accept: "Принять", decline: "Отклонить", cancel: "Отменить", report_match: "Записать результат", empty: "Пока нет игр",
+        propose_challenge: "Вызвать", message_label: "Сообщение (необязательно)", send: "Отправить", sent: "Вызов отправлен",
         title: "Игры", by_posting: "По вашей заявке", by_their_posting: "Отклик на заявку",
         your_move: "Ждёт вашего ответа", their_move: "Ждём ответа соперника",
         report_it: "Сыграйте и запишите результат",
@@ -353,7 +361,7 @@ const resources = {
         open_game_closed: "Игра {{actor}} занята — выбран другой партнёр или заявка снята",
       },
       levels: { beginner: "Начинающий", intermediate: "Средний", advanced: "Продвинутый", pro: "Профи" },
-      common: { loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово" },
+      common: { cancel: "Отмена", save: "Сохранить", loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово" },
     },
   },
   kk: {
@@ -397,6 +405,8 @@ const resources = {
         show_district: "Ауданды көрсету",
       },
       matches: {
+        confirm: "Растау", dispute: "Дау айту", report_title: "Матч нәтижесі", winner: "Кім жеңді", score: "Есеп (сеттер)", won_by: "Жеңіс: {{name}}", add_set: "+ сет",
+        reported: "Растауды күтуде", confirmed: "Расталған", disputed: "Дауланған",
         voided: "Жойылды",
         correct: "Есепті түзету",
         correct_title: "Нәтижені түзету",
@@ -421,6 +431,8 @@ const resources = {
         withdraw: "Алып тастау", withdraw_confirm: "Өтінімді алып тастайсыз ба? Жауап бергендерге хабарлама барады.",
       },
       challenges: {
+        accept: "Қабылдау", decline: "Бас тарту", cancel: "Болдырмау", report_match: "Нәтиже жазу", empty: "Әлі ойындар жоқ",
+        propose_challenge: "Шақыру", message_label: "Хабарлама (міндетті емес)", send: "Жіберу", sent: "Шақыру жіберілді",
         title: "Ойындар", by_posting: "Сіздің өтініміңіз бойынша", by_their_posting: "Өтінімге жауап",
         your_move: "Сіздің жауабыңызды күтуде", their_move: "Қарсыластың жауабын күтудеміз",
         report_it: "Ойнап, нәтижені жазыңыз",
@@ -529,7 +541,7 @@ const resources = {
         open_game_closed: "{{actor}} ойыны бос емес — басқа серіктес таңдалды немесе өтінім алынды",
       },
       levels: { beginner: "Бастаушы", intermediate: "Орташа", advanced: "Тәжірибелі", pro: "Кәсіби" },
-      common: { loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын" },
+      common: { cancel: "Болдырмау", save: "Сақтау", loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын" },
     },
   },
 }

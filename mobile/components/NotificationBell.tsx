@@ -1,0 +1,67 @@
+import { useCallback, useState } from "react"
+import { Pressable, StyleSheet, Text, View } from "react-native"
+import { router, useFocusEffect } from "expo-router"
+import { useTranslation } from "react-i18next"
+import { listNotifications } from "../lib/api"
+
+const POLL_MS = 15000
+
+// Six tabs left no room for a label, so notifications live behind a bell in
+// the header — the same place the web client keeps them.
+export default function NotificationBell() {
+  const { t } = useTranslation()
+  const [unread, setUnread] = useState(0)
+
+  // Every tab has its own header, so only the bell on screen polls. Coming back
+  // from the list refocuses the tab, which re-reads the count at once.
+  useFocusEffect(useCallback(() => {
+    let alive = true
+    const tick = () =>
+      listNotifications(true)
+        .then((res) => alive && setUnread(res.unread_count))
+        .catch(() => {
+          /* transient */
+        })
+    tick()
+    const h = setInterval(tick, POLL_MS)
+    return () => {
+      alive = false
+      clearInterval(h)
+    }
+  }, []))
+
+  return (
+    <Pressable
+      onPress={() => router.push("/notifications")}
+      style={styles.btn}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={t("notifications.title", { defaultValue: "Notifications" })}
+    >
+      <Text style={styles.icon}>🔔</Text>
+      {unread > 0 && (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{unread > 99 ? "99+" : unread}</Text>
+        </View>
+      )}
+    </Pressable>
+  )
+}
+
+const styles = StyleSheet.create({
+  btn: { marginRight: 16, padding: 4 },
+  icon: { fontSize: 20 },
+  badge: {
+    position: "absolute",
+    top: -2,
+    right: -6,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: "#dc2626",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+})

@@ -205,6 +205,9 @@ Status as of 13 October 2026.
   not see each other's
 - The date and time controls are one component on each client now, shared by
   the challenge form and the posting form
+- Mobile keeps notifications behind a bell in the header, as web does: six tabs
+  left no room for a label. The buttons of the match loop on mobile — accept,
+  report, confirm, dispute — were English in every language and now are not
 
 ## Up next (in roughly this order)
 
