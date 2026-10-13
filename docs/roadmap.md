@@ -280,6 +280,38 @@ Status as of 13 October 2026.
    code: run a first season with two or three coaches. Push and Sentry go
    with the deploy.
 
+4. **Before launch, in code** — a limit per player on messages, challenges,
+   postings and shares; codes that cannot be pumped (a daily ceiling, a
+   growing wait between resends); jobs that retry a deadlock. Then the agent
+   setup items from the research (a guard on `schema.rb` and credentials,
+   skills for the routine work).
+
+## Character — not a priority, but the point of difference
+
+Most sports apps read like a form. Duel is small, local and made by one person,
+and can sound like it. Ideas to pick from, roughly cheapest first:
+
+- **Write to the developer** — a conversation with the person who makes Duel,
+  from the profile and the help pages. The chat already exists; this is a
+  well-known account on the other end and a button. Answers in hours, not a
+  ticket number.
+- **What's new** — a changelog in plain words ("Now you can share a result to
+  WhatsApp"), one entry per release, with a dot on the menu until read. Written
+  by hand, kept in the repo next to the code that shipped it.
+- **Questions and answers** — the questions people actually asked in that chat,
+  answered once, in ru / kk / en: why the rating jumped, what NR means, how a
+  league season works, what happens to a no-show.
+- **News from the courts** — a short note when something happens: a season
+  opens, a new court is in the directory, a tournament in town. Sent from Avo as
+  an in-app notification, never more than one a week.
+- **Your season in numbers** — at the end of a league season or a year: matches,
+  courts, the opponent you played most, the longest match, the biggest upset.
+  Made to be shared, like the match card.
+- **Empty pages with a voice** — "Nobody's free yet. Be the first — the court
+  won't book itself" instead of "No results".
+- **Small rituals** — a note on the first match, the tenth, the first win over a
+  higher-rated player; a "welcome back" after a month away.
+
 ## Known gaps, not yet scheduled
 
 Surfaced by [the 30 August audit](audit-2026-08-30.md); real, but none of
