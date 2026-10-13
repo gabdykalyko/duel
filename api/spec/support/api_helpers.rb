@@ -2,6 +2,7 @@
 # path clients do, rather than stubbing warden.
 module ApiHelpers
   def auth_headers_for(user)
+    come_back_later(user.phone)
     post "/otp/request", params: { phone: user.phone }, as: :json
     raise "code request failed: #{response.status} #{response.body}" unless response.successful?
 
@@ -17,6 +18,14 @@ module ApiHelpers
     reset!
 
     { "Authorization" => token }
+  end
+
+  # A second sign-in for the same number inside an example would otherwise
+  # meet the resend wait (PhoneVerification::RESEND_WAITS); the earlier codes
+  # are moved out of the window, as if the person had come back later.
+  def come_back_later(phone)
+    PhoneVerification.where(phone: phone)
+                     .update_all(created_at: PhoneVerification::PER_PHONE_WINDOW.ago - 1.minute)
   end
 
   def json

@@ -19,15 +19,42 @@ class PhoneVerification < ApplicationRecord
 
   validates :phone, :code_digest, :expires_at, presence: true
 
+  # The wait before each further code to one number inside the window: the
+  # first goes at once, then 30 s, 1 min, 2 min, 5 min (Twilio's advice against
+  # SMS pumping, and enough for a person whose code is a little slow).
+  RESEND_WAITS = [ 0, 30, 60, 120, 300 ].map(&:seconds).freeze
+
+  # A ceiling on every code sent in a day, whatever the number. A fuse on the
+  # bill rather than a limit anyone should meet: if it trips, somebody is
+  # pumping codes, and the log says so.
+  def self.daily_cap = ENV.fetch("OTP_DAILY_CAP", 1000).to_i
+
   scope :recent_for, ->(phone) { where(phone: phone).where(created_at: PER_PHONE_WINDOW.ago..) }
   scope :live, -> { where(consumed_at: nil).where(expires_at: Time.current..) }
 
   class TooManyRequests < StandardError; end
+  class DailyCapReached < StandardError; end
+
+  class TooSoon < StandardError
+    attr_reader :seconds
+
+    def initialize(seconds)
+      @seconds = seconds
+      super("wait #{seconds}s")
+    end
+  end
 
   # Returns [record, plaintext_code]. The plaintext exists only long enough to
   # be handed to a delivery channel.
   def self.issue!(phone:, channel:, request_ip: nil)
-    raise TooManyRequests if recent_for(phone).count >= MAX_PER_PHONE
+    recent = recent_for(phone).order(:created_at).to_a
+    raise TooManyRequests if recent.size >= MAX_PER_PHONE
+
+    if (last = recent.last)
+      ready_at = last.created_at + RESEND_WAITS.fetch(recent.size, RESEND_WAITS.last)
+      raise TooSoon, (ready_at - Time.current).ceil if ready_at > Time.current
+    end
+    raise DailyCapReached if where(created_at: 1.day.ago..).count >= daily_cap
 
     code = SecureRandom.random_number(10**CODE_LENGTH).to_s.rjust(CODE_LENGTH, "0")
     record = create!(

@@ -10,6 +10,8 @@ en:
     delivery_failed: "We could not send the code over %{channel}. Check that this number has an account there, and try again."
     suspended: "This account has been suspended by the administrator. If that is a mistake, write to us."
     deleted: "Account deleted"
+    wait_before_resend: "You can ask for a new code in %{seconds} s"
+    codes_paused: "Sending codes is paused for now. Try again in an hour."
     channels:
       sms: "SMS"
       whatsapp: "WhatsApp"
@@ -27,6 +29,7 @@ en:
   users:
     deleted_name: "Deleted player"
   errors:
+    slow_down: "Too often. Wait a little and try again."
     league_started: "The season has started — you cannot leave it now"
     forbidden: "Forbidden"
     invalid_state: "Invalid state for this action"

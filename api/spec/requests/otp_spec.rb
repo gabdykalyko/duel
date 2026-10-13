@@ -119,12 +119,46 @@ RSpec.describe "Signing in with a one-time code", type: :request do
     # Each send is a paid message; the ceiling is in the database so a cold
     # cache cannot turn the endpoint into an open tap.
     it "stops after the per-number ceiling" do
-      PhoneVerification::MAX_PER_PHONE.times { request_code }
+      PhoneVerification::MAX_PER_PHONE.times do
+        request_code
+        travel 6.minutes
+      end
 
       request_code
 
       expect(response).to have_http_status(:too_many_requests)
       expect(otp_mailbox.sent.size).to eq PhoneVerification::MAX_PER_PHONE
+    end
+
+    # Twilio's advice against SMS pumping: each further code to one number
+    # waits a little longer, and the answer says how long.
+    it "makes each further code wait longer, and says how long" do
+      request_code
+      request_code
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(json["retry_after"]).to be_between(1, 30)
+      expect(response.headers["Retry-After"]).to eq json["retry_after"].to_s
+      expect(json["error"]).to match(/через \d+ с/)
+
+      travel 31.seconds
+      request_code
+      expect(response).to have_http_status(:ok)
+
+      travel 31.seconds
+      request_code
+      expect(json["retry_after"]).to be_between(25, 30) # now a minute between codes
+    end
+
+    it "pauses sending for everyone past the daily ceiling, which is a fuse on the bill" do
+      allow(PhoneVerification).to receive(:daily_cap).and_return(2)
+      %w[+77010000101 +77010000102].each { |p| post "/otp/request", params: { phone: p }, as: :json }
+
+      post "/otp/request", params: { phone: "+77010000103" }, as: :json
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(json["error"]).to include("приостановлена")
+      expect(otp_mailbox.sent.size).to eq 2
     end
   end
 

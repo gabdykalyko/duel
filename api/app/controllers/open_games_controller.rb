@@ -2,6 +2,9 @@
 # response is just a challenge.
 class OpenGamesController < ApplicationController
   before_action :authenticate_user!
+  include PerPlayerLimits
+  limit_per_player :create, to: 10, within: 1.hour
+  limit_per_player :respond, to: 20, within: 1.hour
   before_action :set_game, only: [ :show, :respond, :withdraw ]
 
   FEED_LIMIT = 100

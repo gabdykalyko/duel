@@ -10,6 +10,8 @@ kk:
     delivery_failed: "Кодты %{channel} арқылы жіберу мүмкін болмады. Бұл нөмір сонда тіркелгенін тексеріп, қайталап көріңіз."
     suspended: "Аккаунтты әкімші бұғаттады. Қате деп ойласаңыз, бізге жазыңыз."
     deleted: "Аккаунт жойылды"
+    wait_before_resend: "Жаңа кодты %{seconds} секундтан кейін сұрауға болады"
+    codes_paused: "Код жіберу уақытша тоқтатылды. Бір сағаттан кейін қайталаңыз."
     channels:
       sms: "SMS"
       whatsapp: "WhatsApp"
@@ -27,6 +29,7 @@ kk:
   users:
     deleted_name: "Жойылған ойыншы"
   errors:
+    slow_down: "Тым жиі. Сәл күтіп, қайталап көріңіз."
     league_started: "Маусым басталып кетті — одан шығу мүмкін емес"
     # Rails' own validation messages. Without these every "can't be blank" read
     # in English under a Kazakh interface.

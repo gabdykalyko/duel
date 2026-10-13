@@ -10,6 +10,8 @@ ru:
     delivery_failed: "Не удалось отправить код в %{channel}. Проверьте, что этот номер там зарегистрирован, и попробуйте ещё раз."
     suspended: "Аккаунт заблокирован администратором. Если это ошибка, напишите нам."
     deleted: "Аккаунт удалён"
+    wait_before_resend: "Новый код можно запросить через %{seconds} с"
+    codes_paused: "Отправка кодов временно приостановлена. Попробуйте через час."
     channels:
       sms: "SMS"
       whatsapp: "WhatsApp"
@@ -27,6 +29,7 @@ ru:
   users:
     deleted_name: "Удалённый игрок"
   errors:
+    slow_down: "Слишком часто. Подождите немного и попробуйте снова."
     league_started: "Сезон уже начался — выйти из него нельзя"
     # Rails' own validation messages. Without these every "can't be blank" read
     # in English under a Russian interface.

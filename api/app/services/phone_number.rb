@@ -31,6 +31,13 @@ module PhoneNumber
     normalize(raw).present?
   end
 
+  # +7 *** *** ** 67 — enough to tell two log lines apart, not enough to call.
+  def masked(normalized)
+    d = normalized.to_s.delete("^0-9")
+    return "?" if d.length < 4
+    "+#{d[0]} *** *** ** #{d[-2..]}"
+  end
+
   # +7 777 123 45 67 — for reading back to the person who typed it.
   def format(normalized)
     return nil if normalized.blank?

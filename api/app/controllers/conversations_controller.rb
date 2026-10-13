@@ -1,5 +1,7 @@
 class ConversationsController < ApplicationController
   before_action :authenticate_user!
+  include PerPlayerLimits
+  limit_per_player :open, to: 20, within: 1.hour
   before_action :set_conversation, only: [ :show, :read ]
 
   def index

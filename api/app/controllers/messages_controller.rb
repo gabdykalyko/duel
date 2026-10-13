@@ -1,5 +1,8 @@
 class MessagesController < ApplicationController
   before_action :authenticate_user!
+  include PerPlayerLimits
+  limit_per_player :create, to: 30, within: 1.minute
+  limit_per_player :create, to: 500, within: 1.day
   before_action :set_conversation
 
   def index

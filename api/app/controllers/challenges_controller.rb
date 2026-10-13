@@ -1,5 +1,7 @@
 class ChallengesController < ApplicationController
   before_action :authenticate_user!
+  include PerPlayerLimits
+  limit_per_player :create, to: 20, within: 1.hour
   before_action :set_challenge, only: [ :show, :accept, :decline, :cancel, :attend, :no_show, :schedule ]
 
   def index

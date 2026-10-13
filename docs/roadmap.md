@@ -263,6 +263,14 @@ Status as of 13 October 2026.
   from player 1's, so a winner could appear to have lost 3-6 2-6
 - A link to the web app can carry `?lng=kk` and opens in that language
 
+### Sprint 26 — Before launch
+- Per-player limits on messages, challenges, new conversations, postings,
+  responses and share links, answered "Слишком часто" in three languages
+- Sign-in codes: a growing wait between codes to one number (the answer says
+  how long) and a daily ceiling for all codes that pauses sending and logs it
+- A failed code delivery no longer writes the whole number to the log
+- Jobs retry a deadlock instead of failing once
+
 ## Up next (in roughly this order)
 
 1. **Actually deploy it** — on PS Cloud with Coolify, next to `dentistry`,
@@ -280,11 +288,10 @@ Status as of 13 October 2026.
    code: run a first season with two or three coaches. Push and Sentry go
    with the deploy.
 
-4. **Before launch, in code** — a limit per player on messages, challenges,
-   postings and shares; codes that cannot be pumped (a daily ceiling, a
-   growing wait between resends); jobs that retry a deadlock. Then the agent
-   setup items from the research (a guard on `schema.rb` and credentials,
-   skills for the routine work).
+4. **Before launch, in code** — per-player limits, codes that cannot be
+   pumped and deadlock retries are done (Sprint 26). Left: the agent setup
+   items from the research (a guard on `schema.rb` and credentials, skills
+   for the routine work).
 
 ## Character — not a priority, but the point of difference
 

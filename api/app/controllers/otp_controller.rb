@@ -27,7 +27,7 @@ class OtpController < ApplicationController
       # number that Telegram cannot reach used up all five tries and then
       # started answering "too many codes" to somebody who never got one.
       record.destroy
-      Rails.logger.error("[OTP] #{channel} -> #{phone} failed: #{e.message}")
+      Rails.logger.error("[OTP] #{channel} -> #{PhoneNumber.masked(phone)} failed: #{e.message}")
       return render_delivery_failed
     end
 
@@ -35,6 +35,13 @@ class OtpController < ApplicationController
   rescue PhoneVerification::TooManyRequests
     render json: { error: I18n.t("auth.too_many_codes", default: "Too many codes requested. Try again later.") },
            status: :too_many_requests
+  rescue PhoneVerification::TooSoon => e
+    response.set_header("Retry-After", e.seconds.to_s)
+    render json: { error: I18n.t("auth.wait_before_resend", seconds: e.seconds), retry_after: e.seconds },
+           status: :too_many_requests
+  rescue PhoneVerification::DailyCapReached
+    Rails.logger.error("[OTP] daily cap of #{PhoneVerification.daily_cap} codes reached — sending paused; check for SMS pumping")
+    render json: { error: I18n.t("auth.codes_paused") }, status: :service_unavailable
   end
 
   # POST /otp/verify

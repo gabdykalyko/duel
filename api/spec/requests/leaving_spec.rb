@@ -119,6 +119,7 @@ RSpec.describe "Leaving", type: :request do
       get "/me", headers: headers, as: :json
       expect(response).to have_http_status(:unauthorized)
 
+      come_back_later(leaver.phone)
       post "/otp/request", params: { phone: leaver.phone }, as: :json
       post "/otp/verify", params: { phone: leaver.phone, code: otp_mailbox.last_code_for(leaver.phone) }, as: :json
       expect(response).to have_http_status(:forbidden)

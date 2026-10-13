@@ -1,5 +1,7 @@
 class MatchesController < ApplicationController
   before_action :authenticate_user!
+  include PerPlayerLimits
+  limit_per_player :share, to: 30, within: 1.hour
   before_action :set_match, only: [ :show, :confirm, :dispute, :correct, :share ]
 
   def index

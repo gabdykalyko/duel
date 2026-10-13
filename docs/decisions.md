@@ -383,6 +383,19 @@ don't second-guess them later when the reasons fade.
 - **libvips**: Active Storage blocks untrusted loaders process-wide; the card
   unblocks only the in-memory SVG loader, which only it feeds.
 
+### Limits on a person, and a fuse on the code bill
+- **Per player**: Rails 8 `rate_limit` keyed by the signed-in user, on
+  Rack::Attack's store (Redis in production): 30 messages a minute and 500 a
+  day, 20 challenges, 20 new conversations and 20 responses to postings an
+  hour, 10 postings, 30 share links. Rack::Attack limits a source; this limits
+  an account, which is what stops one person writing to the whole city.
+- **Codes**: each further code to one number waits longer — 30 s, 1 min, 2 min,
+  5 min — and the answer says how long; and a daily ceiling on all codes
+  (`OTP_DAILY_CAP`) pauses sending for everyone and logs it. Twilio's advice
+  against SMS pumping; the per-number ceiling of five an hour stays.
+- **Not yet**: watching the share of sent codes that are entered — a falling
+  ratio is how pumping shows up — needs a real provider's numbers first.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction
