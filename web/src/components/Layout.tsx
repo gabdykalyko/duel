@@ -5,6 +5,7 @@ import { useAuth } from "../auth"
 import { listConversations } from "../api"
 import type { Locale } from "../api"
 import NotificationBell from "./NotificationBell"
+import TermsGate from "./TermsGate"
 import WriteToDeveloper from "./WriteToDeveloper"
 import { useChangelogUnseen } from "../lib/changelog"
 import { TELEGRAM } from "../pages/AboutPage"
@@ -101,6 +102,7 @@ export default function Layout() {
       </header>
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
         <Outlet />
+        <TermsGate />
       </main>
 
       <footer className="border-t border-border">
@@ -109,6 +111,8 @@ export default function Layout() {
           <Link to="/rules" className="hover:text-foreground transition-colors">{t("nav.rules")}</Link>
           <Link to="/rating" className="hover:text-foreground transition-colors">{t("rating.title")}</Link>
           <Link to="/faq" className="hover:text-foreground transition-colors">{t("faq.title")}</Link>
+          <Link to="/terms" className="hover:text-foreground transition-colors">{t("legal.terms")}</Link>
+          <Link to="/privacy" className="hover:text-foreground transition-colors">{t("legal.privacy")}</Link>
           <Link to="/whats-new" className="hover:text-foreground transition-colors relative">
             {t("whats_new.title")}
             {changelogUnseen && <span className="absolute -top-0.5 -right-2 size-1.5 rounded-full bg-primary" aria-label={t("whats_new.new")} />}

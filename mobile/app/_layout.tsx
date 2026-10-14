@@ -2,6 +2,7 @@ import { Stack, useRouter, useSegments } from "expo-router"
 import { useEffect } from "react"
 import { StatusBar } from "expo-status-bar"
 import { AuthProvider, useAuth } from "../lib/auth"
+import TermsGate from "../components/TermsGate"
 import "../lib/i18n"
 
 function AuthGate() {
@@ -12,8 +13,10 @@ function AuthGate() {
   useEffect(() => {
     if (loading) return
     const inAuthGroup = segments[0] === "(auth)"
-    const onOnboarding = segments[0] === "onboarding" || segments[0] === "rating"
-    if (!user && !inAuthGroup) {
+    // The terms and privacy policy are readable before signing in.
+    const isPublic = segments[0] === "legal"
+    const onOnboarding = segments[0] === "onboarding" || segments[0] === "rating" || isPublic
+    if (!user && !inAuthGroup && !isPublic) {
       router.replace("/(auth)/login")
     } else if (user && !user.onboarded_at && !onOnboarding) {
       // Neither answered nor skipped: this player has no starting point at all.
@@ -30,12 +33,14 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <AuthGate />
+      <TermsGate />
       <StatusBar style="auto" />
       <Stack>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="rating" />
+        <Stack.Screen name="legal/[id]" />
       </Stack>
     </AuthProvider>
   )

@@ -12,6 +12,8 @@ en:
     deleted: "Account deleted"
     wait_before_resend: "You can ask for a new code in %{seconds} s"
     codes_paused: "Sending codes is paused for now. Try again in an hour."
+    terms_required: "To sign in, accept the terms of use and the privacy policy"
+    terms_outdated: "The terms have changed — reload and accept the new version"
     channels:
       sms: "SMS"
       whatsapp: "WhatsApp"

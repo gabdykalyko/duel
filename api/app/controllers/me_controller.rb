@@ -15,6 +15,17 @@ class MeController < ApplicationController
     end
   end
 
+  # Accepting the current terms and privacy policy, when they changed since
+  # sign-in. The version must be the one the client showed.
+  def accept_terms
+    unless params[:version] == Legal::VERSION
+      return render json: { error: I18n.t("auth.terms_outdated") }, status: :unprocessable_entity
+    end
+
+    current_user.update!(terms_accepted_at: Time.current, terms_version: Legal::VERSION) unless Legal.current?(current_user)
+    render json: { user: UserSerializer.new(current_user).serializable_hash }
+  end
+
   # The stores require it, and so does the person: an account can be closed
   # from inside the app, at once, without writing to anybody. Every token this
   # account holds stops working with it.

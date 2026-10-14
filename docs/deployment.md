@@ -71,6 +71,8 @@ lost job being invisible and a lost job being an hour late.
    | `PUBLIC_SHARE_URL` | the public origin that serves `/s/*`, e.g. `https://duel.kz` | Shared match links point at `http://APP_HOST` |
    | `WEB_APP_URL` | the web client's origin | "Join Duel" on a shared match card opens `localhost:5180` |
    | `SUPPORT_USER_ID` | the id of your own player account | "Write to the developer" goes to the first admin, or is not offered if there is none |
+   | `LEGAL_OPERATOR` | who operates the personal data, e.g. your full name (see `docs/legal.md`) | the terms and privacy policy say "[operator not set]" |
+   | `LEGAL_EMAIL` | the address for data requests | the documents say "[email not set]" |
    | `OTP_DAILY_CAP` | codes a day you are willing to pay for; default 1000 | — (the default applies). Past it, sign-in codes pause for everyone and the log says `[OTP] daily cap` |
 
    A shared match link (`/s/<token>`) is answered by the API, not the SPA:

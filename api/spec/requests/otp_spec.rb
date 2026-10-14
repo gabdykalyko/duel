@@ -8,7 +8,7 @@ RSpec.describe "Signing in with a one-time code", type: :request do
   end
 
   def verify(number = phone, code:)
-    post "/otp/verify", params: { phone: number, code: code }, as: :json
+    post "/otp/verify", params: { phone: number, code: code, accept_terms: true }, as: :json
   end
 
   def last_code = otp_mailbox.last_code_for(phone)

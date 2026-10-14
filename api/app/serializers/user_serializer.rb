@@ -31,6 +31,12 @@ class UserSerializer
     user.turnout
   end
 
+  # False when the terms changed since this player last accepted them; the
+  # clients then ask again (PATCH /me/terms).
+  attribute :terms_current do |user|
+    Legal.current?(user)
+  end
+
   attribute :regular_at do |user|
     CourtRegulars.as_json(user)
   end

@@ -47,6 +47,12 @@ class OtpController < ApplicationController
   # POST /otp/verify
   def verify
     return render_invalid_phone unless phone
+    # Consent is asked of everybody at every sign-in, before the code is
+    # spent — asking only new numbers would tell anyone which numbers have an
+    # account.
+    unless ActiveModel::Type::Boolean.new.cast(params[:accept_terms])
+      return render json: { error: I18n.t("auth.terms_required") }, status: :unprocessable_entity
+    end
 
     verification = PhoneVerification.pending_for(phone)
     unless verification&.verify(params[:code])
@@ -62,7 +68,7 @@ class OtpController < ApplicationController
 
     created = user.nil?
     user ||= User.create!(phone: phone, locale: I18n.locale.to_s)
-    user.update!(phone_verified_at: Time.current)
+    user.update!(phone_verified_at: Time.current, **accepted_terms(user))
 
     sign_in(user, store: false)
     render json: {
@@ -79,6 +85,10 @@ class OtpController < ApplicationController
   end
 
   private
+
+  def accepted_terms(user)
+    Legal.current?(user) ? {} : { terms_accepted_at: Time.current, terms_version: Legal::VERSION }
+  end
 
   def phone
     @phone ||= PhoneNumber.normalize(params[:phone])

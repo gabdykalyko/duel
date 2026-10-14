@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { listOtpChannels, unwrapError } from "../api"
 import type { OtpChannel } from "../api"
@@ -14,6 +14,7 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const { requestCode, verifyCode } = useAuth()
   const [step, setStep] = useState<"phone" | "code">("phone")
+  const [consent, setConsent] = useState(false)
   const [phone, setPhone] = useState("+7 ")
   const [channel, setChannel] = useState<OtpChannel | null>(null)
   const [channels, setChannels] = useState<OtpChannel[]>([])
@@ -35,6 +36,7 @@ export default function LoginPage() {
   const onRequest = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
+    if (!consent) return setError(t("legal.consent_needed"))
     setBusy(true)
     try {
       await requestCode(phone, channel ?? undefined)
@@ -130,6 +132,17 @@ export default function LoginPage() {
           </div>
         </div>
         )}
+        <label className="flex items-start gap-2 text-sm cursor-pointer">
+          <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <span>
+            {t("legal.consent")}
+            <span className="block mt-1 text-xs">
+              <Link to="/terms" target="_blank" className="text-primary hover:underline">{t("legal.terms")}</Link>
+              {" · "}
+              <Link to="/privacy" target="_blank" className="text-primary hover:underline">{t("legal.privacy")}</Link>
+            </span>
+          </span>
+        </label>
         <ErrorBanner message={error} />
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? "…" : t("auth.phone_cta")}

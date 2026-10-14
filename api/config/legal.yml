@@ -1,0 +1,295 @@
+# The terms of use and the privacy policy, in ru / kk / en, served by
+# LegalController to both clients so there is one text and one version.
+#
+# A draft written to describe what Duel actually does with data; it has not
+# been reviewed by a lawyer (see docs/legal.md). Changing either document in a
+# way a player should know about means a new `version` — every player is then
+# asked to accept it again.
+#
+# %{operator} and %{email} come from LEGAL_OPERATOR and LEGAL_EMAIL (Legal).
+version: "2026-10-14"
+documents:
+  terms:
+    ru:
+      title: "Пользовательское соглашение"
+      sections:
+        - h: "1. Что такое Duel"
+          p:
+            - "Duel — бесплатный сервис для любителей тенниса: найти соперника, договориться об игре, записать результат и следить за рейтингом. Сервис предоставляет %{operator} (далее — «мы»). Связаться с нами: %{email} или «Написать разработчику» в приложении."
+            - "Пользуясь Duel, вы принимаете это соглашение и Политику конфиденциальности. Если вы с ними не согласны, не пользуйтесь сервисом."
+        - h: "2. Кто может пользоваться"
+          p:
+            - "Duel — для людей от 18 лет."
+            - "Аккаунт привязан к номеру телефона, которым вы пользуетесь сами. Один человек — один аккаунт. Не передавайте вход другим и не создавайте аккаунты на чужие номера."
+        - h: "3. Игры и встречи"
+          p:
+            - "Duel помогает найти соперника, но не организует игры, не владеет кортами и не проверяет игроков. Время, место, оплату корта и всё остальное вы договариваетесь между собой."
+            - "Теннис — физическая нагрузка. Играйте по своему здоровью и силам. Мы не отвечаем за травмы, вред здоровью или имуществу, опоздания, неявки и споры между игроками, в том числе о деньгах."
+            - "Встречаясь с незнакомым человеком, выбирайте людные места — например, корты из справочника."
+        - h: "4. Результаты и рейтинг"
+          p:
+            - "Рейтинг рассчитывается по подтверждённым результатам и показывает оценку уровня, а не гарантию. Результат подтверждают оба игрока; споры решаются так, как описано в «Правилах» в приложении."
+            - "Мы можем аннулировать результаты, записанные нечестно (договорные матчи, записи без игры, несколько аккаунтов), и пересчитать рейтинг."
+        - h: "5. Правила поведения"
+          p:
+            - "Нельзя: оскорблять, угрожать, домогаться, рассылать спам и рекламу, выдавать себя за другого, публиковать чужие персональные данные, записывать ложные результаты и обходить блокировку."
+            - "Вы можете заблокировать любого игрока и пожаловаться на него. Мы рассматриваем жалобы и можем скрыть материалы, ограничить или заблокировать аккаунт, нарушивший эти правила."
+        - h: "6. Ваши материалы"
+          p:
+            - "Вы отвечаете за то, что публикуете: фото, сообщения, заявки, отзывы о матчах. Публикуя их, вы разрешаете нам показывать их другим пользователям в той мере, в какой это нужно для работы сервиса и в пределах ваших настроек приватности."
+            - "Не загружайте чужие фото и материалы, на которые у вас нет прав."
+        - h: "7. Лиги, лестницы и арены"
+          p:
+            - "Соревнования в Duel проводятся по правилам, указанным в приложении. Сейчас участие бесплатное. Если появится плата, условия будут объявлены заранее и отдельно."
+        - h: "8. Ответственность"
+          p:
+            - "Сервис предоставляется «как есть». Мы стараемся, чтобы он работал без перебоев и ошибок, но не можем этого гарантировать. Мы не отвечаем за действия других пользователей и за то, что происходит на корте, — в пределах, допустимых законодательством Республики Казахстан."
+        - h: "9. Удаление аккаунта"
+          p:
+            - "Вы можете удалить аккаунт в любой момент: Профиль → «Удалить аккаунт». Что при этом происходит с данными, описано в Политике конфиденциальности."
+        - h: "10. Изменения соглашения"
+          p:
+            - "Мы можем менять это соглашение. О существенных изменениях сообщим в приложении и попросим принять новую версию; продолжать пользоваться сервисом без этого нельзя."
+        - h: "11. Применимое право"
+          p:
+            - "К соглашению применяется законодательство Республики Казахстан. Споры мы стараемся решать переговорами — напишите нам; если договориться не удалось, спор рассматривается в суде в порядке, установленном законодательством РК."
+    kk:
+      title: "Пайдаланушы келісімі"
+      sections:
+        - h: "1. Duel деген не"
+          p:
+            - "Duel — теннис әуесқойларына арналған тегін сервис: қарсылас табу, ойынға келісу, нәтижені жазу және рейтингті бақылау. Сервисті %{operator} (бұдан әрі — «біз») ұсынады. Бізбен байланыс: %{email} немесе қосымшадағы «Әзірлеушіге жазу»."
+            - "Duel-ді пайдалана отырып, сіз осы келісімді және Құпиялылық саясатын қабылдайсыз. Келіспесеңіз, сервисті пайдаланбаңыз."
+        - h: "2. Кім пайдалана алады"
+          p:
+            - "Duel — 18 жастан асқан адамдарға арналған."
+            - "Аккаунт өзіңіз пайдаланатын телефон нөміріне байланған. Бір адам — бір аккаунт. Кіруді басқаларға бермеңіз және бөгде нөмірлерге аккаунт ашпаңыз."
+        - h: "3. Ойындар мен кездесулер"
+          p:
+            - "Duel қарсылас табуға көмектеседі, бірақ ойындарды ұйымдастырмайды, корттарға иелік етпейді және ойыншыларды тексермейді. Уақытты, орынды, корт ақысын және басқасын өзара келісесіздер."
+            - "Теннис — дене жүктемесі. Денсаулығыңыз бен күшіңізге қарай ойнаңыз. Жарақаттарға, денсаулыққа немесе мүлікке келген зиянға, кешігуге, келмеуге және ойыншылар арасындағы дауларға, оның ішінде ақшаға қатысты, біз жауап бермейміз."
+            - "Бейтаныс адаммен кездескенде адамы көп жерлерді таңдаңыз — мысалы, анықтамалықтағы корттарды."
+        - h: "4. Нәтижелер мен рейтинг"
+          p:
+            - "Рейтинг расталған нәтижелер бойынша есептеледі және деңгейдің бағасын көрсетеді, кепілдік емес. Нәтижені екі ойыншы да растайды; даулар қосымшадағы «Ережелерде» сипатталғандай шешіледі."
+            - "Адал емес жазылған нәтижелерді (келісілген матчтар, ойынсыз жазбалар, бірнеше аккаунт) жойып, рейтингті қайта есептей аламыз."
+        - h: "5. Мінез-құлық ережелері"
+          p:
+            - "Тыйым салынады: қорлау, қорқыту, мазалау, спам мен жарнама тарату, басқа адам болып көріну, бөгде адамдардың дербес деректерін жариялау, жалған нәтижелер жазу және бұғаттауды айналып өту."
+            - "Кез келген ойыншыны бұғаттап, оған шағымдана аласыз. Біз шағымдарды қарастырамыз және осы ережелерді бұзған материалдарды жасыра, аккаунтты шектей немесе бұғаттай аламыз."
+        - h: "6. Сіздің материалдарыңыз"
+          p:
+            - "Жариялағаныңызға сіз жауап бересіз: фото, хабарламалар, өтінімдер, матчтар туралы пікірлер. Оларды жариялау арқылы сервистің жұмысына қажетті шамада және құпиялылық баптауларыңыз шегінде оларды басқа пайдаланушыларға көрсетуге рұқсат бересіз."
+            - "Құқығыңыз жоқ бөгде фотолар мен материалдарды жүктемеңіз."
+        - h: "7. Лигалар, сатылар және аренелар"
+          p:
+            - "Duel-дегі жарыстар қосымшада көрсетілген ережелер бойынша өтеді. Қазір қатысу тегін. Ақы енгізілсе, шарттары алдын ала және бөлек жарияланады."
+        - h: "8. Жауапкершілік"
+          p:
+            - "Сервис «сол күйінде» ұсынылады. Оның үзіліссіз әрі қатесіз жұмыс істеуіне тырысамыз, бірақ мұны кепілдендіре алмаймыз. Басқа пайдаланушылардың әрекеттеріне және кортта болатын жағдайларға Қазақстан Республикасының заңнамасы рұқсат ететін шекте жауап бермейміз."
+        - h: "9. Аккаунтты жою"
+          p:
+            - "Аккаунтты кез келген уақытта жоюға болады: Профиль → «Аккаунтты жою». Бұл кезде деректермен не болатыны Құпиялылық саясатында сипатталған."
+        - h: "10. Келісімнің өзгеруі"
+          p:
+            - "Біз бұл келісімді өзгерте аламыз. Маңызды өзгерістер туралы қосымшада хабарлап, жаңа нұсқаны қабылдауды сұраймыз; онсыз сервисті пайдалануды жалғастыруға болмайды."
+        - h: "11. Қолданылатын құқық"
+          p:
+            - "Келісімге Қазақстан Республикасының заңнамасы қолданылады. Дауларды келіссөз арқылы шешуге тырысамыз — бізге жазыңыз; келісу мүмкін болмаса, дау ҚР заңнамасында белгіленген тәртіппен сотта қаралады."
+    en:
+      title: "Terms of use"
+      sections:
+        - h: "1. What Duel is"
+          p:
+            - "Duel is a free service for amateur tennis players: find an opponent, agree a game, record the result and follow your rating. It is provided by %{operator} (\"we\"). Contact us at %{email} or through \"Write to the developer\" in the app."
+            - "By using Duel you accept these terms and the Privacy policy. If you do not agree with them, do not use the service."
+        - h: "2. Who can use it"
+          p:
+            - "Duel is for people aged 18 and over."
+            - "Your account is tied to a phone number you use yourself. One person, one account. Do not share your sign-in or create accounts on other people's numbers."
+        - h: "3. Games and meeting people"
+          p:
+            - "Duel helps you find an opponent, but it does not organise games, own courts or vet players. You agree the time, the place, who pays for the court and everything else between yourselves."
+            - "Tennis is physical. Play within your health and fitness. We are not responsible for injuries, harm to health or property, lateness, no-shows or disputes between players, including about money."
+            - "When meeting someone new, choose busy places — the courts in the directory, for example."
+        - h: "4. Results and rating"
+          p:
+            - "The rating is calculated from confirmed results and is an estimate of level, not a guarantee. Both players confirm a result; disputes are settled as described in the Rules in the app."
+            - "We may void results recorded dishonestly (arranged matches, results without a game, multiple accounts) and recalculate ratings."
+        - h: "5. How to behave"
+          p:
+            - "Do not insult, threaten or harass anyone, send spam or advertising, pretend to be someone else, publish other people's personal data, record false results or get around a block."
+            - "You can block and report any player. We review reports and may hide content, restrict or suspend an account that breaks these rules."
+        - h: "6. What you post"
+          p:
+            - "You are responsible for what you post: photos, messages, game posts, feedback on matches. By posting it you let us show it to other users as far as the service needs and within your privacy settings."
+            - "Do not upload other people's photos or material you have no right to."
+        - h: "7. Leagues, ladders and arenas"
+          p:
+            - "Competitions in Duel run by the rules shown in the app. Taking part is currently free. If a fee is ever introduced, its terms will be announced in advance and separately."
+        - h: "8. Liability"
+          p:
+            - "The service is provided \"as is\". We try to keep it running without interruptions or errors but cannot guarantee it. We are not responsible for what other users do or for what happens on court, to the extent the law of the Republic of Kazakhstan allows."
+        - h: "9. Deleting your account"
+          p:
+            - "You can delete your account at any time: Profile → \"Delete account\". What happens to your data then is described in the Privacy policy."
+        - h: "10. Changes"
+          p:
+            - "We may change these terms. We will announce significant changes in the app and ask you to accept the new version; you cannot keep using the service without doing so."
+        - h: "11. Governing law"
+          p:
+            - "These terms are governed by the law of the Republic of Kazakhstan. We try to settle disputes by talking — write to us; if we cannot agree, the dispute goes to court as the law of Kazakhstan provides."
+  privacy:
+    ru:
+      title: "Политика конфиденциальности"
+      sections:
+        - h: "1. Кто обрабатывает данные"
+          p:
+            - "Оператор персональных данных — %{operator}. По любым вопросам о ваших данных: %{email}."
+            - "Мы обрабатываем персональные данные в соответствии с Законом Республики Казахстан «О персональных данных и их защите». Принимая эту политику при входе, вы даёте согласие на сбор и обработку данных, описанных ниже, для описанных целей."
+        - h: "2. Какие данные мы собираем"
+          p:
+            - "Номер телефона — это ваш аккаунт: по нему вы входите с одноразовым кодом."
+            - "Профиль — то, что вы заполнили сами: имя и фамилия, фото, город, район, дата рождения, пол, «о себе», язык и уровень игры."
+            - "Игровые данные: вызовы, заявки «Кто свободен», матчи и счёт, рейтинг, явка, участие в лигах, лестницах и аренах, ваши корты; ответы «сыграли бы ещё» видите только вы."
+            - "Переписка: сообщения в чатах с игроками и с разработчиком."
+            - "Безопасность: жалобы и блокировки, которые вы отправили или которые касаются вас."
+            - "Технические данные: время входа, данные сессии, IP-адрес и сведения о запросах в журналах сервера."
+            - "Местоположение — только когда вы нажимаете «Рядом со мной»: оно передаётся вместе с этим запросом, округлённое примерно до километра, чтобы посчитать расстояние до кортов, и нигде не сохраняется."
+            - "Мы не собираем контакты из телефона, платёжные данные и местоположение в фоне."
+        - h: "3. Зачем"
+          p:
+            - "Чтобы вы могли войти, находить соперников, договариваться об играх, вести рейтинг, участвовать в соревнованиях и получать уведомления; чтобы разбирать жалобы и защищать пользователей от злоупотреблений; чтобы отвечать на ваши обращения; чтобы улучшать сервис по обезличенной статистике."
+        - h: "4. Кто видит ваши данные"
+          p:
+            - "Другие игроки видят ваш профиль и игровые данные в пределах ваших настроек приватности: можно скрыть фамилию, город, район и не показываться в рейтинге."
+            - "Номер телефона не видит никто, пока вы сами не включите «Делиться телефоном» — и даже тогда только игроки, с которыми вы договорились об игре или играли, если никто из вас не заблокировал другого."
+            - "Если вы делитесь ссылкой на матч или итоги, по ней видны имя (по вашим настройкам), счёт и цифры — без соперников, если это итоги."
+            - "Администратор сервиса технически имеет доступ к данным, включая переписку, и использует его только для разбора жалоб, модерации, ответов на обращения и исправления ошибок."
+        - h: "5. Кому мы передаём данные"
+          p:
+            - "Тем, кто помогает сервису работать, и только в нужном объёме: хостинг-провайдер в Казахстане (серверы и база данных); сервисы доставки кода входа — SMS, WhatsApp или Telegram, по вашему выбору (номер и код); сервис хранения фотографий профиля, который может находиться за пределами Казахстана. Выбирая доставку через WhatsApp или Telegram и загружая фото, вы соглашаетесь на такую трансграничную передачу."
+            - "Мы не продаём данные и не передаём их для рекламы. Государственным органам — только в случаях и в порядке, установленных законодательством РК."
+        - h: "6. Где и сколько хранятся данные"
+          p:
+            - "Основная база данных находится на серверах в Республике Казахстан."
+            - "Данные хранятся, пока существует аккаунт. Журналы сервера хранятся ограниченное время для безопасности и удаляются автоматически."
+            - "Когда вы удаляете аккаунт, номер телефона, имя, фото, профиль и уведомления удаляются сразу, все сессии завершаются. Матчи остаются в истории ваших соперников под именем «Удалённый игрок», без связи с вами."
+        - h: "7. Ваши права"
+          p:
+            - "Вы можете: узнать, какие данные о вас есть, и получить их копию — напишите на %{email}; исправить профиль в приложении; скрыть данные настройками приватности; отозвать согласие, удалив аккаунт; обратиться в уполномоченный орган по защите персональных данных."
+        - h: "8. Как удалить аккаунт"
+          p:
+            - "В приложении: Профиль → «Удалить аккаунт»."
+            - "Если доступа к приложению нет: напишите на %{email}, указав номер телефона. Мы подтвердим, что номер ваш, и удалим аккаунт в течение 10 рабочих дней."
+        - h: "9. Безопасность"
+          p:
+            - "Вход только по одноразовому коду, без паролей; соединение шифруется; сессию можно завершить выходом; доступ к базе данных ограничен. Ни одна система не защищена полностью — если заметите что-то подозрительное, напишите нам."
+        - h: "10. Возраст"
+          p:
+            - "Duel — для людей от 18 лет. Если мы узнаем, что аккаунт принадлежит ребёнку, мы его удалим."
+        - h: "11. Изменения"
+          p:
+            - "При изменении политики мы обновим дату версии, сообщим в приложении и попросим принять новую версию."
+    kk:
+      title: "Құпиялылық саясаты"
+      sections:
+        - h: "1. Деректерді кім өңдейді"
+          p:
+            - "Дербес деректер операторы — %{operator}. Деректеріңізге қатысты кез келген сұрақ бойынша: %{email}."
+            - "Біз дербес деректерді Қазақстан Республикасының «Дербес деректер және оларды қорғау туралы» Заңына сәйкес өңдейміз. Кіру кезінде осы саясатты қабылдай отырып, төменде сипатталған деректерді сипатталған мақсаттарда жинауға және өңдеуге келісім бересіз."
+        - h: "2. Қандай деректерді жинаймыз"
+          p:
+            - "Телефон нөмірі — бұл сіздің аккаунтыңыз: ол арқылы бір реттік кодпен кіресіз."
+            - "Профиль — өзіңіз толтырғандар: аты-жөні, фото, қала, аудан, туған күні, жынысы, «өзім туралы», тіл және ойын деңгейі."
+            - "Ойын деректері: шақырулар, «Кім бос» өтінімдері, матчтар мен есеп, рейтинг, келу көрсеткіші, лигаларға, сатыларға және аренеларға қатысу, сіздің корттарыңыз; «тағы ойнар ма едіңіз» жауаптарын тек сіз көресіз."
+            - "Хат алмасу: ойыншылармен және әзірлеушімен чаттағы хабарламалар."
+            - "Қауіпсіздік: сіз жіберген немесе сізге қатысты шағымдар мен бұғаттаулар."
+            - "Техникалық деректер: кіру уақыты, сессия деректері, сервер журналдарындағы IP-мекенжай және сұраулар туралы мәліметтер."
+            - "Орналасқан жер — тек «Маған жақын» батырмасын басқанда: корттарға дейінгі қашықтықты есептеу үшін шамамен бір шақырымға дейін дөңгелектеніп, сол сұраумен бірге жіберіледі және ешқайда сақталмайды."
+            - "Біз телефондағы контактілерді, төлем деректерін және фондық орналасқан жерді жинамаймыз."
+        - h: "3. Не үшін"
+          p:
+            - "Кіруіңіз, қарсылас табуыңыз, ойынға келісуіңіз, рейтинг жүргізу, жарыстарға қатысуыңыз және хабарламалар алуыңыз үшін; шағымдарды қарап, пайдаланушыларды теріс пайдаланудан қорғау үшін; өтініштеріңізге жауап беру үшін; иесіздендірілген статистика бойынша сервисті жақсарту үшін."
+        - h: "4. Деректеріңізді кім көреді"
+          p:
+            - "Басқа ойыншылар профиліңіз бен ойын деректеріңізді құпиялылық баптауларыңыз шегінде көреді: тегіңізді, қалаңызды, ауданыңызды жасырып, рейтингте көрсетілмеуге болады."
+            - "Телефон нөміріңізді «Телефонмен бөлісу» дегенді өзіңіз қоспайынша ешкім көрмейді — тіпті сонда да тек ойынға келіскен немесе бірге ойнаған ойыншылар, егер екеуіңіз бір-біріңізді бұғаттамаған болсаңыз."
+            - "Матчқа немесе қорытындыға сілтеме бөліссеңіз, онда аты-жөніңіз (баптауларыңызға қарай), есеп пен сандар көрінеді — қорытындыда қарсыластарсыз."
+            - "Сервис әкімшісінің деректерге, оның ішінде хат алмасуға техникалық қолжетімділігі бар және оны тек шағымдарды қарау, модерация, өтініштерге жауап беру және қателерді түзету үшін пайдаланады."
+        - h: "5. Деректерді кімге береміз"
+          p:
+            - "Сервистің жұмысына көмектесетіндерге және тек қажетті көлемде: Қазақстандағы хостинг-провайдер (серверлер мен дерекқор); кіру кодын жеткізу сервистері — таңдауыңыз бойынша SMS, WhatsApp немесе Telegram (нөмір мен код); Қазақстаннан тыс жерде болуы мүмкін профиль фотоларын сақтау сервисі. WhatsApp немесе Telegram арқылы жеткізуді таңдап, фото жүктей отырып, мұндай трансшекаралық беруге келісесіз."
+            - "Біз деректерді сатпаймыз және жарнама үшін бермейміз. Мемлекеттік органдарға — тек ҚР заңнамасында белгіленген жағдайларда және тәртіппен."
+        - h: "6. Деректер қайда және қанша сақталады"
+          p:
+            - "Негізгі дерекқор Қазақстан Республикасындағы серверлерде орналасқан."
+            - "Деректер аккаунт бар кезде сақталады. Сервер журналдары қауіпсіздік үшін шектеулі уақыт сақталады және автоматты түрде жойылады."
+            - "Аккаунтты жойғанда телефон нөмірі, аты-жөні, фото, профиль және хабарламалар бірден жойылады, барлық сессиялар аяқталады. Матчтар қарсыластарыңыздың тарихында «Жойылған ойыншы» деген атпен, сізбен байланыссыз қалады."
+        - h: "7. Сіздің құқықтарыңыз"
+          p:
+            - "Сіз: өзіңіз туралы қандай деректер бар екенін біліп, олардың көшірмесін ала аласыз — %{email} мекенжайына жазыңыз; профильді қосымшада түзете аласыз; деректерді құпиялылық баптауларымен жасыра аласыз; аккаунтты жою арқылы келісімді кері қайтара аласыз; дербес деректерді қорғау жөніндегі уәкілетті органға жүгіне аласыз."
+        - h: "8. Аккаунтты қалай жоюға болады"
+          p:
+            - "Қосымшада: Профиль → «Аккаунтты жою»."
+            - "Қосымшаға қолжетімділік болмаса: телефон нөміріңізді көрсетіп, %{email} мекенжайына жазыңыз. Нөмірдің сіздікі екенін растап, аккаунтты 10 жұмыс күні ішінде жоямыз."
+        - h: "9. Қауіпсіздік"
+          p:
+            - "Кіру тек бір реттік кодпен, құпия сөзсіз; байланыс шифрланады; сессияны шығу арқылы аяқтауға болады; дерекқорға қолжетімділік шектелген. Ешбір жүйе толық қорғалмаған — күдікті нәрсе байқасаңыз, бізге жазыңыз."
+        - h: "10. Жас шегі"
+          p:
+            - "Duel — 18 жастан асқан адамдарға арналған. Аккаунт балаға тиесілі екенін білсек, оны жоямыз."
+        - h: "11. Өзгерістер"
+          p:
+            - "Саясат өзгергенде нұсқа күнін жаңартып, қосымшада хабарлаймыз және жаңа нұсқаны қабылдауды сұраймыз."
+    en:
+      title: "Privacy policy"
+      sections:
+        - h: "1. Who processes your data"
+          p:
+            - "The operator of your personal data is %{operator}. For any question about your data: %{email}."
+            - "We process personal data under the Law of the Republic of Kazakhstan \"On personal data and their protection\". By accepting this policy when you sign in, you consent to the collection and processing of the data described below for the purposes described."
+        - h: "2. What we collect"
+          p:
+            - "Your phone number — it is your account: you sign in with it and a one-time code."
+            - "Your profile — what you fill in yourself: first and last name, photo, city, district, date of birth, gender, \"about me\", language and playing level."
+            - "Game data: challenges, \"Who's free\" posts, matches and scores, rating, turn-up, leagues, ladders and arenas you take part in, your courts; your \"would you play them again\" answers are visible only to you."
+            - "Messages: chats with players and with the developer."
+            - "Safety: reports and blocks you made or that concern you."
+            - "Technical data: sign-in times, session data, IP address and request details in server logs."
+            - "Location — only when you tap \"Near me\": it is sent with that one request, rounded to about a kilometre, to measure the distance to courts, and is not stored anywhere."
+            - "We do not collect your phone contacts, payment details or background location."
+        - h: "3. Why"
+          p:
+            - "So you can sign in, find opponents, agree games, keep a rating, take part in competitions and get notifications; to review reports and protect users from abuse; to answer your requests; to improve the service from anonymised statistics."
+        - h: "4. Who sees your data"
+          p:
+            - "Other players see your profile and game data within your privacy settings: you can hide your last name, city and district, and stay off the leaderboard."
+            - "Nobody sees your phone number unless you turn on \"Share phone\" — and even then only players you agreed a game with or played, if neither of you has blocked the other."
+            - "If you share a link to a match or to your numbers, it shows your name (as your settings allow), the score and the figures — without opponents in the case of your numbers."
+            - "The service's administrator has technical access to the data, including messages, and uses it only to review reports, moderate, answer requests and fix errors."
+        - h: "5. Who we pass data to"
+          p:
+            - "Those who help the service run, and only what they need: a hosting provider in Kazakhstan (servers and database); delivery of the sign-in code by SMS, WhatsApp or Telegram, as you choose (your number and the code); a profile photo storage service that may be located outside Kazakhstan. By choosing WhatsApp or Telegram delivery and by uploading a photo you consent to that cross-border transfer."
+            - "We do not sell data or pass it on for advertising. To state bodies — only in the cases and in the way the law of Kazakhstan requires."
+        - h: "6. Where and how long"
+          p:
+            - "The main database is on servers in the Republic of Kazakhstan."
+            - "Data is kept while your account exists. Server logs are kept for a limited time for security and deleted automatically."
+            - "When you delete your account, your phone number, name, photo, profile and notifications are deleted at once and every session ends. Matches stay in your opponents' history as \"Deleted player\", not linked to you."
+        - h: "7. Your rights"
+          p:
+            - "You can: find out what data we hold about you and get a copy — write to %{email}; correct your profile in the app; hide data with privacy settings; withdraw consent by deleting your account; complain to the authorised body for personal data protection."
+        - h: "8. How to delete your account"
+          p:
+            - "In the app: Profile → \"Delete account\"."
+            - "If you cannot get into the app: write to %{email} with your phone number. We will confirm the number is yours and delete the account within 10 working days."
+        - h: "9. Security"
+          p:
+            - "Sign-in is by one-time code only, no passwords; connections are encrypted; you can end a session by signing out; access to the database is restricted. No system is perfectly secure — if you notice anything suspicious, write to us."
+        - h: "10. Age"
+          p:
+            - "Duel is for people aged 18 and over. If we learn that an account belongs to a child, we will delete it."
+        - h: "11. Changes"
+          p:
+            - "When this policy changes we will update the version date, tell you in the app and ask you to accept the new version."

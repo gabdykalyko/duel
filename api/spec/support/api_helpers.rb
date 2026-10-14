@@ -7,7 +7,7 @@ module ApiHelpers
     raise "code request failed: #{response.status} #{response.body}" unless response.successful?
 
     code = otp_mailbox.last_code_for(user.phone)
-    post "/otp/verify", params: { phone: user.phone, code: code }, as: :json
+    post "/otp/verify", params: { phone: user.phone, code: code, accept_terms: true }, as: :json
     raise "login failed: #{response.status} #{response.body}" unless response.successful?
     token = response.headers["Authorization"]
 

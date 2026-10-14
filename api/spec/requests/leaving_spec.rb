@@ -36,7 +36,7 @@ RSpec.describe "Leaving", type: :request do
       delete "/me", headers: auth_headers_for(leaver), as: :json
 
       post "/otp/request", params: { phone: phone }, as: :json
-      post "/otp/verify", params: { phone: phone, code: otp_mailbox.last_code_for(phone) }, as: :json
+      post "/otp/verify", params: { phone: phone, code: otp_mailbox.last_code_for(phone), accept_terms: true }, as: :json
 
       expect(response).to have_http_status(:created)
       expect(json["new_user"]).to be true
@@ -121,7 +121,7 @@ RSpec.describe "Leaving", type: :request do
 
       come_back_later(leaver.phone)
       post "/otp/request", params: { phone: leaver.phone }, as: :json
-      post "/otp/verify", params: { phone: leaver.phone, code: otp_mailbox.last_code_for(leaver.phone) }, as: :json
+      post "/otp/verify", params: { phone: leaver.phone, code: otp_mailbox.last_code_for(leaver.phone), accept_terms: true }, as: :json
       expect(response).to have_http_status(:forbidden)
       expect(response.headers["Authorization"]).to be_nil
       expect(json["error"]).to include("заблокирован")
@@ -130,7 +130,7 @@ RSpec.describe "Leaving", type: :request do
     it "does not tell somebody who cannot prove the number" do
       leaver.suspend!("spam")
 
-      post "/otp/verify", params: { phone: leaver.phone, code: "000000" }, as: :json
+      post "/otp/verify", params: { phone: leaver.phone, code: "000000", accept_terms: true }, as: :json
       expect(response).to have_http_status(:unauthorized)
     end
 
@@ -185,7 +185,7 @@ RSpec.describe "Leaving", type: :request do
       leaver.unsuspend!
 
       post "/otp/request", params: { phone: leaver.phone }, as: :json
-      post "/otp/verify", params: { phone: leaver.phone, code: otp_mailbox.last_code_for(leaver.phone) }, as: :json
+      post "/otp/verify", params: { phone: leaver.phone, code: otp_mailbox.last_code_for(leaver.phone), accept_terms: true }, as: :json
       expect(response).to have_http_status(:ok)
     end
   end

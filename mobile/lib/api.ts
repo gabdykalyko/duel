@@ -35,6 +35,8 @@ export interface User {
   ratings: Rating[]
   turnout: Turnout
   regular_at: CourtRegular[]
+  /** False when the terms changed since this player accepted them: ask again. */
+  terms_current: boolean
   show_in_leaderboard: boolean
   show_full_name: boolean
   show_phone_to_opponents: boolean
@@ -257,7 +259,9 @@ export async function requestOtp(phone: string, channel?: OtpChannel): Promise<{
 }
 
 export async function verifyOtp(phone: string, code: string): Promise<{ user: User; new_user: boolean }> {
-  const res = await api.post("/otp/verify", { phone, code })
+  // The sign-in screen does not let anyone this far without ticking the
+  // terms and privacy box; the API refuses a sign-in without it.
+  const res = await api.post("/otp/verify", { phone, code, accept_terms: true })
   const token = tokenFromHeaders(res.headers)
   if (!token) throw new Error("No token in verify response")
   await setToken(token)
@@ -1024,4 +1028,24 @@ export async function shareSeasonRecap(seasonId: number): Promise<MatchShareLink
 export async function sendMatchFeedback(id: number, again: boolean): Promise<Match> {
   const res = await api.post(`/matches/${id}/feedback`, { again })
   return res.data.match
+}
+
+// --- Terms of use and privacy policy ---
+
+export type LegalId = "terms" | "privacy"
+
+export interface LegalDocument {
+  id: LegalId
+  version: string
+  title: string
+  sections: { heading: string; paragraphs: string[] }[]
+}
+
+export async function getLegal(id: LegalId, locale?: string): Promise<LegalDocument> {
+  return (await api.get(`/legal/${id}`, { params: { locale } })).data.document
+}
+
+/** Accept the version the player was shown. */
+export async function acceptTerms(version: string): Promise<User> {
+  return (await api.patch("/me/terms", { version })).data.user
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { useTranslation } from "react-i18next"
+import { router, type Href } from "expo-router"
 import { listOtpChannels, unwrapError, type OtpChannel } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
 
@@ -17,6 +18,7 @@ export default function Login() {
   const { t } = useTranslation()
   const { requestCode, verifyCode } = useAuth()
   const [step, setStep] = useState<"phone" | "code">("phone")
+  const [consent, setConsent] = useState(false)
   const [phone, setPhone] = useState("+7 ")
   const [channel, setChannel] = useState<OtpChannel | null>(null)
   const [channels, setChannels] = useState<OtpChannel[]>([])
@@ -35,7 +37,9 @@ export default function Login() {
   }, [])
 
   const send = async () => {
-    setError(null); setBusy(true)
+    setError(null)
+    if (!consent) return setError(t("legal.consent_needed"))
+    setBusy(true)
     try {
       await requestCode(phone, channel ?? undefined)
       setStep("code")
@@ -101,6 +105,20 @@ export default function Login() {
             </View>
               </>
             )}
+
+            <Pressable
+              style={{ flexDirection: "row", gap: 10, alignItems: "flex-start", marginTop: 4 }}
+              onPress={() => setConsent(!consent)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: consent }}
+            >
+              <Text style={{ fontSize: 18, lineHeight: 20 }}>{consent ? "☑" : "☐"}</Text>
+              <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: "#3f3f46" }}>{t("legal.consent")}</Text>
+            </Pressable>
+            <View style={{ flexDirection: "row", gap: 16, marginLeft: 28 }}>
+              <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#7c3aed", fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
+              <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#7c3aed", fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
+            </View>
 
             {error && <Text style={styles.error}>{error}</Text>}
             <Pressable style={[ styles.button, busy && styles.buttonDisabled ]} onPress={send} disabled={busy}>

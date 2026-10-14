@@ -460,6 +460,18 @@ don't second-guess them later when the reasons fade.
   location. It answers "near me" badly at a district's edge, and the court
   chips already cover "I only play at these two".
 
+### Consent is asked at every sign-in, and recorded with its version
+- **Picked**: terms of use and a privacy policy in `api/config/legal.yml`
+  (one text for both clients, one `version`); "I am 18 or over and accept…"
+  ticked before a code is sent, and required by `POST /otp/verify` before the
+  code is spent; `users.terms_accepted_at` / `terms_version` as proof; a new
+  version blocks both clients until it is accepted. The operator's name and
+  address come from the environment. Written without a lawyer — what is left
+  to check is in `docs/legal.md`.
+- **Rejected**: asking only new numbers. The answer would tell anybody whether
+  a number has an account. And an implied "by continuing you agree" with no
+  box: the law asks for consent, and a record of it is worth one tap.
+
 ### "My courts": follow a court, not a radius
 - **Picked**: a player ticks up to ten courts on their profile
   (`court_follows`) and hears in the bell when somebody posts a game at one —

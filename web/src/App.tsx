@@ -8,6 +8,7 @@ import MePage from "./pages/MePage"
 import ChallengesPage from "./pages/ChallengesPage"
 import OpenGamesPage from "./pages/OpenGamesPage"
 import ArenaPage from "./pages/ArenaPage"
+import LegalPage from "./pages/LegalPage"
 import LeaguePage from "./pages/LeaguePage"
 import WhatsNewPage from "./pages/WhatsNewPage"
 import FaqPage from "./pages/FaqPage"
@@ -44,6 +45,8 @@ export default function App() {
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/whats-new" element={<WhatsNewPage />} />
             <Route path="/faq" element={<FaqPage />} />
+            <Route path="/terms" element={<LegalPage id="terms" />} />
+            <Route path="/privacy" element={<LegalPage id="privacy" />} />
             <Route path="/i/:token" element={<InvitePage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/leaderboard" element={<LeaderboardPage />} />

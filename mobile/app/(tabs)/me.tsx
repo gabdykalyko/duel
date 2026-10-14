@@ -285,6 +285,11 @@ export default function Me() {
           <Text style={styles.dangerLink}>{t("me.delete_button")}</Text>
         </Pressable>
       </View>
+
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, justifyContent: "center", paddingVertical: 8 }}>
+        <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#71717a", fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
+        <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#71717a", fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
+      </View>
     </ScrollView>
   )
 }

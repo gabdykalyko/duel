@@ -18,10 +18,13 @@ Rails.application.routes.draw do
   delete "me/photo", to: "me#remove_photo"
   patch  "me/level", to: "me#set_level"
   post   "me/onboarding/skip", to: "me#skip_onboarding"
+  patch  "me/terms", to: "me#accept_terms"
   get    "me/recap", to: "me#recap"
   post   "me/recap/share", to: "me#share_recap"
 
   resources :sports, only: [ :index ]
+  # Terms of use and privacy policy, public.
+  get "legal/:id", to: "legal#show", as: :legal, constraints: { id: /terms|privacy/ }
   resources :courts, only: [ :index ] do
     member do
       post   :follow

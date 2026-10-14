@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 20
+  date: 2026-10-14
+  ru:
+    title: "Соглашение и политика конфиденциальности"
+    body: "Появились пользовательское соглашение и политика конфиденциальности — в подвале сайта и в профиле приложения. В них просто описано, какие данные Duel хранит, кто их видит и как удалить аккаунт."
+  kk:
+    title: "Келісім және құпиялылық саясаты"
+    body: "Пайдаланушы келісімі мен құпиялылық саясаты пайда болды — сайттың төменгі бөлігінде және қосымшадағы профильде. Онда Duel қандай деректерді сақтайтыны, оларды кім көретіні және аккаунтты қалай жоюға болатыны қарапайым тілмен жазылған."
+  en:
+    title: "Terms and privacy policy"
+    body: "Duel now has terms of use and a privacy policy — in the site's footer and on the app's profile. They say plainly what data Duel keeps, who sees it and how to delete your account."
 - id: 19
   date: 2026-10-14
   ru:
