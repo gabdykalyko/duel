@@ -135,6 +135,8 @@ export default function NotificationBell() {
                       score: n.data.score ?? "",
                       gap: n.data.gap ?? "",
                       days: n.data.days ?? "",
+                      court_label: n.data.court_label ?? "",
+                      matches: n.data.matches ?? "",
                     })}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">{formatTime(n.created_at)}</p>

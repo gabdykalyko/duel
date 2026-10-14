@@ -34,11 +34,19 @@ export interface User {
   photo_url: string | null
   ratings: Rating[]
   turnout: Turnout
+  regular_at: CourtRegular[]
   show_in_leaderboard: boolean
   show_full_name: boolean
   show_phone_to_opponents: boolean
   show_city: boolean
   show_district: boolean
+}
+
+/** «Завсегдатай корта»: the most confirmed matches on a listed court in 90 days. */
+export interface CourtRegular {
+  court_id: number
+  label: string
+  matches: number
 }
 
 export interface PublicUser {
@@ -155,6 +163,8 @@ export interface PlayerListItem {
   win_chance?: number | null
   /** Only on a profile. */
   turnout?: Turnout
+  /** Only on a profile. */
+  regular_at?: CourtRegular[]
   matches_played: number
   level: Level | null
   user: PublicUser
@@ -566,7 +576,7 @@ export type NotificationKind =
   | "game_scheduled"
   | "league_started"
   | "league_finished"
-  /** `data.milestone`: first_match, calibrated, tenth_match, upset, welcome_back. */
+  /** `data.milestone`: first_match, calibrated, tenth_match, upset, welcome_back, court_regular. */
   | "milestone"
   /** News from the operator: `data.text` is already in the reader's language. */
   | "announcement"
@@ -602,7 +612,10 @@ export interface Notification {
     place?: number
     players?: number
     /** On milestones. */
-    milestone?: "first_match" | "calibrated" | "tenth_match" | "upset" | "welcome_back"
+    milestone?: "first_match" | "calibrated" | "tenth_match" | "upset" | "welcome_back" | "court_regular"
+    /** On court_regular. */
+    court_label?: string
+    matches?: number
     score?: number
     gap?: number
     days?: number

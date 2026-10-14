@@ -111,6 +111,8 @@ export default function Notifications() {
                   score: item.data.score ?? "",
                   gap: item.data.gap ?? "",
                   days: item.data.days ?? "",
+                  court_label: item.data.court_label ?? "",
+                  matches: item.data.matches ?? "",
                 })}
               </Text>
               <Text style={styles.when}>

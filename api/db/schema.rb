@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_196000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_197000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_196000) do
     t.boolean "cancelled_late", default: false, null: false
     t.datetime "challenger_confirmed_at"
     t.bigint "challenger_id", null: false
+    t.bigint "court_id"
     t.datetime "created_at", null: false
     t.bigint "league_division_id"
     t.string "location"
@@ -90,6 +91,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_196000) do
     t.datetime "updated_at", null: false
     t.index ["cancelled_by_id"], name: "index_challenges_on_cancelled_by_id"
     t.index ["challenger_id"], name: "index_challenges_on_challenger_id"
+    t.index ["court_id"], name: "index_challenges_on_court_id"
     t.index ["league_division_id"], name: "index_challenges_on_league_division_id"
     t.index ["no_show_user_id"], name: "index_challenges_on_no_show_user_id"
     t.index ["open_game_id", "challenger_id"], name: "index_challenges_on_one_live_response_per_game", unique: true, where: "((open_game_id IS NOT NULL) AND (status = ANY (ARRAY[0, 1])))"
@@ -369,6 +371,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_196000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blocks", "users", column: "blocked_id"
   add_foreign_key "blocks", "users", column: "blocker_id"
+  add_foreign_key "challenges", "courts"
   add_foreign_key "challenges", "league_divisions"
   add_foreign_key "challenges", "open_games"
   add_foreign_key "challenges", "sports"

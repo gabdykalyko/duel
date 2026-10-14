@@ -37,6 +37,8 @@ class PlayersController < ApplicationController
         # whose scores are both public.
         win_chance:           win_chance(mine, rating),
         turnout:              player.turnout,
+        # «Завсегдатай корта» — the courts this player is the regular of.
+        regular_at:           CourtRegulars.as_json(player),
         matches_played:       rating&.matches_played || 0,
         level:                rating&.self_declared_level,
         # The one door for contact details, so there is one place to audit.

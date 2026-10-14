@@ -6,6 +6,8 @@ class Challenge < ApplicationRecord
   belongs_to :open_game, optional: true
   # Set on the pairings a league season creates — see League::Season.
   belongs_to :league_division, class_name: "League::Division", optional: true
+  # The listed court the place names, found from the text — see #link_court.
+  belongs_to :court, optional: true
   has_one :match, dependent: :nullify
 
   enum :status, {
@@ -48,6 +50,8 @@ class Challenge < ApplicationRecord
   validates :location, length: { maximum: 200 }, allow_blank: true
   validate :different_users
   validate :scheduled_for_is_not_in_the_past, on: :create
+
+  before_validation :link_court, if: :location_changed?
 
   scope :involving, ->(user) {
     where("challenger_id = :id OR opponent_id = :id", id: user.id)
@@ -118,6 +122,15 @@ class Challenge < ApplicationRecord
   end
 
   private
+
+  # A posting picked its court from the list, so that one stands while the
+  # place is the posting's; otherwise whatever the text names, or nothing.
+  def link_court
+    self.court =
+      if open_game&.court && location == open_game.location then open_game.court
+      else Court.matching(location, city: challenger&.city)
+      end
+  end
 
   def different_users
     errors.add(:opponent, :must_differ_from_challenger) if challenger_id == opponent_id

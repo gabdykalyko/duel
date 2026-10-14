@@ -8,6 +8,7 @@ import { deletePhoto, getChangelog, getRecap, getSupport, type Recap, shareRecap
 import { confirmDestructive, notify } from "../../lib/confirm"
 import { changelogSeenId } from "../../lib/changelog"
 import ShareButtons from "../../components/ShareButtons"
+import CourtRegularBadge from "../../components/CourtRegularBadge"
 
 export default function Me() {
   const { t, i18n } = useTranslation()
@@ -165,6 +166,11 @@ export default function Me() {
           <Text style={{ color: "#71717a", fontSize: 12, marginTop: 4 }}>
             {t("players.turnout", { attended: user.turnout.attended, total: user.turnout.attended + user.turnout.missed })}
           </Text>
+        )}
+        {user.regular_at.length > 0 && (
+          <View style={{ marginTop: 4, gap: 2 }}>
+            {user.regular_at.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
+          </View>
         )}
         {user.ratings.length === 0 ? (
           <Text style={{ color: "#71717a", marginTop: 8 }}>{t("me.no_ratings")}</Text>

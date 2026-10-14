@@ -7,6 +7,7 @@ import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import WhenPicker from "../components/WhenPicker"
+import CourtRegularBadge from "../components/CourtRegularBadge"
 import { combineWhen } from "../lib/when"
 
 export default function PlayerPage() {
@@ -340,6 +341,7 @@ function PlayerFacts({ player, isMe }: { player: PlayerListItem; isMe: boolean }
       {turnout && total > 0 && (
         <span title={t("players.turnout_hint")}>{t("players.turnout", { attended: turnout.attended, total })}</span>
       )}
+      {player.regular_at?.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
       {!isMe && player.even_match && (
         <span className="text-green-700 dark:text-green-500 font-medium">⚖ {t("players.even_match")}</span>
       )}

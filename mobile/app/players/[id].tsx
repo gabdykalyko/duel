@@ -23,6 +23,7 @@ import {
 import { useAuth } from "../../lib/auth"
 import { confirmDestructive, notify } from "../../lib/confirm"
 import WhenField from "../../components/WhenField"
+import CourtRegularBadge from "../../components/CourtRegularBadge"
 
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -230,6 +231,7 @@ export default function PlayerScreen() {
                   {t("players.turnout", { attended: player.turnout.attended, total: player.turnout.attended + player.turnout.missed })}
                 </Text>
               )}
+              {player.regular_at?.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
               {!isMe && player.even_match && <Text style={[ styles.fact, styles.even ]}>⚖ {t("players.even_match")}</Text>}
               {!isMe && player.win_chance != null && (
                 <Text style={styles.fact}>{t("players.win_chance", { pct: player.win_chance })}</Text>

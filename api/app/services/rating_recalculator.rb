@@ -23,6 +23,8 @@ class RatingRecalculator
     # After the commit, so a milestone is never announced for a rating that
     # rolled back.
     Milestones.after(@match) if applied
+    # Not tied to the ratings: a match across a 400 gap was still played there.
+    CourtRegulars.after(@match)
     applied
   end
 

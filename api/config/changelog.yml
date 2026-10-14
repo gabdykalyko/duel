@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 13
+  date: 2026-10-14
+  ru:
+    title: "Завсегдатай корта"
+    body: "Кто сыграл на корте больше всех матчей за последние 90 дней, тот его завсегдатай — это видно в профиле. Считается постоянство, а не победы. Чтобы матч засчитался корту, выберите корт из списка, когда договариваетесь об игре."
+  kk:
+    title: "Корт тұрақтысы"
+    body: "Соңғы 90 күнде кортта бәрінен көп матч ойнаған адам — оның тұрақтысы, бұл профильде көрінеді. Жеңіс емес, тұрақтылық есептеледі. Матч кортқа есептелуі үшін ойынға келіскенде кортты тізімнен таңдаңыз."
+  en:
+    title: "Court regular"
+    body: "Whoever played the most matches on a court in the last 90 days is its regular, and it shows on their profile. It counts turning up, not winning. For a match to count for a court, pick the court from the list when you agree the game."
 - id: 12
   date: 2026-10-14
   ru:

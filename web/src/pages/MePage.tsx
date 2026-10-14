@@ -7,6 +7,7 @@ import { deletePhoto, listCities, listMatches, unwrapError, updateMe, uploadPhot
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WriteToDeveloper from "../components/WriteToDeveloper"
 import RecapCard from "../components/RecapCard"
+import CourtRegularBadge from "../components/CourtRegularBadge"
 
 export default function MePage() {
   const { t, i18n } = useTranslation()
@@ -162,6 +163,11 @@ export default function MePage() {
             {user.turnout.attended + user.turnout.missed > 0 && (
               <p className="text-xs text-muted-foreground" title={t("players.turnout_hint")}>
                 {t("players.turnout", { attended: user.turnout.attended, total: user.turnout.attended + user.turnout.missed })}
+              </p>
+            )}
+            {user.regular_at.length > 0 && (
+              <p className="flex flex-wrap gap-x-4 text-xs">
+                {user.regular_at.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
               </p>
             )}
             {user.ratings.map((r) => (

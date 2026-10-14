@@ -6,6 +6,21 @@ RSpec.describe "Players (leaderboard)", type: :request do
   let(:headers) { auth_headers_for(viewer) }
 
   describe "GET /players/:id" do
+    it "names the courts the player is the regular of, and the same goes on their own profile" do
+      arena = create(:court, name: "Almaty Arena")
+      regular = create(:user)
+      3.times do
+        challenge = create(:challenge, challenger: regular, sport: sport, location: arena.label, status: :played)
+        create(:match, :confirmed, sport: sport, challenge: challenge, player1: regular, player2: challenge.opponent)
+      end
+
+      get "/players/#{regular.id}", headers: headers, as: :json
+      expect(json["player"]["regular_at"]).to eq [ { "court_id" => arena.id, "label" => arena.label, "matches" => 3 } ]
+
+      get "/me", headers: auth_headers_for(regular), as: :json
+      expect(json["user"]["regular_at"]).to eq [ { "court_id" => arena.id, "label" => arena.label, "matches" => 3 } ]
+    end
+
     it "withholds the score of a player who has not played yet" do
       newcomer = create(:user)
 

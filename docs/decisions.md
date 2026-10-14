@@ -429,6 +429,20 @@ don't second-guess them later when the reasons fade.
   invites retaliation for a loss. Something that was really wrong goes to a
   report.
 
+### «Завсегдатай корта»: matches linked to a court by their text, counted on read
+- **Picked**: a challenge keeps its free-text place, and `Challenge#link_court`
+  links the listed court the text names (`Court.matching`: the label the form
+  offers, the bare name, or the name followed by more, preferring the
+  challenger's city); a posting's own court wins while the place is the
+  posting's. `CourtRegulars` then counts confirmed matches per court over 90
+  days with one grouped query, from three matches up, a tie to whoever played
+  there last (Strava's Local Legends). Only players on the leaderboard can
+  hold it; becoming it is told once per court, losing it is not told at all.
+- **Rejected**: making the court a required pick from the list — a court we
+  have not listed must never make a challenge unsendable. And storing the
+  title: a stored holder needs a job to take it away, while a count over a
+  window lapses by itself when somebody stops coming.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction

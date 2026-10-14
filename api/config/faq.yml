@@ -51,6 +51,16 @@
   en:
     q: "What is \"turn-up\" and what happens if I don't come?"
     a: "Turn-up is how many of your agreed games you played. If you don't come, your opponent can record it, and it counts in your turn-up. You can call a game off any time, but inside the last day that counts as a missed game too. Duel has no stars or reviews of people — just this fact."
+- id: regular
+  ru:
+    q: "Что значит «Завсегдатай корта»?"
+    a: "Это тот, кто сыграл на корте больше всех подтверждённых матчей за последние 90 дней, минимум три. Победы не важны — важно приходить. Матч засчитывается корту, если при договорённости вы выбрали его из списка. Если вы скрыты из рейтинга, звание вам не присваивается."
+  kk:
+    q: "«Корт тұрақтысы» деген не?"
+    a: "Бұл соңғы 90 күнде кортта бәрінен көп расталған матч ойнаған адам, кемінде үшеу. Жеңіс маңызды емес — келу маңызды. Келіскенде кортты тізімнен таңдасаңыз, матч сол кортқа есептеледі. Рейтингтен жасырынған болсаңыз, бұл атақ сізге берілмейді."
+  en:
+    q: "What is a \"court regular\"?"
+    a: "The player with the most confirmed matches on a court in the last 90 days, three at least. Winning doesn't matter; turning up does. A match counts for a court if you picked it from the list when agreeing the game. If you're hidden from the leaderboard, you don't get the title."
 - id: phone
   ru:
     q: "Кто видит мой номер телефона?"

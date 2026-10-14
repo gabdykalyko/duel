@@ -72,6 +72,23 @@ RSpec.describe Challenge, type: :model do
       expect(build(:challenge, location: "Almaty Arena, корт 3")).to be_valid
       expect(build(:challenge, location: "x" * 201)).to be_invalid
     end
+
+    it "links the listed court the place names, and lets go when the place changes" do
+      arena = create(:court, name: "Almaty Arena")
+      challenge = create(:challenge, location: "Almaty Arena, корт 3")
+      expect(challenge.court).to eq arena
+
+      challenge.update!(location: "У меня во дворе")
+      expect(challenge.court).to be_nil
+    end
+
+    it "keeps the court a posting picked from the list, even when its name would not match" do
+      court = create(:court, name: "Теннисный центр")
+      game = create(:open_game, court: court, location: "ТЦ на Абая")
+      challenge = create(:challenge, opponent: game.user, open_game: game, location: game.location)
+
+      expect(challenge.court).to eq court
+    end
   end
 
   describe "#opponent_for" do

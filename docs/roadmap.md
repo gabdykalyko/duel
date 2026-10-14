@@ -321,6 +321,10 @@ Status as of 13 October 2026.
 - "Сыграли бы с этим соперником ещё раз?" after a confirmed match (Hinge's
   "We met"): private to the one answering, changeable, and a no keeps that
   player's postings out of their own feed; next to it, a pointer to reporting
+- «Завсегдатай корта» (Strava's Local Legends): challenges link to the listed
+  court their place names (old ones backfilled), and whoever played the most
+  confirmed matches on a court in 90 days — three at least — carries it on
+  their profile and is told once
 
 ## Up next (in roughly this order)
 

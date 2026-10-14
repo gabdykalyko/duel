@@ -31,6 +31,10 @@ class UserSerializer
     user.turnout
   end
 
+  attribute :regular_at do |user|
+    CourtRegulars.as_json(user)
+  end
+
   attribute :photo_url do |user|
     next nil unless user.photo.attached?
     host = ENV.fetch("APP_HOST", "localhost:3030")
