@@ -8,7 +8,7 @@ class ChallengesController < ApplicationController
     challenges = current_user.challenges
     challenges = challenges.where(status: params[:status]) if params[:status].present?
 
-    challenges = challenges.includes(:challenger, :opponent, :sport, league_division: :season).order(created_at: :desc)
+    challenges = challenges.includes(:challenger, :opponent, :sport, :ladder, league_division: :season).order(created_at: :desc)
     render json: { challenges: challenges.map { |c| ChallengeSerializer.new(c).serializable_hash } }
   end
 
@@ -24,7 +24,9 @@ class ChallengesController < ApplicationController
 
     challenge = current_user.challenges_sent.build(challenge_params)
     challenge.proposed_at = Time.current
-    if challenge.save
+    # On a ladder, two challenges at once must not both find a player free.
+    saved = challenge.ladder ? challenge.ladder.with_lock { challenge.save } : challenge.save
+    if saved
       ChallengeExpiryJob.set(wait_until: challenge.expires_at).perform_later(challenge.id)
       Notification.create_safely(challenge.opponent, :challenge_received, {
         challenge_id: challenge.id,
@@ -169,7 +171,7 @@ class ChallengesController < ApplicationController
   end
 
   def challenge_params
-    params.require(:challenge).permit(:opponent_id, :sport_id, :scheduled_for, :location, :message)
+    params.require(:challenge).permit(:opponent_id, :sport_id, :scheduled_for, :location, :message, :ladder_id)
   end
 
   def render_forbidden

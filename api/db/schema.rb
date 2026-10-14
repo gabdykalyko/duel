@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_197000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_198000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -74,6 +74,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_197000) do
     t.bigint "challenger_id", null: false
     t.bigint "court_id"
     t.datetime "created_at", null: false
+    t.bigint "ladder_id"
+    t.datetime "ladder_settled_at"
     t.bigint "league_division_id"
     t.string "location"
     t.text "message"
@@ -92,6 +94,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_197000) do
     t.index ["cancelled_by_id"], name: "index_challenges_on_cancelled_by_id"
     t.index ["challenger_id"], name: "index_challenges_on_challenger_id"
     t.index ["court_id"], name: "index_challenges_on_court_id"
+    t.index ["ladder_id"], name: "index_challenges_on_ladder_id"
     t.index ["league_division_id"], name: "index_challenges_on_league_division_id"
     t.index ["no_show_user_id"], name: "index_challenges_on_no_show_user_id"
     t.index ["open_game_id", "challenger_id"], name: "index_challenges_on_one_live_response_per_game", unique: true, where: "((open_game_id IS NOT NULL) AND (status = ANY (ARRAY[0, 1])))"
@@ -135,6 +138,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_197000) do
     t.string "jti"
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylists_on_jti"
+  end
+
+  create_table "ladder_rungs", force: :cascade do |t|
+    t.datetime "away_until"
+    t.datetime "created_at", null: false
+    t.bigint "ladder_id", null: false
+    t.integer "position", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["ladder_id", "position"], name: "index_ladder_rungs_on_ladder_id_and_position"
+    t.index ["ladder_id", "user_id"], name: "index_ladder_rungs_on_ladder_id_and_user_id", unique: true
+    t.index ["ladder_id"], name: "index_ladder_rungs_on_ladder_id"
+    t.index ["user_id"], name: "index_ladder_rungs_on_user_id"
+  end
+
+  create_table "ladders", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "city", null: false
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.integer "reach", default: 3, null: false
+    t.bigint "sport_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active", "city"], name: "index_ladders_on_active_and_city"
+    t.index ["sport_id"], name: "index_ladders_on_sport_id"
   end
 
   create_table "league_divisions", force: :cascade do |t|
@@ -372,6 +400,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_197000) do
   add_foreign_key "blocks", "users", column: "blocked_id"
   add_foreign_key "blocks", "users", column: "blocker_id"
   add_foreign_key "challenges", "courts"
+  add_foreign_key "challenges", "ladders"
   add_foreign_key "challenges", "league_divisions"
   add_foreign_key "challenges", "open_games"
   add_foreign_key "challenges", "sports"
@@ -382,6 +411,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_197000) do
   add_foreign_key "conversations", "users", column: "requester_id"
   add_foreign_key "conversations", "users", column: "user1_id"
   add_foreign_key "conversations", "users", column: "user2_id"
+  add_foreign_key "ladder_rungs", "ladders"
+  add_foreign_key "ladder_rungs", "users"
+  add_foreign_key "ladders", "sports"
   add_foreign_key "league_divisions", "league_seasons", column: "season_id"
   add_foreign_key "league_entries", "league_divisions", column: "division_id"
   add_foreign_key "league_entries", "league_seasons", column: "season_id"

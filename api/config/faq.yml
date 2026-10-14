@@ -51,6 +51,16 @@
   en:
     q: "What is \"turn-up\" and what happens if I don't come?"
     a: "Turn-up is how many of your agreed games you played. If you don't come, your opponent can record it, and it counts in your turn-up. You can call a game off any time, but inside the last day that counts as a missed game too. Duel has no stars or reviews of people — just this fact."
+- id: ladder
+  ru:
+    q: "Как работает лестница?"
+    a: "Игроки стоят по порядку. Вызвать можно того, кто выше вас — обычно до трёх мест. Победите — займёте его место, а все между вами опустятся на одно. Проиграете — ничего не изменится. Отказ, отмена договорённой игры или неделя без ответа отдают место без игры. Если уезжаете — включите отпуск: вас не вызовут, а место сохранится."
+  kk:
+    q: "Саты қалай жұмыс істейді?"
+    a: "Ойыншылар ретімен тұрады. Өзіңізден жоғары тұрғанды шақыруға болады — әдетте үш орынға дейін. Жеңсеңіз — оның орнын аласыз, ал араларыңыздағылар бір орынға төмендейді. Жеңілсеңіз — ештеңе өзгермейді. Бас тарту, келісілген ойынды болдырмау немесе бір апта жауапсыз қалу орынды ойынсыз береді. Кетіп бара жатсаңыз — демалысты қосыңыз: сізді шақырмайды, орын сақталады."
+  en:
+    q: "How does a ladder work?"
+    a: "Players stand in order. You can challenge someone above you, usually up to three places. Win and you take their place, and everyone between moves down one. Lose and nothing changes. Declining, calling off an agreed game or a week without an answer gives the place up without a game. Going away? Turn on away: nobody can challenge you, and you keep your place."
 - id: regular
   ru:
     q: "Что значит «Завсегдатай корта»?"

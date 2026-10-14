@@ -443,6 +443,23 @@ don't second-guess them later when the reasons fade.
   title: a stored holder needs a job to take it away, while a count over a
   window lapses by itself when somebody stops coming.
 
+### Club ladders: a refusal is a loss, going away is not
+- **Picked**: ClubSpark / LTA rules. Challenge up to `reach` places above
+  (3 by default, set per ladder in Avo); a win takes the place and everybody
+  between steps down one; a loss changes nothing. Declining, letting a
+  challenge lapse (a week, `Ladder::ANSWER_WITHIN`), calling off an agreed game
+  as the defender, or not turning up hands the place over without a game. One
+  open ladder challenge per player at a time; an agreed game nobody records
+  stops holding them after a fortnight. Going away (up to 30 days, not while a
+  challenge is open) keeps the place and blocks challenges. The ladder moves
+  once per challenge (`challenges.ladder_settled_at`), under the ladder's row
+  lock; a challenge is an ordinary `Challenge` with `ladder_id`, so the match
+  moves ratings like any other.
+- **Rejected**: ordering the ladder by rating. That is the leaderboard; a
+  ladder is worth having because it rewards playing the person above you. And
+  a refusal that costs nothing — then the top of a ladder sits on it, which is
+  the first thing every club ladder's rules guard against.
+
 ## Chat
 
 ### Challenges are sorted by whose move it is, not by direction

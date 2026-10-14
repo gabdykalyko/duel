@@ -10,6 +10,12 @@ class ChallengeSerializer
     division && { season_id: division.season_id, season_name: division.season.name, division_name: division.name }
   end
 
+  # A ladder challenge: declining or letting it lapse gives the place up, so the
+  # card has to say so.
+  attribute :ladder do |challenge|
+    challenge.ladder && { id: challenge.ladder.id, name: challenge.ladder.name }
+  end
+
   # Who said "I'll be there". Keyed by role, so each client reads its own side
   # and the other's without the serializer knowing who is asking.
   attribute :confirmed do |challenge|

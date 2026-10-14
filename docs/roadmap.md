@@ -325,6 +325,10 @@ Status as of 13 October 2026.
   court their place names (old ones backfilled), and whoever played the most
   confirmed matches on a court in 90 days — three at least — carries it on
   their profile and is told once
+- Club ladders (ClubSpark / LTA): created in Avo (optionally sorted by rating
+  once), joined from the league page; challenge up to three places up, a win
+  takes the place, a refusal or a week's silence gives it up, going away keeps
+  it; both clients, notifications for both sides of a move
 
 ## Up next (in roughly this order)
 

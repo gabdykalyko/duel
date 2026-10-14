@@ -11,6 +11,7 @@ import {
 } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner } from "../components/ui"
+import Ladders from "../components/Ladders"
 
 function formatDay(iso: string, lang: string) {
   return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "long" })
@@ -50,6 +51,7 @@ export default function LeaguePage() {
           ))}
         </div>
       )}
+      <Ladders />
     </div>
   )
 }

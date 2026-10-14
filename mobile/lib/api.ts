@@ -113,6 +113,8 @@ export interface Challenge {
   no_show_until: string | null
   /** Set on a league pairing. */
   league: { season_id: number; season_name: string; division_name: string } | null
+  /** Set on a ladder challenge: declining it or letting it lapse gives the place up. */
+  ladder: { id: number; name: string } | null
   scheduled_for: string | null
   location: string | null
   /** When an unanswered challenge lapses. Null once it has been answered. */
@@ -582,6 +584,8 @@ export type NotificationKind =
   | "announcement"
   /** A posting you answered and lost is free again. */
   | "open_game_reopened"
+  /** `data.result`: won, walkover (up), lost, walkover_lost (down); `data.position` is the new place. */
+  | "ladder_moved"
 
 export interface Notification {
   id: number
@@ -613,6 +617,10 @@ export interface Notification {
     players?: number
     /** On milestones. */
     milestone?: "first_match" | "calibrated" | "tenth_match" | "upset" | "welcome_back" | "court_regular"
+    /** On ladder_moved. */
+    ladder_name?: string
+    result?: "won" | "walkover" | "lost" | "walkover_lost"
+    position?: number
     /** On court_regular. */
     court_label?: string
     matches?: number
@@ -637,6 +645,61 @@ export async function markNotificationRead(id: number): Promise<void> {
 }
 export async function markAllNotificationsRead(): Promise<void> {
   await api.post("/notifications/read_all")
+}
+
+// --- Ladders ---
+
+export interface LadderRung {
+  position: number
+  user: PublicUser
+  /** Null until the rating is calibrated. */
+  score: number | null
+  provisional: boolean
+  /** Set while the player is away: nobody can challenge them, and they keep the place. */
+  away_until: string | null
+  /** In a ladder challenge that has not ended yet. */
+  busy: boolean
+  /** Whether the viewer can challenge this player now. */
+  can_challenge: boolean
+}
+
+export interface Ladder {
+  id: number
+  name: string
+  city: string
+  /** How many places up a challenge may reach. */
+  reach: number
+  sport: Sport
+  players_count: number
+  me: { position: number; away_until: string | null; open_challenge_id: number | null } | null
+  rungs: LadderRung[]
+}
+
+export async function listLadders(sport = "tennis"): Promise<Ladder[]> {
+  const res = await api.get("/ladders", { params: { sport } })
+  return res.data.ladders
+}
+
+export async function joinLadder(id: number): Promise<Ladder> {
+  const res = await api.post(`/ladders/${id}/rung`)
+  return res.data.ladder
+}
+
+export async function leaveLadder(id: number): Promise<Ladder> {
+  const res = await api.delete(`/ladders/${id}/rung`)
+  return res.data.ladder
+}
+
+/** `days` 1–30 to go away, 0 to come back. */
+export async function setLadderAway(id: number, days: number): Promise<Ladder> {
+  const res = await api.patch(`/ladders/${id}/rung`, { rung: { away_days: days } })
+  return res.data.ladder
+}
+
+/** A challenge on a ladder: the sport is the ladder's; the time is agreed afterwards. */
+export async function challengeOnLadder(ladderId: number, opponentId: number): Promise<Challenge> {
+  const res = await api.post("/challenges", { challenge: { opponent_id: opponentId, ladder_id: ladderId } })
+  return res.data.challenge
 }
 
 // --- League ---

@@ -11,6 +11,7 @@ import {
   unwrapError,
 } from "../lib/api"
 import { useAuth } from "../lib/auth"
+import Ladders from "../components/Ladders"
 
 function formatDay(iso: string, lang: string) {
   return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "long" })
@@ -47,6 +48,7 @@ export default function LeagueScreen() {
       ) : (
         sorted.map((s) => <SeasonCard key={s.id} season={s} userId={user.id} onChange={load} setError={setError} />)
       )}
+      <Ladders />
     </ScrollView>
   )
 }

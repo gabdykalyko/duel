@@ -102,7 +102,30 @@ export default function ChallengesScreen() {
       })
       if (!ok) return
     }
+    if (c.ladder && c.status === "accepted" && c.opponent.id === user?.id) {
+      const ok = await confirmDestructive({
+        title: t("challenges.cancel"),
+        message: t("challenges.ladder_decline_confirm"),
+        confirmLabel: t("challenges.cancel"),
+        cancelLabel: t("common.cancel"),
+      })
+      if (!ok) return
+    }
     wrap(() => cancelChallenge(c.id))
+  }
+
+  // On a ladder, saying no gives the place up — say so before.
+  const onDecline = async (c: Challenge) => {
+    if (c.ladder) {
+      const ok = await confirmDestructive({
+        title: t("challenges.decline"),
+        message: t("challenges.ladder_decline_confirm"),
+        confirmLabel: t("challenges.decline"),
+        cancelLabel: t("common.cancel"),
+      })
+      if (!ok) return
+    }
+    wrap(() => declineChallenge(c.id))
   }
 
   const onNoShow = async (c: Challenge) => {
@@ -174,6 +197,7 @@ export default function ChallengesScreen() {
                 {item.sport.name} · {t(`challenges.status.${item.status}`, { defaultValue: item.status })}
                 {item.open_game_id ? ` · ${t(item.challenger.id === user?.id ? "challenges.by_their_posting" : "challenges.by_posting")}` : ""}
                 {item.league ? ` · ${t("challenges.league_tag", { division: item.league.division_name })}` : ""}
+                {item.ladder ? ` · ${t("challenges.ladder_tag", { name: item.ladder.name })}` : ""}
               </Text>
               {hintFor(item) && (
                 <Text style={{ fontSize: 12, marginTop: 2, color: turnOf(item) === "you" ? "#7c3aed" : "#a1a1aa", fontWeight: turnOf(item) === "you" ? "600" : "400" }}>
@@ -205,6 +229,9 @@ export default function ChallengesScreen() {
                 <Text style={{ marginTop: 4, fontSize: 11, color: "#a1a1aa" }}>
                   {t("challenges.expires_at", { when: formatWhen(item.expires_at, i18n.resolvedLanguage) })}
                 </Text>
+              )}
+              {item.status === "pending" && item.ladder && item.challenger.id !== user.id && (
+                <Text style={{ marginTop: 2, fontSize: 12, color: "#b45309" }}>{t("challenges.ladder_pending_hint")}</Text>
               )}
               {item.message && <Text style={{ marginTop: 6, color: "#52525b" }}>{item.message}</Text>}
 
@@ -279,7 +306,7 @@ export default function ChallengesScreen() {
                     <Pressable style={styles.primaryBtn} onPress={() => wrap(() => acceptChallenge(item.id))}>
                       <Text style={styles.primaryBtnText}>{t("challenges.accept", { defaultValue: "Accept" })}</Text>
                     </Pressable>
-                    <Pressable style={styles.secondaryBtn} onPress={() => wrap(() => declineChallenge(item.id))}>
+                    <Pressable style={styles.secondaryBtn} onPress={() => onDecline(item)}>
                       <Text style={styles.secondaryBtnText}>{t("challenges.decline", { defaultValue: "Decline" })}</Text>
                     </Pressable>
                   </>

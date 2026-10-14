@@ -6,6 +6,8 @@ class Challenge < ApplicationRecord
   belongs_to :open_game, optional: true
   # Set on the pairings a league season creates — see League::Season.
   belongs_to :league_division, class_name: "League::Division", optional: true
+  # Set on a ladder challenge — see Ladder.
+  belongs_to :ladder, optional: true
   # The listed court the place names, found from the text — see #link_court.
   belongs_to :court, optional: true
   has_one :match, dependent: :nullify
@@ -51,7 +53,14 @@ class Challenge < ApplicationRecord
   validate :different_users
   validate :scheduled_for_is_not_in_the_past, on: :create
 
+  validate :ladder_allows_it, on: :create, if: :ladder
+
   before_validation :link_court, if: :location_changed?
+  before_validation -> { self.sport = ladder.sport }, on: :create, if: :ladder
+  after_update_commit -> { ladder.settle(self) }, if: -> { ladder && saved_change_to_status? }
+  # Challenging somebody is coming back: a player away cannot be challenged
+  # while challenging others.
+  after_create_commit -> { ladder.rungs.where(user_id: challenger_id).update_all(away_until: nil) }, if: :ladder
 
   scope :involving, ->(user) {
     where("challenger_id = :id OR opponent_id = :id", id: user.id)
@@ -62,8 +71,9 @@ class Challenge < ApplicationRecord
   scope :past_expiry, -> {
     status_pending.where(
       "(challenges.scheduled_for IS NOT NULL AND challenges.scheduled_for <= :now) OR " \
-      "(challenges.scheduled_for IS NULL AND challenges.proposed_at <= :stale)",
-      now: Time.current, stale: EXPIRE_AFTER.ago
+      "(challenges.scheduled_for IS NULL AND challenges.proposed_at <= :stale) OR " \
+      "(challenges.ladder_id IS NOT NULL AND challenges.proposed_at <= :unanswered)",
+      now: Time.current, stale: EXPIRE_AFTER.ago, unanswered: Ladder::ANSWER_WITHIN.ago
     )
   }
 
@@ -117,11 +127,18 @@ class Challenge < ApplicationRecord
     user.id == challenger_id ? opponent : challenger
   end
 
+  # A ladder challenge has a week to be answered, sooner if its time comes first.
   def expires_at
-    scheduled_for.presence || proposed_at + EXPIRE_AFTER
+    default = scheduled_for.presence || proposed_at + EXPIRE_AFTER
+    ladder_id ? [ default, proposed_at + Ladder::ANSWER_WITHIN ].min : default
   end
 
   private
+
+  def ladder_allows_it
+    reason = opponent && challenger && ladder.refusal(challenger, opponent)
+    errors.add(:base, reason, reach: ladder.reach) if reason
+  end
 
   # A posting picked its court from the list, so that one stands while the
   # place is the posting's; otherwise whatever the text names, or nothing.

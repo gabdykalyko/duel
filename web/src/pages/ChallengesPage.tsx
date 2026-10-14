@@ -71,8 +71,10 @@ export default function ChallengesPage() {
   const onAccept = async (id: number) => {
     try { await acceptChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
   }
-  const onDecline = async (id: number) => {
-    try { await declineChallenge(id); refresh() } catch (e) { setError(unwrapError(e).message) }
+  // On a ladder, saying no gives the place up — say so before.
+  const onDecline = async (c: Challenge) => {
+    if (c.ladder && !confirm(t("challenges.ladder_decline_confirm"))) return
+    try { await declineChallenge(c.id); refresh() } catch (e) { setError(unwrapError(e).message) }
   }
   // Inside the last day a cancellation counts against your turn-up; say so
   // before, not after.
@@ -80,6 +82,7 @@ export default function ChallengesPage() {
     const late = c.status === "accepted" && c.scheduled_for &&
       new Date(c.scheduled_for).getTime() - now < 24 * 3600 * 1000
     if (late && !confirm(t("challenges.cancel_late_confirm"))) return
+    if (c.ladder && c.status === "accepted" && c.opponent.id === user.id && !confirm(t("challenges.ladder_decline_confirm"))) return
     try { await cancelChallenge(c.id); refresh() } catch (e) { setError(unwrapError(e).message) }
   }
   const onAttend = async (id: number) => {
@@ -163,6 +166,7 @@ export default function ChallengesPage() {
                           {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
                           {c.open_game_id && <> · {t(isChallenger ? "challenges.by_their_posting" : "challenges.by_posting")}</>}
                           {c.league && <> · <Link to="/league" className="hover:underline">{t("challenges.league_tag", { division: c.league.division_name })}</Link></>}
+                          {c.ladder && <> · <Link to="/league" className="hover:underline">{t("challenges.ladder_tag", { name: c.ladder.name })}</Link></>}
                         </div>
                         {hint(c) && (
                           <div className={`text-xs mt-0.5 ${turnOf(c) === "you" ? "text-primary font-medium" : "text-muted-foreground"}`}>
@@ -180,6 +184,7 @@ export default function ChallengesPage() {
                     {c.status === "pending" && c.expires_at && (
                       <p className="text-xs text-muted-foreground mt-1">
                         {t("challenges.expires_at", { when: formatWhen(c.expires_at, i18n.resolvedLanguage) })}
+                        {c.ladder && !isChallenger && <span className="block text-amber-700 dark:text-amber-400">{t("challenges.ladder_pending_hint")}</span>}
                       </p>
                     )}
                     {c.message && <p className="text-sm mt-2 text-muted-foreground">{c.message}</p>}
@@ -208,7 +213,7 @@ export default function ChallengesPage() {
                     {c.status === "pending" && !isChallenger && (
                       <>
                         <Button onClick={() => onAccept(c.id)}>{t("challenges.accept")}</Button>
-                        <Button variant="ghost" onClick={() => onDecline(c.id)}>{t("challenges.decline")}</Button>
+                        <Button variant="ghost" onClick={() => onDecline(c)}>{t("challenges.decline")}</Button>
                       </>
                     )}
                     {c.status === "accepted" && isAhead(c) && !c.confirmed[myRole(c)] && (

@@ -25,6 +25,7 @@ class RatingRecalculator
     Milestones.after(@match) if applied
     # Not tied to the ratings: a match across a 400 gap was still played there.
     CourtRegulars.after(@match)
+    @match.challenge&.ladder&.settle(@match.challenge)
     applied
   end
 

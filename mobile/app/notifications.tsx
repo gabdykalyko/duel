@@ -16,6 +16,7 @@ function textKey(n: Notification): string {
   if (kind === "match_confirmed") return data.you_won ? "notifications.match_confirmed_won" : "notifications.match_confirmed_lost"
   if (kind === "game_reminder") return `notifications.game_reminder_${data.reminder === "soon" ? "soon" : "day"}`
   if (kind === "milestone") return `notifications.milestone_${data.milestone}`
+  if (kind === "ladder_moved") return `notifications.ladder_${data.result}`
   return `notifications.${kind}`
 }
 
@@ -29,6 +30,7 @@ function destination(n: Notification): Href | null {
   if (n.kind === "open_game_closed" || n.kind === "open_game_reopened") return "/games" as Href
   if (n.kind === "league_started" || n.kind === "league_finished") return "/league" as Href
   if (n.kind === "milestone") return "/me" as Href
+  if (n.kind === "ladder_moved") return "/league" as Href
   if (n.kind === "announcement") return (n.data.link || null) as Href | null
   if (n.data.conversation_id) return `/chat/${n.data.conversation_id}` as Href
   if (n.data.challenge_id || n.data.match_id) return "/challenges"
@@ -113,6 +115,8 @@ export default function Notifications() {
                   days: item.data.days ?? "",
                   court_label: item.data.court_label ?? "",
                   matches: item.data.matches ?? "",
+                  ladder: item.data.ladder_name ?? "",
+                  position: item.data.position ?? "",
                 })}
               </Text>
               <Text style={styles.when}>

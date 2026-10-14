@@ -1,0 +1,165 @@
+import { useCallback, useState } from "react"
+import { Pressable, StyleSheet, Text, View } from "react-native"
+import { router, useFocusEffect, type Href } from "expo-router"
+import { useTranslation } from "react-i18next"
+import {
+  challengeOnLadder,
+  joinLadder,
+  type Ladder,
+  type LadderRung,
+  leaveLadder,
+  listLadders,
+  setLadderAway,
+  unwrapError,
+} from "../lib/api"
+import { confirmDestructive } from "../lib/confirm"
+
+const AWAY_DAYS = [7, 14, 30]
+
+// Club ladders, on the league screen: the other standing competition, without
+// seasons. The rules are the API's (Ladder#refusal); this only shows them.
+export default function Ladders() {
+  const { t } = useTranslation()
+  const [ladders, setLadders] = useState<Ladder[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(() => listLadders().then(setLadders).catch((e) => setError(unwrapError(e).message)), [])
+  useFocusEffect(useCallback(() => { load() }, [load]))
+
+  return (
+    <View style={{ gap: 12, marginTop: 8 }}>
+      <Text style={styles.heading}>{t("ladder.title")}</Text>
+      {error && <Text style={styles.error}>{error}</Text>}
+      {ladders === null ? (
+        <Text style={styles.muted}>{t("common.loading")}</Text>
+      ) : ladders.length === 0 ? (
+        <View style={styles.card}><Text style={styles.muted}>{t("ladder.empty")}</Text></View>
+      ) : (
+        ladders.map((l) => <LadderCard key={l.id} ladder={l} onChange={load} setError={setError} />)
+      )}
+    </View>
+  )
+}
+
+function LadderCard({ ladder, onChange, setError }: {
+  ladder: Ladder
+  onChange: () => void
+  setError: (e: string | null) => void
+}) {
+  const { t, i18n } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const me = ladder.me
+
+  const act = async (fn: () => Promise<unknown>, after?: () => void) => {
+    setBusy(true)
+    setError(null)
+    try { await fn(); if (after) after(); else onChange() } catch (e) { setError(unwrapError(e).message) } finally { setBusy(false) }
+  }
+
+  const challenge = async (rung: LadderRung) => {
+    const ok = await confirmDestructive({
+      title: t("ladder.challenge"),
+      message: t("ladder.challenge_confirm", { name: rung.user.full_name || "—" }),
+      confirmLabel: t("ladder.challenge"),
+      cancelLabel: t("common.cancel"),
+    })
+    if (ok) act(() => challengeOnLadder(ladder.id, rung.user.id), () => router.push("/challenges" as Href))
+  }
+
+  const leave = async () => {
+    const ok = await confirmDestructive({
+      title: t("ladder.leave"),
+      message: t("ladder.leave_confirm"),
+      confirmLabel: t("ladder.leave"),
+      cancelLabel: t("common.cancel"),
+    })
+    if (ok) act(() => leaveLadder(ladder.id))
+  }
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.title}>{ladder.name}</Text>
+      <Text style={styles.muted}>{ladder.city} · {t("ladder.players", { count: ladder.players_count })}</Text>
+      <Text style={[ styles.muted, { fontSize: 12, marginTop: 6, lineHeight: 17 } ]}>{t("ladder.lead", { reach: ladder.reach })}</Text>
+
+      {me ? (
+        <View style={{ marginTop: 10, gap: 6 }}>
+          <Text style={{ fontWeight: "600" }}>{t("ladder.you_are_at", { position: me.position })}</Text>
+          {me.open_challenge_id && (
+            <Pressable onPress={() => router.push("/challenges" as Href)}>
+              <Text>{t("ladder.open_challenge")} <Text style={styles.link}>{t("ladder.open_challenge_link")}</Text></Text>
+            </Pressable>
+          )}
+          {me.away_until ? (
+            <>
+              <Text style={styles.muted}>
+                {t("ladder.away_until", { date: new Date(me.away_until).toLocaleDateString(i18n.resolvedLanguage, { day: "numeric", month: "long" }) })}
+              </Text>
+              <Pressable style={styles.secondaryBtn} disabled={busy} onPress={() => act(() => setLadderAway(ladder.id, 0))}>
+                <Text style={styles.secondaryBtnText}>{t("ladder.come_back")}</Text>
+              </Pressable>
+            </>
+          ) : !me.open_challenge_id && (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+              <Text style={styles.muted}>{t("ladder.go_away")}</Text>
+              {AWAY_DAYS.map((d) => (
+                <Pressable key={d} style={styles.chip} disabled={busy} onPress={() => act(() => setLadderAway(ladder.id, d))}>
+                  <Text style={styles.chipText}>{t("ladder.days", { count: d })}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          <Pressable style={styles.secondaryBtn} disabled={busy} onPress={leave}>
+            <Text style={styles.secondaryBtnText}>{t("ladder.leave")}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable style={[ styles.primaryBtn, { marginTop: 10 } ]} disabled={busy} onPress={() => act(() => joinLadder(ladder.id))}>
+          <Text style={styles.primaryBtnText}>{t("ladder.join")}</Text>
+        </Pressable>
+      )}
+
+      <View style={{ marginTop: 12 }}>
+        {ladder.rungs.map((r) => {
+          const mine = me?.position === r.position
+          return (
+            <View key={r.user.id} style={[ styles.row, mine && styles.rowMine ]}>
+              <Text style={styles.position}>{r.position}</Text>
+              <Pressable style={{ flex: 1 }} disabled={r.user.deleted} onPress={() => router.push(`/players/${r.user.id}` as Href)}>
+                <Text style={{ fontWeight: mine ? "700" : "500" }} numberOfLines={1}>{r.user.full_name || "—"}</Text>
+                <Text style={{ fontSize: 12, color: "#71717a" }}>
+                  {r.score ?? t("ladder.calibrating")}
+                  {r.away_until ? ` · ${t("ladder.away_badge")}` : ""}
+                  {r.busy ? ` · ${t("ladder.busy_badge")}` : ""}
+                </Text>
+              </Pressable>
+              {r.can_challenge && (
+                <Pressable style={styles.primaryBtn} disabled={busy} onPress={() => challenge(r)}>
+                  <Text style={styles.primaryBtnText}>{t("ladder.challenge")}</Text>
+                </Pressable>
+              )}
+            </View>
+          )
+        })}
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  heading: { fontSize: 20, fontWeight: "700" },
+  card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
+  title: { fontSize: 17, fontWeight: "700" },
+  muted: { color: "#71717a", fontSize: 13 },
+  error: { color: "#dc2626" },
+  link: { color: "#7c3aed", fontWeight: "600" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5" },
+  rowMine: { backgroundColor: "#f5f3ff", marginHorizontal: -6, paddingHorizontal: 6, borderRadius: 6 },
+  position: { width: 22, textAlign: "right", color: "#71717a", fontVariant: [ "tabular-nums" ] },
+  primaryBtn: { backgroundColor: "#7c3aed", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6, alignItems: "center" },
+  primaryBtnText: { color: "#fff", fontWeight: "600" },
+  secondaryBtn: { alignSelf: "flex-start", backgroundColor: "#f4f4f5", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
+  chip: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  chipText: { fontSize: 12, color: "#3f3f46" },
+})

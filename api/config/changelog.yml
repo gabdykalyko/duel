@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 14
+  date: 2026-10-14
+  ru:
+    title: "Лестницы для клубов"
+    body: "На странице лиги появились лестницы: вызывайте тех, кто до трёх мест выше вас. Победили — заняли их место. Отказ или неделя без ответа отдаёт место; если уезжаете, включите отпуск — место сохранится."
+  kk:
+    title: "Клубтарға арналған сатылар"
+    body: "Лига бетінде сатылар пайда болды: өзіңізден үш орынға дейін жоғары тұрғандарды шақырыңыз. Жеңсеңіз — олардың орнын аласыз. Бас тарту немесе бір апта жауапсыз қалу орынды береді; кетіп бара жатсаңыз, демалысты қосыңыз — орын сақталады."
+  en:
+    title: "Club ladders"
+    body: "The league page now has ladders: challenge anyone up to three places above you. Win and you take their place. Declining or a week without an answer gives the place up; if you're going away, turn on away and keep it."
 - id: 13
   date: 2026-10-14
   ru:

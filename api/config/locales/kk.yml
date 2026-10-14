@@ -45,6 +45,8 @@ kk:
   errors:
     slow_down: "Тым жиі. Сәл күтіп, қайталап көріңіз."
     league_started: "Маусым басталып кетті — одан шығу мүмкін емес"
+    ladder_busy: "Алдымен сатыдағы шақыруды аяқтаңыз"
+    ladder_away_days: "Демалыс — 1-ден %{days} күнге дейін"
     # Rails' own validation messages. Without these every "can't be blank" read
     # in English under a Kazakh interface.
     messages:
@@ -71,6 +73,12 @@ kk:
       messages:
         after_start: "басталғаннан кейін болуы керек"
         registration_closed: "жазылуға жабық"
+        ladder_closed: "Бұл саты жабық"
+        ladder_not_on_it: "Алдымен сатыға тұрыңыз"
+        ladder_opponent_not_on_it: "Бұл ойыншы сатыда жоқ"
+        ladder_out_of_reach: "Тек өзіңізден жоғары тұрғанды шақыруға болады — бұл сатыда ең көбі %{reach} орын жоғары."
+        ladder_away: "Бұл ойыншы демалыста — ол оралғанда шақыруға болады"
+        ladder_busy: "Біреуіңізде сатыда аяқталмаған шақыру бар"
         below_min_level: "төменгі шектен төмен бола алмайды"
         must_be_a_player: "екі ойыншының бірі болуы керек"
         must_differ_from_player1: "бірінші ойыншыдан өзгеше болуы керек"

@@ -18,6 +18,7 @@ class OpenCommitments
   def release
     take_postings_down
     call_off_challenges
+    step_off_ladders
   end
 
   private
@@ -30,6 +31,11 @@ class OpenCommitments
     # A filled posting is a game somebody is counting on; its challenge is
     # called off below, and the posting must not reopen for a player who is gone.
     @user.open_games.status_filled.update_all(status: OpenGame.statuses[:withdrawn])
+  end
+
+  # Nobody should have to climb past a player who is not there.
+  def step_off_ladders
+    Ladder.where(id: Ladder::Rung.where(user: @user).select(:ladder_id)).find_each { |ladder| ladder.leave!(@user) }
   end
 
   def call_off_challenges

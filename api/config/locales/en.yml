@@ -45,6 +45,8 @@ en:
   errors:
     slow_down: "Too often. Wait a little and try again."
     league_started: "The season has started — you cannot leave it now"
+    ladder_busy: "Finish your ladder challenge first"
+    ladder_away_days: "Away is 1 to %{days} days"
     forbidden: "Forbidden"
     invalid_state: "Invalid state for this action"
     cant_respond_to_own_game: "This is your own posting"
@@ -61,6 +63,12 @@ en:
       messages:
         after_start: "must be after the start"
         registration_closed: "is closed for sign-up"
+        ladder_closed: "This ladder is closed"
+        ladder_not_on_it: "Join the ladder first"
+        ladder_opponent_not_on_it: "This player is not on the ladder"
+        ladder_out_of_reach: "You can only challenge someone above you, at most %{reach} places up."
+        ladder_away: "This player is away; you can challenge them when they are back"
+        ladder_busy: "One of you already has an unfinished ladder challenge"
         below_min_level: "cannot be below the lower bound"
         must_be_a_player: "must be one of the two players"
         must_differ_from_player1: "must be a different player"

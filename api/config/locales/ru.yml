@@ -45,6 +45,8 @@ ru:
   errors:
     slow_down: "Слишком часто. Подождите немного и попробуйте снова."
     league_started: "Сезон уже начался — выйти из него нельзя"
+    ladder_busy: "Сначала доиграйте вызов на лестнице"
+    ladder_away_days: "Отпуск — от 1 до %{days} дней"
     # Rails' own validation messages. Without these every "can't be blank" read
     # in English under a Russian interface.
     messages:
@@ -71,6 +73,12 @@ ru:
       messages:
         after_start: "должно быть позже начала"
         registration_closed: "закрыт для записи"
+        ladder_closed: "Эта лестница закрыта"
+        ladder_not_on_it: "Сначала встаньте на лестницу"
+        ladder_opponent_not_on_it: "Этого игрока нет на лестнице"
+        ladder_out_of_reach: "Вызвать можно только того, кто выше вас. Шаг вверх на этой лестнице — не больше %{reach}."
+        ladder_away: "Этот игрок в отпуске — вызвать его можно, когда он вернётся"
+        ladder_busy: "У одного из вас уже есть незавершённый вызов на лестнице"
         below_min_level: "не может быть ниже нижней границы"
         must_be_a_player: "должен быть одним из двух игроков"
         must_differ_from_player1: "должен отличаться от первого игрока"
