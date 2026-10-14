@@ -140,6 +140,9 @@ export default function NotificationBell() {
                       matches: n.data.matches ?? "",
                       ladder: n.data.ladder_name ?? "",
                       position: n.data.position ?? "",
+                      arena: n.data.arena_name ?? "",
+                      court: n.data.court ?? "",
+                      points: n.data.points ?? "",
                     })}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">{formatTime(n.created_at)}</p>

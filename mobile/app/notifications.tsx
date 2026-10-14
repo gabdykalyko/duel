@@ -31,6 +31,7 @@ function destination(n: Notification): Href | null {
   if (n.kind === "league_started" || n.kind === "league_finished") return "/league" as Href
   if (n.kind === "milestone") return "/me" as Href
   if (n.kind === "ladder_moved") return "/league" as Href
+  if (n.kind === "arena_paired" || n.kind === "arena_finished") return `/arenas/${n.data.arena_id}` as Href
   if (n.kind === "announcement") return (n.data.link || null) as Href | null
   if (n.data.conversation_id) return `/chat/${n.data.conversation_id}` as Href
   if (n.data.challenge_id || n.data.match_id) return "/challenges"
@@ -117,6 +118,9 @@ export default function Notifications() {
                   matches: item.data.matches ?? "",
                   ladder: item.data.ladder_name ?? "",
                   position: item.data.position ?? "",
+                  arena: item.data.arena_name ?? "",
+                  court: item.data.court ?? "",
+                  points: item.data.points ?? "",
                 })}
               </Text>
               <Text style={styles.when}>

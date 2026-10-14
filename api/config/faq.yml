@@ -51,6 +51,16 @@
   en:
     q: "What is \"turn-up\" and what happens if I don't come?"
     a: "Turn-up is how many of your agreed games you played. If you don't come, your opponent can record it, and it counts in your turn-up. You can call a game off any time, but inside the last day that counts as a missed game too. Duel has no stars or reviews of people — just this fact."
+- id: arena
+  ru:
+    q: "Что такое арена?"
+    a: "Турнир на несколько часов без сетки. Придите и нажмите «Я на месте». Как только освободится корт, вам дадут соперника примерно вашего уровня — того, кто ждёт дольше всех. Счёт вводит ведущий, и матч сразу идёт в рейтинг. Победа — 2 очка, третья подряд и дальше — 3, поражение — 1. Устали — нажмите «Перерыв», очки сохранятся."
+  kk:
+    q: "Арена деген не?"
+    a: "Торсыз бірнеше сағаттық турнир. Келіп, «Мен келдім» батырмасын басыңыз. Корт босай салысымен сізге шамамен деңгейіңіздегі қарсылас беріледі — ең ұзақ күткен адам. Есепті жүргізуші енгізеді, матч бірден рейтингке түседі. Жеңіс — 2 ұпай, қатарынан үшінші және одан әрі — 3, жеңіліс — 1. Шаршасаңыз — «Үзіліс» басыңыз, ұпайлар сақталады."
+  en:
+    q: "What is an arena?"
+    a: "A tournament of a few hours with no bracket. Come and tap \"I'm here\". As soon as a court frees up you get an opponent near your level — whoever has waited longest. The host enters the score and the match counts for your rating at once. A win is 2 points, a third in a row and on 3, a loss 1. Tired? Tap \"Take a break\" and keep your points."
 - id: ladder
   ru:
     q: "Как работает лестница?"

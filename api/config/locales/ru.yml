@@ -51,6 +51,8 @@ ru:
   errors:
     slow_down: "Слишком часто. Подождите немного и попробуйте снова."
     league_started: "Сезон уже начался — выйти из него нельзя"
+    arena_closed: "Арена закрыта для отметки"
+    arena_no_winner: "Счёт должен определять победителя"
     ladder_busy: "Сначала доиграйте вызов на лестнице"
     ladder_away_days: "Отпуск — от 1 до %{days} дней"
     # Rails' own validation messages. Without these every "can't be blank" read

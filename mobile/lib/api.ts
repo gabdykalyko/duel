@@ -586,6 +586,10 @@ export type NotificationKind =
   | "open_game_reopened"
   /** `data.result`: won, walkover (up), lost, walkover_lost (down); `data.position` is the new place. */
   | "ladder_moved"
+  /** `data.court`, `data.actor_full_name` (the opponent), `data.arena_name`. */
+  | "arena_paired"
+  /** `data.place` of `data.players`, `data.points`, `data.arena_name`. */
+  | "arena_finished"
 
 export interface Notification {
   id: number
@@ -617,6 +621,11 @@ export interface Notification {
     players?: number
     /** On milestones. */
     milestone?: "first_match" | "calibrated" | "tenth_match" | "upset" | "welcome_back" | "court_regular"
+    /** On arena notifications. */
+    arena_id?: number
+    arena_name?: string
+    court?: number
+    points?: number
     /** On ladder_moved. */
     ladder_name?: string
     result?: "won" | "walkover" | "lost" | "walkover_lost"
@@ -645,6 +654,103 @@ export async function markNotificationRead(id: number): Promise<void> {
 }
 export async function markAllNotificationsRead(): Promise<void> {
   await api.post("/notifications/read_all")
+}
+
+// --- Weekend arenas ---
+
+export type ArenaState = "waiting" | "playing" | "paused"
+
+export interface ArenaGame {
+  id: number
+  court: number
+  started_at: string
+  winner_id: number | null
+  player1: PublicUser
+  player2: PublicUser
+  /** Only on a finished game. */
+  sets: [number, number][] | null
+}
+
+export interface Arena {
+  id: number
+  name: string
+  city: string
+  location: string
+  starts_at: string
+  ends_at: string
+  status: "scheduled" | "running" | "finished"
+  courts_count: number
+  host: PublicUser
+  /** The viewer runs it: start, scores, close. */
+  is_host: boolean
+  players_count: number
+  me: {
+    state: ArenaState
+    points: number
+    wins: number
+    losses: number
+    /** Two wins in a row: the next win is worth more. */
+    on_fire: boolean
+    final_place: number | null
+    /** Set while on court (detail only). */
+    court: number | null
+    opponent: PublicUser | null
+  } | null
+  /** Detail only. */
+  standings: { place: number; user: PublicUser; points: number; wins: number; losses: number; on_fire: boolean; state: ArenaState }[] | null
+  courts: { number: number; game: ArenaGame | null }[] | null
+  recent: ArenaGame[] | null
+}
+
+export async function listArenas(sport = "tennis"): Promise<Arena[]> {
+  const res = await api.get("/arenas", { params: { sport } })
+  return res.data.arenas
+}
+
+export async function getArena(id: number): Promise<Arena> {
+  return (await api.get(`/arenas/${id}`)).data.arena
+}
+
+export async function arenaCheckIn(id: number): Promise<Arena> {
+  return (await api.post(`/arenas/${id}/check_in`)).data.arena
+}
+
+export async function arenaPause(id: number, paused: boolean): Promise<Arena> {
+  return (await api.patch(`/arenas/${id}/pause`, { paused })).data.arena
+}
+
+// The host's controls.
+export async function arenaStart(id: number): Promise<Arena> {
+  return (await api.post(`/arenas/${id}/start`)).data.arena
+}
+
+export async function arenaFinish(id: number): Promise<Arena> {
+  return (await api.post(`/arenas/${id}/finish`)).data.arena
+}
+
+export async function arenaResult(id: number, gameId: number, sets: [number, number][]): Promise<Arena> {
+  return (await api.post(`/arenas/${id}/games/${gameId}/result`, { sets })).data.arena
+}
+
+export async function arenaCancelGame(id: number, gameId: number): Promise<Arena> {
+  return (await api.post(`/arenas/${id}/games/${gameId}/cancel`)).data.arena
+}
+
+export async function arenaPausePlayer(id: number, userId: number, paused: boolean): Promise<Arena> {
+  return (await api.patch(`/arenas/${id}/players/${userId}`, { paused })).data.arena
+}
+
+/** "6:4 3:6 10:8" → [[6,4],[3,6],[10,8]]; null if it does not read as a score. */
+export function parseSets(text: string): [number, number][] | null {
+  const parts = text.trim().split(/[\s,;]+/).filter(Boolean)
+  if (parts.length === 0) return null
+  const sets: [number, number][] = []
+  for (const part of parts) {
+    const m = part.match(/^(\d{1,2})[:\-–](\d{1,2})$/)
+    if (!m) return null
+    sets.push([Number(m[1]), Number(m[2])])
+  }
+  return sets
 }
 
 // --- Ladders ---

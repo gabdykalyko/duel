@@ -19,6 +19,8 @@ RSpec.describe "Avo", type: :request do
       when "league_division" then League::Division.create!(season: create(:league_season), name: "A", position: 0)
       when "league_entry"    then League::Entry.create!(season: create(:league_season), user: create(:user))
       when "ladder_rung"     then create(:ladder).join!(create(:user))
+      when "arena_player"    then create(:arena).players.create!(user: create(:user))
+      when "arena_game"      then create(:arena).games.create!(court_number: 1, player1: create(:user), player2: create(:user))
       when "jwt_denylist"    then nil
       else
                  factory = name.to_sym

@@ -443,6 +443,23 @@ don't second-guess them later when the reasons fade.
   title: a stored holder needs a job to take it away, while a count over a
   window lapses by itself when somebody stops coming.
 
+### The weekend arena: pairs from a queue, scores from a host
+- **Picked**: Lichess's arena on real courts. Players check in on the day;
+  when a court frees up, the longest-waiting player goes on it with the
+  waiting player closest in rating — not their last opponent if anybody else
+  is waiting, and never somebody either of them blocked. Points reward
+  playing: a loss 1, a win 2, a win from the third in a row 3. A host named
+  in Avo starts it, enters each score and closes it; a host's score is final,
+  so each game becomes a played challenge and a confirmed match at once and
+  moves ratings. The arena page polls every ten seconds.
+- **Rejected**: a bracket or Swiss rounds — a round waits for its slowest
+  court, and on amateur courts that is most of the afternoon. And players
+  entering their own scores with the usual confirmation: at a live event the
+  next pair is standing at the net, and the host is there anyway.
+- No push yet, so a player learns their court from the page (or the bell).
+  When push lands with the deploy, `arena_paired` is the first notification
+  to send.
+
 ### A season's numbers are its league matches only
 - **Picked**: a season recap counts the confirmed matches of the player's own
   division in that season (`Recap.new(user, season:)`), and its card leads

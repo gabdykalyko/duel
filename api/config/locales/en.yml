@@ -51,6 +51,8 @@ en:
   errors:
     slow_down: "Too often. Wait a little and try again."
     league_started: "The season has started — you cannot leave it now"
+    arena_closed: "The arena is closed for check-in"
+    arena_no_winner: "The score has to name a winner"
     ladder_busy: "Finish your ladder challenge first"
     ladder_away_days: "Away is 1 to %{days} days"
     forbidden: "Forbidden"

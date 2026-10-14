@@ -20,6 +20,7 @@ paths:
 | Reports | `app/models/report.rb`, `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
 | League | `app/models/league/` (`Season`, `Standings`), `app/controllers/league_controller.rb`, `app/avo/actions/*_league_season.rb` |
 | Club ladders | `app/models/ladder.rb` (`refusal`, `settle`), `app/controllers/ladders_controller.rb`; challenging is `POST /challenges` with `ladder_id` |
+| Weekend arena | `app/models/arena.rb` (`pair!`, `record!`, `finish!`), `app/controllers/arenas_controller.rb` (host-only actions) |
 | Shared match card | `app/services/match_card.rb`, `app/controllers/share_controller.rb` (public `/s/:token`) |
 | Live chat | `app/channels/` |
 | Spec helpers, factories | `spec/support/`, `spec/factories/` |

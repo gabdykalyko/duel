@@ -21,6 +21,8 @@ class NotificationSerializer
       "/me"
     when "ladder_moved"
       "/league"
+    when "arena_paired", "arena_finished"
+      "/arenas/#{n.data['arena_id']}"
     when "announcement"
       n.data["link"].presence
     when "open_game_closed", "open_game_reopened"

@@ -51,6 +51,8 @@ kk:
   errors:
     slow_down: "Тым жиі. Сәл күтіп, қайталап көріңіз."
     league_started: "Маусым басталып кетті — одан шығу мүмкін емес"
+    arena_closed: "Аренаға белгілену жабық"
+    arena_no_winner: "Есеп жеңімпазды анықтауы керек"
     ladder_busy: "Алдымен сатыдағы шақыруды аяқтаңыз"
     ladder_away_days: "Демалыс — 1-ден %{days} күнге дейін"
     # Rails' own validation messages. Without these every "can't be blank" read

@@ -12,6 +12,7 @@ import {
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner } from "../components/ui"
 import Ladders from "../components/Ladders"
+import Arenas from "../components/Arenas"
 import SeasonRecap from "../components/SeasonRecap"
 
 function formatDay(iso: string, lang: string) {
@@ -52,6 +53,7 @@ export default function LeaguePage() {
           ))}
         </div>
       )}
+      <Arenas />
       <Ladders />
     </div>
   )

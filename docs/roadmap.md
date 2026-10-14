@@ -333,6 +333,11 @@ Status as of 13 October 2026.
   is over), the record, the rating change, the longest match and the best win
   — from that season's matches in the player's division; shared to WhatsApp
   and Telegram as a card once the season has finished
+- Weekend arena (Lichess's arena on courts): created in Avo with a host;
+  players check in, the queue pairs the longest wait with the closest rating
+  as courts free up, the host enters scores (rated, final) and closes it; a
+  live table with a streak bonus, both clients, closed by the sweep if
+  forgotten. Needs a real afternoon with real people to tune
 
 ## Up next (in roughly this order)
 

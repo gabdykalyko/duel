@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 16
+  date: 2026-10-14
+  ru:
+    title: "Арена выходного дня"
+    body: "Несколько часов на одном корте: отметьтесь «Я на месте», и как только освободится корт, вам дадут соперника вашего уровня. Без сетки и ожидания тура. Победа — 2 очка, третья подряд — 3, поражение — 1. Арены — на странице лиги."
+  kk:
+    title: "Демалыс күнгі арена"
+    body: "Бір кортта бірнеше сағат: «Мен келдім» деп белгіленіңіз, корт босай салысымен сізге деңгейіңіздегі қарсылас беріледі. Торсыз және турды күтусіз. Жеңіс — 2 ұпай, қатарынан үшінші — 3, жеңіліс — 1. Аренелар — лига бетінде."
+  en:
+    title: "Weekend arena"
+    body: "A few hours at one court: tap \"I'm here\" and as soon as a court frees up you get an opponent at your level. No bracket, no waiting for a round. A win is 2 points, a third in a row 3, a loss 1. Arenas are on the league page."
 - id: 15
   date: 2026-10-14
   ru:

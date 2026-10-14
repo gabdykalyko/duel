@@ -53,6 +53,18 @@ Rails.application.routes.draw do
   post   "league/seasons/:id/recap/share", to: "league#share_recap", as: :league_recap_share
   # Club ladders: the list, and a player's own place on one. Challenging goes
   # through POST /challenges with ladder_id.
+  # Weekend arenas: players check in and pause; the host runs the rest.
+  resources :arenas, only: [ :index, :show ] do
+    member do
+      post  :check_in
+      patch :pause
+      post  :start
+      post  :finish
+      post  "games/:game_id/result", action: :result, as: :game_result
+      post  "games/:game_id/cancel", action: :cancel_game, as: :game_cancel
+      patch "players/:user_id", action: :pause_player, as: :player
+    end
+  end
   get    "ladders", to: "ladders#index"
   post   "ladders/:id/rung", to: "ladders#join", as: :ladder_join
   patch  "ladders/:id/rung", to: "ladders#update", as: :ladder_rung

@@ -25,7 +25,9 @@ class Notification < ApplicationRecord
     milestone:             20,
     announcement:          21,
     open_game_reopened:    22,
-    ladder_moved:          23
+    ladder_moved:          23,
+    arena_paired:          24,
+    arena_finished:        25
   }, prefix: true
 
   scope :unread, -> { where(read_at: nil) }

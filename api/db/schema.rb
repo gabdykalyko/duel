@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_199000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,6 +53,63 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_199000) do
     t.datetime "sent_at"
     t.datetime "updated_at", null: false
     t.index ["sent_at"], name: "index_announcements_on_sent_at"
+  end
+
+  create_table "arena_games", force: :cascade do |t|
+    t.bigint "arena_id", null: false
+    t.bigint "challenge_id"
+    t.integer "court_number", null: false
+    t.datetime "created_at", null: false
+    t.datetime "finished_at"
+    t.bigint "player1_id", null: false
+    t.bigint "player2_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "winner_id"
+    t.index ["arena_id", "court_number"], name: "index_arena_games_one_per_court", unique: true, where: "(status = 0)"
+    t.index ["arena_id"], name: "index_arena_games_on_arena_id"
+    t.index ["challenge_id"], name: "index_arena_games_on_challenge_id"
+    t.index ["player1_id"], name: "index_arena_games_on_player1_id"
+    t.index ["player2_id"], name: "index_arena_games_on_player2_id"
+    t.index ["winner_id"], name: "index_arena_games_on_winner_id"
+  end
+
+  create_table "arena_players", force: :cascade do |t|
+    t.bigint "arena_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "final_place"
+    t.integer "losses", default: 0, null: false
+    t.boolean "paused", default: false, null: false
+    t.integer "points", default: 0, null: false
+    t.integer "streak", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.datetime "waiting_since"
+    t.integer "wins", default: 0, null: false
+    t.index ["arena_id", "user_id"], name: "index_arena_players_on_arena_id_and_user_id", unique: true
+    t.index ["arena_id"], name: "index_arena_players_on_arena_id"
+    t.index ["user_id"], name: "index_arena_players_on_user_id"
+  end
+
+  create_table "arenas", force: :cascade do |t|
+    t.string "city", null: false
+    t.bigint "court_id"
+    t.integer "courts_count", default: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "ends_at", null: false
+    t.datetime "finished_at"
+    t.bigint "host_id", null: false
+    t.string "location", null: false
+    t.string "name", null: false
+    t.bigint "sport_id", null: false
+    t.datetime "started_at"
+    t.datetime "starts_at", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["court_id"], name: "index_arenas_on_court_id"
+    t.index ["host_id"], name: "index_arenas_on_host_id"
+    t.index ["sport_id"], name: "index_arenas_on_sport_id"
+    t.index ["status", "starts_at"], name: "index_arenas_on_status_and_starts_at"
   end
 
   create_table "blocks", force: :cascade do |t|
@@ -399,6 +456,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_199000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "arena_games", "arenas"
+  add_foreign_key "arena_games", "challenges"
+  add_foreign_key "arena_games", "users", column: "player1_id"
+  add_foreign_key "arena_games", "users", column: "player2_id"
+  add_foreign_key "arena_games", "users", column: "winner_id"
+  add_foreign_key "arena_players", "arenas"
+  add_foreign_key "arena_players", "users"
+  add_foreign_key "arenas", "courts"
+  add_foreign_key "arenas", "sports"
+  add_foreign_key "arenas", "users", column: "host_id"
   add_foreign_key "blocks", "users", column: "blocked_id"
   add_foreign_key "blocks", "users", column: "blocker_id"
   add_foreign_key "challenges", "courts"

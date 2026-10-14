@@ -12,6 +12,7 @@ import {
 } from "../lib/api"
 import { useAuth } from "../lib/auth"
 import Ladders from "../components/Ladders"
+import Arenas from "../components/Arenas"
 import SeasonRecap from "../components/SeasonRecap"
 
 function formatDay(iso: string, lang: string) {
@@ -49,6 +50,7 @@ export default function LeagueScreen() {
       ) : (
         sorted.map((s) => <SeasonCard key={s.id} season={s} userId={user.id} onChange={load} setError={setError} />)
       )}
+      <Arenas />
       <Ladders />
     </ScrollView>
   )
