@@ -933,6 +933,31 @@ export async function shareRecap(year: number): Promise<MatchShareLink> {
   return res.data.share
 }
 
+/** A league season in numbers: the same figures as the year, for that season's
+ *  matches in your division, and where you stand (final once it is over). */
+export interface SeasonRecap extends Omit<Recap, "year"> {
+  season: {
+    id: number
+    name: string
+    status: "registration" | "active" | "finished"
+    division?: string
+    place?: number | null
+    players?: number
+    points?: number | null
+  }
+}
+
+export async function getSeasonRecap(seasonId: number): Promise<SeasonRecap> {
+  const res = await api.get(`/league/seasons/${seasonId}/recap`)
+  return res.data.recap
+}
+
+/** Only once the season is over. */
+export async function shareSeasonRecap(seasonId: number): Promise<MatchShareLink> {
+  const res = await api.post(`/league/seasons/${seasonId}/recap/share`)
+  return res.data.share
+}
+
 /** "Would you play them again?" — private; a no keeps their postings out of your feed. */
 export async function sendMatchFeedback(id: number, again: boolean): Promise<Match> {
   const res = await api.post(`/matches/${id}/feedback`, { again })

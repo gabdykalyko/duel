@@ -34,7 +34,7 @@ class MeController < ApplicationController
   # returns the same link.
   def share_recap
     year = params[:year].presence&.to_i || Time.zone.today.year
-    share = RecapShare.find_or_create_by!(user: current_user, year: year)
+    share = RecapShare.find_or_create_by!(user: current_user, year: year, league_season_id: nil)
     card = YearCard.new(share)
     return render json: { error: I18n.t("errors.invalid_state") }, status: :unprocessable_entity if card.recap[:matches].zero?
 

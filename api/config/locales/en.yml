@@ -16,6 +16,12 @@ en:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share_season:
+    label: "LEAGUE SEASON · DIVISION %{division}"
+    place: "place"
+    title: "%{name}: the %{season} season on Duel"
+    description: "Place %{place} of %{players} in division %{division}. Matches: %{matches}, wins: %{wins}. Ratings, opponents and a league for amateur tennis."
+    message: "My %{season} season in the Duel league: place %{place} of %{players}, %{wins} wins"
   share_year:
     label: "MY YEAR ON DUEL"
     matches: "matches"

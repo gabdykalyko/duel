@@ -12,6 +12,7 @@ import {
 } from "../lib/api"
 import { useAuth } from "../lib/auth"
 import Ladders from "../components/Ladders"
+import SeasonRecap from "../components/SeasonRecap"
 
 function formatDay(iso: string, lang: string) {
   return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "long" })
@@ -106,6 +107,7 @@ function SeasonCard({ season, userId, onChange, setError }: {
         </Pressable>
       )}
 
+      {mine && season.status !== "registration" && <SeasonRecap seasonId={season.id} />}
       {mine && (
         <View style={{ marginTop: 12 }}>
           <Text style={styles.sub}>{t("league.division", { name: mine.name })} · {t("league.your_division")}</Text>

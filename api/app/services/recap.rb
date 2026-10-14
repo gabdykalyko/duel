@@ -1,18 +1,22 @@
 # A player's year in numbers: what they played, how far the rating moved, the
 # courts, the opponent they met most, the longest match, the best win. Read
 # from confirmed matches and the before/after each one keeps.
+#
+# With `season:` instead of `year:`, the same numbers for one league season —
+# only its matches, in the player's division — and where they finished.
 class Recap
-  def initialize(user, year:, sport:)
+  def initialize(user, sport:, year: nil, season: nil)
     @user = user
     @year = year
-    @sport = sport
+    @season = season
+    @sport = season&.sport || sport
   end
 
   def to_h
-    return { year: @year, matches: 0 } if matches.empty?
+    head = @season ? { season: season_info } : { year: @year }
+    return head.merge(matches: 0) if matches.empty?
 
-    {
-      year:         @year,
+    head.merge(
       matches:      matches.size,
       wins:         wins.size,
       losses:       matches.size - wins.size,
@@ -21,15 +25,41 @@ class Recap
       top_opponent: top_opponent,
       longest:      longest,
       best_win:     best_win
-    }
+    )
   end
 
   private
 
   def matches
-    @matches ||= Match.involving(@user).status_confirmed.where(sport: @sport)
-                      .where(played_at: Time.zone.local(@year).all_year)
-                      .includes(:challenge, :player1, :player2).order(:played_at).to_a
+    @matches ||= begin
+      scope = Match.involving(@user).status_confirmed.where(sport: @sport)
+      scope = if @season
+        scope.joins(:challenge).where(challenges: { league_division_id: entry&.division_id || 0 })
+      else
+        scope.where(played_at: Time.zone.local(@year).all_year)
+      end
+      scope.includes(:challenge, :player1, :player2).order(:played_at).to_a
+    end
+  end
+
+  def entry
+    @entry ||= @season.entries.includes(:division).find_by(user: @user)
+  end
+
+  # Where they stand in their division: the final place once the season is
+  # over, the current one before.
+  def season_info
+    info = { id: @season.id, name: @season.name, status: @season.status }
+    return info unless entry&.division
+
+    rows = League::Standings.new(entry.division).rows
+    index = rows.index { |r| r.user.id == @user.id }
+    info.merge(
+      division: entry.division.name,
+      place:    entry.final_place || (index && index + 1),
+      players:  rows.size,
+      points:   index && rows[index].points
+    )
   end
 
   def wins = matches.select { |m| m.winner_id == @user.id }

@@ -12,6 +12,7 @@ import {
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner } from "../components/ui"
 import Ladders from "../components/Ladders"
+import SeasonRecap from "../components/SeasonRecap"
 
 function formatDay(iso: string, lang: string) {
   return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "long" })
@@ -116,6 +117,8 @@ function SeasonCard({ season, userId, onChange, setError }: {
           <Link to="/challenges" className="text-primary hover:underline">{t("league.my_games")}</Link>
         </p>
       )}
+
+      {mine && season.status !== "registration" && <SeasonRecap seasonId={season.id} />}
 
       {mine && (
         <div className="mt-4">

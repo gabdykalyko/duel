@@ -16,6 +16,12 @@ ru:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share_season:
+    label: "СЕЗОН ЛИГИ · ДИВИЗИОН %{division}"
+    place: "место"
+    title: "%{name}: сезон «%{season}» в Duel"
+    description: "Место %{place} из %{players} в дивизионе %{division}. Матчи: %{matches}, победы: %{wins}. Рейтинг, соперники и лига для любителей тенниса."
+    message: "Мой сезон «%{season}» в лиге Duel: место %{place} из %{players}, победы — %{wins}"
   share_year:
     label: "МОЙ ГОД В DUEL"
     matches: "матчи"

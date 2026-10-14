@@ -54,6 +54,9 @@ const resources = {
         calibrating: "calibrating",
       },
       league: {
+        recap_title: "Your season",
+        recap_place: "place of {{players}}",
+        recap_place_now: "place now, of {{players}}",
         title: "League",
         lead: "A season of a few weeks: players are split by rating into divisions of 4–6, and everyone plays everyone at a time the two of you choose. League matches count for your rating.",
         empty: "No season right now. Want a league in your city? Write to the developer and we'll get one going.",
@@ -543,6 +546,9 @@ const resources = {
         calibrating: "калибровка",
       },
       league: {
+        recap_title: "Ваш сезон",
+        recap_place: "место из {{players}}",
+        recap_place_now: "место сейчас, из {{players}}",
         title: "Лига",
         lead: "Сезон на несколько недель: игроки делятся по рейтингу на дивизионы по 4–6 человек, каждый играет с каждым в удобное обоим время. Матчи лиги идут в рейтинг.",
         empty: "Сейчас сезонов нет. Хотите лигу в своём городе? Напишите разработчику — соберём.",
@@ -1037,6 +1043,9 @@ const resources = {
         calibrating: "калибрлеу",
       },
       league: {
+        recap_title: "Сіздің маусымыңыз",
+        recap_place: "орын, барлығы {{players}}",
+        recap_place_now: "қазіргі орын, барлығы {{players}}",
         title: "Лига",
         lead: "Бірнеше аптаға созылатын маусым: ойыншылар рейтинг бойынша 4–6 адамнан дивизиондарға бөлінеді, әркім әркіммен екеуіне ыңғайлы уақытта ойнайды. Лига матчтары рейтингке есептеледі.",
         empty: "Қазір маусым жоқ. Өз қалаңызда лига болғанын қалайсыз ба? Әзірлеушіге жазыңыз — жинаймыз.",

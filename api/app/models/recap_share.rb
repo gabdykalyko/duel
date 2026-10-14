@@ -1,6 +1,8 @@
 # See CreateRecapShares. Like MatchShare, the token is the only way in.
 class RecapShare < ApplicationRecord
   belongs_to :user
+  # Set when the link is to a league season's numbers rather than a year's.
+  belongs_to :league_season, class_name: "League::Season", optional: true
 
   has_secure_token :token, length: 24
 

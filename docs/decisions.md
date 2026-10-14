@@ -443,6 +443,15 @@ don't second-guess them later when the reasons fade.
   title: a stored holder needs a job to take it away, while a count over a
   window lapses by itself when somebody stops coming.
 
+### A season's numbers are its league matches only
+- **Picked**: a season recap counts the confirmed matches of the player's own
+  division in that season (`Recap.new(user, season:)`), and its card leads
+  with the place; it can be shared only once the season has finished, when the
+  place is final.
+- **Rejected**: every match in the season's weeks. A friendly with somebody
+  outside the league would then sit next to a league place it had nothing to
+  do with, and the "3–1" on the card would not be the record in the table.
+
 ### Club ladders: a refusal is a loss, going away is not
 - **Picked**: ClubSpark / LTA rules. Challenge up to `reach` places above
   (3 by default, set per ladder in Avo); a win takes the place and everybody

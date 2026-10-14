@@ -49,6 +49,8 @@ Rails.application.routes.draw do
   get    "league", to: "league#index"
   post   "league/seasons/:id/entry", to: "league#join", as: :league_join
   delete "league/seasons/:id/entry", to: "league#leave", as: :league_leave
+  get    "league/seasons/:id/recap", to: "league#recap", as: :league_recap
+  post   "league/seasons/:id/recap/share", to: "league#share_recap", as: :league_recap_share
   # Club ladders: the list, and a player's own place on one. Challenging goes
   # through POST /challenges with ladder_id.
   get    "ladders", to: "ladders#index"

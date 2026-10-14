@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 15
+  date: 2026-10-14
+  ru:
+    title: "Итоги сезона лиги"
+    body: "На карточке сезона теперь видно ваше место, счёт побед и поражений, как сдвинулся рейтинг и лучшая победа. Когда сезон закончится, итоги можно отправить в WhatsApp или Telegram."
+  kk:
+    title: "Лига маусымының қорытындысы"
+    body: "Маусым карточкасында енді орныңыз, жеңіс пен жеңіліс саны, рейтингтің қалай жылжығаны және ең жақсы жеңіс көрінеді. Маусым аяқталғанда қорытындыны WhatsApp не Telegram-ға жіберуге болады."
+  en:
+    title: "Your league season in numbers"
+    body: "A season's card now shows your place, wins and losses, how your rating moved and your best win. Once the season is over, you can send it to WhatsApp or Telegram."
 - id: 14
   date: 2026-10-14
   ru:

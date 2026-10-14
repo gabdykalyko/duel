@@ -329,6 +329,10 @@ Status as of 13 October 2026.
   once), joined from the league page; challenge up to three places up, a win
   takes the place, a refusal or a week's silence gives it up, going away keeps
   it; both clients, notifications for both sides of a move
+- A league season in numbers: on the season's card, the place (final once it
+  is over), the record, the rating change, the longest match and the best win
+  — from that season's matches in the player's division; shared to WhatsApp
+  and Telegram as a card once the season has finished
 
 ## Up next (in roughly this order)
 
@@ -373,7 +377,7 @@ and can sound like it. Ideas to pick from, roughly cheapest first:
 - **News from the courts** — done (Sprint 28) — a short note when something happens: a season
   opens, a new court is in the directory, a tournament in town. Sent from Avo as
   an in-app notification, never more than one a week.
-- **Your season in numbers** — the year and its share card are done (Sprint 28); a per-season version is left — at the end of a league season or a year: matches,
+- **Your season in numbers** — done: the year (Sprint 28) and each league season (Sprint 29), both with a share card — matches,
   courts, the opponent you played most, the longest match, the biggest upset.
   Made to be shared, like the match card.
 - **Empty pages with a voice** — done (Sprint 28) — "Nobody's free yet. Be the first — the court

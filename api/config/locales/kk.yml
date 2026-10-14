@@ -16,6 +16,12 @@ kk:
       sms: "SMS"
       whatsapp: "WhatsApp"
       telegram: "Telegram"
+  share_season:
+    label: "ЛИГА МАУСЫМЫ · %{division} ДИВИЗИОНЫ"
+    place: "орын"
+    title: "%{name}: Duel-дегі «%{season}» маусымы"
+    description: "%{division} дивизионында %{players} ішінен %{place}-орын. Матчтар: %{matches}, жеңістер: %{wins}. Теннис әуесқойларына арналған рейтинг, қарсыластар және лига."
+    message: "Duel лигасындағы «%{season}» маусымым: %{players} ішінен %{place}-орын, жеңістер — %{wins}"
   share_year:
     label: "DUEL-ДЕГІ ЖЫЛЫМ"
     matches: "матч"
