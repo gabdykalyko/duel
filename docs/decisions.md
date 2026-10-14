@@ -452,6 +452,11 @@ don't second-guess them later when the reasons fade.
   in Avo starts it, enters each score and closes it; a host's score is final,
   so each game becomes a played challenge and a confirmed match at once and
   moves ratings. The arena page polls every ten seconds.
+- The host does not play in their own arena: nobody enters the score of
+  their own game. A no-show is called off with who was missing; they go on a
+  break and the one who came goes back to the front. A suspended or deleted
+  player leaves every arena still on (`OpenCommitments`). An arena that never
+  started can be called off, and the sweep closes it if nobody does.
 - **Rejected**: a bracket or Swiss rounds — a round waits for its slowest
   court, and on amateur courts that is most of the afternoon. And players
   entering their own scores with the usual confirmation: at a live event the
@@ -481,6 +486,13 @@ don't second-guess them later when the reasons fade.
   once per challenge (`challenges.ladder_settled_at`), under the ladder's row
   lock; a challenge is an ordinary `Challenge` with `ladder_id`, so the match
   moves ratings like any other.
+- A ladder challenge carries no time; it is agreed after accepting. Its only
+  deadline is the week to answer — otherwise a challenger could propose a time
+  two minutes away and take the place when it lapsed (found in review,
+  14 October).
+- A block is respected — neither can challenge the other — but the blocked
+  player's place does not count against the reach: you climb past them.
+  Blocking everybody below must not be a way to keep a place.
 - **Rejected**: ordering the ladder by rating. That is the leaderboard; a
   ladder is worth having because it rewards playing the person above you. And
   a refusal that costs nothing — then the top of a ladder sits on it, which is

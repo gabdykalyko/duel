@@ -21,6 +21,8 @@ class ArenasController < ApplicationController
     render_arena
   rescue Arena::NotNow
     render_error(:arena_closed)
+  rescue Arena::HostDoesNotPlay
+    render_error(:arena_host_plays)
   end
 
   def pause
@@ -41,7 +43,7 @@ class ArenasController < ApplicationController
   end
 
   def result
-    @arena.record!(@arena.games.find(params[:game_id]), params.require(:sets))
+    @arena.record!(@arena.games.find(params[:game_id]), params.to_unsafe_h["sets"])
     render_arena
   rescue Arena::NotNow
     render_error(:invalid_state)
@@ -49,10 +51,11 @@ class ArenasController < ApplicationController
     render_error(:arena_no_winner)
   end
 
+  # `absent_id`: who did not come — they go on a break.
   def cancel_game
-    @arena.cancel!(@arena.games.find(params[:game_id]))
+    @arena.cancel!(@arena.games.find(params[:game_id]), absent_id: params[:absent_id].presence&.to_i)
     render_arena
-  rescue Arena::NotNow
+  rescue Arena::NotNow, ArgumentError
     render_error(:invalid_state)
   end
 

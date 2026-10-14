@@ -354,10 +354,13 @@ Status as of 13 October 2026.
    `docs/development.md`).
 
 4. **What to take from others** — the order proposed in
-   [the 13 October research](research-2026-10-13.md); items 1–3 and the
-   league itself are done (Sprints 22–24). What is left needs people, not
-   code: run a first season with two or three coaches. Push and Sentry go
-   with the deploy.
+   [the 13 October research](research-2026-10-13.md) is done in code
+   (Sprints 22–29): the league, the bench, "would you play them again?", the
+   court regular, club ladders, season recaps and the weekend arena. What is
+   left needs people, not code: a first league season with two or three
+   coaches, a first club ladder, a first arena on a real afternoon — and push
+   and Sentry with the deploy (`arena_paired` is the first push to send).
+   Still deferred on purpose: separate rated and friendly games.
 
 5. **Before launch, in code** — done (Sprint 26): per-player limits, codes
    that cannot be pumped, deadlock retries, and the agent setup (a guard hook,

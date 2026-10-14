@@ -31,7 +31,7 @@ RSpec.describe "Arenas", type: :request do
 
     post "/arenas/#{arena.id}/games/#{game['id']}/result", params: { sets: [ [ 3, 3 ] ] }, headers: as(host), as: :json
     expect(response).to have_http_status(:unprocessable_content)
-    expect(json["error"]).to eq "Счёт должен определять победителя"
+    expect(json["error"]).to start_with "Счёт — например 6:4"
 
     post "/arenas/#{arena.id}/games/#{game['id']}/result", params: { sets: [ [ 6, 4 ] ] }, headers: as(host), as: :json
     standings = json["arena"]["standings"]
@@ -68,5 +68,35 @@ RSpec.describe "Arenas", type: :request do
 
     expect(many).to eq few
     expect(json["arenas"].size).to eq 4
+  end
+
+  it "answers a malformed score with words, not a crash" do
+    [ alice, bob ].each { |u| arena.check_in!(u) }
+    arena.start!
+    game = arena.games.status_playing.first
+
+    [ { "x" => 1 }, "6-4", [ { "a" => 6 } ] ].each do |bad|
+      post "/arenas/#{arena.id}/games/#{game.id}/result", params: { sets: bad }, headers: as(host), as: :json
+      expect(response).to have_http_status(:unprocessable_content), bad.inspect
+    end
+  end
+
+  it "shows a court with a blocked player as taken, without names, except to the host" do
+    [ alice, bob ].each { |u| arena.check_in!(u) }
+    arena.start!
+    viewer = create(:user)
+    Block.create!(blocker: viewer, blocked: alice)
+
+    get "/arenas/#{arena.id}", headers: as(viewer), as: :json
+    expect(json["arena"]["courts"].first).to include("taken" => true, "game" => nil)
+
+    get "/arenas/#{arena.id}", headers: as(host), as: :json
+    expect(json["arena"]["courts"].first["game"]).to be_present
+  end
+
+  it "refuses the host's own check-in in words" do
+    post "/arenas/#{arena.id}/check_in", headers: as(host), as: :json
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(json["error"]).to include "Ведущий не играет"
   end
 end

@@ -14,6 +14,7 @@ import {
   arenaStart,
   getArena,
   parseSets,
+  type PublicUser,
   unwrapError,
 } from "../../lib/api"
 import { arenaWhen } from "../../lib/arena"
@@ -74,7 +75,9 @@ export default function ArenaScreen() {
       {error && <Text style={styles.error}>{error}</Text>}
 
       <View style={styles.card}>
-        {!me ? (
+        {arena.is_host ? (
+          <Text style={styles.muted}>{t("arena.host_self")}</Text>
+        ) : !me ? (
           open ? (
             <>
               <Text>{t("arena.check_in_hint")}</Text>
@@ -115,9 +118,18 @@ export default function ArenaScreen() {
         <View style={[ styles.card, { borderColor: "#c4b5fd" } ]}>
           <Text>{t("arena.host_panel")}</Text>
           {arena.status === "scheduled" && (
-            <Pressable style={[ styles.primaryBtn, { marginTop: 10 } ]} disabled={busy} onPress={() => act(() => arenaStart(arena.id))}>
-              <Text style={styles.primaryBtnText}>{t("arena.start")}</Text>
-            </Pressable>
+            <>
+              <Pressable style={[ styles.primaryBtn, { marginTop: 10 } ]} disabled={busy} onPress={() => act(() => arenaStart(arena.id))}>
+                <Text style={styles.primaryBtnText}>{t("arena.start")}</Text>
+              </Pressable>
+              <Pressable
+                style={[ styles.secondaryBtn, { marginTop: 8 } ]}
+                disabled={busy}
+                onPress={async () => { if (await ask(t("arena.cancel_arena_confirm"), t("arena.cancel_arena"))) act(() => arenaFinish(arena.id)) }}
+              >
+                <Text style={styles.secondaryBtnText}>{t("arena.cancel_arena")}</Text>
+              </Pressable>
+            </>
           )}
           {arena.status === "running" && (
             <Pressable
@@ -146,13 +158,17 @@ export default function ArenaScreen() {
                       game={c.game}
                       busy={busy}
                       onRecord={(sets) => act(() => arenaResult(arena.id, c.game!.id, sets))}
-                      onCancel={async () => { if (await ask(t("arena.no_show_confirm"), t("arena.no_show"))) act(() => arenaCancelGame(arena.id, c.game!.id)) }}
+                      onAbsent={async (p) => {
+                        if (await ask(t("arena.absent_confirm", { name: p.full_name || "—" }), t("arena.absent", { name: p.full_name || "—" }))) {
+                          act(() => arenaCancelGame(arena.id, c.game!.id, p.id))
+                        }
+                      }}
                       setError={setError}
                     />
                   )}
                 </>
               ) : (
-                <Text style={[ styles.muted, { marginTop: 4 } ]}>{t("arena.court_free")}</Text>
+                <Text style={[ styles.muted, { marginTop: 4 } ]}>{t(c.taken ? "arena.court_taken" : "arena.court_free")}</Text>
               )}
             </View>
           ))}
@@ -206,11 +222,11 @@ export default function ArenaScreen() {
   )
 }
 
-function ScoreForm({ game, busy, onRecord, onCancel, setError }: {
+function ScoreForm({ game, busy, onRecord, onAbsent, setError }: {
   game: ArenaGame
   busy: boolean
   onRecord: (sets: [number, number][]) => void
-  onCancel: () => void
+  onAbsent: (player: PublicUser) => void
   setError: (e: string | null) => void
 }) {
   const { t } = useTranslation()
@@ -238,9 +254,13 @@ function ScoreForm({ game, busy, onRecord, onCancel, setError }: {
           <Text style={styles.primaryBtnText}>{t("arena.record")}</Text>
         </Pressable>
       </View>
-      <Pressable disabled={busy} onPress={onCancel}>
-        <Text style={styles.small}>{t("arena.no_show")}</Text>
-      </Pressable>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+        {[ game.player1, game.player2 ].map((p) => (
+          <Pressable key={p.id} disabled={busy} onPress={() => onAbsent(p)}>
+            <Text style={styles.small}>{t("arena.absent", { name: p.full_name || "—" })}</Text>
+          </Pressable>
+        ))}
+      </View>
     </View>
   )
 }

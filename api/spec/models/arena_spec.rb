@@ -127,4 +127,72 @@ RSpec.describe Arena, type: :model do
     perform_enqueued_jobs { OverdueSweepJob.perform_now }
     expect(arena.reload).to be_status_finished
   end
+
+  describe "what the review found" do
+    it "reads only a real score: anything else is refused and nothing is rated" do
+      arena.start!
+      2.times { arena.check_in!(player(1500)) }
+      game = on_court.first
+
+      [ "6-4", { "x" => 1 }, [ { "a" => 6 } ], [ [ -1, -3 ] ], [ [ 6 ] ], [] ].each do |bad|
+        expect { arena.record!(game, bad) }.to raise_error(ArgumentError), bad.inspect
+      end
+      expect(Match.count).to eq 0
+      expect(Arena.read_sets([ [ "6", 4 ], [ 7, "5" ] ])).to eq [ [ 6, 4 ], [ 7, 5 ] ]
+    end
+
+    it "takes a suspended player off the queue and off the court" do
+      a, b, c = player(1500), player(1500), player(1500)
+      arena.start!
+      [ a, b, c ].each { |u| arena.check_in!(u) }
+      on = on_court.first
+      gone = User.find(on.player1_id)
+
+      gone.suspend!("spam")
+
+      expect(on.reload).to be_status_cancelled
+      expect(on_court.flat_map { |g| [ g.player1_id, g.player2_id ] }).not_to include gone.id
+      expect(row(gone).state).to eq "paused"
+    end
+
+    it "never pairs a gone player even if they are still marked as waiting" do
+      a, b, c = player(1500), player(1500), player(1500)
+      arena.check_in!(a)
+      arena.check_in!(b)
+      a.update_columns(suspended_at: Time.current)
+      arena.check_in!(c)
+      arena.start!
+
+      expect(pair_of(on_court.first)).to eq [ b.id, c.id ].sort
+    end
+
+    it "sends the one who did not come on a break, and the one who came to the front" do
+      a, b, c = player(1500), player(1500), player(1500)
+      arena.start!
+      [ a, b, c ].each { |u| arena.check_in!(u) }
+      game = on_court.first
+      absent = game.player1_id
+
+      arena.cancel!(game, absent_id: absent)
+
+      expect(row(User.find(absent)).state).to eq "paused"
+      expect(on_court.first.involves?(absent)).to be false
+      expect(on_court.first.involves?(game.player2_id)).to be true
+    end
+
+    it "does not let the host play in their own arena" do
+      expect { arena.check_in!(arena.host) }.to raise_error(Arena::HostDoesNotPlay)
+    end
+
+    it "calls off an arena that never started, by the host or by the sweep" do
+      arena.check_in!(player(1500))
+      expect(arena.finish!(force: true)).to be true
+      expect(arena.reload).to be_status_finished
+      expect(arena.players.first.final_place).to be_nil
+
+      forgotten = create(:arena, starts_at: 8.hours.ago, ends_at: 5.hours.ago)
+      perform_enqueued_jobs { OverdueSweepJob.perform_now }
+      expect(forgotten.reload).to be_status_finished
+    end
+  end
 end

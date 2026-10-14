@@ -19,6 +19,7 @@ class OpenCommitments
     take_postings_down
     call_off_challenges
     step_off_ladders
+    leave_arenas
   end
 
   private
@@ -31,6 +32,11 @@ class OpenCommitments
     # A filled posting is a game somebody is counting on; its challenge is
     # called off below, and the posting must not reopen for a player who is gone.
     @user.open_games.status_filled.update_all(status: OpenGame.statuses[:withdrawn])
+  end
+
+  # Nobody should be sent to a court to wait for somebody who is not coming.
+  def leave_arenas
+    Arena.where(id: Arena::Player.where(user: @user).select(:arena_id)).where.not(status: :finished).find_each { |arena| arena.withdraw!(@user) }
   end
 
   # Nobody should have to climb past a player who is not there.

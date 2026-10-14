@@ -28,6 +28,7 @@ class LadderSerializer
     busy   = ladder.busy_user_ids
     mine   = ladder.rungs.find { |r| r.user_id == viewer.id }
     shown  = ladder.rungs.reject { |r| params[:hidden].include?(r.user_id) }
+    skip   = ladder.rungs.select { |r| params[:hidden].include?(r.user_id) }.map(&:position)
     ratings = Rating.where(sport_id: ladder.sport_id, user_id: shown.map(&:user_id)).index_by(&:user_id)
 
     shown.map do |rung|
@@ -39,7 +40,7 @@ class LadderSerializer
         provisional:   rating.nil? || rating.provisional?,
         away_until:    rung.away? ? rung.away_until : nil,
         busy:          busy.include?(rung.user_id),
-        can_challenge: !!(mine && ladder.active? && ladder.reachable?(mine.position, rung.position) &&
+        can_challenge: !!(mine && ladder.active? && ladder.reachable?(mine.position, rung.position, skip: skip) &&
                           !rung.away? && !busy.include?(rung.user_id) && !busy.include?(viewer.id))
       }
     end

@@ -64,7 +64,9 @@ export default function ArenaPage() {
       <ErrorBanner message={error} />
 
       <Card>
-        {!me ? (
+        {arena.is_host ? (
+          <p className="text-sm text-muted-foreground">{t("arena.host_self")}</p>
+        ) : !me ? (
           open ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm">{t("arena.check_in_hint")}</p>
@@ -99,7 +101,14 @@ export default function ArenaPage() {
         <Card className="border border-primary/30">
           <p className="text-sm">{t("arena.host_panel")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {arena.status === "scheduled" && <Button disabled={busy} onClick={() => act(() => arenaStart(arena.id))}>{t("arena.start")}</Button>}
+            {arena.status === "scheduled" && (
+              <>
+                <Button disabled={busy} onClick={() => act(() => arenaStart(arena.id))}>{t("arena.start")}</Button>
+                <Button variant="ghost" disabled={busy} onClick={() => { if (confirm(t("arena.cancel_arena_confirm"))) act(() => arenaFinish(arena.id)) }}>
+                  {t("arena.cancel_arena")}
+                </Button>
+              </>
+            )}
             {arena.status === "running" && (
               <Button variant="danger" disabled={busy} onClick={() => { if (confirm(t("arena.finish_confirm"))) act(() => arenaFinish(arena.id)) }}>
                 {t("arena.finish")}
@@ -122,7 +131,7 @@ export default function ArenaPage() {
                     {arena.is_host && <ScoreForm key={c.game.id} arenaId={arena.id} game={c.game} busy={busy} act={act} setError={setError} />}
                   </>
                 ) : (
-                  <p className="text-sm text-muted-foreground mt-1">{t("arena.court_free")}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{t(c.taken ? "arena.court_taken" : "arena.court_free")}</p>
                 )}
               </Card>
             ))}
@@ -219,13 +228,18 @@ function ScoreForm({ arenaId, game, busy, act, setError }: {
         <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="6:4" aria-label={t("arena.record")} className="w-28" />
         <Button disabled={busy || !text.trim()} onClick={submit}>{t("arena.record")}</Button>
       </div>
-      <button
-        className="text-xs text-muted-foreground hover:underline disabled:opacity-50"
-        disabled={busy}
-        onClick={() => { if (confirm(t("arena.no_show_confirm"))) act(() => arenaCancelGame(arenaId, game.id)) }}
-      >
-        {t("arena.no_show")}
-      </button>
+      <div className="flex flex-wrap gap-x-3">
+        {[game.player1, game.player2].map((p) => (
+          <button
+            key={p.id}
+            className="text-xs text-muted-foreground hover:underline disabled:opacity-50"
+            disabled={busy}
+            onClick={() => { if (confirm(t("arena.absent_confirm", { name: p.full_name || "—" }))) act(() => arenaCancelGame(arenaId, game.id, p.id)) }}
+          >
+            {t("arena.absent", { name: p.full_name || "—" })}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

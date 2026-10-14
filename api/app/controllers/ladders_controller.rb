@@ -18,7 +18,7 @@ class LaddersController < ApplicationController
     return render_error(:ladder_closed) unless @ladder.active?
 
     @ladder.join!(current_user)
-    render json: { ladder: serialize(@ladder.reload) }, status: :created
+    render json: { ladder: serialize(fresh) }, status: :created
   end
 
   # Going away (`away_days`, 1 to Ladder::MAX_AWAY in days) or coming back (0).
@@ -28,21 +28,25 @@ class LaddersController < ApplicationController
     days = params.require(:rung)[:away_days].to_i
     max  = (Ladder::MAX_AWAY / 1.day).to_i
 
-    if days.zero?
-      rung.update!(away_until: nil)
-    elsif !days.between?(1, max)
-      return render json: { error: I18n.t("errors.ladder_away_days", days: max) }, status: :unprocessable_entity
-    elsif @ladder.busy_user_ids.include?(current_user.id)
-      return render json: { error: I18n.t("errors.ladder_busy") }, status: :unprocessable_entity
-    else
-      rung.update!(away_until: days.days.from_now)
+    error = @ladder.with_lock do
+      if days.zero?
+        rung.update!(away_until: nil) && nil
+      elsif !days.between?(1, max)
+        I18n.t("errors.ladder_away_days", days: max)
+      elsif @ladder.busy_user_ids.include?(current_user.id)
+        I18n.t("errors.ladder_busy")
+      else
+        rung.update!(away_until: days.days.from_now) && nil
+      end
     end
-    render json: { ladder: serialize(@ladder.reload) }
+    return render json: { error: error }, status: :unprocessable_entity if error
+
+    render json: { ladder: serialize(fresh) }
   end
 
   def leave
     @ladder.leave!(current_user)
-    render json: { ladder: serialize(@ladder.reload) }
+    render json: { ladder: serialize(fresh) }
   end
 
   private
@@ -50,6 +54,8 @@ class LaddersController < ApplicationController
   def set_ladder
     @ladder = Ladder.find(params[:id])
   end
+
+  def fresh = Ladder.includes(:sport, rungs: { user: { photo_attachment: :blob } }).find(@ladder.id)
 
   def serialize(ladder, hidden = current_user.hidden_user_ids)
     LadderSerializer.new(ladder, params: { viewer: current_user, hidden: hidden }).serializable_hash

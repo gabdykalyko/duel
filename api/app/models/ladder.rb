@@ -54,7 +54,10 @@ class Ladder < ApplicationRecord
       rung = rungs.find_by(user: user)
       next false unless rung
 
-      open_challenges.involving(user).find_each do |challenge|
+      # A game already played stands: its match confirms or voids on its own
+      # clock, and only the ladder lets go of it.
+      open_challenges.involving(user).status_played.update_all(ladder_settled_at: Time.current)
+      open_challenges.involving(user).where(status: [ :pending, :accepted ]).find_each do |challenge|
         challenge.update!(status: :cancelled, ladder_settled_at: Time.current)
         Notification.create_safely(challenge.opponent_for(user), :challenge_cancelled, {
           challenge_id: challenge.id, actor_full_name: user.full_name, sport_name: sport.name(:en)
@@ -89,14 +92,26 @@ class Ladder < ApplicationRecord
     theirs = rungs.find_by(user: opponent)
     return :ladder_not_on_it unless mine
     return :ladder_opponent_not_on_it unless theirs
-    return :ladder_out_of_reach unless reachable?(mine.position, theirs.position)
+
+    hidden = challenger.hidden_user_ids
+    return :ladder_opponent_not_on_it if hidden.include?(opponent.id)
+    return :ladder_out_of_reach unless reachable?(mine.position, theirs.position, skip: hidden_positions(hidden))
     return :ladder_away if theirs.away?
     return :ladder_busy if busy.include?(challenger.id) || busy.include?(opponent.id)
 
     nil
   end
 
-  def reachable?(from, to) = to < from && from - to <= reach
+  # Places held by players you cannot challenge (a block either way) do not
+  # count against the reach: blocking everybody below must not be a way to
+  # keep a place, so you climb past them instead.
+  def reachable?(from, to, skip: [])
+    to < from && from - to - skip.count { |p| p > to && p < from } <= reach
+  end
+
+  def hidden_positions(hidden_ids)
+    rungs.where(user_id: hidden_ids).pluck(:position)
+  end
 
   # Once per challenge, whichever way it ended.
   def settle(challenge)
@@ -137,6 +152,8 @@ class Ladder < ApplicationRecord
     when "played"
       match = challenge.match
       return nil unless match&.status_confirmed?
+      # Played long after it stopped holding anybody: a result, not a climb.
+      return :stays if challenge.accepted_at && match.played_at > challenge.accepted_at + PLAY_WITHIN
       match.winner_id == challenge.challenger_id ? :won : :stays
     end
   end

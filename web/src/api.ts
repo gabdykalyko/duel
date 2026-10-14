@@ -788,7 +788,8 @@ export interface Arena {
   } | null
   /** Detail only. */
   standings: { place: number; user: PublicUser; points: number; wins: number; losses: number; on_fire: boolean; state: ArenaState }[] | null
-  courts: { number: number; game: ArenaGame | null }[] | null
+  /** `taken` with no game: somebody the viewer blocked is on that court. */
+  courts: { number: number; taken: boolean; game: ArenaGame | null }[] | null
   recent: ArenaGame[] | null
 }
 
@@ -822,8 +823,9 @@ export async function arenaResult(id: number, gameId: number, sets: [number, num
   return (await api.post(`/arenas/${id}/games/${gameId}/result`, { sets })).data.arena
 }
 
-export async function arenaCancelGame(id: number, gameId: number): Promise<Arena> {
-  return (await api.post(`/arenas/${id}/games/${gameId}/cancel`)).data.arena
+/** `absentId`: who did not come — they go on a break, the other to the front of the queue. */
+export async function arenaCancelGame(id: number, gameId: number, absentId: number): Promise<Arena> {
+  return (await api.post(`/arenas/${id}/games/${gameId}/cancel`, { absent_id: absentId })).data.arena
 }
 
 export async function arenaPausePlayer(id: number, userId: number, paused: boolean): Promise<Arena> {

@@ -54,6 +54,7 @@ class Challenge < ApplicationRecord
   validate :scheduled_for_is_not_in_the_past, on: :create
 
   validate :ladder_allows_it, on: :create, if: :ladder
+  validates :ladder, presence: true, if: -> { ladder_id.present? }
 
   before_validation :link_court, if: :location_changed?
   before_validation -> { self.sport = ladder.sport }, on: :create, if: :ladder
@@ -70,8 +71,8 @@ class Challenge < ApplicationRecord
   # challenge whose expiry job never ran.
   scope :past_expiry, -> {
     status_pending.where(
-      "(challenges.scheduled_for IS NOT NULL AND challenges.scheduled_for <= :now) OR " \
-      "(challenges.scheduled_for IS NULL AND challenges.proposed_at <= :stale) OR " \
+      "(challenges.ladder_id IS NULL AND challenges.scheduled_for IS NOT NULL AND challenges.scheduled_for <= :now) OR " \
+      "(challenges.ladder_id IS NULL AND challenges.scheduled_for IS NULL AND challenges.proposed_at <= :stale) OR " \
       "(challenges.ladder_id IS NOT NULL AND challenges.proposed_at <= :unanswered)",
       now: Time.current, stale: EXPIRE_AFTER.ago, unanswered: Ladder::ANSWER_WITHIN.ago
     )
@@ -127,15 +128,19 @@ class Challenge < ApplicationRecord
     user.id == challenger_id ? opponent : challenger
   end
 
-  # A ladder challenge has a week to be answered, sooner if its time comes first.
+  # A ladder challenge has exactly a week to be answered. It carries no time
+  # (that is agreed after accepting), so a challenger cannot make it lapse —
+  # and take the place — by proposing a time minutes away.
   def expires_at
-    default = scheduled_for.presence || proposed_at + EXPIRE_AFTER
-    ladder_id ? [ default, proposed_at + Ladder::ANSWER_WITHIN ].min : default
+    return proposed_at + Ladder::ANSWER_WITHIN if ladder_id
+
+    scheduled_for.presence || proposed_at + EXPIRE_AFTER
   end
 
   private
 
   def ladder_allows_it
+    errors.add(:base, :ladder_no_time) if scheduled_for.present?
     reason = opponent && challenger && ladder.refusal(challenger, opponent)
     errors.add(:base, reason, reach: ladder.reach) if reason
   end

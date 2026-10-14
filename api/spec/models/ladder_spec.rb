@@ -156,4 +156,52 @@ RSpec.describe Ladder, type: :model do
 
     expect(order).to eq [ a, b, d, e ]
   end
+
+  describe "what the review found" do
+    it "refuses a time on a ladder challenge, so a challenger cannot make it lapse minutes later" do
+      bad = build(:challenge, challenger: e, opponent: d, ladder: ladder, scheduled_for: 2.minutes.from_now)
+      expect(bad).to be_invalid
+
+      lapsing = challenge(e, d)
+      lapsing.update_columns(scheduled_for: 1.minute.ago)
+      expect(Challenge.past_expiry).not_to include lapsing
+      expect(lapsing.expires_at).to be_within(1.second).of(lapsing.proposed_at + 7.days)
+    end
+
+    it "refuses a ladder that does not exist with a message, not a crash" do
+      bad = build(:challenge, challenger: e, opponent: d, ladder_id: 0)
+      expect(bad).to be_invalid
+    end
+
+    it "lets a played challenge stand when somebody leaves, and only the ladder lets go of it" do
+      played = challenge(e, d)
+      played.update!(status: :accepted, accepted_at: Time.current)
+      played.update!(status: :played)
+      match = create(:match, challenge: played, sport: ladder.sport, player1: e, player2: d, winner: e)
+
+      ladder.leave!(d)
+
+      expect(played.reload).to be_status_played
+      expect(played.ladder_settled_at).to be_present
+      expect(match.reload).to be_status_reported
+    end
+
+    it "climbs past a player who blocked you, rather than letting the block keep their place" do
+      Block.create!(blocker: d, blocked: e)
+      # e is 5th, reach 2: d (4th) does not count, so b (2nd) is within reach
+      expect(ladder.refusal(e, b)).to be_nil
+      expect(ladder.refusal(e, d)).to eq :ladder_opponent_not_on_it
+      expect(ladder.refusal(e, a)).to eq :ladder_out_of_reach
+    end
+
+    it "does not move the ladder for a match played long after the challenge stopped holding anybody" do
+      late = challenge(e, d)
+      late.update!(status: :accepted, accepted_at: 20.days.ago)
+      late.update!(status: :played)
+      match = create(:match, :confirmed, challenge: late, sport: ladder.sport, player1: e, player2: d, winner: e)
+      RatingRecalculator.call(match)
+
+      expect(order).to eq [ a, b, c, d, e ]
+    end
+  end
 end

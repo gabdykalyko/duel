@@ -50,17 +50,26 @@ class ArenaSerializer
     games = arena.games.status_playing.includes(:player1, :player2).index_by(&:court_number)
     (1..arena.courts_count).map do |n|
       game = games[n]
-      { number: n, game: game && game_json(game) }
+      # A court with somebody the viewer blocked on it is only "taken" —
+      # except to the host, who has to enter its score.
+      shown = game && (arena.hosted_by?(params[:viewer]) || !hides?(game))
+      { number: n, taken: !game.nil?, game: shown ? game_json(game) : nil }
     end
   end
 
   attribute :recent do |arena|
     next nil unless params[:detail]
 
-    arena.games.status_finished.includes(:player1, :player2, challenge: :match).order(finished_at: :desc).limit(10).map { |g| game_json(g) }
+    arena.games.status_finished.includes(:player1, :player2, challenge: :match).order(finished_at: :desc).limit(10)
+         .reject { |g| hides?(g) }.map { |g| game_json(g) }
   end
 
   helper do
+    def hides?(game)
+      hidden = params[:hidden] || []
+      hidden.include?(game.player1_id) || hidden.include?(game.player2_id)
+    end
+
     def game_json(game)
       {
         id: game.id, court: game.court_number, started_at: game.created_at, winner_id: game.winner_id,
