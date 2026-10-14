@@ -368,6 +368,8 @@ export interface Court {
   /** Null until the operator puts the court on the map. */
   latitude: number | null
   longitude: number | null
+  /** Signed in only: whether I follow it ("My courts"). */
+  followed?: boolean
 }
 
 /** Public: the court list is worth seeing before signing up. */
@@ -387,6 +389,15 @@ export async function listCities(): Promise<{ cities: CityOption[]; default: str
 export async function listCourts(city?: string): Promise<Court[]> {
   const res = await api.get("/courts", { params: city ? { city } : {} })
   return res.data.courts
+}
+
+/** "My courts": hear about new postings there. */
+export async function followCourt(id: number): Promise<void> {
+  await api.post(`/courts/${id}/follow`)
+}
+
+export async function unfollowCourt(id: number): Promise<void> {
+  await api.delete(`/courts/${id}/follow`)
 }
 
 export async function getInvite(token: string): Promise<PlayerListItem> {
@@ -686,6 +697,8 @@ export type NotificationKind =
   | "arena_paired"
   /** `data.place` of `data.players`, `data.points`, `data.arena_name`. */
   | "arena_finished"
+  /** A new posting at a court I follow: `data.court_label`, `data.scheduled_for`, `data.actor_full_name`. */
+  | "open_game_nearby"
 
 export interface Notification {
   id: number

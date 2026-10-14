@@ -53,6 +53,11 @@ const resources = {
         busy_badge: "in a challenge",
         calibrating: "calibrating",
       },
+      my_courts: {
+        title: "My courts",
+        hint: "Tick the courts you play at and you'll hear when someone posts a game there — at most three times a day.",
+        empty: "No courts in your city's directory yet.",
+      },
       feed: {
         any: "Any time",
         soon: "Next 3 hours",
@@ -534,6 +539,7 @@ const resources = {
         milestone_upset: "A win over someone {{gap}} points above you. Well played.",
         milestone_welcome_back: "Welcome back after {{days}} days! Your rating moved more than usual this time — that's expected after a break.",
         milestone_court_regular: "You are now the regular at {{court_label}}: the most matches there in the last 90 days ({{matches}}). Thanks for turning up!",
+        open_game_nearby: "New post at {{court_label}}: {{when}} — {{actor}}.",
         arena_paired: "Arena «{{arena}}»: court {{court}}, opponent — {{actor}}.",
         arena_finished: "Arena «{{arena}}» is over: you're #{{place}} of {{players}} with {{points}} points.",
         ladder_won: "Challenge won: you're now #{{position}} on «{{ladder}}».",
@@ -618,6 +624,11 @@ const resources = {
         away_badge: "в отпуске",
         busy_badge: "в вызове",
         calibrating: "калибровка",
+      },
+      my_courts: {
+        title: "Мои корты",
+        hint: "Отметьте корты, где играете, — мы сообщим, когда там появится заявка. Не больше трёх сообщений в день.",
+        empty: "В справочнике вашего города пока нет кортов.",
       },
       feed: {
         any: "Когда угодно",
@@ -1105,6 +1116,7 @@ const resources = {
         milestone_upset: "Победа над соперником сильнее вас на {{gap}} очков. Так держать.",
         milestone_welcome_back: "С возвращением после {{days}} дней перерыва! В этот раз рейтинг сдвинулся сильнее обычного — после паузы так и должно быть.",
         milestone_court_regular: "Вы теперь завсегдатай корта {{court_label}}: больше всех матчей здесь за 90 дней ({{matches}}). Спасибо, что приходите!",
+        open_game_nearby: "Новая заявка на {{court_label}}: {{when}} — {{actor}}.",
         arena_paired: "Арена «{{arena}}»: корт {{court}}, соперник — {{actor}}.",
         arena_finished: "Арена «{{arena}}» завершена: вы на {{place}}-м месте из {{players}}, очков — {{points}}.",
         ladder_won: "Вызов выигран: вы на {{position}}-м месте лестницы «{{ladder}}».",
@@ -1189,6 +1201,11 @@ const resources = {
         away_badge: "демалыста",
         busy_badge: "шақыруда",
         calibrating: "калибрлеу",
+      },
+      my_courts: {
+        title: "Менің корттарым",
+        hint: "Ойнайтын корттарыңызды белгілеңіз — онда өтінім пайда болғанда хабарлаймыз. Күніне үштен көп емес.",
+        empty: "Қалаңыздың анықтамалығында әзірге корт жоқ.",
       },
       feed: {
         any: "Кез келген уақыт",
@@ -1671,6 +1688,7 @@ const resources = {
         milestone_upset: "Сізден {{gap}} ұпайға күшті қарсыласты жеңдіңіз. Жарайсыз.",
         milestone_welcome_back: "{{days}} күндік үзілістен кейін қош келдіңіз! Бұл жолы рейтинг әдеттегіден көбірек жылжыды — үзілістен кейін солай болуы керек.",
         milestone_court_regular: "Енді сіз {{court_label}} кортының тұрақтысысыз: соңғы 90 күнде мұнда бәрінен көп ойнадыңыз ({{matches}}). Келгеніңізге рақмет!",
+        open_game_nearby: "{{court_label}} кортында жаңа өтінім: {{when}} — {{actor}}.",
         arena_paired: "«{{arena}}» аренасы: {{court}}-корт, қарсылас — {{actor}}.",
         arena_finished: "«{{arena}}» аренасы аяқталды: {{players}} ішінен {{place}}-орын, ұпай — {{points}}.",
         ladder_won: "Шақыруда жеңдіңіз: сіз «{{ladder}}» сатысында {{position}}-орындасыз.",

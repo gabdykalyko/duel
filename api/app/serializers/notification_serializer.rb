@@ -25,7 +25,7 @@ class NotificationSerializer
       "/arenas/#{n.data['arena_id']}"
     when "announcement"
       n.data["link"].presence
-    when "open_game_closed", "open_game_reopened"
+    when "open_game_closed", "open_game_reopened", "open_game_nearby"
       "/games"
     when "report_filed"
       # Only an operator ever gets this one; their own profile view is the

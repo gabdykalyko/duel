@@ -49,6 +49,8 @@ class OpenGame < ApplicationRecord
   validate :level_range_in_order
 
   before_validation :fill_place_from_court
+  # Players following the court hear about it (CourtFollowersJob).
+  after_create_commit -> { CourtFollowersJob.perform_later(id) if court_id }
   before_validation -> { self.rated = true if rated.nil? }
 
   scope :upcoming, -> { where("open_games.starts_at > ?", Time.current) }

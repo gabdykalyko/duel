@@ -22,7 +22,12 @@ Rails.application.routes.draw do
   post   "me/recap/share", to: "me#share_recap"
 
   resources :sports, only: [ :index ]
-  resources :courts, only: [ :index ]
+  resources :courts, only: [ :index ] do
+    member do
+      post   :follow
+      delete :follow, action: :unfollow
+    end
+  end
   resources :cities, only: [ :index ]
 
   resources :challenges, only: [ :index, :show, :create ] do

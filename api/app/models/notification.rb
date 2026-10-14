@@ -27,7 +27,8 @@ class Notification < ApplicationRecord
     open_game_reopened:    22,
     ladder_moved:          23,
     arena_paired:          24,
-    arena_finished:        25
+    arena_finished:        25,
+    open_game_nearby:      26
   }, prefix: true
 
   scope :unread, -> { where(read_at: nil) }

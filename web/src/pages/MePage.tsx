@@ -7,6 +7,7 @@ import { deletePhoto, listCities, listMatches, unwrapError, updateMe, uploadPhot
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WriteToDeveloper from "../components/WriteToDeveloper"
 import RecapCard from "../components/RecapCard"
+import MyCourts from "../components/MyCourts"
 import CourtRegularBadge from "../components/CourtRegularBadge"
 
 export default function MePage() {
@@ -203,6 +204,7 @@ export default function MePage() {
       </Card>
 
       <RecapCard />
+      <MyCourts city={user.city} />
 
       <Card>
         <h2 className="text-lg font-bold mb-1">{t("support.title")}</h2>

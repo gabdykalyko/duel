@@ -8,6 +8,7 @@ import { deletePhoto, getChangelog, getRecap, getSupport, type Recap, shareRecap
 import { confirmDestructive, notify } from "../../lib/confirm"
 import { changelogSeenId } from "../../lib/changelog"
 import ShareButtons from "../../components/ShareButtons"
+import MyCourts from "../../components/MyCourts"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
 
 export default function Me() {
@@ -223,6 +224,8 @@ export default function Me() {
           <ShareButtons load={() => shareRecap(recap.year)} onError={notify} />
         </View>
       )}
+
+      <MyCourts city={user.city} />
 
       {support && (
         <View style={styles.card}>

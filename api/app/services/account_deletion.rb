@@ -32,6 +32,7 @@ class AccountDeletion
       # The old card link stops resolving to anybody.
       @user.regenerate_invite_token
       @user.notifications.delete_all
+      @user.court_follows.delete_all
       PhoneVerification.where(phone: phone).delete_all if phone
     end
 

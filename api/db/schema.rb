@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_202000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_203000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -174,6 +174,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_202000) do
     t.index ["user1_id", "user2_id"], name: "index_conversations_on_user1_id_and_user2_id", unique: true
     t.index ["user1_id"], name: "index_conversations_on_user1_id"
     t.index ["user2_id"], name: "index_conversations_on_user2_id"
+  end
+
+  create_table "court_follows", force: :cascade do |t|
+    t.bigint "court_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["court_id"], name: "index_court_follows_on_court_id"
+    t.index ["user_id", "court_id"], name: "index_court_follows_on_user_id_and_court_id", unique: true
+    t.index ["user_id"], name: "index_court_follows_on_user_id"
   end
 
   create_table "courts", force: :cascade do |t|
@@ -484,6 +494,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_202000) do
   add_foreign_key "conversations", "users", column: "requester_id"
   add_foreign_key "conversations", "users", column: "user1_id"
   add_foreign_key "conversations", "users", column: "user2_id"
+  add_foreign_key "court_follows", "courts"
+  add_foreign_key "court_follows", "users"
   add_foreign_key "ladder_rungs", "ladders"
   add_foreign_key "ladder_rungs", "users"
   add_foreign_key "ladders", "sports"

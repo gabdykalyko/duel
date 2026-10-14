@@ -81,6 +81,7 @@ en:
         ladder_no_time: "A ladder game's time is agreed after the challenge is accepted"
         fixed: "cannot be changed once the challenge is sent"
         must_be_rated: "is always on in a league or on a ladder"
+        too_many_courts: "You can follow at most %{count} courts"
         below_min_level: "cannot be below the lower bound"
         must_be_a_player: "must be one of the two players"
         must_differ_from_player1: "must be a different player"

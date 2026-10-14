@@ -50,6 +50,7 @@ class User < ApplicationRecord
 
   has_many :challenges_sent,     class_name: "Challenge", foreign_key: :challenger_id, dependent: :destroy
   has_many :challenges_received, class_name: "Challenge", foreign_key: :opponent_id,   dependent: :destroy
+  has_many :court_follows, dependent: :delete_all
 
   has_many :blocks_made,         class_name: "Block", foreign_key: :blocker_id, dependent: :destroy
   has_many :blocks_received,     class_name: "Block", foreign_key: :blocked_id, dependent: :destroy

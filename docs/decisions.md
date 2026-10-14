@@ -460,6 +460,18 @@ don't second-guess them later when the reasons fade.
   location. It answers "near me" badly at a district's edge, and the court
   chips already cover "I only play at these two".
 
+### "My courts": follow a court, not a radius
+- **Picked**: a player ticks up to ten courts on their profile
+  (`court_follows`) and hears in the bell when somebody posts a game at one —
+  not the author, nobody blocked either way, nobody gone, nobody who said they
+  would not play the author again, nobody the level range leaves out, and at
+  most three times a day (`CourtFollowersJob`). A court never shows who
+  follows it. When push lands, this is the second notification to send after
+  `arena_paired`.
+- **Rejected**: "tell me about anything within 3 km". It needs the player's
+  location stored, which "near me" was built to avoid; and players mostly
+  play at two or three courts they already know.
+
 ### A friendly is agreed before the game and stays friendly
 - **Picked**: `challenges.rated` (and `open_games.rated`, inherited by the
   challenge that answers a posting), default on, chosen when the challenge or

@@ -346,6 +346,8 @@ Status as of 13 October 2026.
   the position is sent once and never kept), courts, my level — any
   together, remembered on the device; `expo-location` in the app. Courts need
   coordinates in Avo to be measured
+- "My courts": follow up to ten courts on the profile and hear when somebody
+  posts a game there — filtered by blocks, "not again" and level, three a day
 
 ## Up next (in roughly this order)
 

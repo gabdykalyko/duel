@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 19
+  date: 2026-10-14
+  ru:
+    title: "Мои корты"
+    body: "В профиле можно отметить корты, где вы играете. Когда там появится заявка, придёт уведомление — не больше трёх в день."
+  kk:
+    title: "Менің корттарым"
+    body: "Профильде ойнайтын корттарыңызды белгілеуге болады. Онда өтінім пайда болғанда хабарлама келеді — күніне үштен көп емес."
+  en:
+    title: "My courts"
+    body: "Tick the courts you play at on your profile. When someone posts a game there, you'll hear — at most three times a day."
 - id: 18
   date: 2026-10-14
   ru:
