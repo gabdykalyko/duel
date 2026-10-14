@@ -54,9 +54,15 @@ class Challenge < ApplicationRecord
   validate :scheduled_for_is_not_in_the_past, on: :create
 
   validate :ladder_allows_it, on: :create, if: :ladder
+  # Whether it moves ratings is agreed before the game and stays agreed: a
+  # loss must not turn friendly afterwards. League, ladder and arena games
+  # are always rated.
+  validate :rated_is_fixed, on: :update
+  validate :competition_is_rated
   validates :ladder, presence: true, if: -> { ladder_id.present? }
 
   before_validation :link_court, if: :location_changed?
+  before_validation -> { self.rated = true if rated.nil? }
   before_validation -> { self.sport = ladder.sport }, on: :create, if: :ladder
   after_update_commit -> { ladder.settle(self) }, if: -> { ladder && saved_change_to_status? }
   # Challenging somebody is coming back: a player away cannot be challenged
@@ -138,6 +144,14 @@ class Challenge < ApplicationRecord
   end
 
   private
+
+  def rated_is_fixed
+    errors.add(:rated, :fixed) if rated_changed?
+  end
+
+  def competition_is_rated
+    errors.add(:rated, :must_be_rated) if !rated && (ladder_id || league_division_id)
+  end
 
   def ladder_allows_it
     errors.add(:base, :ladder_no_time) if scheduled_for.present?

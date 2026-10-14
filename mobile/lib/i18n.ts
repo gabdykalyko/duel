@@ -52,6 +52,13 @@ const resources = {
         busy_badge: "in a challenge",
         calibrating: "calibrating",
       },
+      rated: {
+        label: "Rated",
+        hint_on: "The result counts for both your ratings.",
+        hint_off: "Friendly: the match is recorded, but ratings don't change. This can't be changed once sent.",
+        friendly_tag: "friendly",
+        match_friendly: "Friendly match — ratings unchanged",
+      },
       arena: {
         title: "Arenas",
         lead: "A few hours at one place: when a court frees up, you're given an opponent at your level at once. No draw, no waiting for a round.",
@@ -428,6 +435,13 @@ const resources = {
         away_badge: "в отпуске",
         busy_badge: "в вызове",
         calibrating: "калибровка",
+      },
+      rated: {
+        label: "На рейтинг",
+        hint_on: "Результат пойдёт в рейтинг обоих.",
+        hint_off: "Товарищеский: матч запишется, но рейтинг не изменится. После отправки это не поменять.",
+        friendly_tag: "товарищеский",
+        match_friendly: "Товарищеский матч — рейтинг не меняется",
       },
       arena: {
         title: "Арены",
@@ -807,6 +821,13 @@ const resources = {
         away_badge: "демалыста",
         busy_badge: "шақыруда",
         calibrating: "калибрлеу",
+      },
+      rated: {
+        label: "Рейтингке",
+        hint_on: "Нәтиже екеуіңіздің рейтингіңізге есептеледі.",
+        hint_off: "Жолдастық: матч жазылады, бірақ рейтинг өзгермейді. Жіберілгеннен кейін мұны өзгертуге болмайды.",
+        friendly_tag: "жолдастық",
+        match_friendly: "Жолдастық матч — рейтинг өзгермейді",
       },
       arena: {
         title: "Аренелар",

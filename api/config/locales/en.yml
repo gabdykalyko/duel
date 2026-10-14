@@ -79,6 +79,8 @@ en:
         ladder_away: "This player is away; you can challenge them when they are back"
         ladder_busy: "One of you already has an unfinished ladder challenge"
         ladder_no_time: "A ladder game's time is agreed after the challenge is accepted"
+        fixed: "cannot be changed once the challenge is sent"
+        must_be_rated: "is always on in a league or on a ladder"
         below_min_level: "cannot be below the lower bound"
         must_be_a_player: "must be one of the two players"
         must_differ_from_player1: "must be a different player"
@@ -120,6 +122,7 @@ en:
         min_level: "Level from"
         max_level: "Level up to"
       challenge:
+        rated: "Rated"
         scheduled_for: "Playing time"
         location: "Court"
         opponent: "Opponent"

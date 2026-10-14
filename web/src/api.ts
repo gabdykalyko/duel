@@ -108,6 +108,8 @@ export interface Challenge {
   no_show_until: string | null
   /** Set on a league pairing. */
   league: { season_id: number; season_name: string; division_name: string } | null
+  /** False for a friendly: recorded and confirmed, but moves no rating. Fixed once sent. */
+  rated: boolean
   /** Set on a ladder challenge: declining it or letting it lapse gives the place up. */
   ladder: { id: number; name: string } | null
   scheduled_for: string | null
@@ -142,7 +144,8 @@ export interface Match {
   challenge_id: number | null
   reporter_id: number
   /** "skipped_gap" means the +400 mu cap left both ratings where they were. */
-  rating_outcome: "pending" | "applied" | "skipped_gap"
+  /** "friendly": agreed as a game that moves no rating. */
+  rating_outcome: "pending" | "applied" | "skipped_gap" | "friendly"
   rating_gap_cap: number
   /** Points each player gained or lost; null while that player was calibrating. */
   rating_deltas: { player1: number | null; player2: number | null }
@@ -399,6 +402,8 @@ export async function createChallenge(input: {
   scheduled_for?: string | null
   location?: string | null
   message?: string | null
+  /** False for a friendly. Default true. */
+  rated?: boolean
 }): Promise<Challenge> {
   const res = await api.post("/challenges", { challenge: input })
   return res.data.challenge
@@ -440,6 +445,8 @@ export async function reportNoShow(id: number): Promise<Challenge> {
  */
 export interface OpenGame {
   id: number
+  /** False for a friendly posting; the challenge that answers it inherits it. */
+  rated: boolean
   starts_at: string
   city: string
   location: string
@@ -487,6 +494,8 @@ export async function createOpenGame(input: {
   note?: string | null
   min_level?: Level | null
   max_level?: Level | null
+  /** False for a friendly. Default true. */
+  rated?: boolean
 }): Promise<OpenGame> {
   const res = await api.post("/open_games", { open_game: input })
   return res.data.open_game

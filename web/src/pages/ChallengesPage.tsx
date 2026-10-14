@@ -166,6 +166,7 @@ export default function ChallengesPage() {
                           {c.sport.name} · <span className={`status-${c.status}`}>{t(`challenges.status.${c.status}`)}</span>
                           {c.open_game_id && <> · {t(isChallenger ? "challenges.by_their_posting" : "challenges.by_posting")}</>}
                           {c.league && <> · <Link to="/league" className="hover:underline">{t("challenges.league_tag", { division: c.league.division_name })}</Link></>}
+                          {!c.rated && <> · {t("rated.friendly_tag")}</>}
                           {c.ladder && <> · <Link to="/league" className="hover:underline">{t("challenges.ladder_tag", { name: c.ladder.name })}</Link></>}
                         </div>
                         {hint(c) && (
@@ -387,6 +388,9 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
       )}
       {match.status === "voided" && (
         <p className="mt-2 text-xs text-muted-foreground">{t("matches.voided_hint")}</p>
+      )}
+      {match.rating_outcome === "friendly" && (
+        <div className="mt-2 text-xs text-muted-foreground">{t("rated.match_friendly")}</div>
       )}
       {match.rating_outcome === "skipped_gap" && (
         <div className="mt-2 text-xs text-amber-700 dark:text-amber-500">

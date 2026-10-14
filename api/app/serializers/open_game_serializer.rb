@@ -4,7 +4,7 @@
 class OpenGameSerializer
   include Alba::Resource
 
-  attributes :id, :starts_at, :city, :location, :court_id, :note, :created_at, :min_level, :max_level
+  attributes :id, :starts_at, :city, :location, :court_id, :note, :created_at, :min_level, :max_level, :rated
 
   attribute :state do |game|
     game.state

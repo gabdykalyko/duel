@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_201000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -142,6 +142,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_200000) do
     t.datetime "opponent_confirmed_at"
     t.bigint "opponent_id", null: false
     t.datetime "proposed_at", null: false
+    t.boolean "rated", default: true, null: false
     t.datetime "reminded_day_at"
     t.datetime "reminded_soon_at"
     t.datetime "scheduled_for"
@@ -344,6 +345,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_200000) do
     t.integer "max_level"
     t.integer "min_level"
     t.text "note"
+    t.boolean "rated", default: true, null: false
     t.bigint "sport_id", null: false
     t.datetime "starts_at", null: false
     t.integer "status", default: 0, null: false

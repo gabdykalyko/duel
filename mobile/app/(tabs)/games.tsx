@@ -195,6 +195,7 @@ function GameCard({ game, onChange }: { game: OpenGame; onChange: () => Promise<
               {game.even_match ? <Text style={{ color: "#15803d", fontWeight: "600" }}>{(game.min_level || game.max_level) ? "   " : ""}⚖ {t("players.even_match")}</Text> : null}
             </Text>
           )}
+          {!game.rated && <Text style={{ fontSize: 12, fontWeight: "600", color: "#0369a1" }}>{t("rated.friendly_tag")}</Text>}
           {game.note ? <Text style={[styles.body, { color: "#52525b" }]}>{game.note}</Text> : null}
           {game.pending_responses > 0 && !game.my_response && (
             <Text style={styles.meta}>{t("games.responses", { count: game.pending_responses })}</Text>
@@ -265,7 +266,7 @@ function MyGameCard({ game, onChange }: { game: OpenGame; onChange: () => Promis
 
   return (
     <View style={[styles.card, { marginHorizontal: 0, backgroundColor: "#f5f3ff" }]}>
-      <Text style={{ fontWeight: "600" }}>{when} · {game.location}</Text>
+      <Text style={{ fontWeight: "600" }}>{when} · {game.location}{game.rated ? "" : ` · ${t("rated.friendly_tag")}`}</Text>
       {game.note ? <Text style={styles.meta} numberOfLines={1}>{game.note}</Text> : null}
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6, gap: 8 }}>
         <Pressable style={{ flex: 1 }} onPress={() => router.push("/challenges")} disabled={game.state === "open" && game.pending_responses === 0}>

@@ -443,6 +443,18 @@ don't second-guess them later when the reasons fade.
   title: a stored holder needs a job to take it away, while a count over a
   window lapses by itself when somebody stops coming.
 
+### A friendly is agreed before the game and stays friendly
+- **Picked**: `challenges.rated` (and `open_games.rated`, inherited by the
+  challenge that answers a posting), default on, chosen when the challenge or
+  posting is sent and fixed afterwards. A friendly is recorded, confirmed and
+  disputed like any match, counts for turn-up and the court regular, and gets
+  `rating_outcome: friendly` from the moment it is recorded; the
+  recalculation never touches it. League and ladder games are always rated;
+  arena games are created rated.
+- **Rejected**: choosing at recording time, or letting either player switch
+  it later — then every loss is a friendly. And making friendly the default:
+  the rating is the point of Duel; a friendly is the exception you ask for.
+
 ### The weekend arena: pairs from a queue, scores from a host
 - **Picked**: Lichess's arena on real courts. Players check in on the day;
   when a court frees up, the longest-waiting player goes on it with the

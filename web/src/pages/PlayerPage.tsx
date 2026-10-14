@@ -8,6 +8,7 @@ import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import WhenPicker from "../components/WhenPicker"
 import CourtRegularBadge from "../components/CourtRegularBadge"
+import RatedToggle from "../components/RatedToggle"
 import { combineWhen } from "../lib/when"
 
 export default function PlayerPage() {
@@ -21,6 +22,7 @@ export default function PlayerPage() {
   const [activeSport] = useState<string>("tennis")
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
+  const [rated, setRated] = useState(true)
   const [date, setDate] = useState<Date | undefined>(undefined)
   const [time, setTime] = useState<string>("")
   const [location, setLocation] = useState("")
@@ -85,6 +87,7 @@ export default function PlayerPage() {
         scheduled_for: scheduledFor,
         location: location || null,
         message: message || null,
+        rated,
       })
       setSuccess(true)
       setShowChallenge(false)
@@ -255,6 +258,7 @@ export default function PlayerPage() {
               </div>
             </div>
             <Textarea label={t("challenges.message_label")} value={message} onChange={(e) => setMessage(e.target.value)} />
+            <RatedToggle value={rated} onChange={setRated} />
             <ErrorBanner message={error} />
             <div className="flex gap-2 justify-end">
               <Button variant="ghost" type="button" onClick={() => setShowChallenge(false)}>{t("common.cancel")}</Button>

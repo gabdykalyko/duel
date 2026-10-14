@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 17
+  date: 2026-10-14
+  ru:
+    title: "Можно просто сыграть"
+    body: "При вызове и в заявке «Кто свободен» появился переключатель «На рейтинг». Выключите его — и матч будет товарищеским: он запишется, но рейтинг не изменится. Выбрать нужно заранее, после отправки не поменять."
+  kk:
+    title: "Жай ғана ойнауға болады"
+    body: "Шақыруда және «Кім бос» өтінімінде «Рейтингке» қосқышы пайда болды. Оны өшірсеңіз — матч жолдастық болады: ол жазылады, бірақ рейтинг өзгермейді. Алдын ала таңдау керек, жіберілгеннен кейін өзгертуге болмайды."
+  en:
+    title: "Just a game, if you like"
+    body: "Challenges and \"Who's free\" posts now have a \"Rated\" switch. Turn it off and the match is friendly: it's recorded, but ratings don't change. Choose before sending; it can't be changed afterwards."
 - id: 16
   date: 2026-10-14
   ru:

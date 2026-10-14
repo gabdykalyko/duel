@@ -1,7 +1,7 @@
 class ChallengeSerializer
   include Alba::Resource
 
-  attributes :id, :status, :proposed_at, :scheduled_for, :location, :message, :open_game_id, :created_at,
+  attributes :id, :status, :proposed_at, :scheduled_for, :location, :message, :open_game_id, :created_at, :rated,
              :accepted_at, :cancelled_by_id, :cancelled_late, :no_show_user_id
 
   # A league pairing: which season and division, so the card can say so.

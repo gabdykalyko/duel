@@ -49,6 +49,7 @@ class OpenGame < ApplicationRecord
   validate :level_range_in_order
 
   before_validation :fill_place_from_court
+  before_validation -> { self.rated = true if rated.nil? }
 
   scope :upcoming, -> { where("open_games.starts_at > ?", Time.current) }
   # What the feed shows, and what counts against the limit.

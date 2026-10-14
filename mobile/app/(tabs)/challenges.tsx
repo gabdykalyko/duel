@@ -198,6 +198,7 @@ export default function ChallengesScreen() {
                 {item.open_game_id ? ` · ${t(item.challenger.id === user?.id ? "challenges.by_their_posting" : "challenges.by_posting")}` : ""}
                 {item.league ? ` · ${t("challenges.league_tag", { division: item.league.division_name })}` : ""}
                 {item.ladder ? ` · ${t("challenges.ladder_tag", { name: item.ladder.name })}` : ""}
+                {item.rated ? "" : ` · ${t("rated.friendly_tag")}`}
               </Text>
               {hintFor(item) && (
                 <Text style={{ fontSize: 12, marginTop: 2, color: turnOf(item) === "you" ? "#7c3aed" : "#a1a1aa", fontWeight: turnOf(item) === "you" ? "600" : "400" }}>
@@ -256,6 +257,9 @@ export default function ChallengesScreen() {
                     </Text>
                   )}
                   <Text style={{ color: "#71717a", fontSize: 11, marginTop: 2 }}>{t(`matches.${m.status}`, { defaultValue: m.status })}</Text>
+                  {m.rating_outcome === "friendly" && (
+                    <Text style={{ color: "#71717a", fontSize: 11, marginTop: 4 }}>{t("rated.match_friendly")}</Text>
+                  )}
                   {m.rating_outcome === "skipped_gap" && (
                     <Text style={{ color: "#b45309", fontSize: 11, marginTop: 4 }}>
                       {t("matches.rating_capped", {

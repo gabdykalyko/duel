@@ -24,6 +24,7 @@ import { useAuth } from "../../lib/auth"
 import { confirmDestructive, notify } from "../../lib/confirm"
 import WhenField from "../../components/WhenField"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
+import RatedToggle from "../../components/RatedToggle"
 
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -37,6 +38,7 @@ export default function PlayerScreen() {
   const [isBlocked, setIsBlocked] = useState(false)
   const [showChallenge, setShowChallenge] = useState(false)
   const [message, setMessage] = useState("")
+  const [rated, setRated] = useState(true)
   const [location, setLocation] = useState("")
   const [when, setWhen] = useState<Date | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -107,6 +109,7 @@ export default function PlayerScreen() {
         scheduled_for: scheduledFor,
         location: location || null,
         message: message || null,
+        rated,
       })
       setShowChallenge(false)
       notify(`✓ ${t("challenges.sent")}`)
@@ -369,6 +372,7 @@ export default function PlayerScreen() {
               value={message}
               onChangeText={setMessage}
             />
+            <RatedToggle value={rated} onChange={setRated} />
             <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
               <Pressable style={styles.secondaryBtn} onPress={() => setShowChallenge(false)}>
                 <Text style={styles.secondaryBtnText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>

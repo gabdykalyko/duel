@@ -58,6 +58,7 @@ class OpenGamesController < ApplicationController
       open_game:     @game,
       scheduled_for: @game.starts_at,
       location:      @game.location,
+      rated:         @game.rated,
       message:       params.dig(:open_game, :message).presence,
       proposed_at:   Time.current
     )
@@ -114,7 +115,7 @@ class OpenGamesController < ApplicationController
   end
 
   def game_params
-    params.require(:open_game).permit(:sport_id, :court_id, :starts_at, :city, :location, :note,
+    params.require(:open_game).permit(:sport_id, :court_id, :starts_at, :city, :location, :note, :rated,
                                       :min_level, :max_level)
   end
 

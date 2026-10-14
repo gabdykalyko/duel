@@ -15,6 +15,7 @@ import {
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
 import WhenField from "../../components/WhenField"
+import RatedToggle from "../../components/RatedToggle"
 
 // Matches OpenGame::HORIZON and NOTE_LIMIT on the API.
 const HORIZON_DAYS = 14
@@ -31,6 +32,7 @@ export default function NewOpenGame() {
   const [when, setWhen] = useState<Date | null>(null)
   const [location, setLocation] = useState("")
   const [note, setNote] = useState("")
+  const [rated, setRated] = useState(true)
   const [minLevel, setMinLevel] = useState<Level | null>(null)
   const [maxLevel, setMaxLevel] = useState<Level | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -74,6 +76,7 @@ export default function NewOpenGame() {
         note: note.trim() || null,
         min_level: minLevel,
         max_level: maxLevel,
+        rated,
       })
       router.back()
     } catch (err) {
@@ -147,6 +150,7 @@ export default function NewOpenGame() {
         maxLength={NOTE_LIMIT}
       />
       <Text style={styles.hint}>{t("games.note_hint")}</Text>
+      <RatedToggle value={rated} onChange={setRated} />
 
       {error && <Text style={styles.error}>{error}</Text>}
 

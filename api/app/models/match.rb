@@ -13,7 +13,8 @@ class Match < ApplicationRecord
   # Whether the Glicko-2 recalculation actually moved the ratings. `skipped_gap`
   # means the match counted as played but the +400 mu cap left ratings alone —
   # clients need to say so rather than show a confirmed match with a frozen score.
-  enum :rating_outcome, { pending: 0, applied: 1, skipped_gap: 2 }, prefix: true
+  # `friendly`: agreed as a game that moves no rating (Challenge#rated false).
+  enum :rating_outcome, { pending: 0, applied: 1, skipped_gap: 2, friendly: 3 }, prefix: true
 
   AUTO_CONFIRM_AFTER = 48.hours
 

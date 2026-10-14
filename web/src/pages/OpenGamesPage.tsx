@@ -17,6 +17,7 @@ import {
   type Sport,
   type Level,
 } from "../api"
+import RatedToggle from "../components/RatedToggle"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
@@ -245,6 +246,7 @@ function GameCard({ game, onChange }: { game: OpenGame; onChange: () => void }) 
               {game.even_match && <span className="text-green-700 dark:text-green-500 font-medium">⚖ {t("players.even_match")}</span>}
             </p>
           )}
+          {!game.rated && <p className="text-xs mt-1 font-medium text-sky-700 dark:text-sky-400">{t("rated.friendly_tag")}</p>}
           {game.note && <p className="text-sm mt-1 text-muted-foreground whitespace-pre-line">{game.note}</p>}
           {game.pending_responses > 0 && !game.my_response && (
             <p className="text-xs text-muted-foreground mt-2">{t("games.responses", { count: game.pending_responses })}</p>
@@ -306,7 +308,7 @@ function MyGameCard({ game, onChange, setError }: { game: OpenGame; onChange: ()
     <Card className="bg-secondary/40">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium">{when} · {game.location}</p>
+          <p className="text-sm font-medium">{when} · {game.location}{!game.rated && <> · {t("rated.friendly_tag")}</>}</p>
           {game.note && <p className="text-xs text-muted-foreground mt-0.5 truncate">{game.note}</p>}
           <p className="text-xs mt-1">
             {game.state === "filled" ? (
@@ -351,6 +353,7 @@ function PostForm({
   const [courts, setCourts] = useState<Court[]>([])
   const [location, setLocation] = useState("")
   const [note, setNote] = useState("")
+  const [rated, setRated] = useState(true)
   const [minLevel, setMinLevel] = useState<Level | "">("")
   const [maxLevel, setMaxLevel] = useState<Level | "">("")
   const [error, setError] = useState<string | null>(null)
@@ -386,6 +389,7 @@ function PostForm({
         note: note.trim() || null,
         min_level: minLevel || null,
         max_level: maxLevel || null,
+        rated,
       })
       onPosted()
     } catch (err) {
@@ -452,6 +456,7 @@ function PostForm({
           />
           <p className="text-xs text-muted-foreground mt-1">{t("games.note_hint")}</p>
         </div>
+        <RatedToggle value={rated} onChange={setRated} />
         <ErrorBanner message={error} />
         <div className="flex gap-2 justify-end">
           <Button type="button" variant="ghost" onClick={onCancel}>{t("common.cancel")}</Button>

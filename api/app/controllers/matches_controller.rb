@@ -29,7 +29,9 @@ class MatchesController < ApplicationController
       played_at:    match_params[:played_at] || Time.current,
       reported_at:  Time.current,
       score_data:   match_params[:score_data]&.to_h,
-      status:       :reported
+      status:       :reported,
+      # Known from the start, so both clients can say so before it confirms.
+      rating_outcome: challenge.rated ? :pending : :friendly
     )
 
     if match.save

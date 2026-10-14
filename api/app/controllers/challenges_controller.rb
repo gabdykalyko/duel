@@ -171,7 +171,7 @@ class ChallengesController < ApplicationController
   end
 
   def challenge_params
-    params.require(:challenge).permit(:opponent_id, :sport_id, :scheduled_for, :location, :message, :ladder_id)
+    params.require(:challenge).permit(:opponent_id, :sport_id, :scheduled_for, :location, :message, :ladder_id, :rated)
   end
 
   def render_forbidden

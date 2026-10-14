@@ -338,6 +338,9 @@ Status as of 13 October 2026.
   as courts free up, the host enters scores (rated, final) and closes it; a
   live table with a streak bonus, both clients, closed by the sweep if
   forgotten. Needs a real afternoon with real people to tune
+- Friendly games: "On the rating" on a challenge and on a posting, on by
+  default and fixed once sent; a friendly is recorded and confirmed but moves
+  no rating, and both clients say so on the card and the match
 
 ## Up next (in roughly this order)
 
@@ -360,7 +363,6 @@ Status as of 13 October 2026.
    left needs people, not code: a first league season with two or three
    coaches, a first club ladder, a first arena on a real afternoon — and push
    and Sentry with the deploy (`arena_paired` is the first push to send).
-   Still deferred on purpose: separate rated and friendly games.
 
 5. **Before launch, in code** — done (Sprint 26): per-player limits, codes
    that cannot be pumped, deadlock retries, and the agent setup (a guard hook,

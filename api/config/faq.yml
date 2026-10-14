@@ -14,13 +14,13 @@
 - id: frozen
   ru:
     q: "Матч записан, а рейтинг не изменился. Почему?"
-    a: "Либо соперник ещё не подтвердил результат — через 48 часов он подтвердится сам, — либо разница в рейтинге больше 400 очков. Такой матч сохраняется, но рейтинг не двигает: так нельзя набирать очки на заведомо слабых или договорных играх."
+    a: "Либо соперник ещё не подтвердил результат — через 48 часов он подтвердится сам, — либо разница в рейтинге больше 400 очков, либо матч был товарищеским (без галочки «На рейтинг»). Такой матч сохраняется, но рейтинг не двигает: так нельзя набирать очки на заведомо слабых или договорных играх."
   kk:
     q: "Матч жазылды, бірақ рейтинг өзгермеді. Неге?"
-    a: "Не қарсылас нәтижені әлі растамады — 48 сағаттан кейін ол өзі расталады, — не рейтингтер айырмасы 400 ұпайдан асады. Мұндай матч сақталады, бірақ рейтингті жылжытпайды: осылайша әлсіздерден немесе келісілген ойындардан ұпай жинауға болмайды."
+    a: "Не қарсылас нәтижені әлі растамады — 48 сағаттан кейін ол өзі расталады, — не рейтингтер айырмасы 400 ұпайдан асады, не матч жолдастық болды («Рейтингке» белгісіз). Мұндай матч сақталады, бірақ рейтингті жылжытпайды: осылайша әлсіздерден немесе келісілген ойындардан ұпай жинауға болмайды."
   en:
     q: "The match is recorded but my rating didn't move. Why?"
-    a: "Either your opponent hasn't confirmed it yet — it confirms itself after 48 hours — or your ratings are more than 400 points apart. Such a match is kept but moves no rating, so nobody can farm points off much weaker players or arranged games."
+    a: "Either your opponent hasn't confirmed it yet — it confirms itself after 48 hours — or your ratings are more than 400 points apart, or it was a friendly (\"Rated\" was off). Such a match is kept but moves no rating, so nobody can farm points off much weaker players or arranged games."
 - id: dispute
   ru:
     q: "Соперник записал неправильный счёт"
