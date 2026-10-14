@@ -34,6 +34,12 @@ class OpenGameSerializer
   # Against the reader's own rating, passed as `viewer_rating`: whether the
   # posting is in their range, and whether the author is a game either could
   # win. Nil when the reader has no rating in this sport.
+  # Kilometres from the viewer to the posting's court, when they asked for
+  # "near me" and the court has coordinates.
+  attribute :distance_km do |_game|
+    params[:distance_km]&.round(1)
+  end
+
   attribute :fits_my_level do |game|
     mine = params[:viewer_rating]
     mine && game.fits_level?(mine.level_band)

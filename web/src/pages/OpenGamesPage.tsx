@@ -13,11 +13,14 @@ import {
   withdrawOpenGame,
   type CityOption,
   type Court,
+  type FeedFilters,
   type OpenGame,
   type Sport,
   type Level,
 } from "../api"
 import RatedToggle from "../components/RatedToggle"
+import FeedFilterBar from "../components/FeedFilterBar"
+import { filtersActive, loadFilters, locate, saveFilters } from "../lib/feedFilters"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
@@ -62,10 +65,47 @@ export default function OpenGamesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const [saved] = useState(loadFilters)
+  const [filters, setFilters] = useState<FeedFilters>({ ...saved, near: null })
+  const [courts, setCourts] = useState<Court[]>([])
+  const [locating, setLocating] = useState(saved.near)
+
+  const changeFilters = (f: FeedFilters) => {
+    setFilters(f)
+    saveFilters(f)
+  }
+
+  // "Near me" asks the browser where we are each time it is turned on (and
+  // on opening the page, if it was on last time); the answer is only sent
+  // with the feed request, rounded to about a kilometre.
+  const onNear = async (on: boolean) => {
+    if (!on) return changeFilters({ ...filters, near: null })
+    setLocating(true)
+    setError(null)
+    const here = await locate()
+    setLocating(false)
+    if (!here) {
+      setError(t("feed.near_denied"))
+      return changeFilters({ ...filters, near: null })
+    }
+    changeFilters({ ...filters, near: here })
+  }
+
+  useEffect(() => {
+    if (!saved.near) return
+    locate().then((here) => {
+      setLocating(false)
+      if (here) setFilters((f) => ({ ...f, near: here }))
+    })
+  }, [saved.near])
+
+  useEffect(() => {
+    listCourts(city || undefined).then(setCourts).catch(() => setCourts([]))
+  }, [city])
 
   const refresh = async () => {
     try {
-      const [feed, own] = await Promise.all([listOpenGames({ city }), listOpenGames({ mine: true })])
+      const [feed, own] = await Promise.all([listOpenGames({ city, filters }), listOpenGames({ mine: true })])
       setGames(feed)
       setMine(own)
     } catch (e) {
@@ -83,7 +123,7 @@ export default function OpenGamesPage() {
   useEffect(() => {
     refresh()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city])
+  }, [city, filters])
 
   // "Today", "Tomorrow", then the date — how people actually say when.
   const dayLabel = (iso: string) => {
@@ -97,6 +137,8 @@ export default function OpenGamesPage() {
   }
 
   const groups = useMemo(() => {
+    // Nearest first is one list, not days: each card says its own day.
+    if (filters.near) return [{ key: "near", label: t("feed.near"), games }]
     const out: { key: string; label: string; games: OpenGame[] }[] = []
     for (const g of games) {
       const key = dayKey(g.starts_at)
@@ -106,7 +148,7 @@ export default function OpenGamesPage() {
     }
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [games, lang])
+  }, [games, lang, filters.near])
 
   if (!user) return null
 
@@ -152,13 +194,20 @@ export default function OpenGamesPage() {
           ))}
         </select>
       </div>
+      <FeedFilterBar value={filters} onChange={changeFilters} onNear={onNear} courts={courts} locating={locating} />
 
       {loading ? (
         <p className="text-muted-foreground">{t("common.loading")}</p>
       ) : games.length === 0 ? (
         <Card>
-          <p className="font-medium">{t("games.empty")}</p>
-          <p className="text-sm text-muted-foreground mt-1">{t("games.empty_hint")}</p>
+          {filtersActive(filters) ? (
+            <p className="text-sm">{t("feed.empty")}</p>
+          ) : (
+            <>
+              <p className="font-medium">{t("games.empty")}</p>
+              <p className="text-sm text-muted-foreground mt-1">{t("games.empty_hint")}</p>
+            </>
+          )}
         </Card>
       ) : (
         <div className="space-y-5">
@@ -167,7 +216,7 @@ export default function OpenGamesPage() {
               <h2 className="text-sm font-medium text-muted-foreground mb-2 first-letter:uppercase">{group.label}</h2>
               <div className="space-y-2">
                 {group.games.map((g) => (
-                  <GameCard key={g.id} game={g} onChange={refresh} />
+                  <GameCard key={g.id} game={g} onChange={refresh} near={!!filters.near} dayLabel={filters.near ? dayLabel(g.starts_at) : null} />
                 ))}
               </div>
             </section>
@@ -192,7 +241,7 @@ function Avatar({ name, url }: { name: string | null; url: string | null }) {
   )
 }
 
-function GameCard({ game, onChange }: { game: OpenGame; onChange: () => void }) {
+function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange: () => void; near: boolean; dayLabel: string | null }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
   const [answering, setAnswering] = useState(false)
@@ -234,7 +283,18 @@ function GameCard({ game, onChange }: { game: OpenGame; onChange: () => void }) 
               </div>
             </div>
           </div>
-          <p className="text-sm mt-2">📍 {game.location}</p>
+          <p className="text-sm mt-2">
+            📍 {game.location}
+            {near && (
+              <span className={game.distance_km == null ? "text-muted-foreground" : "font-medium"}>
+                {" · "}
+                {game.distance_km == null
+                  ? t("feed.km_unknown")
+                  : t("feed.km", { km: game.distance_km.toLocaleString(lang, { maximumFractionDigits: 1 }) })}
+              </span>
+            )}
+            {dayLabel && <span className="text-muted-foreground first-letter:uppercase"> · {dayLabel}</span>}
+          </p>
           {(game.min_level || game.max_level || game.even_match || game.fits_my_level === false) && !game.is_mine && (
             <p className="text-xs mt-1 flex flex-wrap gap-x-3 gap-y-1">
               {(game.min_level || game.max_level) && (

@@ -152,6 +152,9 @@ class OpenGame < ApplicationRecord
 
 
   def fill_place_from_court
+    # A place typed by hand that names a listed court is that court — so the
+    # posting can be measured for "near me" and filtered by court.
+    self.court ||= Court.matching(location, city: city) if location_changed? && location.present?
     return unless court
     self.location = court.label if location.blank?
     self.city = court.city if city.blank?

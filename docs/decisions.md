@@ -443,6 +443,23 @@ don't second-guess them later when the reasons fade.
   title: a stored holder needs a job to take it away, while a count over a
   window lapses by itself when somebody stops coming.
 
+### "Near me" is distance to the court, and the player's place is never kept
+- **Picked**: the feed measures from where the player is now to each
+  posting's court (`courts.latitude/longitude`, filled by the operator from
+  2GIS), nearest first, postings without a listed court last as "distance
+  unknown". The position travels as `near=` on that one request, rounded by
+  the clients to two decimals (about a kilometre), is filtered from the logs
+  and stored nowhere; the device remembers only that "near me" was on. The
+  other filters — when (next 3 hours, today, tomorrow, week), which courts,
+  my level — combine with it and are remembered on the device. A place typed
+  by hand that names a listed court is linked to it, so it can be measured.
+- **Rejected**: distance between players (a stored home location, or the
+  author's position on the posting). Nobody goes to another player's house;
+  they go to a court — and a map of where people are is the one thing a
+  small-city app must never hold. Also rejected: a district filter instead of
+  location. It answers "near me" badly at a district's edge, and the court
+  chips already cover "I only play at these two".
+
 ### A friendly is agreed before the game and stays friendly
 - **Picked**: `challenges.rated` (and `open_games.rated`, inherited by the
   challenge that answers a posting), default on, chosen when the challenge or

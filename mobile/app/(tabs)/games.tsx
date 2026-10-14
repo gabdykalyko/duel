@@ -4,7 +4,10 @@ import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
   type CityOption,
+  type Court,
+  type FeedFilters,
   listCities,
+  listCourts,
   listOpenGames,
   type OpenGame,
   respondToOpenGame,
@@ -13,6 +16,8 @@ import {
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
 import { confirmDestructive, notify } from "../../lib/confirm"
+import FeedFilterBar from "../../components/FeedFilterBar"
+import { filtersActive, loadFilters, locate, NO_FILTERS, saveFilters } from "../../lib/feedFilters"
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
@@ -28,16 +33,52 @@ export default function Games() {
   const [mine, setMine] = useState<OpenGame[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
+  const [filters, setFilters] = useState<FeedFilters>(NO_FILTERS)
+  const [courts, setCourts] = useState<Court[]>([])
+  const [locating, setLocating] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [feed, own] = await Promise.all([listOpenGames({ city }), listOpenGames({ mine: true })])
+    const [feed, own] = await Promise.all([listOpenGames({ city, filters }), listOpenGames({ mine: true })])
     setGames(feed)
     setMine(own)
-  }, [city])
+  }, [city, filters])
 
   useEffect(() => {
     listCities().then((r) => setCities(r.cities)).catch(() => setCities([]))
+    // Last time's filters; "near me" looks the place up again rather than
+    // remembering it.
+    loadFilters().then(async (saved) => {
+      setFilters({ ...saved, near: null })
+      if (!saved.near) return
+      setLocating(true)
+      const here = await locate()
+      setLocating(false)
+      if (here) setFilters((f) => ({ ...f, near: here }))
+    })
   }, [])
+
+  useEffect(() => {
+    listCourts(city || undefined).then(setCourts).catch(() => setCourts([]))
+  }, [city])
+
+  const changeFilters = (f: FeedFilters) => {
+    setFilters(f)
+    saveFilters(f)
+  }
+
+  const onNear = async (on: boolean) => {
+    setNotice(null)
+    if (!on) return changeFilters({ ...filters, near: null })
+    setLocating(true)
+    const here = await locate()
+    setLocating(false)
+    if (!here) {
+      setNotice(t("feed.near_denied"))
+      return changeFilters({ ...filters, near: null })
+    }
+    changeFilters({ ...filters, near: here })
+  }
 
   // Back from the posting form, the new one should already be there.
   useFocusEffect(
@@ -62,6 +103,8 @@ export default function Games() {
       const s = d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" })
       return s.charAt(0).toUpperCase() + s.slice(1)
     }
+    // Nearest first is one list, not days: each card says its own day.
+    if (filters.near) return games.length ? [{ key: "near", title: t("feed.near"), data: games }] : []
     const out: { key: string; title: string; data: OpenGame[] }[] = []
     for (const g of games) {
       const d = new Date(g.starts_at)
@@ -71,7 +114,7 @@ export default function Games() {
       else out.push({ key, title: label(d), data: [g] })
     }
     return out
-  }, [games, lang, t])
+  }, [games, lang, t, filters.near])
 
   const header = (
     <View>
@@ -105,6 +148,10 @@ export default function Games() {
           </Pressable>
         ))}
       </ScrollView>
+      <View style={{ paddingHorizontal: 12 }}>
+        <FeedFilterBar value={filters} onChange={changeFilters} onNear={onNear} courts={courts} locating={locating} />
+        {notice && <Text style={{ color: "#dc2626", fontSize: 13, marginBottom: 6 }}>{notice}</Text>}
+      </View>
     </View>
   )
 
@@ -120,13 +167,17 @@ export default function Games() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <View style={styles.empty}>
-          <Text style={{ fontWeight: "600" }}>{t("games.empty")}</Text>
-          <Text style={{ color: "#71717a", textAlign: "center", marginTop: 6 }}>{t("games.empty_hint")}</Text>
-        </View>
+        filtersActive(filters) ? (
+          <View style={styles.empty}><Text style={{ textAlign: "center" }}>{t("feed.empty")}</Text></View>
+        ) : (
+          <View style={styles.empty}>
+            <Text style={{ fontWeight: "600" }}>{t("games.empty")}</Text>
+            <Text style={{ color: "#71717a", textAlign: "center", marginTop: 6 }}>{t("games.empty_hint")}</Text>
+          </View>
+        )
       }
       renderSectionHeader={({ section }) => <Text style={[styles.sectionTitle, { paddingHorizontal: 12, paddingTop: 12 }]}>{section.title}</Text>}
-      renderItem={({ item }) => <GameCard game={item} onChange={load} />}
+      renderItem={({ item }) => <GameCard game={item} onChange={load} near={!!filters.near} />}
       contentContainerStyle={{ paddingBottom: 24 }}
     />
   )
@@ -143,7 +194,7 @@ function levelRangeText(game: OpenGame, t: (key: string, opts?: Record<string, u
   return `${t("games.level_label")}: ${text}`
 }
 
-function GameCard({ game, onChange }: { game: OpenGame; onChange: () => Promise<void> }) {
+function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Promise<void>; near: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
   const [answering, setAnswering] = useState(false)
@@ -187,7 +238,11 @@ function GameCard({ game, onChange }: { game: OpenGame; onChange: () => Promise<
               </Text>
             </View>
           </Pressable>
-          <Text style={styles.body}>📍 {game.location}</Text>
+          <Text style={styles.body}>
+            📍 {game.location}
+            {near ? ` · ${game.distance_km == null ? t("feed.km_unknown") : t("feed.km", { km: game.distance_km.toLocaleString(lang, { maximumFractionDigits: 1 }) })}` : ""}
+            {near ? ` · ${new Date(game.starts_at).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}` : ""}
+          </Text>
           {(game.min_level || game.max_level || game.even_match) && (
             <Text style={{ fontSize: 12, marginTop: 4, color: game.fits_my_level === false ? "#a1a1aa" : "#52525b" }}>
               {levelRangeText(game, t)}

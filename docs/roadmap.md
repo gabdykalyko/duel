@@ -341,6 +341,11 @@ Status as of 13 October 2026.
 - Friendly games: "On the rating" on a challenge and on a posting, on by
   default and fixed once sent; a friendly is recorded and confirmed but moves
   no rating, and both clients say so on the card and the match
+- "Who's free" filters for "I want to play tonight": when (next 3 hours /
+  today / tomorrow / week), near me (distance to the court, nearest first;
+  the position is sent once and never kept), courts, my level — any
+  together, remembered on the device; `expo-location` in the app. Courts need
+  coordinates in Avo to be measured
 
 ## Up next (in roughly this order)
 

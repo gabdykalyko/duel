@@ -152,3 +152,9 @@ list applies to dentistry's app; keep the two in step.
 - The free Postgres expires 30 days after creation. Move off it or lose it.
 - Sidekiq has no web UI mounted. `bin/rails duel:sweep` on the worker's shell
   is the quickest way to see whether anything is stuck.
+- "Near me" sends the player's position as `near=` on `GET /open_games`,
+  rounded by the clients to about a kilometre. Rails filters it from its own
+  log; the reverse proxy in front (Coolify's Traefik) logs whole URLs if
+  access logs are on — keep them off for the API, or strip query strings.
+- "Near me" only measures courts that have coordinates. Fill them in Avo →
+  Courts → "Coordinates" (paste from 2GIS) for every court in the directory.

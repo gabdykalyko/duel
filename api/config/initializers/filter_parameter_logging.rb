@@ -7,6 +7,8 @@ Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
   # The phone number is the account, and a sign-in code is a password for five
   # minutes: neither belongs in a log that a hosting dashboard keeps. `code` is
-  # matched exactly, so a court code or a country code still logs.
-  :phone, /\Acode\z/
+  # matched exactly, so a court code or a country code still logs. `near` is
+  # where the player is standing when they ask who is free nearby — used for
+  # that one answer and never kept, so not logged either.
+  :phone, /\Acode\z/, /\Anear\z/
 ]

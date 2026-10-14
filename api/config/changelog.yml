@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 18
+  date: 2026-10-14
+  ru:
+    title: "Кто рядом и когда"
+    body: "В «Кто свободен» появились фильтры: ближайшие 3 часа, сегодня, завтра, неделя; рядом со мной — заявки по расстоянию до корта; конкретные корты; мой уровень. Их можно сочетать, и приложение их запомнит. Где вы находитесь, мы не сохраняем."
+  kk:
+    title: "Кім жақын және қашан"
+    body: "«Кім бос» бөлімінде сүзгілер пайда болды: жақын 3 сағат, бүгін, ертең, апта; маған жақын — кортқа дейінгі қашықтық бойынша; нақты корттар; менің деңгейім. Оларды біріктіруге болады, қосымша оларды есте сақтайды. Қайда екеніңізді біз сақтамаймыз."
+  en:
+    title: "Who's near, and when"
+    body: "\"Who's free\" now has filters: next 3 hours, today, tomorrow, this week; near me — posts by distance to the court; particular courts; my level. Combine them, and the app remembers. Where you are is never stored."
 - id: 17
   date: 2026-10-14
   ru:

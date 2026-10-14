@@ -44,7 +44,13 @@
       "expo-font",
       "expo-image",
       "expo-web-browser",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Duel спрашивает, где вы, только когда вы нажимаете «Рядом со мной», чтобы показать ближайшие корты с заявками. Место не сохраняется."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

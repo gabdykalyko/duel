@@ -24,6 +24,8 @@ class Avo::Resources::Court < Avo::BaseResource
     field :city, as: :text, required: true, default: -> { "Алматы" }
     field :district, as: :select, options: DISTRICTS, include_blank: "—"
 
+    field :coordinates, as: :text, hide_on: [ :index ],
+          help: "Широта и долгота через запятую, как копирует 2ГИС: 43.2389, 76.8897. Без них корт не попадёт в «Рядом со мной»"
     field :address, as: :text, hide_on: [ :index ],
           help: "Улица и дом, как в 2ГИС"
     field :phone, as: :text, hide_on: [ :index ]

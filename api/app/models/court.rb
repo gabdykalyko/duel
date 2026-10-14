@@ -2,7 +2,34 @@ class Court < ApplicationRecord
   validates :name, :city, presence: true
   validates :name, uniqueness: { scope: :city }
 
+  validates :latitude, numericality: { in: -90..90 }, allow_nil: true
+  validates :longitude, numericality: { in: -180..180 }, allow_nil: true
+
   scope :active, -> { where(active: true) }
+
+  EARTH_KM = 6371.0
+
+  # "43.2389, 76.8897" as 2GIS copies it — how the operator fills both at once.
+  def coordinates = latitude && longitude ? "#{latitude}, #{longitude}" : nil
+
+  def coordinates=(text)
+    lat, lng = text.to_s.split(/[,;\s]+/).reject(&:blank?).map { |n| Float(n, exception: false) }
+    self.latitude, self.longitude = lat && lng ? [ lat, lng ] : [ nil, nil ]
+  end
+
+  def located? = latitude.present? && longitude.present?
+
+  # Kilometres from a point, along the ground (haversine); nil if the court has
+  # no coordinates.
+  def distance_km(lat, lng)
+    return nil unless located?
+
+    to_rad = Math::PI / 180
+    dlat = (latitude.to_f - lat) * to_rad
+    dlng = (longitude.to_f - lng) * to_rad
+    a = Math.sin(dlat / 2)**2 + Math.cos(lat * to_rad) * Math.cos(latitude.to_f * to_rad) * Math.sin(dlng / 2)**2
+    2 * EARTH_KM * Math.asin(Math.sqrt(a))
+  end
   scope :in_city, ->(city) { city.present? ? where(city: city) : all }
 
   # What the challenge form stores in Challenge#location.

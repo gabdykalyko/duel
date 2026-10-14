@@ -358,6 +358,9 @@ export interface Court {
   phone: string | null
   url: string | null
   label: string
+  /** Null until the operator puts the court on the map. */
+  latitude: number | null
+  longitude: number | null
 }
 export interface CityOption {
   /** Stored on the profile and compared by the leaderboard filter. */
@@ -442,6 +445,8 @@ export interface OpenGame {
   max_level: Level | null
   /** Whether the viewer's rating is inside that range. Null without a rating. */
   fits_my_level: boolean | null
+  /** Kilometres to the posting's court, when the feed was asked "near me" and the court is on the map. */
+  distance_km: number | null
   /** Whether the author is a game the viewer could win or lose. */
   even_match: boolean | null
   is_mine: boolean
@@ -451,9 +456,30 @@ export interface OpenGame {
   created_at: string
 }
 
-export async function listOpenGames(params: { sport?: string; city?: string; mine?: boolean } = {}): Promise<OpenGame[]> {
+export type FeedWhen = "" | "soon" | "today" | "tomorrow" | "week"
+
+/** The "I want to play tonight" filters of the feed; any together. */
+export interface FeedFilters {
+  when: FeedWhen
+  courtIds: number[]
+  /** Only postings whose level range takes me. */
+  levelMine: boolean
+  /** Where I am now, rounded to about a kilometre: sorts nearest court first. Never stored. */
+  near: { lat: number; lng: number } | null
+}
+
+export async function listOpenGames(params: { sport?: string; city?: string; mine?: boolean; filters?: FeedFilters } = {}): Promise<OpenGame[]> {
+  const f = params.filters
   const res = await api.get("/open_games", {
-    params: { sport: params.sport ?? "tennis", city: params.city || undefined, mine: params.mine ? 1 : undefined },
+    params: {
+      sport: params.sport ?? "tennis",
+      city: params.city || undefined,
+      mine: params.mine ? 1 : undefined,
+      when: f?.when || undefined,
+      court_ids: f?.courtIds.length ? f.courtIds.join(",") : undefined,
+      level: f?.levelMine ? "mine" : undefined,
+      near: f?.near ? `${f.near.lat.toFixed(2)},${f.near.lng.toFixed(2)}` : undefined,
+    },
   })
   return res.data.open_games
 }

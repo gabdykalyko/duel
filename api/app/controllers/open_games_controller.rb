@@ -11,6 +11,14 @@ class OpenGamesController < ApplicationController
 
   # Everyone else's open postings, soonest first. `mine=1` is the other half of
   # the page: your own, including the ones already filled, until they are past.
+  #
+  # "I want to play tonight" filters, any together:
+  # - `when`: soon (the next three hours), today, tomorrow, week;
+  # - `court_ids`: "3,5" — only those courts;
+  # - `level=mine`: only postings whose level range takes the viewer;
+  # - `near`: "43.24,76.89" — where the viewer is now. Measured to each
+  #   posting's court and sorted nearest first (postings without a listed court
+  #   last); used for this answer only, never stored, filtered from the logs.
   def index
     sport = Sport.find_by!(slug: params[:sport] || "tennis")
 
@@ -24,10 +32,18 @@ class OpenGamesController < ApplicationController
       hidden = current_user.hidden_user_ids | current_user.not_again_ids
       games = games.where.not(user_id: hidden) if hidden.any?
       games = games.where(city: params[:city]) if params[:city].present?
+      games = within(games, params[:when])
+      games = games.where(court_id: court_ids) if court_ids.any?
     end
 
-    games = games.includes(:sport, :challenges, user: [ :ratings, { photo_attachment: :blob } ])
-                 .order(:starts_at).limit(FEED_LIMIT)
+    games = games.includes(:sport, :challenges, :court, user: [ :ratings, { photo_attachment: :blob } ])
+                 .order(:starts_at).limit(FEED_LIMIT).to_a
+    games = games.select { |g| fits_viewer?(g) } if params[:level] == "mine"
+
+    if (here = near)
+      @distances = games.to_h { |g| [ g.id, g.court&.distance_km(*here) ] }
+      games = games.sort_by { |g| [ @distances[g.id] ? 0 : 1, @distances[g.id] || 0, g.starts_at ] }
+    end
 
     render json: { open_games: games.map { |g| serialize(g) } }
   end
@@ -102,8 +118,37 @@ class OpenGamesController < ApplicationController
   end
 
   def serialize(game)
-    OpenGameSerializer.new(game, params: { viewer: current_user, viewer_rating: viewer_rating(game.sport_id) })
-                      .serializable_hash
+    OpenGameSerializer.new(game, params: { viewer: current_user, viewer_rating: viewer_rating(game.sport_id),
+                                           distance_km: @distances&.dig(game.id) }).serializable_hash
+  end
+
+  TIME_ZONE = "Asia/Almaty"
+
+  def within(games, window)
+    now = Time.current
+    day = now.in_time_zone(TIME_ZONE)
+    case window
+    when "soon"     then games.where(starts_at: now..(now + 3.hours))
+    when "today"    then games.where(starts_at: now..day.end_of_day)
+    when "tomorrow" then games.where(starts_at: (day + 1.day).all_day)
+    when "week"     then games.where(starts_at: now..(now + 7.days))
+    else games
+    end
+  end
+
+  def court_ids
+    @court_ids ||= params[:court_ids].to_s.split(",").filter_map { |id| Integer(id, exception: false) }
+  end
+
+  # [lat, lng] from "43.24,76.89", or nil for anything that is not a place.
+  def near
+    lat, lng = params[:near].to_s.split(",").map { |n| Float(n, exception: false) }
+    [ lat, lng ] if lat && lng && lat.between?(-90, 90) && lng.between?(-180, 180)
+  end
+
+  def fits_viewer?(game)
+    mine = viewer_rating(game.sport_id)
+    mine.nil? || game.fits_level?(mine.level_band)
   end
 
   # One query per sport however long the feed is.
