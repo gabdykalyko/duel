@@ -12,6 +12,10 @@ updates:
     groups:
       api-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Avo paginates with pagy, and pagy 9+ is a rewrite; it moves with Avo.
+      - dependency-name: pagy
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: npm
     directory: /web
@@ -21,10 +25,17 @@ updates:
     groups:
       web-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (the native compiler) is a deliberate move, not a bump;
+      # @types/node follows the Node in .nvmrc (22), not the newest Node.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
 
   # Expo pins most of its packages to the SDK, and `npx expo install --fix` is
-  # the way to move them. Expect Dependabot's bumps of expo-* packages to be
-  # closed in favour of an SDK upgrade.
+  # the way to move them (docs/roadmap.md: upgrade as soon as an SDK is
+  # `latest`). Dependabot is told to leave everything the SDK pins alone.
   - package-ecosystem: npm
     directory: /mobile
     schedule:
@@ -33,6 +44,19 @@ updates:
     groups:
       mobile-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+      - dependency-name: "@expo/*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-*"
+      - dependency-name: "@react-native-community/*"
+      - dependency-name: "@types/react"
+      - dependency-name: "eslint-config-expo"
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
