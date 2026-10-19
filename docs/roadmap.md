@@ -283,6 +283,8 @@ Status as of 13 October 2026.
 - A race the stricter lint rules exposed: screens fetched before the stored
   token was read, so the inbox came up empty on launch. Every request now
   waits for that one read
+- SDK 58 (19 October): React Native 0.88, React 19.3, expo-router 58,
+  gesture-handler 3; Node 22.13+ from now on; `expo-doctor` 20/20
 
 ### Sprint 28 — Write to the developer
 - "Написать разработчику" in the profile on both apps and in the web footer:
@@ -359,9 +361,10 @@ Status as of 13 October 2026.
    [decisions.md](decisions.md#hosting-one-server-in-kazakhstan-shared-with-dentistry)).
    Comes with moving photos from Cloudinary to PS Cloud's object storage and
    serving the web client from the same server.
-2. **Move the phone app to the current Expo SDK** — done (Sprint 27): on
-   SDK 57. SDK 58 is tagged `next`; when it becomes `latest`, the same way
-   (its expo-router guide is "SDK 57 to 58").
+2. **Move the phone app to the current Expo SDK** — done: on SDK 58
+   (19 October 2026, the day it was `latest`). Next time, the same way, as
+   soon as the next SDK is `latest` — Expo Go in the stores only opens the
+   current one.
 3. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).

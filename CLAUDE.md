@@ -8,7 +8,7 @@ Targeted at the Almaty / Kazakhstan tennis community. UI in ru / kk / en.
 api/      Rails 8.1 API-only — Postgres 16 on 5433, Redis, Devise + devise-jwt,
           alba, Avo, glicko2; Sidekiq in production
 web/      React 19 + Vite + TypeScript + Tailwind v4 (dev: localhost:5180)
-mobile/   Expo SDK 57 + React Native 0.86 + expo-router (dev: localhost:8081)
+mobile/   Expo SDK 58 + React Native 0.88 + expo-router (dev: localhost:8081)
 docs/     decisions.md (why), roadmap.md (what next), deployment.md, development.md
 ```
 
