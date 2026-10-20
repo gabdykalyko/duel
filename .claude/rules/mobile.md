@@ -3,7 +3,7 @@ paths:
   - "mobile/**"
 ---
 
-# Mobile rules (Expo SDK 58, `mobile/`)
+# Mobile rules (Expo SDK 57, `mobile/`)
 
 - Screens are files under `app/` (expo-router). Five tabs in `app/(tabs)/`;
   notifications sit behind the header bell (`components/NotificationBell.tsx`)
@@ -17,12 +17,12 @@ paths:
 - Build profiles are in `eas.json`; the store release checklist is in
   `docs/deployment.md`. `ios.bundleIdentifier` and `android.package` never
   change once published.
+- Upgrade the SDK only once Expo Go in the stores runs it (its settings show
+  the SDK on a real phone) — npm's `latest` tag moves days earlier, and an
+  app ahead of the store's Expo Go cannot be opened on a phone.
 - Expo-pinned packages move with `npx expo install --fix` at an SDK upgrade,
   not one by one — and one SDK at a time; Expo Go in the stores opens only the
   current SDK, so falling behind means the app cannot be opened on a phone.
-- SDK 58 needs Node 22.13 or newer (`.nvmrc` says 22; CI follows it). A
-  stale `package-lock.json` can make npm refuse an SDK upgrade with ERESOLVE
-  over an optional peer; resolve a fresh lock instead of `--legacy-peer-deps`.
 - Since SDK 56 app code imports navigation from `expo-router` entry points
   (`expo-router/react-navigation`), never from `@react-navigation/*`.
 - Every request waits for the stored token (`storedTokenRead` in `lib/api.ts`):

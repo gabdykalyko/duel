@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - **Ruby 3.3** (via [mise](https://mise.jdx.dev/))
-- **Node 22** (22.13 or newer; `.nvmrc`) + npm 10 — Expo SDK 58 refuses older
+- **Node 22** (`.nvmrc`; 22.13 or newer, which the next Expo SDK needs) + npm 10
 - **Postgres 16**
 - **Redis** (optional in dev — needed by Sidekiq in prod)
 - **git**, **gh** CLI authenticated
