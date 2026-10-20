@@ -10,7 +10,11 @@ gem "bootsnap", require: false
 gem "thruster", require: false
 
 # Image processing for Active Storage variants
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.2"
+# Draws the shared match and season cards (SvgRaster). image_processing 2 no
+# longer brings it along, and the cards use it directly. Required lazily, so
+# the app boots on a machine without libvips (SvgRaster requires it).
+gem "ruby-vips", "~> 2.3", require: false
 
 # Asset pipeline (required by Avo admin UI)
 gem "propshaft"

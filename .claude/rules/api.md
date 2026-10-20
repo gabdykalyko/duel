@@ -61,8 +61,10 @@ paths:
   logout denylist applies to it.
 - **Every Avo resource needs a controller** in `app/controllers/avo/`, or its
   page is a NameError; `spec/requests/avo_spec.rb` opens them all.
-- **Avo needs Propshaft + Cookies + Session + Flash** middleware; check `/avo`
-  loads after touching them. Avo fails closed (`AdminCredentials`): `admin` /
+- **Avo needs Propshaft + Cookies + Session + Flash + Rack::MethodOverride**
+  middleware; check `/avo` loads after touching them. Without MethodOverride
+  its edit and delete forms (POST + `_method`) silently fail — they did until
+  20 October 2026. Avo fails closed (`AdminCredentials`): `admin` /
   `admin` only in dev and test.
 - **The glicko2 gem works on Glicko-2's internal scale.** Go through
   `Glicko2::Rating.from_glicko_rating` / `#to_glicko_rating`; passing 1500 and
@@ -90,7 +92,8 @@ paths:
 
 - Drawing the shared match card needs libvips and a DejaVu font. CI installs
   both; without them only `MatchCard#png` and its spec fail, the app still
-  boots (vips is required lazily).
+  boots: `ruby-vips` is in the Gemfile with `require: false` and SvgRaster
+  requires it when drawing. Do not drop the `require: false`.
 
 - ActiveJob and Action Cable are `:async` in development, i.e. in-process:
   auto-confirm fires only while the server runs, and a broadcast from

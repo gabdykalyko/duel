@@ -54,5 +54,10 @@ module Api
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use ActionDispatch::Session::CookieStore, key: "_duel_session"
     config.middleware.use ActionDispatch::Flash
+    # Avo's edit and delete forms are POSTs carrying `_method`; without this an
+    # operator could open a record but never save or delete it ("No route
+    # matches [POST]"). JSON clients send real PATCH and DELETE and are not
+    # affected.
+    config.middleware.use Rack::MethodOverride
   end
 end

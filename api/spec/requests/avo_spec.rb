@@ -36,4 +36,17 @@ RSpec.describe "Avo", type: :request do
       expect(response).to have_http_status(:ok)
     end
   end
+
+  # The forms are POSTs with `_method`, which an API-only app does not
+  # understand until Rack::MethodOverride is in the stack.
+  it "saves an edited record and deletes one, the way the forms send them" do
+    court = create(:court)
+    post "/avo/resources/courts/#{court.id}", params: { _method: "patch", court: { coordinates: "43.2400, 76.8900" } }, headers: auth
+    expect(response).to have_http_status(:redirect)
+    expect(court.reload.coordinates).to eq "43.24, 76.89"
+
+    gone = create(:court)
+    post "/avo/resources/courts/#{gone.id}", params: { _method: "delete" }, headers: auth
+    expect(Court.exists?(gone.id)).to be false
+  end
 end
