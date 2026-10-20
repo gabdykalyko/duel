@@ -11,8 +11,14 @@ class RatingSerializer
     rating.sport.name(I18n.locale)
   end
 
+  # The NTRP level a player named, as "3.5" (Ntrp).
   attribute :level do |rating|
     rating.self_declared_level
+  end
+
+  # The NTRP to show: named while provisional, from the rating after.
+  attribute :ntrp do |rating|
+    rating.ntrp
   end
 
   # Nil while provisional — see Rating#public_score.

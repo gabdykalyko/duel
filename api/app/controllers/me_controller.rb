@@ -69,9 +69,9 @@ class MeController < ApplicationController
   def set_level
     sport  = Sport.find_by!(slug: params[:sport] || "tennis")
     rating = current_user.rating_for(sport)
-    level  = assessed_level || params[:level].to_s
+    level  = assessed_level || Ntrp.normalize(params[:level])
 
-    unless Rating::STARTING_MU.key?(level)
+    unless level
       return render json: { error: I18n.t("errors.unknown_level", default: "Unknown level") },
                     status: :unprocessable_entity
     end

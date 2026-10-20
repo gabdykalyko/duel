@@ -43,9 +43,9 @@ RSpec.describe "My courts", type: :request do
     [ me, author, blocked, gone, strong ].each { |u| CourtFollow.create!(user: u, court: court) }
     Block.create!(blocker: author, blocked: blocked)
     gone.update!(suspended_at: Time.current)
-    strong.rating_for(sport).update!(mu: 2300.0)
+    strong.rating_for(sport).update!(mu: 2300.0, matches_played: 10)
 
-    post_game(max_level: "intermediate")
+    post_game(max_level: "3.5")
 
     expect(Notification.kind_open_game_nearby.pluck(:user_id)).to eq [ me.id ]
   end

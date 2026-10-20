@@ -51,37 +51,40 @@ RSpec.describe Rating, type: :model do
   describe "#apply_self_declared_level!" do
     subject(:rating) { create(:user).rating_for(Sport.find_by!(slug: "tennis")) }
 
-    it "moves the starting point without pretending to know more" do
-      rating.apply_self_declared_level!("advanced")
+    it "starts the rating in the middle of the named NTRP band, as unsure as before" do
+      rating.apply_self_declared_level!("4.0")
 
-      expect(rating.mu).to eq described_class::STARTING_MU.fetch("advanced")
+      expect(rating.mu).to eq Ntrp.starting_mu("4.0")
+      expect(Ntrp.for_mu(rating.mu)).to eq "4.0"
       expect(rating.rd).to eq 350.0
       expect(rating).to be_provisional
     end
 
-    it "records what the player said about themselves" do
-      rating.apply_self_declared_level!(:beginner)
-
-      expect(rating).to be_level_beginner
+    it "records what the player said, read back as NTRP, whatever way it was written" do
+      rating.apply_self_declared_level!("3,5")
+      expect(rating.reload.self_declared_level).to eq "3.5"
+      expect(rating.ntrp).to eq "3.5"
     end
 
     it "can be changed while nothing has been played yet" do
-      rating.apply_self_declared_level!("beginner")
-      rating.apply_self_declared_level!("pro")
+      rating.apply_self_declared_level!("2.5")
+      rating.apply_self_declared_level!("4.5")
 
-      expect(rating.mu).to eq described_class::STARTING_MU.fetch("pro")
+      expect(rating.mu).to eq Ntrp.starting_mu("4.5")
     end
 
     # Once results exist they decide, not an opinion.
-    it "is refused once the rating is calibrated" do
-      rating.update!(matches_played: described_class::PROVISIONAL_AFTER, mu: 1650.0)
+    it "is refused once the rating is calibrated, which then shows its own NTRP" do
+      rating.update!(matches_played: described_class::PROVISIONAL_AFTER, mu: 1650.0, self_declared_level: "2.5")
 
-      expect(rating.apply_self_declared_level!("pro")).to be false
+      expect(rating.apply_self_declared_level!("5.0")).to be false
       expect(rating.reload.mu).to eq 1650.0
+      expect(rating.ntrp).to eq "4.0"
     end
 
-    it "rejects a level that does not exist" do
+    it "rejects a level that is not NTRP" do
       expect { rating.apply_self_declared_level!("legend") }.to raise_error(ArgumentError)
+      expect { rating.apply_self_declared_level!("6.5") }.to raise_error(ArgumentError)
     end
   end
 
@@ -90,8 +93,9 @@ RSpec.describe Rating, type: :model do
       expect(build(:rating, self_declared_level: nil)).to be_valid
     end
 
-    it "reads with a level_ prefix" do
-      expect(build(:rating, self_declared_level: :intermediate)).to be_level_intermediate
+    it "is only NTRP" do
+      expect(build(:rating, self_declared_level: "beginner")).to be_invalid
+      expect(build(:rating, self_declared_level: "3.0")).to be_valid
     end
   end
 
@@ -137,10 +141,12 @@ RSpec.describe Rating, type: :model do
       expect(described_class.win_chance(a, b) + described_class.win_chance(b, a)).to be_within(1e-9).of(1)
     end
 
-    it "places a rating in the band its starting point came from" do
-      described_class::STARTING_MU.each do |level, mu|
-        expect(build(:rating, mu: mu).level_band).to eq level
-      end
+    it "reads a calibrated rating as the NTRP band it sits in" do
+      expect(build(:rating, mu: 1499.0, matches_played: 10).ntrp).to eq "3.0"
+      expect(build(:rating, mu: 1500.0, matches_played: 10).ntrp).to eq "3.5"
+      expect(build(:rating, mu: 900.0, matches_played: 10).ntrp).to eq "2.0"
+      expect(build(:rating, mu: 2600.0, matches_played: 10).ntrp).to eq "5.5"
+      expect(build(:rating, mu: 1500.0, matches_played: 1).ntrp).to be_nil
     end
   end
 end

@@ -24,7 +24,7 @@ class CourtFollowersJob < ApplicationJob
     followers.where.not(id: blocked + not_again).find_each do |user|
       next if busy.fetch(user.id, 0) >= DAILY_LIMIT
       rating = ratings[user.id]
-      next if rating && !game.fits_level?(rating.level_band)
+      next if rating && !game.fits_level?(rating.ntrp)
 
       Notification.create_safely(user, :open_game_nearby, {
         open_game_id: game.id, court_label: game.court.label, actor_full_name: author.full_name,

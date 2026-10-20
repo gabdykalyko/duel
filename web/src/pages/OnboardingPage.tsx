@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption } from "../api"
+import { listCities, NTRP_LEVELS, setLevel, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption, type Level } from "../api"
 import type { SelfAssessment } from "../api"
 import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input } from "../components/ui"
@@ -19,6 +19,9 @@ export default function OnboardingPage() {
   const navigate = useNavigate()
   const { user, refresh } = useAuth()
   const [step, setStep] = useState(0)
+  // First the NTRP, which Almaty's tournaments already use; the questions are
+  // for whoever does not know theirs.
+  const [knowsNtrp, setKnowsNtrp] = useState(true)
   const [answers, setAnswers] = useState<Partial<SelfAssessment>>({})
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -33,6 +36,20 @@ export default function OnboardingPage() {
     setError(null)
     try {
       await submitSelfAssessment(complete)
+      await refresh()
+      setDone(true)
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const chooseNtrp = async (level: Level) => {
+    setSubmitting(true)
+    setError(null)
+    try {
+      await setLevel(level)
       await refresh()
       setDone(true)
     } catch (err) {
@@ -140,6 +157,37 @@ export default function OnboardingPage() {
     )
   }
 
+  if (knowsNtrp) {
+    return (
+      <Card className="max-w-lg mx-auto">
+        <h1 className="text-2xl font-bold">{t("onboarding.ntrp_title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("onboarding.ntrp_hint")}</p>
+        <div className="mt-4 space-y-2">
+          {NTRP_LEVELS.map((level) => (
+            <button
+              key={level}
+              type="button"
+              disabled={submitting}
+              onClick={() => chooseNtrp(level)}
+              className="w-full text-left px-4 py-3 rounded border border-input hover:border-primary hover:bg-secondary disabled:opacity-50"
+            >
+              <span className="font-semibold tabular-nums">{t("levels.ntrp", { level })}</span>
+              <span className="block text-sm text-muted-foreground">{t(`levels.desc_${level.replace(".", "")}`)}</span>
+            </button>
+          ))}
+        </div>
+        <ErrorBanner message={error} />
+        <p className="mt-3 text-xs text-muted-foreground">{t("onboarding.ntrp_note")}</p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <Button variant="ghost" onClick={() => setKnowsNtrp(false)} disabled={submitting}>{t("onboarding.ntrp_unknown")}</Button>
+          <button type="button" className="text-muted-foreground hover:underline" onClick={skip} disabled={submitting}>
+            {t("onboarding.skip")}
+          </button>
+        </div>
+      </Card>
+    )
+  }
+
   const question = QUESTIONS[step]
 
   return (
@@ -169,11 +217,9 @@ export default function OnboardingPage() {
 
       <div className="mt-6 flex items-center justify-between text-sm">
         <div className="flex gap-4">
-          {step > 0 && (
-            <button type="button" className="text-muted-foreground hover:underline" onClick={() => setStep(step - 1)}>
-              {t("onboarding.back")}
-            </button>
-          )}
+          <button type="button" className="text-muted-foreground hover:underline" onClick={() => (step > 0 ? setStep(step - 1) : setKnowsNtrp(true))}>
+            {t("onboarding.back")}
+          </button>
           <button type="button" className="text-muted-foreground hover:underline" onClick={skip} disabled={submitting}>
             {t("onboarding.skip")}
           </button>

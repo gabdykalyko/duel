@@ -19,6 +19,7 @@ import { confirmDestructive, notify } from "../../lib/confirm"
 import FeedFilterBar from "../../components/FeedFilterBar"
 import { filtersActive, loadFilters, locate, NO_FILTERS, saveFilters } from "../../lib/feedFilters"
 import Glyph from "../../components/Glyph"
+import { ntrpText } from "../../lib/ntrp"
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
@@ -191,9 +192,9 @@ function levelRangeText(game: OpenGame, t: (key: string, opts?: Record<string, u
   const { min_level: min, max_level: max } = game
   if (!min && !max) return ""
   const text =
-    min && max ? (min === max ? t(`levels.${min}`) : `${t(`levels.${min}`)} – ${t(`levels.${max}`)}`)
-      : min ? t("games.level_from_only", { level: t(`levels.${min}`) })
-      : t("games.level_to_only", { level: t(`levels.${max}`) })
+    min && max ? t("levels.ntrp", { level: min === max ? min : `${min}–${max}` })
+      : min ? t("games.level_from_only", { level: t("levels.ntrp", { level: min }) })
+      : t("games.level_to_only", { level: t("levels.ntrp", { level: max }) })
   return `${t("games.level_label")}: ${text}`
 }
 
@@ -237,7 +238,7 @@ function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Pr
               <Text style={styles.name}>{game.author.full_name || "—"}</Text>
               <Text style={styles.meta}>
                 {r.provisional ? t("rating.calibrating", { defaultValue: "Calibrating" }) : r.score}
-                {r.level ? ` · ${t(`levels.${r.level}`)}` : ""}
+                {r.level ? ` · ${ntrpText(t, r.level, r.provisional)}` : ""}
               </Text>
             </View>
           </Pressable>

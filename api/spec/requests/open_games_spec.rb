@@ -249,12 +249,12 @@ RSpec.describe "Open games", type: :request do
     end
 
     it "is kept on the posting and says whether the reader is in it" do
-      post_game(min_level: "intermediate", max_level: "advanced")
+      post_game(min_level: "3.0", max_level: "4.0")
       expect(response).to have_http_status(:created)
-      expect(json["open_game"]).to include("min_level" => "intermediate", "max_level" => "advanced")
+      expect(json["open_game"]).to include("min_level" => "3.0", "max_level" => "4.0")
 
-      bob.rating_for(sport).update!(mu: 1500.0)    # intermediate
-      carol.rating_for(sport).update!(mu: 1300.0)  # beginner
+      bob.rating_for(sport).update!(mu: 1500.0, matches_played: 10)    # NTRP 3.5
+      carol.rating_for(sport).update!(mu: 1300.0, matches_played: 10)  # NTRP 2.5
 
       expect(feed_for(bob).first["fits_my_level"]).to be true
       expect(feed_for(carol).first["fits_my_level"]).to be false
@@ -262,22 +262,25 @@ RSpec.describe "Open games", type: :request do
 
     it "fits everybody when left open" do
       post_game
-      carol.rating_for(sport).update!(mu: 1300.0)
+      carol.rating_for(sport).update!(mu: 1300.0, matches_played: 10)
 
       expect(feed_for(carol).first["fits_my_level"]).to be true
     end
 
     it "refuses a range upside down, and a level that does not exist, in words" do
-      post_game(min_level: "advanced", max_level: "beginner")
+      post_game(min_level: "4.0", max_level: "2.5")
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["errors"].join).to include("нижней границы")
 
       post_game(min_level: "legend")
       expect(response).to have_http_status(:unprocessable_content)
+
+      post_game(min_level: "advanced")
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "does not stop somebody outside it from answering" do
-      post_game(min_level: "pro")
+      post_game(min_level: "5.0")
       game = OpenGame.last
       carol.rating_for(sport).update!(mu: 1300.0)
 

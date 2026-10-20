@@ -2,7 +2,9 @@ import axios, { AxiosError } from "axios"
 
 export type Locale = "ru" | "kk" | "en"
 export type Gender = "male" | "female" | "other" | "prefer_not_to_say"
-export type Level = "beginner" | "intermediate" | "advanced" | "pro"
+/** An NTRP level, the scale Almaty's amateur tournaments use ("up to 3.5"). */
+export type Level = "2.0" | "2.5" | "3.0" | "3.5" | "4.0" | "4.5" | "5.0" | "5.5"
+export const NTRP_LEVELS: Level[] = ["2.0", "2.5", "3.0", "3.5", "4.0", "4.5", "5.0", "5.5"]
 
 export interface User {
   id: number
@@ -78,7 +80,10 @@ export interface Rating {
   matches_played: number
   sport_slug: string
   sport_name: string
+  /** The NTRP the player named (onboarding). */
   level: Level | null
+  /** The NTRP to show: named while provisional, from the rating after. */
+  ntrp: Level | null
   /** Null until the rating is calibrated — see `provisional`. */
   score: number | null
   provisional: boolean

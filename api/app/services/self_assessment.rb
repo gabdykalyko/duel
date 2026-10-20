@@ -1,7 +1,7 @@
-# Turns three questions about how somebody plays into a starting band.
+# For a player who does not know their NTRP: three questions about how they
+# play, turned into one (Ntrp). Somebody who does know it names it instead.
 #
-# We deliberately do not ask for a number, and we do not ask how many years
-# they have played — a decade of weekend games says little about strength. The
+# We do not ask how many years they have played — a decade of weekend games says little about strength. The
 # first question carries most of the weight because "do you beat a typical club
 # player" is the single most predictive thing an amateur can tell us about
 # themselves. See docs/decisions.md.
@@ -19,12 +19,15 @@ class SelfAssessment
     "serve"              => SERVE
   }.freeze
 
-  # Score runs -1..7.
+  # Score runs -1..7, onto NTRP 2.0–5.0.
   BANDS = [
-    [ 1, "beginner" ],
-    [ 4, "intermediate" ],
-    [ 6, "advanced" ],
-    [ 7, "pro" ]
+    [ 0, "2.0" ],
+    [ 1, "2.5" ],
+    [ 3, "3.0" ],
+    [ 4, "3.5" ],
+    [ 5, "4.0" ],
+    [ 6, "4.5" ],
+    [ 7, "5.0" ]
   ].freeze
 
   class InvalidAnswer < StandardError; end

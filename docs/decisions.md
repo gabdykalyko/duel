@@ -202,8 +202,9 @@ don't second-guess them later when the reasons fade.
   initialization, both of which our audit found we were missing.
 
 ### A self-assessment seeds the search, it is not a rating
-- **Picked**: onboarding asks about behaviour, not about a number, and maps
-  the answer to a starting mu (1300 / 1500 / 1700 / 1900) through
+- **Picked** (since 20 October, see "Levels are NTRP"): onboarding asks for
+  an NTRP level, or about behaviour for whoever does not know theirs, and maps
+  the answer to the middle of that NTRP band through
   `Rating#apply_self_declared_level!`. It never touches the deviation, and it
   is refused once the rating is calibrated — by then results know better than
   an opinion.
@@ -215,6 +216,24 @@ don't second-guess them later when the reasons fade.
   An optimistic self-assessment therefore costs an established player about a
   third of a normal match, and corrects itself within a handful of games. No
   extra damping was needed; `rating_recalculator_spec.rb` pins the property.
+
+### Levels are NTRP, the scale Almaty's tournaments use
+- **Picked** (20 October 2026): every level in Duel is NTRP 2.0–5.5 in half
+  steps (`Ntrp`) — the onboarding answer, a posting's level range, the
+  leaderboard filter, "My courts" matching. Almaty's amateur tournaments are
+  announced as "up to 3.0 NTRP", "up to 3.5" (INOI Tennis League), so it is
+  the language players already have. Glicko-2 stays the rating; NTRP sits on
+  top: each half step is a 150-point band with 3.5 starting at 1500, a named
+  level seeds the middle of its band, and a calibrated rating shows the band
+  it is in as "≈ NTRP 3.5". The bands are a first guess, to be checked against
+  coaches' own NTRP for their players once the first leagues run.
+- **Changed**: the onboarding used to refuse a number, and the four words it
+  offered (beginner…pro) were Duel's own. Asking for NTRP is a number — but
+  one that players get from coaches and tournaments, not invent, and it only
+  seeds a provisional rating (the entry above still holds). Who does not know
+  theirs answers the three questions, now mapped onto NTRP.
+- **Rejected**: showing NTRP instead of the rating. Half steps are too coarse
+  to say who is stronger within a club, which is what the rating is for.
 
 ### Onboarding asks about play, not about years or a number
 - **Picked**: three questions — do you beat a typical club player, do you play

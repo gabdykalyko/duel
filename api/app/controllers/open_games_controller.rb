@@ -148,7 +148,7 @@ class OpenGamesController < ApplicationController
 
   def fits_viewer?(game)
     mine = viewer_rating(game.sport_id)
-    mine.nil? || game.fits_level?(mine.level_band)
+    mine.nil? || game.fits_level?(mine.ntrp)
   end
 
   # One query per sport however long the feed is.

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { listCities, listPlayers, listSports, type Level, type PlayerListItem, type Sport, type CityOption } from "../api"
+import { listCities, listPlayers, listSports, NTRP_LEVELS, type Level, type PlayerListItem, type Sport, type CityOption } from "../api"
 import { Card } from "../components/ui"
 import { Scale } from "lucide-react"
+import { ntrpText } from "../lib/ntrp"
 
 export default function LeaderboardPage() {
   const { t } = useTranslation()
@@ -71,10 +72,7 @@ export default function LeaderboardPage() {
           className="text-sm h-9 px-3 rounded-lg border border-input bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="">{t("leaderboard.filter_level")}</option>
-          <option value="beginner">{t("levels.beginner")}</option>
-          <option value="intermediate">{t("levels.intermediate")}</option>
-          <option value="advanced">{t("levels.advanced")}</option>
-          <option value="pro">{t("levels.pro")}</option>
+          {NTRP_LEVELS.map((l) => <option key={l} value={l}>{t("levels.ntrp", { level: l })}</option>)}
         </select>
       </div>
 
@@ -144,6 +142,7 @@ export default function LeaderboardPage() {
                     ) : (
                       <span className="text-[17px] font-semibold tabular-nums">{p.score}</span>
                     )}
+                    {p.level && <span className="block text-xs text-muted-foreground">{ntrpText(t, p.level, p.provisional)}</span>}
                   </td>
                 </tr>
               ))}

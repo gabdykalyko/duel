@@ -332,4 +332,16 @@ RSpec.describe "Players (leaderboard)", type: :request do
         .to eq(count_queries { get "/players", headers: headers, as: :json })
     end
   end
+
+  describe "filtering by NTRP" do
+    it "keeps to players whose rating sits in that band, and says each one's NTRP" do
+      three_five = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1560.0, matches_played: 8) }
+      create(:user).tap { |u| u.rating_for(sport).update!(mu: 1700.0, matches_played: 8) }
+
+      get "/players", params: { level: "3.5" }, headers: headers
+      ids = json["players"].map { |p| p["user"]["id"] }
+      expect(ids).to eq [ three_five.id ]
+      expect(json["players"].first["level"]).to eq "3.5"
+    end
+  end
 end

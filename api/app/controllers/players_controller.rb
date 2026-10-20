@@ -40,7 +40,7 @@ class PlayersController < ApplicationController
         # «Завсегдатай корта» — the courts this player is the regular of.
         regular_at:           CourtRegulars.as_json(player),
         matches_played:       rating&.matches_played || 0,
-        level:                rating&.self_declared_level,
+        level:                rating&.ntrp,
         # The one door for contact details, so there is one place to audit.
         # The leaderboard and the invite card never carry a phone.
         user:                 PublicUserSerializer.for_viewer(player, current_user).serializable_hash
@@ -62,7 +62,11 @@ class PlayersController < ApplicationController
     hidden = hidden_ids
     ratings = ratings.where.not(users: { id: hidden }) if hidden.any?
 
-    ratings = ratings.where(self_declared_level: params[:level])    if params[:level].present?
+    # An NTRP level filters on the band the rating sits in, not on what
+    # somebody once said about themselves.
+    if (level = Ntrp.normalize(params[:level]))
+      ratings = ratings.where(mu: Ntrp.mu_range(level))
+    end
     ratings = ratings.where(users: { district: params[:district] }) if params[:district].present?
     ratings = ratings.where(users: { city: params[:city] })         if params[:city].present?
 
@@ -87,7 +91,7 @@ class PlayersController < ApplicationController
           reliability:          rating.reliability,
           even_match:           rating.user_id == current_user.id ? false : even_match(mine, rating),
           matches_played:       rating.matches_played,
-          level:                rating.self_declared_level,
+          level:                rating.ntrp,
           user:                 PublicUserSerializer.new(rating.user).serializable_hash
         }
       },

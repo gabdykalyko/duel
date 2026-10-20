@@ -46,7 +46,7 @@ export default function InvitePage() {
           <span className="text-3xl font-bold tabular-nums">{player.score}</span>
         )}
         <span className="text-sm text-muted-foreground">
-          {player.matches_played} {t("leaderboard.matches").toLowerCase()}
+          {t("leaderboard.matches_count", { count: player.matches_played })}
         </span>
       </div>
       {player.user.city && <p className="text-sm text-muted-foreground mt-1">{player.user.city}</p>}

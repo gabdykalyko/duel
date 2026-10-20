@@ -47,9 +47,9 @@ RSpec.describe "Who's free, filtered", type: :request do
   end
 
   it "keeps to postings whose level range takes the viewer" do
-    viewer.rating_for(sport).update!(mu: 1200.0, self_declared_level: "beginner")
+    viewer.rating_for(sport).update!(mu: 1200.0, self_declared_level: "2.5")
     open_to_all = post_game
-    strong_only = post_game(min_level: "advanced")
+    strong_only = post_game(min_level: "4.0")
 
     ids = feed(level: "mine").map { |g| g["id"] }
     expect(ids).to include(open_to_all.id)

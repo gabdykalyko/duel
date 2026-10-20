@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { listCities, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption, type SelfAssessment } from "../lib/api"
+import { listCities, NTRP_LEVELS, setLevel, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption, type Level, type SelfAssessment } from "../lib/api"
 import { useAuth } from "../lib/auth"
 
 // Mirrors SelfAssessment on the API, which owns the mapping to a starting band.
@@ -16,6 +16,9 @@ export default function OnboardingScreen() {
   const { t } = useTranslation()
   const { user, refresh } = useAuth()
   const [step, setStep] = useState(0)
+  // First the NTRP, which Almaty's tournaments already use; the questions are
+  // for whoever does not know theirs.
+  const [knowsNtrp, setKnowsNtrp] = useState(true)
   const [answers, setAnswers] = useState<Partial<SelfAssessment>>({})
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -30,6 +33,20 @@ export default function OnboardingScreen() {
     setError(null)
     try {
       await submitSelfAssessment(complete)
+      await refresh()
+      setDone(true)
+    } catch (err) {
+      setError(unwrapError(err).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const chooseNtrp = async (level: Level) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await setLevel(level)
       await refresh()
       setDone(true)
     } catch (err) {
@@ -132,6 +149,33 @@ export default function OnboardingScreen() {
     )
   }
 
+  if (knowsNtrp) {
+    return (
+      <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 8 }}>
+        <Text style={styles.heading}>{t("onboarding.ntrp_title")}</Text>
+        <Text style={styles.sub}>{t("onboarding.ntrp_hint")}</Text>
+        <View style={{ gap: 10, marginTop: 12 }}>
+          {NTRP_LEVELS.map((level) => (
+            <Pressable key={level} style={styles.option} onPress={() => chooseNtrp(level)} disabled={busy}>
+              <Text style={[ styles.optionText, { fontWeight: "700" } ]}>{t("levels.ntrp", { level })}</Text>
+              <Text style={{ fontSize: 13, color: "#71717a", marginTop: 2, lineHeight: 18 }}>{t(`levels.desc_${level.replace(".", "")}`)}</Text>
+            </Pressable>
+          ))}
+        </View>
+        {error && <Text style={styles.error}>{error}</Text>}
+        <Text style={[ styles.sub, { fontSize: 12, marginTop: 8 } ]}>{t("onboarding.ntrp_note")}</Text>
+        <View style={styles.footer}>
+          <Pressable onPress={() => setKnowsNtrp(false)} disabled={busy} hitSlop={8}>
+            <Text style={[ styles.link, { color: "#a54a28", fontWeight: "600" } ]}>{t("onboarding.ntrp_unknown")}</Text>
+          </Pressable>
+          <Pressable onPress={skip} disabled={busy} hitSlop={8}>
+            <Text style={styles.link}>{t("onboarding.skip")}</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    )
+  }
+
   const question = QUESTIONS[step]
 
   return (
@@ -153,11 +197,9 @@ export default function OnboardingScreen() {
 
       <View style={styles.footer}>
         <View style={{ flexDirection: "row", gap: 16 }}>
-          {step > 0 && (
-            <Pressable onPress={() => setStep(step - 1)}>
-              <Text style={styles.link}>{t("onboarding.back")}</Text>
-            </Pressable>
-          )}
+          <Pressable onPress={() => (step > 0 ? setStep(step - 1) : setKnowsNtrp(true))}>
+            <Text style={styles.link}>{t("onboarding.back")}</Text>
+          </Pressable>
           <Pressable onPress={skip} disabled={busy}>
             <Text style={styles.link}>{t("onboarding.skip")}</Text>
           </Pressable>

@@ -9,7 +9,7 @@ class Avo::Resources::Rating < Avo::BaseResource
     field :id, as: :id
     field :user, as: :belongs_to
     field :sport, as: :belongs_to
-    field :self_declared_level, as: :number
+    field :self_declared_level, as: :select, options: Ntrp::LEVELS.index_by(&:itself), include_blank: "—", help: "NTRP, названный игроком до результатов"
     field :mu, as: :number
     field :rd, as: :number
     field :volatility, as: :number

@@ -349,6 +349,10 @@ Status as of 13 October 2026.
 - Terms of use and privacy policy (ru / kk / en, `docs/legal.md`): public
   pages on both clients, consent ticked at every sign-in and recorded with its
   version, a gate when the version changes; 18+
+- Levels are NTRP (2.0–5.5), as Almaty's tournaments announce them: named at
+  onboarding (or worked out from three questions), "≈ NTRP 3.5" beside a
+  calibrated rating, NTRP ranges on postings and in the leaderboard filter;
+  proper plurals for match counts
 - "My courts": follow up to ten courts on the profile and hear when somebody
   posts a game there — filtered by blocks, "not again" and level, three a day
 

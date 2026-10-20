@@ -26,6 +26,7 @@ import WhenField from "../../components/WhenField"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
 import RatedToggle from "../../components/RatedToggle"
 import Glyph from "../../components/Glyph"
+import { ntrpText } from "../../lib/ntrp"
 
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -201,9 +202,12 @@ export default function PlayerScreen() {
               ) : (
                 <Text style={styles.score}>{player.score}</Text>
               )}
-              <Text style={styles.matches}>{player.matches_played} {t("leaderboard.matches")}</Text>
+              <Text style={styles.matches}>{t("leaderboard.matches_count", { count: player.matches_played })}</Text>
               {player.rank !== null && <Text style={styles.rank}>#{player.rank}</Text>}
             </View>
+            {player.level && (
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#a54a28", marginTop: 2 }}>{ntrpText(t, player.level, player.provisional)}</Text>
+            )}
             {player.user.phone ? (
               <Text style={{ fontSize: 13, color: "#71717a", marginTop: 6 }}>
                 {t("players.phone")}:{" "}

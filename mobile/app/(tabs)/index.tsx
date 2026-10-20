@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from "react"
 import { FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { type CityOption, type Level, listCities, listPlayers, type PlayerListItem } from "../../lib/api"
+import { type CityOption, type Level, NTRP_LEVELS, listCities, listPlayers, type PlayerListItem } from "../../lib/api"
 import Glyph from "../../components/Glyph"
+import { ntrpText } from "../../lib/ntrp"
 
-const LEVELS: Level[] = ["beginner", "intermediate", "advanced", "pro"]
+const LEVELS = NTRP_LEVELS
 
 export default function Leaderboard() {
   const { t } = useTranslation()
@@ -80,7 +81,7 @@ export default function Leaderboard() {
               onPress={() => setLevel(lv === level ? null : lv)}
             >
               <Text style={level === lv ? styles.levelChipActiveText : styles.levelChipText}>
-                {t(`levels.${lv}`)}
+                {t("levels.ntrp", { level: lv })}
               </Text>
             </Pressable>
           ))}
@@ -109,7 +110,11 @@ export default function Leaderboard() {
               )}
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{item.user.full_name || "—"}</Text>
-                {item.user.city && <Text style={styles.city}>{item.user.city}</Text>}
+                {(item.user.city || item.level) && (
+                  <Text style={styles.city}>
+                    {[ item.user.city, item.level && ntrpText(t, item.level, item.provisional) ].filter(Boolean).join(" · ")}
+                  </Text>
+                )}
                 {item.even_match && <Text style={{ fontSize: 11, color: "#15803d", fontWeight: "600" }}><Glyph name="balance" size={11} color="#15803d" /> {t("players.even_match")}</Text>}
               </View>
               <View style={{ alignItems: "flex-end" }}>
@@ -118,7 +123,7 @@ export default function Leaderboard() {
                 ) : (
                   <Text style={styles.score}>{item.score}</Text>
                 )}
-                <Text style={styles.matches}>{item.matches_played} {t("leaderboard.matches")}</Text>
+                <Text style={styles.matches}>{t("leaderboard.matches_count", { count: item.matches_played })}</Text>
               </View>
             </Pressable>
           )}

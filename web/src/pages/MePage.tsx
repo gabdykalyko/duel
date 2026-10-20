@@ -9,6 +9,7 @@ import WriteToDeveloper from "../components/WriteToDeveloper"
 import RecapCard from "../components/RecapCard"
 import MyCourts from "../components/MyCourts"
 import CourtRegularBadge from "../components/CourtRegularBadge"
+import { ntrpText } from "../lib/ntrp"
 
 export default function MePage() {
   const { t, i18n } = useTranslation()
@@ -176,7 +177,7 @@ export default function MePage() {
                 <div>
                   <div className="font-medium">{r.sport_name}</div>
                   <div className="text-xs text-muted-foreground">
-                    {r.matches_played} {t("leaderboard.matches").toLowerCase()}
+                    {t("leaderboard.matches_count", { count: r.matches_played })}
                     {r.matches_played > 0 && <> · {t("players.reliability", { pct: r.reliability })}</>}
                   </div>
                 </div>
@@ -196,6 +197,7 @@ export default function MePage() {
                   ) : (
                     <div className="text-2xl font-bold tabular-nums">{r.score}</div>
                   )}
+                  {r.ntrp && <div className="text-xs font-semibold text-primary text-right">{ntrpText(t, r.ntrp, r.provisional)}</div>}
                 </div>
               </div>
             ))}

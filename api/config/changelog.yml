@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 22
+  date: 2026-10-20
+  ru:
+    title: "Уровни — в NTRP"
+    body: "Уровень в Duel теперь в NTRP, как на любительских турнирах: «до 3,0», «до 3,5». Рядом с рейтингом видно «≈ NTRP 3.5», в заявках — диапазон NTRP, а в рейтинге можно отфильтровать игроков своего уровня."
+  kk:
+    title: "Деңгейлер — NTRP-де"
+    body: "Duel-дегі деңгей енді әуесқой турнирлердегідей NTRP-де: «3,0-ге дейін», «3,5-ке дейін». Рейтингтің жанында «≈ NTRP 3.5» көрінеді, өтінімдерде — NTRP диапазоны, ал рейтингте өз деңгейіңіздегі ойыншыларды сүзуге болады."
+  en:
+    title: "Levels are NTRP now"
+    body: "Levels in Duel are NTRP now, as amateur tournaments use them: \"up to 3.0\", \"up to 3.5\". Your rating shows \"≈ NTRP 3.5\" beside it, posts carry an NTRP range, and the leaderboard can filter by level."
 - id: 21
   date: 2026-10-20
   ru:

@@ -17,6 +17,7 @@ import {
   type OpenGame,
   type Sport,
   type Level,
+  NTRP_LEVELS,
 } from "../api"
 import RatedToggle from "../components/RatedToggle"
 import FeedFilterBar from "../components/FeedFilterBar"
@@ -25,9 +26,10 @@ import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
 import { combineWhen } from "../lib/when"
+import { ntrpText } from "../lib/ntrp"
 import { MapPin, Scale } from "lucide-react"
 
-const LEVELS: Level[] = ["beginner", "intermediate", "advanced", "pro"]
+const LEVELS = NTRP_LEVELS
 
 /** "Средний – продвинутый", "от продвинутого", or nothing when open both ways. */
 function LevelRange({ game }: { game: OpenGame }) {
@@ -35,9 +37,9 @@ function LevelRange({ game }: { game: OpenGame }) {
   const { min_level: min, max_level: max } = game
   if (!min && !max) return null
   const text =
-    min && max ? (min === max ? t(`levels.${min}`) : `${t(`levels.${min}`)} – ${t(`levels.${max}`)}`)
-      : min ? t("games.level_from_only", { level: t(`levels.${min}`) })
-      : t("games.level_to_only", { level: t(`levels.${max}`) })
+    min && max ? t("levels.ntrp", { level: min === max ? min : `${min}–${max}` })
+      : min ? t("games.level_from_only", { level: t("levels.ntrp", { level: min }) })
+      : t("games.level_to_only", { level: t("levels.ntrp", { level: max }) })
   return <span>{t("games.level_label")}: {text}</span>
 }
 
@@ -280,7 +282,7 @@ function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange
               </Link>
               <div className="text-xs text-muted-foreground">
                 {r.provisional ? t("rating.calibrating") : <span className="tabular-nums">{r.score}</span>}
-                {r.level && <> · {t(`levels.${r.level}`)}</>}
+                {r.level && <> · {ntrpText(t, r.level, r.provisional)}</>}
               </div>
             </div>
           </div>
@@ -499,11 +501,11 @@ function PostForm({
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <select aria-label={t("games.level_from")} value={minLevel} onChange={(e) => setMinLevel(e.target.value as Level | "")} className={selectCls}>
               <option value="">{t("games.level_from")}: {t("games.level_any")}</option>
-              {LEVELS.map((l) => <option key={l} value={l}>{t("games.level_from")}: {t(`levels.${l}`)}</option>)}
+              {LEVELS.map((l) => <option key={l} value={l}>{t("games.level_from")}: {t("levels.ntrp", { level: l })}</option>)}
             </select>
             <select aria-label={t("games.level_to")} value={maxLevel} onChange={(e) => setMaxLevel(e.target.value as Level | "")} className={selectCls}>
               <option value="">{t("games.level_to")}: {t("games.level_any")}</option>
-              {LEVELS.map((l) => <option key={l} value={l}>{t("games.level_to")}: {t(`levels.${l}`)}</option>)}
+              {LEVELS.map((l) => <option key={l} value={l}>{t("games.level_to")}: {t("levels.ntrp", { level: l })}</option>)}
             </select>
           </div>
         </div>

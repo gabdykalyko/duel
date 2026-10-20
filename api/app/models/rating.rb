@@ -2,9 +2,10 @@ class Rating < ApplicationRecord
   belongs_to :user
   belongs_to :sport
 
-  enum :self_declared_level,
-       { beginner: 0, intermediate: 1, advanced: 2, pro: 3 },
-       prefix: :level
+  # The NTRP level a player named before they had results (see Ntrp), as
+  # "3.5"; stored as tenths.
+  attribute :self_declared_level, Ntrp::Type.new
+  validates :self_declared_level, inclusion: { in: Ntrp::LEVELS }, allow_nil: true
 
   validates :user_id, uniqueness: { scope: :sport_id }
   validates :mu, :rd, :volatility, :matches_played, presence: true
@@ -14,15 +15,6 @@ class Rating < ApplicationRecord
   # and showing that as a settled rating is the number lying about itself.
   PROVISIONAL_AFTER = 5
 
-  # Where a self-assessment starts you. It is a place to begin searching for
-  # your level, never a rating — which is why it only ever sets mu and leaves
-  # the deviation untouched.
-  STARTING_MU = {
-    "beginner"     => 1300.0,
-    "intermediate" => 1500.0,
-    "advanced"     => 1700.0,
-    "pro"          => 1900.0
-  }.freeze
 
   # A rating nobody has tested in a while is less certain, and Glicko-2 says by
   # how much: the deviation grows with the volatility for every rating period
@@ -69,18 +61,11 @@ class Rating < ApplicationRecord
     EVEN_CHANCE.cover?(win_chance(mine, theirs))
   end
 
-  # Where the rating sits among the four onboarding answers. The starting
-  # points (STARTING_MU) sit in the middle of each band, so a new player is in
-  # the band they chose until results move them out of it.
-  LEVEL_FLOORS = { "intermediate" => 1400.0, "advanced" => 1600.0, "pro" => 1800.0 }.freeze
-
-  def level_band
-    LEVEL_FLOORS.reverse_each { |level, floor| return level if mu >= floor }
-    "beginner"
-  end
-
-  def self.level_index(level)
-    self_declared_levels.fetch(level.to_s)
+  # The NTRP level to show: the one the player named while the rating is
+  # still a guess, the band the rating falls in once it is not. Nil for a
+  # provisional player who named none.
+  def ntrp
+    provisional? ? self_declared_level : Ntrp.for_mu(mu)
   end
 
   # Glicko-2 mu maps to the familiar 1500-scale that clients display.
@@ -110,14 +95,15 @@ class Rating < ApplicationRecord
     "high"
   end
 
-  # A self-assessment may seed the rating only while it is still provisional;
-  # once real results exist they, not an opinion, decide where you stand.
+  # A named level may seed the rating only while it is still provisional; once
+  # real results exist they, not an opinion, decide where you stand. It sets
+  # mu to the middle of that NTRP band and leaves the deviation wide open.
   def apply_self_declared_level!(level)
-    key = level.to_s
-    raise ArgumentError, "unknown level: #{key}" unless STARTING_MU.key?(key)
+    key = Ntrp.normalize(level)
+    raise ArgumentError, "unknown level: #{level}" unless key
     return false unless provisional?
 
-    update!(self_declared_level: key, mu: STARTING_MU.fetch(key))
+    update!(self_declared_level: key, mu: Ntrp.starting_mu(key))
     true
   end
 end

@@ -7,6 +7,7 @@ import {
   type Court,
   createOpenGame,
   type Level,
+  NTRP_LEVELS,
   listCities,
   listCourts,
   listSports,
@@ -20,7 +21,7 @@ import RatedToggle from "../../components/RatedToggle"
 // Matches OpenGame::HORIZON and NOTE_LIMIT on the API.
 const HORIZON_DAYS = 14
 const NOTE_LIMIT = 300
-const LEVELS: Level[] = ["beginner", "intermediate", "advanced", "pro"]
+const LEVELS = NTRP_LEVELS
 
 export default function NewOpenGame() {
   const { t } = useTranslation()
@@ -133,7 +134,7 @@ export default function NewOpenGame() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
             {[ null, ...LEVELS ].map((l) => (
               <Pressable key={l ?? "any"} style={[styles.chip, value === l && styles.chipActive]} onPress={() => set(l)}>
-                <Text style={[styles.chipText, value === l && styles.chipTextActive]}>{l ? t(`levels.${l}`) : t("games.level_any")}</Text>
+                <Text style={[styles.chipText, value === l && styles.chipTextActive]}>{l ? t("levels.ntrp", { level: l }) : t("games.level_any")}</Text>
               </Pressable>
             ))}
           </ScrollView>

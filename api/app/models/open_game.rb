@@ -25,8 +25,11 @@ class OpenGame < ApplicationRecord
   # stopped from answering — the author picks anyway — but the feed says
   # whether a posting is in the reader's range (Playtomic's open matches work
   # the same way).
-  enum :min_level, Rating.self_declared_levels, prefix: :from, validate: { allow_nil: true }
-  enum :max_level, Rating.self_declared_levels, prefix: :up_to, validate: { allow_nil: true }
+  # The NTRP range the author asked for ("up to 3.5"), as "3.0"; either end
+  # may be open.
+  attribute :min_level, Ntrp::Type.new
+  attribute :max_level, Ntrp::Type.new
+  validates :min_level, :max_level, inclusion: { in: Ntrp::LEVELS }, allow_nil: true
 
   # Enough to offer this week and next; a posting further out is a wish, not a
   # plan, and would sit at the bottom of the feed for a fortnight.
@@ -57,12 +60,14 @@ class OpenGame < ApplicationRecord
   # What the feed shows, and what counts against the limit.
   scope :listed, -> { status_open.upcoming }
 
-  # Whether a player whose rating sits in `level` (Rating#level_band) is who
-  # the author asked for.
+  # Whether a player at NTRP `level` (Rating#ntrp) is who the author asked
+  # for. A player whose level is not known yet is not turned away.
   def fits_level?(level)
-    index = Rating.level_index(level)
-    (min_level.nil? || index >= Rating.level_index(min_level)) &&
-      (max_level.nil? || index <= Rating.level_index(max_level))
+    index = level && Ntrp.index(level)
+    return true if index.nil?
+
+    (min_level.nil? || index >= Ntrp.index(min_level)) &&
+      (max_level.nil? || index <= Ntrp.index(max_level))
   end
 
   def listed?
@@ -180,7 +185,8 @@ class OpenGame < ApplicationRecord
 
   def level_range_in_order
     return if min_level.nil? || max_level.nil?
-    return if Rating.level_index(min_level) <= Rating.level_index(max_level)
+    return unless Ntrp.index(min_level) && Ntrp.index(max_level)
+    return if Ntrp.index(min_level) <= Ntrp.index(max_level)
 
     errors.add(:max_level, :below_min_level)
   end

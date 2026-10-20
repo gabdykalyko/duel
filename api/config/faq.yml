@@ -11,6 +11,16 @@
   en:
     q: "Why do I have no rating, just \"Calibrating\"?"
     a: "For your first five confirmed matches the system is still finding your level: one win can move you by about 170 points. Showing that as a real number would not be honest, so it appears after the fifth match."
+- id: ntrp
+  ru:
+    q: "Что значит «≈ NTRP 3.5» рядом с рейтингом?"
+    a: "NTRP — шкала уровня от 2.0 до 5.5, по ней делят любительские турниры: «до 3,0», «до 3,5». Рейтинг Duel точнее — он считается по каждому матчу, — а NTRP показывает, какой ступени он соответствует. Пока идёт калибровка, виден уровень, который вы назвали сами; после пяти матчей — тот, что получился по результатам."
+  kk:
+    q: "Рейтингтің жанындағы «≈ NTRP 3.5» нені білдіреді?"
+    a: "NTRP — 2.0-ден 5.5-ке дейінгі деңгей шкаласы, әуесқой турнирлер осы бойынша бөлінеді: «3,0-ге дейін», «3,5-ке дейін». Duel рейтингі дәлірек — ол әр матч бойынша есептеледі, — ал NTRP оның қай сатыға сәйкес келетінін көрсетеді. Калибрлеу кезінде өзіңіз атаған деңгей көрінеді; бес матчтан кейін — нәтижелер бойынша шыққаны."
+  en:
+    q: "What does \"≈ NTRP 3.5\" next to the rating mean?"
+    a: "NTRP is a level scale from 2.0 to 5.5 that amateur tournaments are split by: \"up to 3.0\", \"up to 3.5\". The Duel rating is finer — it moves with every match — and NTRP shows which step it matches. While you calibrate it shows the level you named; after five matches, the one your results give."
 - id: frozen
   ru:
     q: "Матч записан, а рейтинг не изменился. Почему?"

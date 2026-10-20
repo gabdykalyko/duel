@@ -10,6 +10,7 @@ import { changelogSeenId } from "../../lib/changelog"
 import ShareButtons from "../../components/ShareButtons"
 import MyCourts from "../../components/MyCourts"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
+import { ntrpText } from "../../lib/ntrp"
 
 export default function Me() {
   const { t, i18n } = useTranslation()
@@ -180,7 +181,7 @@ export default function Me() {
             <View key={r.id} style={styles.ratingRow}>
               <View>
                 <Text style={{ fontWeight: "600" }}>{r.sport_name}</Text>
-                <Text style={{ color: "#71717a", fontSize: 12 }}>{r.matches_played} {t("leaderboard.matches")}</Text>
+                <Text style={{ color: "#71717a", fontSize: 12 }}>{t("leaderboard.matches_count", { count: r.matches_played })}</Text>
                 {r.matches_played > 0 && (
                   <Text style={{ color: "#71717a", fontSize: 12 }}>{t("players.reliability", { pct: r.reliability })}</Text>
                 )}
@@ -193,9 +194,13 @@ export default function Me() {
                   <Text style={{ fontSize: 11, color: "#71717a", textAlign: "right" }}>
                     {t("rating.calibrating_hint_self", { count: r.matches_to_calibrate, defaultValue: `${r.matches_to_calibrate} more matches` })}
                   </Text>
+                  {r.ntrp && <Text style={styles.ntrp}>{ntrpText(t, r.ntrp, true)}</Text>}
                 </View>
               ) : (
-                <Text style={styles.score}>{r.score}</Text>
+                <View style={{ alignItems: "flex-end" }}>
+                  <Text style={styles.score}>{r.score}</Text>
+                  {r.ntrp && <Text style={styles.ntrp}>{ntrpText(t, r.ntrp, false)}</Text>}
+                </View>
               )}
             </View>
           ))
@@ -317,6 +322,7 @@ function PrivacyRow({ user, field, label, onToggle }: { user: User; field: keyof
 }
 
 const styles = StyleSheet.create({
+  ntrp: { fontSize: 12, fontWeight: "700", color: "#a54a28", textAlign: "right" },
   card: { backgroundColor: "#fff", borderRadius: 12, padding: 16, borderWidth: 1, borderColor: "#e5e5e5" },
   avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#e4e4e7" },
   avatarFallback: { justifyContent: "center", alignItems: "center" },

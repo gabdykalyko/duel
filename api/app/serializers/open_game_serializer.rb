@@ -26,7 +26,7 @@ class OpenGameSerializer
       score:                rating&.public_score,
       provisional:          rating.nil? || rating.provisional?,
       matches_to_calibrate: rating&.matches_to_calibrate || Rating::PROVISIONAL_AFTER,
-      level:                rating&.self_declared_level,
+      level:                rating&.ntrp,
       reliability:          rating&.reliability || 0
     }
   end
@@ -42,7 +42,7 @@ class OpenGameSerializer
 
   attribute :fits_my_level do |game|
     mine = params[:viewer_rating]
-    mine && game.fits_level?(mine.level_band)
+    mine&.ntrp && game.fits_level?(mine.ntrp)
   end
 
   attribute :even_match do |game|
