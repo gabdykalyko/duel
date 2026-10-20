@@ -18,6 +18,7 @@ import { useAuth } from "../../lib/auth"
 import { confirmDestructive, notify } from "../../lib/confirm"
 import FeedFilterBar from "../../components/FeedFilterBar"
 import { filtersActive, loadFilters, locate, NO_FILTERS, saveFilters } from "../../lib/feedFilters"
+import Glyph from "../../components/Glyph"
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
@@ -119,7 +120,9 @@ export default function Games() {
   const header = (
     <View>
       <View style={styles.intro}>
-        <Text style={styles.lead}>{t("games.lead")}</Text>
+        {/* How the page works, while there is nothing to read; once there are
+            postings it only pushes the first one down the screen. */}
+        {games.length === 0 && <Text style={styles.lead}>{t("games.lead")}</Text>}
         <Pressable style={styles.primaryBtn} onPress={() => router.push("/games/new")}>
           <Text style={styles.primaryBtnText}>{t("games.post")}</Text>
         </Pressable>
@@ -239,15 +242,15 @@ function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Pr
             </View>
           </Pressable>
           <Text style={styles.body}>
-            📍 {game.location}
+            <Glyph name="location-outline" color="#52525b" /> {game.location}
             {near ? ` · ${game.distance_km == null ? t("feed.km_unknown") : t("feed.km", { km: game.distance_km.toLocaleString(lang, { maximumFractionDigits: 1 }) })}` : ""}
             {near ? ` · ${new Date(game.starts_at).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}` : ""}
           </Text>
           {(game.min_level || game.max_level || game.even_match) && (
-            <Text style={{ fontSize: 12, marginTop: 4, color: game.fits_my_level === false ? "#a1a1aa" : "#52525b" }}>
+            <Text style={{ fontSize: 12, marginTop: 4, color: game.fits_my_level === false ? "#71717a" : "#52525b" }}>
               {levelRangeText(game, t)}
               {game.fits_my_level === false ? ` · ${t("games.out_of_range")}` : ""}
-              {game.even_match ? <Text style={{ color: "#15803d", fontWeight: "600" }}>{(game.min_level || game.max_level) ? "   " : ""}⚖ {t("players.even_match")}</Text> : null}
+              {game.even_match ? <Text style={{ color: "#15803d", fontWeight: "600" }}>{(game.min_level || game.max_level) ? "   " : ""}<Glyph name="balance" size={12} color="#15803d" /> {t("players.even_match")}</Text> : null}
             </Text>
           )}
           {!game.rated && <Text style={{ fontSize: 12, fontWeight: "600", color: "#0369a1" }}>{t("rated.friendly_tag")}</Text>}
@@ -320,7 +323,7 @@ function MyGameCard({ game, onChange }: { game: OpenGame; onChange: () => Promis
         : t("games.no_responses_yet")
 
   return (
-    <View style={[styles.card, { marginHorizontal: 0, backgroundColor: "#f5f3ff" }]}>
+    <View style={[styles.card, { marginHorizontal: 0, backgroundColor: "#fbf1ed" }]}>
       <Text style={{ fontWeight: "600" }}>{when} · {game.location}{game.rated ? "" : ` · ${t("rated.friendly_tag")}`}</Text>
       {game.note ? <Text style={styles.meta} numberOfLines={1}>{game.note}</Text> : null}
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6, gap: 8 }}>
@@ -343,8 +346,8 @@ const styles = StyleSheet.create({
   lead: { fontSize: 13, color: "#71717a", lineHeight: 18 },
   sectionTitle: { fontSize: 13, fontWeight: "600", color: "#71717a" },
   chipRow: { flexDirection: "row", gap: 6, paddingHorizontal: 12, paddingVertical: 4 },
-  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: "#f4f4f5" },
-  chipActive: { backgroundColor: "#7c3aed" },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center", borderRadius: 18, backgroundColor: "#f4f4f5" },
+  chipActive: { backgroundColor: "#a54a28" },
   chipText: { color: "#52525b", fontSize: 12, fontWeight: "600" },
   chipActiveText: { color: "#fff", fontSize: 12, fontWeight: "600" },
   empty: { padding: 32, alignItems: "center" },
@@ -356,10 +359,10 @@ const styles = StyleSheet.create({
   name: { fontSize: 15, fontWeight: "600" },
   meta: { fontSize: 12, color: "#71717a", marginTop: 2 },
   body: { fontSize: 14, marginTop: 6 },
-  link: { fontSize: 13, color: "#7c3aed", fontWeight: "600" },
+  link: { fontSize: 13, color: "#a54a28", fontWeight: "600" },
   input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 14 },
   error: { color: "#dc2626" },
-  primaryBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center" },
+  primaryBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center" },
   primaryBtnText: { color: "#fff", fontWeight: "600" },
   secondaryBtn: { backgroundColor: "#f4f4f5", padding: 12, borderRadius: 8, alignItems: "center" },
   secondaryBtnText: { color: "#18181b", fontWeight: "600" },

@@ -139,10 +139,10 @@ export default function Notifications() {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fff" },
   markAll: { padding: 12, alignItems: "flex-end", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
-  markAllText: { color: "#7c3aed", fontWeight: "600", fontSize: 13 },
+  markAllText: { color: "#a54a28", fontWeight: "600", fontSize: 13 },
   row: { flexDirection: "row", alignItems: "center", padding: 16, gap: 12 },
-  rowUnread: { backgroundColor: "#faf5ff" },
+  rowUnread: { backgroundColor: "#fcf5f2" },
   body: { fontSize: 14, color: "#18181b" },
-  when: { fontSize: 12, color: "#a1a1aa", marginTop: 4 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#7c3aed" },
+  when: { fontSize: 12, color: "#71717a", marginTop: 4 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#a54a28" },
 })

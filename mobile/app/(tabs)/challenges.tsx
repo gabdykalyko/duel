@@ -27,6 +27,7 @@ import { useAuth } from "../../lib/auth"
 import { confirmDestructive } from "../../lib/confirm"
 import WhenField from "../../components/WhenField"
 import ShareButtons from "../../components/ShareButtons"
+import Glyph from "../../components/Glyph"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -190,7 +191,7 @@ export default function ChallengesScreen() {
                   hitSlop={8}
                 >
                   <Text style={{ fontSize: 16, fontWeight: "600" }}>{opp.full_name || "—"}</Text>
-                  <Text style={{ fontSize: 16, color: "#a1a1aa" }}>›</Text>
+                  <Text style={{ fontSize: 16, color: "#71717a" }}>›</Text>
                 </Pressable>
               )}
               <Text style={{ color: "#71717a", fontSize: 12 }}>
@@ -201,15 +202,15 @@ export default function ChallengesScreen() {
                 {item.rated ? "" : ` · ${t("rated.friendly_tag")}`}
               </Text>
               {hintFor(item) && (
-                <Text style={{ fontSize: 12, marginTop: 2, color: turnOf(item) === "you" ? "#7c3aed" : "#a1a1aa", fontWeight: turnOf(item) === "you" ? "600" : "400" }}>
+                <Text style={{ fontSize: 12, marginTop: 2, color: turnOf(item) === "you" ? "#a54a28" : "#71717a", fontWeight: turnOf(item) === "you" ? "600" : "400" }}>
                   {t(hintFor(item) as string, { defaultValue: "" })}
                 </Text>
               )}
               {(item.scheduled_for || item.location) && (
                 <Text style={{ marginTop: 6, fontSize: 13 }}>
-                  {item.scheduled_for ? `📅 ${formatWhen(item.scheduled_for, i18n.resolvedLanguage)}` : ""}
+                  {item.scheduled_for ? <><Glyph name="calendar-outline" color="#52525b" /> {formatWhen(item.scheduled_for, i18n.resolvedLanguage)}</> : null}
                   {item.scheduled_for && item.location ? "   " : ""}
-                  {item.location ? `📍 ${item.location}` : ""}
+                  {item.location ? <><Glyph name="location-outline" color="#52525b" /> {item.location}</> : null}
                 </Text>
               )}
               {item.status === "accepted" && isAhead(item) && (item.confirmed.challenger || item.confirmed.opponent) && (
@@ -227,7 +228,7 @@ export default function ChallengesScreen() {
                 <Text style={styles.mutedNote}>{t("challenges.cancelled_late_you")}</Text>
               )}
               {item.status === "pending" && item.expires_at && (
-                <Text style={{ marginTop: 4, fontSize: 11, color: "#a1a1aa" }}>
+                <Text style={{ marginTop: 4, fontSize: 11, color: "#71717a" }}>
                   {t("challenges.expires_at", { when: formatWhen(item.expires_at, i18n.resolvedLanguage) })}
                 </Text>
               )}
@@ -420,12 +421,12 @@ function LeagueBanner({ seasons, city }: { seasons: LeagueSeason[]; city: string
   if (!season) return null
   const label = mine ? "league.banner_active" : open ? "league.banner_open" : "league.banner_finished"
   return (
-    <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center", backgroundColor: "#faf5ff", borderColor: "#e9d5ff" }]} onPress={() => router.push("/league")}>
+    <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center", backgroundColor: "#fcf5f2", borderColor: "#f0d5ca" }]} onPress={() => router.push("/league")}>
       <Text style={{ fontSize: 18, marginRight: 8 }}>🏆</Text>
-      <Text style={{ flex: 1, fontWeight: "600", color: "#6d28d9" }}>
+      <Text style={{ flex: 1, fontWeight: "600", color: "#8a3c1f" }}>
         {t(label, { name: season.name, place: season.my_entry?.final_place })}
       </Text>
-      <Text style={{ color: "#a78bfa", fontSize: 18 }}>›</Text>
+      <Text style={{ color: "#c9785a", fontSize: 18 }}>›</Text>
     </Pressable>
   )
 }
@@ -540,7 +541,7 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
               {sets.length > 1 && <Pressable onPress={() => setSets(sets.filter((_, j) => j !== i))}><Text style={{ color: "#dc2626" }}>×</Text></Pressable>}
             </View>
           ))}
-          <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: "#7c3aed", marginTop: 4 }}>{t("matches.add_set")}</Text></Pressable>
+          <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: "#a54a28", marginTop: 4 }}>{t("matches.add_set")}</Text></Pressable>
 
           {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
 
@@ -562,12 +563,12 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   tabs: { flexDirection: "row", padding: 12, gap: 8, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
   tab: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, backgroundColor: "#f4f4f5" },
-  tabActive: { backgroundColor: "#7c3aed" },
+  tabActive: { backgroundColor: "#a54a28" },
   tabText: { color: "#52525b", fontWeight: "600" },
   tabActiveText: { color: "#fff", fontWeight: "600" },
   card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
   matchBlock: { marginTop: 10, padding: 10, backgroundColor: "#fafafa", borderRadius: 8 },
-  primaryBtn: { backgroundColor: "#7c3aed", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  primaryBtn: { backgroundColor: "#a54a28", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
   primaryBtnText: { color: "#fff", fontWeight: "600" },
   secondaryBtn: { backgroundColor: "#f4f4f5", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
   secondaryBtnText: { color: "#18181b", fontWeight: "600" },
@@ -582,7 +583,7 @@ const modalStyles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: "700", marginBottom: 16 },
   label: { fontSize: 13, fontWeight: "600", color: "#52525b", marginBottom: 6, marginTop: 12 },
   choice: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6, backgroundColor: "#f4f4f5", flex: 1, alignItems: "center" },
-  choiceActive: { backgroundColor: "#7c3aed" },
+  choiceActive: { backgroundColor: "#a54a28" },
   choiceText: { color: "#52525b", fontWeight: "600" },
   choiceActiveText: { color: "#fff", fontWeight: "600" },
   scoreBox: { width: 60, borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 6, padding: 8, textAlign: "center" },

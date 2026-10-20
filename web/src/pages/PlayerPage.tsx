@@ -10,6 +10,7 @@ import WhenPicker from "../components/WhenPicker"
 import CourtRegularBadge from "../components/CourtRegularBadge"
 import RatedToggle from "../components/RatedToggle"
 import { combineWhen } from "../lib/when"
+import { Scale } from "lucide-react"
 
 export default function PlayerPage() {
   const { id } = useParams()
@@ -72,6 +73,22 @@ export default function PlayerPage() {
   // Both halves are optional: a challenge with no time on it is a real one,
   // and gets settled in chat.
   const scheduledFor = useMemo(() => combineWhen(date, time), [date, time])
+
+  const toggleBlock = async () => {
+    if (!player) return
+    if (!isBlocked && !confirm(t("block.confirm"))) return
+    try {
+      if (isBlocked) {
+        await unblockUser(player.user.id)
+        setIsBlocked(false)
+      } else {
+        await blockUser(player.user.id)
+        setIsBlocked(true)
+      }
+    } catch (err) {
+      setError(unwrapError(err).message)
+    }
+  }
 
   const onSendChallenge = async (e: FormEvent) => {
     e.preventDefault()
@@ -200,36 +217,30 @@ export default function PlayerPage() {
                   </Button>
                 </>
               )}
-              <Button
-                variant={isBlocked ? "ghost" : "danger"}
-                onClick={async () => {
-                  if (!isBlocked && !confirm(t("block.confirm"))) return
-                  try {
-                    if (isBlocked) {
-                      await unblockUser(player.user.id)
-                      setIsBlocked(false)
-                    } else {
-                      await blockUser(player.user.id)
-                      setIsBlocked(true)
-                    }
-                  } catch (err) {
-                    setError(unwrapError(err).message)
-                  }
-                }}
-              >
-                {isBlocked ? t("block.unblock") : t("block.block")}
-              </Button>
-              {reported ? (
-                <p className="text-xs text-muted-foreground text-center max-w-40">{t("report.already")}</p>
-              ) : (
-                <button
-                  type="button"
-                  className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
-                  onClick={() => setShowReport(!showReport)}
-                >
-                  {t("report.report")}
-                </button>
+              {/* Blocking is rare and drastic: a quiet link beside reporting,
+                  not a red button the size of "Challenge". Unblocking, once
+                  blocked, is the one thing left to do, so it is a button. */}
+              {isBlocked && (
+                <Button variant="ghost" onClick={() => toggleBlock()}>{t("block.unblock")}</Button>
               )}
+              <div className="flex flex-wrap justify-center gap-x-3 text-xs text-muted-foreground">
+                {!isBlocked && (
+                  <button type="button" className="hover:text-destructive underline underline-offset-2" onClick={() => toggleBlock()}>
+                    {t("block.block")}
+                  </button>
+                )}
+                {reported ? (
+                  <span className="text-center max-w-40">{t("report.already")}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="hover:text-foreground underline underline-offset-2"
+                    onClick={() => setShowReport(!showReport)}
+                  >
+                    {t("report.report")}
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -347,7 +358,7 @@ function PlayerFacts({ player, isMe }: { player: PlayerListItem; isMe: boolean }
       )}
       {player.regular_at?.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
       {!isMe && player.even_match && (
-        <span className="text-green-700 dark:text-green-500 font-medium">⚖ {t("players.even_match")}</span>
+        <span className="text-green-700 dark:text-green-500 font-medium"><Scale className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{t("players.even_match")}</span>
       )}
       {!isMe && player.win_chance != null && (
         <span>{t("players.win_chance", { pct: player.win_chance })}</span>

@@ -25,6 +25,7 @@ import { Button, Card, ErrorBanner, Input } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
 import ShareButtons from "../components/ShareButtons"
 import { combineWhen } from "../lib/when"
+import { CalendarDays, MapPin } from "lucide-react"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -178,8 +179,8 @@ export default function ChallengesPage() {
                     </div>
                     {(c.scheduled_for || c.location) && (
                       <p className="text-sm mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                        {c.scheduled_for && <span>📅 {formatWhen(c.scheduled_for, i18n.resolvedLanguage)}</span>}
-                        {c.location && <span>📍 {c.location}</span>}
+                        {c.scheduled_for && <span><CalendarDays className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{formatWhen(c.scheduled_for, i18n.resolvedLanguage)}</span>}
+                        {c.location && <span><MapPin className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{c.location}</span>}
                       </p>
                     )}
                     {c.status === "pending" && c.expires_at && (

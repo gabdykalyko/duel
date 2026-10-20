@@ -91,7 +91,7 @@ export default function ArenaScreen() {
             {me.final_place ? (
               <Text style={{ fontSize: 18, fontWeight: "700" }}>🏆 {t("arena.final_place", { place: me.final_place, players: arena.players_count })}</Text>
             ) : me.state === "playing" && me.court ? (
-              <Text style={{ fontSize: 18, fontWeight: "700", color: "#7c3aed" }}>{t("arena.playing", { court: me.court, name: me.opponent?.full_name || "—" })}</Text>
+              <Text style={{ fontSize: 18, fontWeight: "700", color: "#a54a28" }}>{t("arena.playing", { court: me.court, name: me.opponent?.full_name || "—" })}</Text>
             ) : me.state === "paused" ? (
               <Text>{t("arena.paused")}</Text>
             ) : open ? (
@@ -115,7 +115,7 @@ export default function ArenaScreen() {
       </View>
 
       {arena.is_host && open && (
-        <View style={[ styles.card, { borderColor: "#c4b5fd" } ]}>
+        <View style={[ styles.card, { borderColor: "#e2b6a3" } ]}>
           <Text>{t("arena.host_panel")}</Text>
           {arena.status === "scheduled" && (
             <>
@@ -190,7 +190,7 @@ export default function ArenaScreen() {
                 </Pressable>
                 {arena.is_host && open && (
                   <Pressable disabled={busy} onPress={() => act(() => arenaPausePlayer(arena.id, r.user.id, r.state !== "paused"))}>
-                    <Text style={{ fontSize: 12, color: "#7c3aed" }}>{r.state === "paused" ? t("arena.resume") : t("arena.pause_player")}</Text>
+                    <Text style={{ fontSize: 12, color: "#a54a28" }}>{r.state === "paused" ? t("arena.resume") : t("arena.pause_player")}</Text>
                   </Pressable>
                 )}
                 <Text style={{ width: 32, textAlign: "right", fontWeight: "700" }}>{r.points}</Text>
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5" },
   place: { width: 22, textAlign: "right", color: "#71717a" },
   input: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6, width: 110, backgroundColor: "#fff" },
-  primaryBtn: { backgroundColor: "#7c3aed", paddingHorizontal: 14, paddingVertical: 9, borderRadius: 6, alignItems: "center" },
+  primaryBtn: { backgroundColor: "#a54a28", paddingHorizontal: 14, paddingVertical: 9, borderRadius: 6, alignItems: "center" },
   primaryBtnText: { color: "#fff", fontWeight: "600" },
   secondaryBtn: { alignSelf: "flex-start", backgroundColor: "#f4f4f5", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
   secondaryBtnText: { color: "#18181b", fontWeight: "600" },

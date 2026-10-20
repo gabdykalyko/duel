@@ -3,6 +3,7 @@ import { FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Tex
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { type CityOption, type Level, listCities, listPlayers, type PlayerListItem } from "../../lib/api"
+import Glyph from "../../components/Glyph"
 
 const LEVELS: Level[] = ["beginner", "intermediate", "advanced", "pro"]
 
@@ -63,7 +64,9 @@ export default function Leaderboard() {
             </Pressable>
           ))}
         </ScrollView>
-        <View style={styles.levelRow}>
+        {/* One row, like the cities: wrapped, the levels pushed the table half a
+            screen down. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
           <Pressable
             style={[styles.levelChip, level === null && styles.levelChipActive]}
             onPress={() => setLevel(null)}
@@ -81,7 +84,7 @@ export default function Leaderboard() {
               </Text>
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
       </View>
 
       {loading ? (
@@ -107,11 +110,11 @@ export default function Leaderboard() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{item.user.full_name || "—"}</Text>
                 {item.user.city && <Text style={styles.city}>{item.user.city}</Text>}
-                {item.even_match && <Text style={{ fontSize: 11, color: "#15803d", fontWeight: "600" }}>⚖ {t("players.even_match")}</Text>}
+                {item.even_match && <Text style={{ fontSize: 11, color: "#15803d", fontWeight: "600" }}><Glyph name="balance" size={11} color="#15803d" /> {t("players.even_match")}</Text>}
               </View>
               <View style={{ alignItems: "flex-end" }}>
                 {item.provisional ? (
-                  <Text style={[ styles.score, { color: "#a1a1aa", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
+                  <Text style={[ styles.score, { color: "#71717a", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
                 ) : (
                   <Text style={styles.score}>{item.score}</Text>
                 )}
@@ -130,9 +133,8 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   filters: { padding: 12, gap: 8, backgroundColor: "#fafafa", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
   chipRow: { flexDirection: "row", gap: 6, paddingRight: 12 },
-  levelRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  levelChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: "#f4f4f5" },
-  levelChipActive: { backgroundColor: "#7c3aed" },
+  levelChip: { paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center", borderRadius: 18, backgroundColor: "#f4f4f5" },
+  levelChipActive: { backgroundColor: "#a54a28" },
   levelChipText: { color: "#52525b", fontSize: 12, fontWeight: "600" },
   levelChipActiveText: { color: "#fff", fontSize: 12, fontWeight: "600" },
   row: { flexDirection: "row", alignItems: "center", padding: 16, gap: 12 },
@@ -143,6 +145,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: "600" },
   city: { fontSize: 12, color: "#71717a" },
   score: { fontSize: 18, fontWeight: "700" },
-  matches: { fontSize: 11, color: "#a1a1aa" },
+  matches: { fontSize: 11, color: "#71717a" },
   sep: { height: 1, backgroundColor: "#f4f4f5" },
 })

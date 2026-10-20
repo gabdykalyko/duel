@@ -163,7 +163,7 @@ export default function OnboardingScreen() {
           </Pressable>
         </View>
         <Pressable onPress={() => router.push("/rating")}>
-          <Text style={[ styles.link, { color: "#7c3aed" } ]}>{t("onboarding.why_link")}</Text>
+          <Text style={[ styles.link, { color: "#a54a28" } ]}>{t("onboarding.why_link")}</Text>
         </Pressable>
       </View>
     </ScrollView>
@@ -172,7 +172,7 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fff", justifyContent: "center", padding: 24, gap: 12 },
-  step: { fontSize: 12, color: "#a1a1aa" },
+  step: { fontSize: 12, color: "#71717a" },
   heading: { fontSize: 24, fontWeight: "700" },
   sub: { fontSize: 14, color: "#71717a", lineHeight: 20 },
   question: { fontSize: 16, fontWeight: "600", marginTop: 20 },
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
     borderWidth: 1, borderColor: "#e4e4e7", backgroundColor: "#fff",
   },
-  chipActive: { backgroundColor: "#7c3aed", borderColor: "#7c3aed" },
+  chipActive: { backgroundColor: "#a54a28", borderColor: "#a54a28" },
   chipText: { fontSize: 13, color: "#3f3f46" },
   chipTextActive: { color: "#fff", fontWeight: "600" },
   field: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, padding: 14, fontSize: 15 },
@@ -191,6 +191,6 @@ const styles = StyleSheet.create({
   error: { color: "#dc2626", marginTop: 12 },
   footer: { marginTop: 28, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   link: { fontSize: 13, color: "#71717a" },
-  primaryBtn: { backgroundColor: "#7c3aed", paddingVertical: 14, borderRadius: 10, alignItems: "center", marginTop: 12 },
+  primaryBtn: { backgroundColor: "#a54a28", paddingVertical: 14, borderRadius: 10, alignItems: "center", marginTop: 12 },
   primaryBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
 })

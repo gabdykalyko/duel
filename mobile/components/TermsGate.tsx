@@ -37,12 +37,12 @@ export default function TermsGate() {
           <Text style={{ fontSize: 18, fontWeight: "700" }}>{t("legal.updated_title")}</Text>
           <Text style={{ marginTop: 8, lineHeight: 20 }}>{t("legal.updated_body")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 12 }}>
-            <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#7c3aed", fontWeight: "600" }}>{t("legal.terms")}</Text></Pressable>
-            <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#7c3aed", fontWeight: "600" }}>{t("legal.privacy")}</Text></Pressable>
+            <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#a54a28", fontWeight: "600" }}>{t("legal.terms")}</Text></Pressable>
+            <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#a54a28", fontWeight: "600" }}>{t("legal.privacy")}</Text></Pressable>
           </View>
           {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
           <Pressable
-            style={{ backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 16, opacity: busy ? 0.6 : 1 }}
+            style={{ backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 16, opacity: busy ? 0.6 : 1 }}
             disabled={busy}
             onPress={accept}
           >

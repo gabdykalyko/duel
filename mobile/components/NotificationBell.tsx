@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { listNotifications } from "../lib/api"
+import Ionicons from "@expo/vector-icons/Ionicons"
 
 const POLL_MS = 15000
 
@@ -38,7 +39,7 @@ export default function NotificationBell() {
       accessibilityRole="button"
       accessibilityLabel={t("notifications.title", { defaultValue: "Notifications" })}
     >
-      <Text style={styles.icon}>🔔</Text>
+      <Ionicons name="notifications-outline" size={24} color="#18181b" />
       {unread > 0 && (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{unread > 99 ? "99+" : unread}</Text>

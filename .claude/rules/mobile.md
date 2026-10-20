@@ -5,6 +5,9 @@ paths:
 
 # Mobile rules (Expo SDK 57, `mobile/`)
 
+- Brand colour is clay `#a54a28` (the web's `--primary`); red is for errors
+  only. Interface icons go through `components/Glyph.tsx` (Ionicons), never
+  emoji. Grey text is `#71717a` at the lightest — `#a1a1aa` fails contrast.
 - Screens are files under `app/` (expo-router). Five tabs in `app/(tabs)/`;
   notifications sit behind the header bell (`components/NotificationBell.tsx`)
   at `app/notifications.tsx`, because a sixth tab truncated every label.

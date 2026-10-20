@@ -29,7 +29,7 @@ export default function SeasonRecap({ seasonId }: { seasonId: number }) {
       : []),
   ]
   return (
-    <View style={{ marginTop: 12, backgroundColor: "#f5f3ff", borderRadius: 8, padding: 12 }}>
+    <View style={{ marginTop: 12, backgroundColor: "#fbf1ed", borderRadius: 8, padding: 12 }}>
       <Text style={{ fontWeight: "700" }}>{t("league.recap_title")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 8, rowGap: 10 }}>
         {stats.map(([value, label]) => (

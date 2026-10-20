@@ -115,9 +115,9 @@ export default function Login() {
               <Text style={{ fontSize: 18, lineHeight: 20 }}>{consent ? "☑" : "☐"}</Text>
               <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: "#3f3f46" }}>{t("legal.consent")}</Text>
             </Pressable>
-            <View style={{ flexDirection: "row", gap: 16, marginLeft: 28 }}>
-              <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#7c3aed", fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
-              <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#7c3aed", fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 6, marginLeft: 28 }}>
+              <Pressable hitSlop={8} onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#a54a28", fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
+              <Pressable hitSlop={8} onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#a54a28", fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
             </View>
 
             {error && <Text style={styles.error}>{error}</Text>}
@@ -158,13 +158,13 @@ export default function Login() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
   form: { padding: 24, gap: 10, justifyContent: "center", flexGrow: 1 },
-  brand: { fontSize: 28, fontWeight: "800", textAlign: "center", color: "#7c3aed" },
+  brand: { fontSize: 28, fontWeight: "800", textAlign: "center", color: "#a54a28" },
   pitch: { fontSize: 20, fontWeight: "700", textAlign: "center", marginTop: 4 },
   pitchSub: { fontSize: 13, color: "#71717a", textAlign: "center" },
   preview: { backgroundColor: "#fafafa", borderRadius: 12, padding: 12, marginVertical: 8 },
-  previewLabel: { fontSize: 10, textTransform: "uppercase", color: "#a1a1aa", marginBottom: 6 },
+  previewLabel: { fontSize: 10, textTransform: "uppercase", color: "#71717a", marginBottom: 6 },
   previewRow: { flexDirection: "row", alignItems: "center", paddingVertical: 5 },
-  previewRank: { width: 20, color: "#a1a1aa", fontSize: 12 },
+  previewRank: { width: 20, color: "#71717a", fontSize: 12 },
   previewName: { flex: 1, fontSize: 13, fontWeight: "600" },
   previewScore: { fontSize: 13, fontWeight: "700", color: "#3f3f46" },
   title: { fontSize: 20, fontWeight: "700", marginTop: 8 },
@@ -172,10 +172,10 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: "600", marginTop: 4 },
   input: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, padding: 14, fontSize: 16 },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: "#e4e4e7" },
-  chipActive: { backgroundColor: "#7c3aed", borderColor: "#7c3aed" },
+  chipActive: { backgroundColor: "#a54a28", borderColor: "#a54a28" },
   chipText: { fontSize: 13, color: "#3f3f46" },
   chipTextActive: { color: "#fff", fontWeight: "600" },
-  button: { backgroundColor: "#7c3aed", padding: 15, borderRadius: 10, alignItems: "center", marginTop: 8 },
+  button: { backgroundColor: "#a54a28", padding: 15, borderRadius: 10, alignItems: "center", marginTop: 8 },
   buttonDisabled: { opacity: 0.5 },
   buttonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   link: { color: "#71717a", textAlign: "center", marginTop: 12, fontSize: 13 },

@@ -167,11 +167,11 @@ const styles = StyleSheet.create({
   chipRow: { gap: 8, paddingVertical: 2, alignItems: "center" },
   chipLead: { fontSize: 13, color: "#71717a", minWidth: 36 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: "#e4e4e7", backgroundColor: "#fff" },
-  chipActive: { backgroundColor: "#7c3aed", borderColor: "#7c3aed" },
+  chipActive: { backgroundColor: "#a54a28", borderColor: "#a54a28" },
   chipText: { fontSize: 13, color: "#3f3f46" },
   chipTextActive: { color: "#fff", fontWeight: "600" },
   input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 14 },
   error: { color: "#dc2626" },
-  primaryBtn: { backgroundColor: "#7c3aed", padding: 14, borderRadius: 8, alignItems: "center", marginTop: 8 },
+  primaryBtn: { backgroundColor: "#a54a28", padding: 14, borderRadius: 8, alignItems: "center", marginTop: 8 },
   primaryBtnText: { color: "#fff", fontWeight: "600" },
 })

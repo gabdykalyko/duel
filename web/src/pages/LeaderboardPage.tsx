@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { listCities, listPlayers, listSports, type Level, type PlayerListItem, type Sport, type CityOption } from "../api"
 import { Card } from "../components/ui"
+import { Scale } from "lucide-react"
 
 export default function LeaderboardPage() {
   const { t } = useTranslation()
@@ -121,7 +122,7 @@ export default function LeaderboardPage() {
                           {p.user.full_name || "—"}
                           {p.even_match && (
                             <span className="ml-2 text-xs font-medium text-green-700 dark:text-green-500" title={t("players.even_match_hint")}>
-                              ⚖ {t("players.even_match")}
+                              <Scale className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{t("players.even_match")}
                             </span>
                           )}
                         </div>

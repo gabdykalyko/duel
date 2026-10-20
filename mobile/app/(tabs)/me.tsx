@@ -189,8 +189,8 @@ export default function Me() {
                 // The hint is a sentence; it wraps under the label instead of
                 // pushing "Calibrating" off the card.
                 <View style={{ alignItems: "flex-end", flexShrink: 1, marginLeft: 12 }}>
-                  <Text style={[ styles.score, { color: "#a1a1aa", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
-                  <Text style={{ fontSize: 11, color: "#a1a1aa", textAlign: "right" }}>
+                  <Text style={[ styles.score, { color: "#71717a", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
+                  <Text style={{ fontSize: 11, color: "#71717a", textAlign: "right" }}>
                     {t("rating.calibrating_hint_self", { count: r.matches_to_calibrate, defaultValue: `${r.matches_to_calibrate} more matches` })}
                   </Text>
                 </View>
@@ -232,7 +232,7 @@ export default function Me() {
           <Text style={styles.sectionTitle}>{t("support.title")}</Text>
           <Text style={{ color: "#71717a", fontSize: 13, marginTop: 4, lineHeight: 19 }}>{t("support.lead")}</Text>
           <Pressable
-            style={{ backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 }}
+            style={{ backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 }}
             onPress={async () => {
               try {
                 router.push(`/chat/${await openSupportConversation()}` as Href)
@@ -248,13 +248,13 @@ export default function Me() {
 
       <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center" }]} onPress={() => router.push("/faq" as Href)}>
         <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("faq.title")}</Text>
-        <Text style={{ color: "#a1a1aa", fontSize: 18 }}>›</Text>
+        <Text style={{ color: "#71717a", fontSize: 18 }}>›</Text>
       </Pressable>
 
       <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center" }]} onPress={() => router.push("/whats-new" as Href)}>
         <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("whats_new.title")}</Text>
-        {changelogUnseen && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#7c3aed", marginRight: 8 }} />}
-        <Text style={{ color: "#a1a1aa", fontSize: 18 }}>›</Text>
+        {changelogUnseen && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#a54a28", marginRight: 8 }} />}
+        <Text style={{ color: "#71717a", fontSize: 18 }}>›</Text>
       </Pressable>
 
       <Pressable style={styles.logoutBtn} onPress={logout}>
@@ -311,7 +311,7 @@ function PrivacyRow({ user, field, label, onToggle }: { user: User; field: keyof
   return (
     <View style={styles.privacyRow}>
       <Text style={{ flex: 1, fontSize: 14 }}>{label}</Text>
-      <Switch value={Boolean(user[field])} onValueChange={(v) => onToggle(field, v)} trackColor={{ true: "#7c3aed" }} />
+      <Switch value={Boolean(user[field])} onValueChange={(v) => onToggle(field, v)} trackColor={{ true: "#a54a28" }} />
     </View>
   )
 }
@@ -336,12 +336,12 @@ const styles = StyleSheet.create({
   dangerLink: { color: "#dc2626", fontSize: 13, fontWeight: "600", paddingVertical: 6 },
   smallBtn: { backgroundColor: "#f4f4f5", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
   smallBtnText: { color: "#18181b", fontSize: 13, fontWeight: "600" },
-  saveBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center" },
+  saveBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center" },
   saveBtnText: { color: "#fff", fontWeight: "600" },
   input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 10, fontSize: 14 },
   privacyRow: { flexDirection: "row", alignItems: "center", paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", marginTop: 4 },
   langBtn: { flex: 1, padding: 10, borderRadius: 6, backgroundColor: "#f4f4f5", alignItems: "center" },
-  langBtnActive: { backgroundColor: "#7c3aed" },
+  langBtnActive: { backgroundColor: "#a54a28" },
   langBtnText: { color: "#52525b", fontWeight: "700" },
   langBtnActiveText: { color: "#fff", fontWeight: "700" },
 })

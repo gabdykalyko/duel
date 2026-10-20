@@ -7,6 +7,7 @@ import {
   markNotificationRead,
   type Notification,
 } from "../api"
+import { Bell } from "lucide-react"
 
 const POLL_MS = 15000
 
@@ -90,7 +91,7 @@ export default function NotificationBell() {
         className="px-3 py-2 rounded text-sm text-foreground hover:bg-secondary dark:hover:bg-secondary relative"
         aria-label={t("notifications.title")}
       >
-        <span className="text-lg">🔔</span>
+        <Bell className="size-5" aria-hidden="true" />
         {unread > 0 && (
           <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-semibold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
             {unread}

@@ -95,7 +95,6 @@ export default function Layout() {
           ) : (
             <div className="flex gap-1">
               <NavLink to="/login" className={linkCls}>{t("nav.login")}</NavLink>
-              <NavLink to="/signup" className={linkCls}>{t("nav.signup")}</NavLink>
             </div>
           )}
         </div>

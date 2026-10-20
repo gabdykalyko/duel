@@ -89,8 +89,8 @@ class MatchCard
       <svg xmlns="http://www.w3.org/2000/svg" width="#{WIDTH}" height="#{HEIGHT}" viewBox="0 0 #{WIDTH} #{HEIGHT}">
         <defs>
           <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#4c1d95"/>
-            <stop offset="1" stop-color="#7c3aed"/>
+            <stop offset="0" stop-color="#5c2410"/>
+            <stop offset="1" stop-color="#a54a28"/>
           </linearGradient>
         </defs>
         <rect width="#{WIDTH}" height="#{HEIGHT}" fill="url(#bg)"/>
@@ -98,7 +98,7 @@ class MatchCard
           <text x="72" y="104" font-size="44" font-weight="bold">↗ Duel</text>
           <text x="#{WIDTH - 72}" y="104" font-size="30" text-anchor="end" fill-opacity="0.8">#{h(sport)} · #{h(day)}</text>
 
-          <text x="72" y="232" font-size="26" font-weight="bold" letter-spacing="4" fill="#c4b5fd">#{h(I18n.t('share.won'))}</text>
+          <text x="72" y="232" font-size="26" font-weight="bold" letter-spacing="4" fill="#f6c9b5">#{h(I18n.t('share.won'))}</text>
           <text x="72" y="300" font-size="64" font-weight="bold">#{h(fit(name_of(winner)))}</text>
           <text x="72" y="410" font-size="104" font-weight="bold" font-family="DejaVu Sans Mono, monospace">#{h(score)}</text>
           <text x="72" y="470" font-size="34" fill-opacity="0.85">#{h(I18n.t('share.opponent', name: fit(name_of(loser))))}</text>

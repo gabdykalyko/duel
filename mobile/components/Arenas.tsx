@@ -28,7 +28,7 @@ export default function Arenas() {
           <Pressable key={a.id} style={card} onPress={() => router.push(`/arenas/${a.id}` as Href)}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
               <Text style={{ fontSize: 17, fontWeight: "700", flexShrink: 1 }}>{a.name}</Text>
-              <Text style={[ badge, a.status === "running" && { backgroundColor: "#7c3aed", color: "#fff" } ]}>{t(`arena.status_${a.status}`)}</Text>
+              <Text style={[ badge, a.status === "running" && { backgroundColor: "#a54a28", color: "#fff" } ]}>{t(`arena.status_${a.status}`)}</Text>
             </View>
             <Text style={{ color: "#71717a", fontSize: 13, marginTop: 2 }}>{arenaWhen(a, i18n.resolvedLanguage)} · {a.location}</Text>
             <Text style={{ color: "#71717a", fontSize: 12, marginTop: 4 }}>{t("arena.players", { count: a.players_count })}</Text>

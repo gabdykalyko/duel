@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { Text } from "react-native"
+import Ionicons from "@expo/vector-icons/Ionicons"
 import NotificationBell from "../../components/NotificationBell"
 
 export default function TabsLayout() {
@@ -10,7 +10,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: "#fff" },
         headerTitleStyle: { fontWeight: "700" },
-        tabBarActiveTintColor: "#7c3aed",
+        tabBarActiveTintColor: "#a54a28",
         tabBarInactiveTintColor: "#71717a",
         headerRight: () => <NotificationBell />,
       }}
@@ -20,7 +20,7 @@ export default function TabsLayout() {
         options={{
           title: t("leaderboard.title"),
           tabBarLabel: t("tabs.leaderboard"),
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>🏆</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "trophy" : "trophy-outline"} size={24} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -28,7 +28,7 @@ export default function TabsLayout() {
         options={{
           title: t("games.title"),
           tabBarLabel: t("tabs.games"),
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>🎾</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "tennisball" : "tennisball-outline"} size={24} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -36,7 +36,7 @@ export default function TabsLayout() {
         options={{
           title: t("challenges.title", { defaultValue: "Challenges" }),
           tabBarLabel: t("challenges.title", { defaultValue: "Challenges" }),
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>⚔️</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "calendar" : "calendar-outline"} size={24} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -44,7 +44,7 @@ export default function TabsLayout() {
         options={{
           title: t("tabs.chat"),
           tabBarLabel: t("tabs.chat"),
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>💬</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "chatbubbles" : "chatbubbles-outline"} size={24} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -52,7 +52,7 @@ export default function TabsLayout() {
         options={{
           title: t("tabs.me"),
           tabBarLabel: t("tabs.me"),
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 22 }}>👤</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "person-circle" : "person-circle-outline"} size={24} color={color} />,
         }}
       />
     </Tabs>

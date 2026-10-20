@@ -484,6 +484,9 @@ const resources = {
         invalid_score: "Enter at least one set as two whole numbers",
       },
       common: {
+        unreachable: "Can't reach Duel",
+        unreachable_hint: "Check your connection — you're still signed in.",
+        retry: "Try again",
         loading: "Loading...",
         save: "Save",
         cancel: "Cancel",
@@ -1072,6 +1075,9 @@ const resources = {
         invalid_score: "Укажите счёт хотя бы одного сета целыми числами",
       },
       common: {
+        unreachable: "Нет связи с Duel",
+        unreachable_hint: "Проверьте интернет — вы по-прежнему в своём аккаунте.",
+        retry: "Повторить",
         loading: "Загрузка...",
         save: "Сохранить",
         cancel: "Отмена",
@@ -1655,6 +1661,9 @@ const resources = {
         invalid_score: "Кемінде бір сеттің есебін бүтін сандармен енгізіңіз",
       },
       common: {
+        unreachable: "Duel-ге қосылу мүмкін емес",
+        unreachable_hint: "Интернетті тексеріңіз — сіз әлі де аккаунтыңыздасыз.",
+        retry: "Қайталау",
         loading: "Жүктелуде...",
         save: "Сақтау",
         cancel: "Болдырмау",

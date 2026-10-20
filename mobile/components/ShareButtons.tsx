@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { type MatchShareLink, telegramUrl, unwrapError, whatsappUrl } from "../lib/api"
+import Glyph from "./Glyph"
 
 // "Share", then WhatsApp, Telegram and the system sheet — for anything the API
 // can make a share link for (a match, the year in numbers).
@@ -17,7 +18,7 @@ export default function ShareButtons({ load, onError }: { load: () => Promise<Ma
           try { setLink(await load()) } catch (e) { onError(unwrapError(e).message) }
         }}
       >
-        <Text style={styles.secondaryText}>↗ {t("matches.share")}</Text>
+        <Text style={styles.secondaryText}><Glyph name="share-outline" size={15} color="#18181b" /> {t("matches.share")}</Text>
       </Pressable>
     )
   }

@@ -44,7 +44,7 @@ export default function Chat() {
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.name} numberOfLines={1}>
               {item.other_user.full_name || "—"}
-              {item.support ? <Text style={{ color: "#7c3aed", fontSize: 12 }}>  {t("support.badge")}</Text> : null}
+              {item.support ? <Text style={{ color: "#a54a28", fontSize: 12 }}>  {t("support.badge")}</Text> : null}
             </Text>
             <Text style={styles.preview} numberOfLines={1}>{item.last_message?.body || ""}</Text>
           </View>
@@ -64,6 +64,6 @@ const styles = StyleSheet.create({
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#e4e4e7", justifyContent: "center", alignItems: "center" },
   name: { fontSize: 16, fontWeight: "600" },
   preview: { fontSize: 13, color: "#71717a" },
-  badge: { backgroundColor: "#7c3aed", borderRadius: 12, minWidth: 24, height: 24, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
+  badge: { backgroundColor: "#a54a28", borderRadius: 12, minWidth: 24, height: 24, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
   badgeText: { color: "#fff", fontSize: 12, fontWeight: "700" },
 })

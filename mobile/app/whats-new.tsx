@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   lead: { fontSize: 13, color: "#52525b", lineHeight: 19 },
   muted: { color: "#71717a" },
   card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
-  date: { fontSize: 11, color: "#a1a1aa" },
+  date: { fontSize: 11, color: "#71717a" },
   title: { fontSize: 15, fontWeight: "700", marginTop: 2 },
   body: { fontSize: 13, color: "#52525b", marginTop: 4, lineHeight: 19 },
 })

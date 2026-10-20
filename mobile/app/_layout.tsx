@@ -3,15 +3,17 @@ import { useEffect } from "react"
 import { StatusBar } from "expo-status-bar"
 import { AuthProvider, useAuth } from "../lib/auth"
 import TermsGate from "../components/TermsGate"
+import Unreachable from "../components/Unreachable"
 import "../lib/i18n"
 
 function AuthGate() {
-  const { user, loading } = useAuth()
+  const { user, loading, unreachable } = useAuth()
   const segments = useSegments()
   const router = useRouter()
 
   useEffect(() => {
-    if (loading) return
+    // Signed in but offline: stay put; <Unreachable /> offers a retry.
+    if (loading || unreachable) return
     const inAuthGroup = segments[0] === "(auth)"
     // The terms and privacy policy are readable before signing in.
     const isPublic = segments[0] === "legal"
@@ -24,7 +26,7 @@ function AuthGate() {
     } else if (user && inAuthGroup) {
       router.replace("/(tabs)")
     }
-  }, [user, loading, segments, router])
+  }, [user, loading, unreachable, segments, router])
 
   return null
 }
@@ -34,6 +36,7 @@ export default function RootLayout() {
     <AuthProvider>
       <AuthGate />
       <TermsGate />
+      <Unreachable />
       <StatusBar style="auto" />
       <Stack>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />

@@ -460,6 +460,29 @@ don't second-guess them later when the reasons fade.
   location. It answers "near me" badly at a district's edge, and the court
   chips already cover "I only play at these two".
 
+### One brand colour: clay
+- **Picked**: terracotta `#a54a28` (web `--primary`, `oklch(0.52 0.13 40)`)
+  on web, in the app and on the share cards — the colour of a clay court, so
+  it says tennis without a logo, and it stands out among the blue and green of
+  a messenger's chat list. White on it is 5.8:1 (WCAG AA). The app's purple
+  and the cards' purple gradient went (20 October design review).
+- Because clay sits close to red, red is kept for errors and the unread badge
+  only; "Block" is a quiet link beside "Report", not a red button next to
+  "Challenge".
+- Interface icons are icons — lucide on web, Ionicons (and MDI's balance for
+  "even match") in the app through `components/Glyph.tsx` — not emoji, which
+  render differently on every phone and as boxes without an emoji font. 🏆 and
+  🔥 stay where they are feelings in a sentence rather than controls.
+- **Rejected**: purple, the app's colour until then — it is every other
+  app's colour and means nothing about tennis.
+
+### A session ends only when the API says so
+- **Picked**: both clients drop the stored token only on a 401 from `/me`.
+  Any other failure (no network, 429, a deploy) keeps it and shows "Can't
+  reach Duel — you're still signed in" with a retry.
+- **Rejected**: the old behaviour — any error wiped the token, so opening the
+  app on the metro signed you out and cost a new SMS code.
+
 ### Consent is asked at every sign-in, and recorded with its version
 - **Picked**: terms of use and a privacy policy in `api/config/legal.yml`
   (one text for both clients, one `version`); "I am 18 or over and accept…"

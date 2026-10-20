@@ -43,10 +43,10 @@ module SharePage
         <meta property="og:image:height" content="#{MatchCard::HEIGHT}">
         <meta name="twitter:card" content="summary_large_image">
         <style>
-          body { margin: 0; font-family: system-ui, sans-serif; background: #faf5ff; color: #18181b; }
+          body { margin: 0; font-family: system-ui, sans-serif; background: #fcf5f2; color: #18181b; }
           main { max-width: 640px; margin: 0 auto; padding: 24px 16px; text-align: center; }
           img { width: 100%; height: auto; border-radius: 12px; }
-          a.cta { display: inline-block; margin-top: 20px; padding: 14px 24px; background: #7c3aed; color: #fff;
+          a.cta { display: inline-block; margin-top: 20px; padding: 14px 24px; background: #a54a28; color: #fff;
                   border-radius: 10px; text-decoration: none; font-weight: 600; }
         </style>
       </head>

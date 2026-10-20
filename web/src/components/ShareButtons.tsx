@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { type MatchShareLink, telegramUrl, unwrapError, whatsappUrl } from "../api"
 import { Button } from "./ui"
+import { Share2 } from "lucide-react"
 
 // "Share", then WhatsApp, Telegram and copy — for anything the API can make a
 // share link for (a match, the year in numbers). The link unfurls into a card.
@@ -15,7 +16,7 @@ export default function ShareButtons({ load, onError }: { load: () => Promise<Ma
       <div className="mt-2">
         <Button variant="ghost" onClick={async () => {
           try { setLink(await load()) } catch (e) { onError(unwrapError(e).message) }
-        }}>↗ {t("matches.share")}</Button>
+        }}><Share2 className="size-4" aria-hidden="true" />{t("matches.share")}</Button>
       </div>
     )
   }

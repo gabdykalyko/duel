@@ -105,7 +105,7 @@ function SeasonCard({ season, userId, onChange, setError }: {
 
       {season.status === "active" && mine && (
         <Pressable onPress={() => router.push("/challenges" as Href)} style={{ marginTop: 10 }}>
-          <Text>{t("league.deadline", { date: formatDay(season.ends_at, lang) })} <Text style={{ color: "#7c3aed", fontWeight: "600" }}>{t("league.my_games")}</Text></Text>
+          <Text>{t("league.deadline", { date: formatDay(season.ends_at, lang) })} <Text style={{ color: "#a54a28", fontWeight: "600" }}>{t("league.my_games")}</Text></Text>
         </Pressable>
       )}
 
@@ -177,14 +177,14 @@ const styles = StyleSheet.create({
   muted: { color: "#71717a", fontSize: 13 },
   badge: { alignSelf: "flex-start", marginTop: 6, backgroundColor: "#f4f4f5", color: "#3f3f46", fontSize: 11, fontWeight: "600", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden" },
   error: { color: "#dc2626" },
-  primaryBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 },
+  primaryBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 },
   primaryBtnText: { color: "#fff", fontWeight: "600" },
   secondaryBtn: { backgroundColor: "#f4f4f5", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 },
   secondaryBtnText: { color: "#18181b", fontWeight: "600" },
   row: { flexDirection: "row", alignItems: "center", paddingVertical: 6, borderTopWidth: 1, borderTopColor: "#f4f4f5" },
   head: { borderTopWidth: 0 },
-  headText: { color: "#a1a1aa", fontSize: 11 },
-  meRow: { backgroundColor: "#faf5ff" },
+  headText: { color: "#71717a", fontSize: 11 },
+  meRow: { backgroundColor: "#fcf5f2" },
   cPlace: { width: 22, fontVariant: ["tabular-nums"] },
   cName: { flex: 1, paddingRight: 6, fontSize: 13 },
   cNum: { width: 40, textAlign: "right", fontVariant: ["tabular-nums"], fontSize: 13 },

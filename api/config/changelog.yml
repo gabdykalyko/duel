@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 21
+  date: 2026-10-20
+  ru:
+    title: "Duel в одном цвете и без случайных выходов"
+    body: "Сайт и приложение теперь одного терракотового цвета — как грунтовый корт, а значки стали настоящими иконками. И если открыть приложение без интернета, оно больше не выкидывает из аккаунта: просто покажет «Нет связи» и кнопку «Повторить»."
+  kk:
+    title: "Duel бір түсте және кездейсоқ шығусыз"
+    body: "Сайт пен қосымша енді бір терракот түсте — топырақ корт сияқты, ал белгішелер нағыз иконкаларға айналды. Қосымшаны интернетсіз ашсаңыз, ол енді аккаунттан шығармайды: «Байланыс жоқ» және «Қайталау» батырмасын ғана көрсетеді."
+  en:
+    title: "Duel in one colour, and no accidental sign-outs"
+    body: "The site and the app now share one clay colour — like a clay court — and the little symbols are proper icons. And opening the app without internet no longer signs you out: it just says it can't connect and offers to try again."
 - id: 20
   date: 2026-10-14
   ru:

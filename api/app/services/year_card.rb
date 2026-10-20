@@ -72,22 +72,22 @@ class YearCard
         %(<text x="#{x}" y="450" font-size="22" fill-opacity="0.75">#{h(label)}</text>)
     end.join
     line_svg = lines.each_with_index.map do |line, i|
-      %(<text x="72" y="#{512 + i * 40}" font-size="28" fill="#ddd6fe">#{h(line)}</text>)
+      %(<text x="72" y="#{512 + i * 40}" font-size="28" fill="#fde3d8">#{h(line)}</text>)
     end.join
 
     <<~SVG
       <svg xmlns="http://www.w3.org/2000/svg" width="#{WIDTH}" height="#{HEIGHT}" viewBox="0 0 #{WIDTH} #{HEIGHT}">
         <defs>
           <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#4c1d95"/>
-            <stop offset="1" stop-color="#7c3aed"/>
+            <stop offset="0" stop-color="#5c2410"/>
+            <stop offset="1" stop-color="#a54a28"/>
           </linearGradient>
         </defs>
         <rect width="#{WIDTH}" height="#{HEIGHT}" fill="url(#bg)"/>
         <g font-family="DejaVu Sans, sans-serif" fill="#ffffff">
           <text x="72" y="104" font-size="44" font-weight="bold">↗ Duel</text>
           <text x="#{WIDTH - 72}" y="104" font-size="44" font-weight="bold" text-anchor="end" fill-opacity="0.85">#{h(@season ? @season.name.truncate(24) : @share.year)}</text>
-          <text x="72" y="210" font-size="26" font-weight="bold" letter-spacing="4" fill="#c4b5fd">#{h(I18n.t("#{scope}.label", division: @recap.dig(:season, :division)))}</text>
+          <text x="72" y="210" font-size="26" font-weight="bold" letter-spacing="4" fill="#f6c9b5">#{h(I18n.t("#{scope}.label", division: @recap.dig(:season, :division)))}</text>
           <text x="72" y="276" font-size="60" font-weight="bold">#{h(name)}</text>
           #{stat_svg}
           #{line_svg}

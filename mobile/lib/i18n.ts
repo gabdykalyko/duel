@@ -417,7 +417,7 @@ const resources = {
         open_game_closed: "{{actor}}'s game is taken — they picked another partner or took the posting down",
       },
       levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", pro: "Pro" },
-      common: { cancel: "Cancel", save: "Save", loading: "Loading...", error: "Something went wrong", done: "Done" },
+      common: { cancel: "Cancel", save: "Save", loading: "Loading...", error: "Something went wrong", done: "Done", unreachable: "Can't reach Duel", unreachable_hint: "Check your connection — you're still signed in.", retry: "Try again" },
     },
   },
   ru: {
@@ -837,7 +837,7 @@ const resources = {
         open_game_closed: "Игра {{actor}} занята — выбран другой партнёр или заявка снята",
       },
       levels: { beginner: "Начинающий", intermediate: "Средний", advanced: "Продвинутый", pro: "Профи" },
-      common: { cancel: "Отмена", save: "Сохранить", loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово" },
+      common: { cancel: "Отмена", save: "Сохранить", loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово", unreachable: "Нет связи с Duel", unreachable_hint: "Проверьте интернет — вы по-прежнему в своём аккаунте.", retry: "Повторить" },
     },
   },
   kk: {
@@ -1255,7 +1255,7 @@ const resources = {
         open_game_closed: "{{actor}} ойыны бос емес — басқа серіктес таңдалды немесе өтінім алынды",
       },
       levels: { beginner: "Бастаушы", intermediate: "Орташа", advanced: "Тәжірибелі", pro: "Кәсіби" },
-      common: { cancel: "Болдырмау", save: "Сақтау", loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын" },
+      common: { cancel: "Болдырмау", save: "Сақтау", loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын", unreachable: "Duel-ге қосылу мүмкін емес", unreachable_hint: "Интернетті тексеріңіз — сіз әлі де аккаунтыңыздасыз.", retry: "Қайталау" },
     },
   },
 }

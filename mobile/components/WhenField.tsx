@@ -96,9 +96,9 @@ export default function WhenField({
 const styles = StyleSheet.create({
   field: { flex: 1, borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "#fff" },
   fieldValue: { fontSize: 14, color: "#18181b" },
-  fieldPlaceholder: { fontSize: 14, color: "#a1a1aa" },
+  fieldPlaceholder: { fontSize: 14, color: "#71717a" },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
   sheet: { backgroundColor: "#fff", padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "85%" },
-  primaryBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center" },
+  primaryBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center" },
   primaryBtnText: { color: "#fff", fontWeight: "600" },
 })

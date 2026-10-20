@@ -43,7 +43,7 @@ export default function Faq() {
         }}
       >
         <Text style={styles.muted}>
-          {t("faq.not_found")} <Text style={{ color: "#7c3aed", fontWeight: "600" }}>{t("support.title")}</Text>
+          {t("faq.not_found")} <Text style={{ color: "#a54a28", fontWeight: "600" }}>{t("support.title")}</Text>
         </Text>
       </Pressable>
     </ScrollView>
@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
   item: { padding: 14 },
   divider: { borderTopWidth: 1, borderTopColor: "#f4f4f5" },
   q: { flex: 1, fontSize: 14, fontWeight: "600" },
-  chevron: { color: "#a1a1aa", fontSize: 16 },
+  chevron: { color: "#71717a", fontSize: 16 },
   a: { fontSize: 13, color: "#52525b", lineHeight: 19, marginTop: 8 },
 })

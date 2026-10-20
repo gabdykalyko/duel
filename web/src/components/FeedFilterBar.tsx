@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import type { Court, FeedFilters, FeedWhen } from "../api"
 import { filtersActive, NO_FILTERS } from "../lib/feedFilters"
+import { MapPin, Scale } from "lucide-react"
 
 const WHEN: FeedWhen[] = ["soon", "today", "tomorrow", "week"]
 
@@ -44,9 +45,9 @@ export default function FeedFilterBar({ value, onChange, onNear, courts, locatin
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
         <Chip on={value.near !== null} disabled={locating} onClick={() => onNear(value.near === null)}>
-          📍 {locating ? t("feed.locating") : t("feed.near")}
+          <MapPin className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{locating ? t("feed.locating") : t("feed.near")}
         </Chip>
-        <Chip on={value.levelMine} onClick={() => set({ levelMine: !value.levelMine })}>⚖ {t("feed.level_mine")}</Chip>
+        <Chip on={value.levelMine} onClick={() => set({ levelMine: !value.levelMine })}><Scale className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{t("feed.level_mine")}</Chip>
         {courts.map((c) => (
           <Chip key={c.id} on={value.courtIds.includes(c.id)} onClick={() => toggleCourt(c.id)}>{c.name}</Chip>
         ))}

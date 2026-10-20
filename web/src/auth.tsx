@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import type { ReactNode } from "react"
+import { isAxiosError } from "axios"
 import { deleteAccount as apiDeleteAccount, getMe, getToken, logout as apiLogout, requestOtp, setToken, verifyOtp } from "./api"
 import type { OtpChannel, User } from "./api"
 import { resetCable } from "./cable"
@@ -14,6 +15,9 @@ interface AuthState {
   logout: () => Promise<void>
   deleteAccount: () => Promise<void>
   refresh: () => Promise<void>
+  /** Signed in, but the API could not be reached (offline, rate-limited, down):
+   *  show "no connection" and a retry, never the sign-in screen. */
+  unreachable: boolean
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -21,6 +25,7 @@ const AuthContext = createContext<AuthState | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [unreachable, setUnreachable] = useState(false)
 
   const refresh = useCallback(async () => {
     if (!getToken()) {
@@ -31,9 +36,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const u = await getMe()
       setUser(u)
-    } catch {
-      setToken(null)
-      setUser(null)
+      setUnreachable(false)
+    } catch (e) {
+      // Only the API saying the token is no good ends the session. Anything
+      // else — no network on the metro, a 429, a deploy — used to wipe the
+      // token too, and a player opening the app offline had to get a new code.
+      if (isAxiosError(e) && e.response?.status === 401) {
+        setToken(null)
+        setUser(null)
+        setUnreachable(false)
+      } else {
+        setUnreachable(true)
+      }
     } finally {
       setLoading(false)
     }
@@ -68,8 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, requestCode, verifyCode, logout, deleteAccount, refresh }),
-    [user, loading, requestCode, verifyCode, logout, deleteAccount, refresh],
+    () => ({ user, loading, requestCode, verifyCode, logout, deleteAccount, refresh, unreachable }),
+    [user, loading, requestCode, verifyCode, logout, deleteAccount, refresh, unreachable],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

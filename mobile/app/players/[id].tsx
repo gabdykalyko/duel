@@ -25,6 +25,7 @@ import { confirmDestructive, notify } from "../../lib/confirm"
 import WhenField from "../../components/WhenField"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
 import RatedToggle from "../../components/RatedToggle"
+import Glyph from "../../components/Glyph"
 
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -196,7 +197,7 @@ export default function PlayerScreen() {
             {player.user.city && <Text style={styles.city}>{player.user.city}{player.user.district && `, ${player.user.district}`}</Text>}
             <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 6 }}>
               {player.provisional ? (
-                <Text style={[ styles.score, { color: "#a1a1aa", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
+                <Text style={[ styles.score, { color: "#71717a", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
               ) : (
                 <Text style={styles.score}>{player.score}</Text>
               )}
@@ -207,7 +208,7 @@ export default function PlayerScreen() {
               <Text style={{ fontSize: 13, color: "#71717a", marginTop: 6 }}>
                 {t("players.phone")}:{" "}
                 <Text
-                  style={{ color: "#7c3aed", fontWeight: "600" }}
+                  style={{ color: "#a54a28", fontWeight: "600" }}
                   onPress={() => Linking.openURL(`tel:${player.user.phone}`)}
                 >
                   {player.user.phone}
@@ -218,7 +219,7 @@ export default function PlayerScreen() {
               <Text style={{ fontSize: 13, color: "#52525b", marginTop: 8, lineHeight: 19 }}>{player.user.bio}</Text>
             ) : null}
             {player.provisional && (
-              <Text style={{ fontSize: 11, color: "#a1a1aa", marginTop: 4 }}>
+              <Text style={{ fontSize: 11, color: "#71717a", marginTop: 4 }}>
                 {t("rating.calibrating_hint", { count: player.matches_to_calibrate, defaultValue: `${player.matches_to_calibrate} more matches` })}
               </Text>
             )}
@@ -235,7 +236,7 @@ export default function PlayerScreen() {
                 </Text>
               )}
               {player.regular_at?.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
-              {!isMe && player.even_match && <Text style={[ styles.fact, styles.even ]}>⚖ {t("players.even_match")}</Text>}
+              {!isMe && player.even_match && <Text style={[ styles.fact, styles.even ]}><Glyph name="balance" size={12} color="#15803d" /> {t("players.even_match")}</Text>}
               {!isMe && player.win_chance != null && (
                 <Text style={styles.fact}>{t("players.win_chance", { pct: player.win_chance })}</Text>
               )}
@@ -257,18 +258,28 @@ export default function PlayerScreen() {
                 </Pressable>
               </>
             )}
-            <Pressable style={isBlocked ? styles.secondaryBtn : styles.dangerBtn} onPress={toggleBlock}>
-              <Text style={isBlocked ? styles.secondaryBtnText : styles.dangerBtnText}>
-                {isBlocked ? t("block.unblock") : t("block.block")}
-              </Text>
-            </Pressable>
-            {reported ? (
-              <Text style={styles.reportedNote}>{t("report.already")}</Text>
-            ) : (
-              <Pressable onPress={() => setShowReport(true)} hitSlop={8} style={{ alignSelf: "center" }}>
-                <Text style={styles.reportLink}>{t("report.report")}</Text>
+            {/* Blocking is rare and drastic: a quiet link beside reporting, not
+                a red button as wide as "Challenge". Once blocked, unblocking is
+                the one thing left to do, so it is a button. */}
+            {isBlocked && (
+              <Pressable style={styles.secondaryBtn} onPress={toggleBlock}>
+                <Text style={styles.secondaryBtnText}>{t("block.unblock")}</Text>
               </Pressable>
             )}
+            <View style={{ flexDirection: "row", justifyContent: "center", gap: 20, marginTop: 4 }}>
+              {!isBlocked && (
+                <Pressable onPress={toggleBlock} hitSlop={10}>
+                  <Text style={styles.reportLink}>{t("block.block")}</Text>
+                </Pressable>
+              )}
+              {reported ? (
+                <Text style={styles.reportedNote}>{t("report.already")}</Text>
+              ) : (
+                <Pressable onPress={() => setShowReport(true)} hitSlop={10}>
+                  <Text style={styles.reportLink}>{t("report.report")}</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
         )}
 
@@ -395,12 +406,12 @@ const styles = StyleSheet.create({
   sheetTitle: { fontSize: 18, fontWeight: "700" },
   sheetLead: { fontSize: 13, color: "#71717a", lineHeight: 18 },
   reportLink: { fontSize: 13, color: "#71717a", textDecorationLine: "underline" },
-  reportedNote: { fontSize: 12, color: "#a1a1aa", textAlign: "center" },
+  reportedNote: { fontSize: 12, color: "#71717a", textAlign: "center" },
   reasonRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
   reasonText: { fontSize: 14, color: "#18181b", flexShrink: 1 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: "#d4d4d8", alignItems: "center", justifyContent: "center" },
-  radioOn: { borderColor: "#7c3aed" },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#7c3aed" },
+  radioOn: { borderColor: "#a54a28" },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#a54a28" },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
   switchHint: { fontSize: 12, color: "#71717a", marginTop: 2 },
   chipRow: { gap: 8, paddingVertical: 2 },
@@ -412,7 +423,7 @@ const styles = StyleSheet.create({
     borderColor: "#e4e4e7",
     backgroundColor: "#fff",
   },
-  chipActive: { backgroundColor: "#7c3aed", borderColor: "#7c3aed" },
+  chipActive: { backgroundColor: "#a54a28", borderColor: "#a54a28" },
   chipText: { fontSize: 13, color: "#3f3f46" },
   chipTextActive: { color: "#fff", fontWeight: "600" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
@@ -427,12 +438,10 @@ const styles = StyleSheet.create({
   even: { color: "#15803d", fontWeight: "600" },
   matches: { fontSize: 12, color: "#71717a" },
   rank: { fontSize: 12, color: "#71717a" },
-  primaryBtn: { backgroundColor: "#7c3aed", padding: 12, borderRadius: 8, alignItems: "center" },
+  primaryBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center" },
   primaryBtnText: { color: "#fff", fontWeight: "600" },
   secondaryBtn: { backgroundColor: "#f4f4f5", padding: 12, borderRadius: 8, alignItems: "center" },
   secondaryBtnText: { color: "#18181b", fontWeight: "600" },
-  dangerBtn: { backgroundColor: "#dc2626", padding: 12, borderRadius: 8, alignItems: "center" },
-  dangerBtnText: { color: "#fff", fontWeight: "600" },
   input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 14 },
   error: { color: "#dc2626", marginTop: 8 },
 })

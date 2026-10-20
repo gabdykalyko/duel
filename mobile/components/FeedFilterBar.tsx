@@ -2,10 +2,11 @@ import { Pressable, ScrollView, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import type { Court, FeedFilters, FeedWhen } from "../lib/api"
 import { filtersActive, NO_FILTERS } from "../lib/feedFilters"
+import Glyph, { type GlyphName } from "./Glyph"
 
 const WHEN: FeedWhen[] = ["soon", "today", "tomorrow", "week"]
 
-function Chip({ on, onPress, label, disabled }: { on: boolean; onPress: () => void; label: string; disabled?: boolean }) {
+function Chip({ on, onPress, label, disabled, icon }: { on: boolean; onPress: () => void; label: string; disabled?: boolean; icon?: GlyphName }) {
   return (
     <Pressable
       onPress={onPress}
@@ -13,11 +14,13 @@ function Chip({ on, onPress, label, disabled }: { on: boolean; onPress: () => vo
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       style={{
-        paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1,
-        borderColor: on ? "#7c3aed" : "#e4e4e7", backgroundColor: on ? "#7c3aed" : "#fff", opacity: disabled ? 0.6 : 1,
+        paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center", borderRadius: 999, borderWidth: 1,
+        borderColor: on ? "#a54a28" : "#e4e4e7", backgroundColor: on ? "#a54a28" : "#fff", opacity: disabled ? 0.6 : 1,
       }}
     >
-      <Text style={{ fontSize: 13, color: on ? "#fff" : "#3f3f46" }}>{label}</Text>
+      <Text style={{ fontSize: 13, color: on ? "#fff" : "#3f3f46" }}>
+        {icon ? <><Glyph name={icon} size={13} color={on ? "#fff" : "#3f3f46"} /> </> : null}{label}
+      </Text>
     </Pressable>
   )
 }
@@ -44,8 +47,8 @@ export default function FeedFilterBar({ value, onChange, onNear, courts, locatin
         ))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: "center" }}>
-        <Chip on={value.near !== null} disabled={locating} label={`📍 ${locating ? t("feed.locating") : t("feed.near")}`} onPress={() => onNear(value.near === null)} />
-        <Chip on={value.levelMine} label={`⚖ ${t("feed.level_mine")}`} onPress={() => set({ levelMine: !value.levelMine })} />
+        <Chip on={value.near !== null} disabled={locating} icon="location-outline" label={locating ? t("feed.locating") : t("feed.near")} onPress={() => onNear(value.near === null)} />
+        <Chip on={value.levelMine} icon="balance" label={t("feed.level_mine")} onPress={() => set({ levelMine: !value.levelMine })} />
         {courts.map((c) => (
           <Chip key={c.id} on={value.courtIds.includes(c.id)} label={c.name} onPress={() => toggleCourt(c.id)} />
         ))}

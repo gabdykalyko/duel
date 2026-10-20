@@ -25,6 +25,7 @@ import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
 import { combineWhen } from "../lib/when"
+import { MapPin, Scale } from "lucide-react"
 
 const LEVELS: Level[] = ["beginner", "intermediate", "advanced", "pro"]
 
@@ -284,7 +285,7 @@ function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange
             </div>
           </div>
           <p className="text-sm mt-2">
-            📍 {game.location}
+            <MapPin className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{game.location}
             {near && (
               <span className={game.distance_km == null ? "text-muted-foreground" : "font-medium"}>
                 {" · "}
@@ -303,7 +304,7 @@ function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange
                   {game.fits_my_level === false && <> · {t("games.out_of_range")}</>}
                 </span>
               )}
-              {game.even_match && <span className="text-green-700 dark:text-green-500 font-medium">⚖ {t("players.even_match")}</span>}
+              {game.even_match && <span className="text-green-700 dark:text-green-500 font-medium"><Scale className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{t("players.even_match")}</span>}
             </p>
           )}
           {!game.rated && <p className="text-xs mt-1 font-medium text-sky-700 dark:text-sky-400">{t("rated.friendly_tag")}</p>}
