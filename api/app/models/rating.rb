@@ -68,9 +68,9 @@ class Rating < ApplicationRecord
     provisional? ? self_declared_level : Ntrp.for_mu(mu)
   end
 
-  # Glicko-2 mu maps to the familiar 1500-scale that clients display.
+  # What players see: the rating on the NTRP scale (Ntrp.scale), e.g. 3.79.
   def display_score
-    mu.round
+    Ntrp.scale(mu)
   end
 
   def provisional?

@@ -16,7 +16,7 @@ RSpec.describe "GET /i/:token", type: :request do
 
     get "/i/#{player.invite_token}", as: :json
 
-    expect(json["player"]).to include("score" => 1642, "provisional" => false)
+    expect(json["player"]).to include("score" => 3.97, "provisional" => false)
   end
 
   it "honours the same privacy toggles the leaderboard does" do

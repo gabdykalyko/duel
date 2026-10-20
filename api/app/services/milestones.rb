@@ -29,14 +29,14 @@ class Milestones
       played = change["matches_played_before"].to_i + 1
 
       reached(player, "first_match") if played == 1
-      reached(player, "calibrated", score: change["mu_after"].round) if played == Rating::PROVISIONAL_AFTER
+      reached(player, "calibrated", score: Ntrp.scale(change["mu_after"])) if played == Rating::PROVISIONAL_AFTER
       reached(player, "tenth_match") if played == 10
 
       # Only between two calibrated ratings: while either is still a guess, a
       # gap of 300 after one match means nothing.
       calibrated = other && [ change, other ].all? { |c| c["matches_played_before"].to_i >= Rating::PROVISIONAL_AFTER }
       if @match.winner_id == player.id && calibrated && other["mu_before"] - change["mu_before"] >= UPSET_GAP
-        reached(player, "upset", gap: (other["mu_before"] - change["mu_before"]).round)
+        reached(player, "upset", gap: Ntrp.scale_delta(other["mu_before"] - change["mu_before"]))
       end
 
       last = change["last_rated_at_before"].presence && Time.zone.parse(change["last_rated_at_before"])

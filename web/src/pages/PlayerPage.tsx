@@ -11,7 +11,7 @@ import CourtRegularBadge from "../components/CourtRegularBadge"
 import RatedToggle from "../components/RatedToggle"
 import { combineWhen } from "../lib/when"
 import { Scale } from "lucide-react"
-import { ntrpText } from "../lib/ntrp"
+import { ntrpText, fmtRating } from "../lib/ntrp"
 
 export default function PlayerPage() {
   const { id } = useParams()
@@ -173,9 +173,9 @@ export default function PlayerPage() {
               {player.provisional ? (
                 <span className="text-xl font-medium text-muted-foreground">{t("rating.calibrating")}</span>
               ) : (
-                <span className="text-3xl font-bold tabular-nums">{player.score}</span>
+                <span className="text-3xl font-bold tabular-nums">{fmtRating(player.score)}</span>
               )}
-              {player.level && <span className="text-sm font-semibold text-primary">{ntrpText(t, player.level, player.provisional)}</span>}
+              {player.provisional && player.level && <span className="text-sm font-semibold text-primary">{ntrpText(t, player.level, player.provisional)}</span>}
               <span className="text-sm text-muted-foreground">{t("leaderboard.matches_count", { count: player.matches_played })}</span>
               {player.rank !== null && <span className="text-sm text-muted-foreground">#{player.rank}</span>}
             </div>

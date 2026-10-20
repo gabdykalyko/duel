@@ -232,8 +232,20 @@ don't second-guess them later when the reasons fade.
   one that players get from coaches and tournaments, not invent, and it only
   seeds a provisional rating (the entry above still holds). Who does not know
   theirs answers the three questions, now mapped onto NTRP.
-- **Rejected**: showing NTRP instead of the rating. Half steps are too coarse
-  to say who is stronger within a club, which is what the rating is for.
+- **Then the rating itself went onto the NTRP scale** (same day): players see
+  `3.5 + (mu − 1500) / 300` with two decimals (`Ntrp.scale`), truncated so
+  the number never shows a step its band has not reached — "3.62" is a solid
+  3.5, a match moves it by "+0.04", the 400-point gap rule reads 1.33. The
+  1500-style number no longer appears anywhere players look. This is how DUPR
+  and UTR present theirs: one familiar scale, decimals for precision.
+- **Rejected**: dropping the computed rating and keeping only NTRP. Half
+  steps cannot order a club, self-declared NTRP is the thing tournament
+  organisers already fight (players under-declare to win a category), and a
+  level that never moves gives nobody a reason to come back. The rating is
+  what makes "NTRP, proven by matches" possible; it is shown, but not as a
+  separate number with its own scale.
+- **Rejected**: calling it "your NTRP". It is Duel's rating on the NTRP scale,
+  not a USTA rating; the copy says so.
 
 ### Onboarding asks about play, not about years or a number
 - **Picked**: three questions — do you beat a typical club player, do you play

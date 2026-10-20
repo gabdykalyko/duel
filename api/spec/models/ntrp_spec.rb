@@ -30,4 +30,15 @@ RSpec.describe Ntrp do
     expect(described_class.normalize("7.0")).to be_nil
     expect(described_class.normalize("intermediate")).to be_nil
   end
+
+  it "shows a rating on the NTRP scale whose whole part is its band" do
+    expect(described_class.scale(1586)).to eq 3.78
+    expect(described_class.scale(1499)).to eq 3.49
+    expect(described_class.scale_delta(12)).to eq 0.04
+    expect(described_class.signed(-0.08)).to eq "−0.08"
+    [ 1210, 1499, 1500, 1649, 1800, 2050 ].each do |mu|
+      band = described_class.for_mu(mu)
+      expect((described_class.scale(mu) * 2).floor / 2.0).to eq band.to_f
+    end
+  end
 end

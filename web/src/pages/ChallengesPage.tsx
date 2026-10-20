@@ -26,6 +26,7 @@ import WhenPicker from "../components/WhenPicker"
 import ShareButtons from "../components/ShareButtons"
 import { combineWhen } from "../lib/when"
 import { CalendarDays, MapPin } from "lucide-react"
+import { fmtDelta } from "../lib/ntrp"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -365,7 +366,7 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
           <strong>{t("matches.won_by", { name: winner.full_name || "?" })}</strong>
           {myDelta !== null && (
             <span className={`ml-2 tabular-nums font-medium ${myDelta >= 0 ? "text-green-600" : "text-red-600"}`}>
-              {t("matches.your_delta", { delta: myDelta > 0 ? `+${myDelta}` : `${myDelta}` })}
+              {t("matches.your_delta", { delta: fmtDelta(myDelta) })}
             </span>
           )}
         </div>

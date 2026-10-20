@@ -10,7 +10,7 @@ import { changelogSeenId } from "../../lib/changelog"
 import ShareButtons from "../../components/ShareButtons"
 import MyCourts from "../../components/MyCourts"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
-import { ntrpText } from "../../lib/ntrp"
+import { ntrpText, fmtDelta, fmtRating } from "../../lib/ntrp"
 
 export default function Me() {
   const { t, i18n } = useTranslation()
@@ -198,8 +198,7 @@ export default function Me() {
                 </View>
               ) : (
                 <View style={{ alignItems: "flex-end" }}>
-                  <Text style={styles.score}>{r.score}</Text>
-                  {r.ntrp && <Text style={styles.ntrp}>{ntrpText(t, r.ntrp, false)}</Text>}
+                  <Text style={styles.score}>{fmtRating(r.score)}</Text>
                 </View>
               )}
             </View>
@@ -214,7 +213,7 @@ export default function Me() {
             {[
               [String(recap.matches), t("recap.matches")],
               [`${recap.wins}–${recap.losses}`, t("recap.wins_losses")],
-              ...(recap.rating ? [[`${recap.rating.delta > 0 ? "+" : ""}${recap.rating.delta}`, t("recap.rating", { from: recap.rating.from, to: recap.rating.to })]] : []),
+              ...(recap.rating ? [[fmtDelta(recap.rating.delta), t("recap.rating", { from: fmtRating(recap.rating.from), to: fmtRating(recap.rating.to) })]] : []),
               ...(recap.courts ? [[String(recap.courts), t("recap.courts")]] : []),
             ].map(([value, label]) => (
               <View key={label} style={{ width: "50%" }}>

@@ -8,7 +8,7 @@ RSpec.describe "Questions and answers", type: :request do
     first = json["questions"].first
     expect(first["id"]).to eq "no_rating"
     expect(first["question"]).to include("Калибровка")
-    expect(first["answer"]).to include("170")
+    expect(first["answer"]).to include("NTRP")
   end
 
   it "has every question and answer in ru, kk and en, with unique ids" do

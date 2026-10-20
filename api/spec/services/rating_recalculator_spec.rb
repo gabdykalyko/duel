@@ -209,7 +209,7 @@ RSpec.describe RatingRecalculator do
       described_class.call(match)
       match.reload
 
-      expected = rating(alice).reload.mu.round - 1500
+      expected = Ntrp.scale_delta(rating(alice).reload.mu - 1500)
       expect(match.rating_delta(:player1)).to eq expected
       expect(expected).to be > 0
       expect(match.rating_delta(:player2)).to be_nil

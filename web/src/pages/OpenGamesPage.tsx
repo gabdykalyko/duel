@@ -26,7 +26,7 @@ import { useAuth } from "../auth"
 import { Button, Card, ErrorBanner, Input, Textarea } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
 import { combineWhen } from "../lib/when"
-import { ntrpText } from "../lib/ntrp"
+import { ntrpText, fmtRating } from "../lib/ntrp"
 import { MapPin, Scale } from "lucide-react"
 
 const LEVELS = NTRP_LEVELS
@@ -281,8 +281,8 @@ function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange
                 {game.author.full_name || "—"}
               </Link>
               <div className="text-xs text-muted-foreground">
-                {r.provisional ? t("rating.calibrating") : <span className="tabular-nums">{r.score}</span>}
-                {r.level && <> · {ntrpText(t, r.level, r.provisional)}</>}
+                {r.provisional ? t("rating.calibrating") : <span className="tabular-nums">{fmtRating(r.score)}</span>}
+                {r.provisional && r.level && <> · {ntrpText(t, r.level, true)}</>}
               </div>
             </div>
           </div>

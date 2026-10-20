@@ -50,6 +50,7 @@ class MatchSerializer
   # Only meaningful alongside rating_outcome == "skipped_gap"; sent so clients
   # don't have to hardcode the threshold in three languages.
   attribute :rating_gap_cap do |_m|
-    RatingRecalculator::RATING_GAP_CAP
+    # On the scale players see: 400 points is 1.33.
+    Ntrp.scale_delta(RatingRecalculator::RATING_GAP_CAP)
   end
 end

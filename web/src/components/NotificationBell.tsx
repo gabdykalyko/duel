@@ -8,6 +8,7 @@ import {
   type Notification,
 } from "../api"
 import { Bell } from "lucide-react"
+import { fmtRating } from "../lib/ntrp"
 
 const POLL_MS = 15000
 
@@ -134,8 +135,8 @@ export default function NotificationBell() {
                       opponents: n.data.opponents ?? 0,
                       place: n.data.place ?? "?",
                       players: n.data.players ?? "?",
-                      score: n.data.score ?? "",
-                      gap: n.data.gap ?? "",
+                      score: n.data.score != null ? fmtRating(n.data.score) : "",
+                      gap: n.data.gap != null ? fmtRating(n.data.gap) : "",
                       days: n.data.days ?? "",
                       court_label: n.data.court_label ?? "",
                       matches: n.data.matches ?? "",

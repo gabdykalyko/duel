@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { getInvite, type PlayerListItem } from "../api"
 import { Button, Card } from "../components/ui"
+import { fmtRating } from "../lib/ntrp"
 
 // The only player anybody can see without an account, and only because they were
 // handed the link. Everything else stays behind the sign-in wall.
@@ -43,7 +44,7 @@ export default function InvitePage() {
         {player.provisional ? (
           <span className="text-xl font-medium text-muted-foreground">{t("rating.calibrating")}</span>
         ) : (
-          <span className="text-3xl font-bold tabular-nums">{player.score}</span>
+          <span className="text-3xl font-bold tabular-nums">{fmtRating(player.score)}</span>
         )}
         <span className="text-sm text-muted-foreground">
           {t("leaderboard.matches_count", { count: player.matches_played })}

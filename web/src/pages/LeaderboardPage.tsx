@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { listCities, listPlayers, listSports, NTRP_LEVELS, type Level, type PlayerListItem, type Sport, type CityOption } from "../api"
 import { Card } from "../components/ui"
 import { Scale } from "lucide-react"
-import { ntrpText } from "../lib/ntrp"
+import { ntrpText, fmtRating } from "../lib/ntrp"
 
 export default function LeaderboardPage() {
   const { t } = useTranslation()
@@ -140,9 +140,9 @@ export default function LeaderboardPage() {
                         {t("rating.calibrating")}
                       </span>
                     ) : (
-                      <span className="text-[17px] font-semibold tabular-nums">{p.score}</span>
+                      <span className="text-[17px] font-semibold tabular-nums">{fmtRating(p.score)}</span>
                     )}
-                    {p.level && <span className="block text-xs text-muted-foreground">{ntrpText(t, p.level, p.provisional)}</span>}
+                    {p.provisional && p.level && <span className="block text-xs text-muted-foreground">{ntrpText(t, p.level, p.provisional)}</span>}
                   </td>
                 </tr>
               ))}

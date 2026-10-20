@@ -19,7 +19,7 @@ import { confirmDestructive, notify } from "../../lib/confirm"
 import FeedFilterBar from "../../components/FeedFilterBar"
 import { filtersActive, loadFilters, locate, NO_FILTERS, saveFilters } from "../../lib/feedFilters"
 import Glyph from "../../components/Glyph"
-import { ntrpText } from "../../lib/ntrp"
+import { ntrpText, fmtRating } from "../../lib/ntrp"
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
@@ -237,8 +237,8 @@ function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Pr
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{game.author.full_name || "—"}</Text>
               <Text style={styles.meta}>
-                {r.provisional ? t("rating.calibrating", { defaultValue: "Calibrating" }) : r.score}
-                {r.level ? ` · ${ntrpText(t, r.level, r.provisional)}` : ""}
+                {r.provisional ? t("rating.calibrating", { defaultValue: "Calibrating" }) : fmtRating(r.score)}
+                {r.provisional && r.level ? ` · ${ntrpText(t, r.level, true)}` : ""}
               </Text>
             </View>
           </Pressable>

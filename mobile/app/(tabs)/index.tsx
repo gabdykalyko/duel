@@ -4,7 +4,7 @@ import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { type CityOption, type Level, NTRP_LEVELS, listCities, listPlayers, type PlayerListItem } from "../../lib/api"
 import Glyph from "../../components/Glyph"
-import { ntrpText } from "../../lib/ntrp"
+import { ntrpText, fmtRating } from "../../lib/ntrp"
 
 const LEVELS = NTRP_LEVELS
 
@@ -121,7 +121,7 @@ export default function Leaderboard() {
                 {item.provisional ? (
                   <Text style={[ styles.score, { color: "#71717a", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
                 ) : (
-                  <Text style={styles.score}>{item.score}</Text>
+                  <Text style={styles.score}>{fmtRating(item.score)}</Text>
                 )}
                 <Text style={styles.matches}>{t("leaderboard.matches_count", { count: item.matches_played })}</Text>
               </View>

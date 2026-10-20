@@ -85,8 +85,8 @@ RSpec.describe "Sharing a match", type: :request do
     it "shows the sharer's own rating change and not the opponent's" do
       svg = MatchCard.new(MatchShare.create!(match: game, user: bob)).svg
 
-      bob_after = game.rating_changes["player2"]["mu_after"].round
-      alice_after = game.rating_changes["player1"]["mu_after"].round
+      bob_after = format("%.2f", Ntrp.scale(game.rating_changes["player2"]["mu_after"]))
+      alice_after = format("%.2f", Ntrp.scale(game.rating_changes["player1"]["mu_after"]))
       expect(svg).to include("Бауыржан Ахметов: рейтинг #{bob_after} (−")
       expect(svg).not_to include("рейтинг #{alice_after}")
     end

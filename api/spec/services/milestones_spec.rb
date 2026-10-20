@@ -29,7 +29,7 @@ RSpec.describe Milestones do
     play(winner: alice)
 
     note = alice.notifications.kind_milestone.find { |n| n.data["milestone"] == "calibrated" }
-    expect(note.data["score"]).to eq rating(alice).reload.mu.round
+    expect(note.data["score"]).to eq Ntrp.scale(rating(alice).reload.mu)
   end
 
   it "marks the tenth match" do
@@ -45,7 +45,7 @@ RSpec.describe Milestones do
     play(winner: alice)
 
     upset = alice.notifications.kind_milestone.find { |n| n.data["milestone"] == "upset" }
-    expect(upset.data["gap"]).to eq 200
+    expect(upset.data["gap"]).to eq 0.67
     expect(milestones(bob)).not_to include "upset"
   end
 

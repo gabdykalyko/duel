@@ -77,7 +77,8 @@ class Recap
 
     first = rated.first.rating_changes[slot(rated.first)]
     last  = rated.last.rating_changes[slot(rated.last)]
-    { from: first["mu_before"].round, to: last["mu_after"].round, delta: last["mu_after"].round - first["mu_before"].round }
+    { from: Ntrp.scale(first["mu_before"]), to: Ntrp.scale(last["mu_after"]),
+      delta: Ntrp.scale_delta(last["mu_after"] - first["mu_before"]) }
   end
 
   def courts
@@ -109,7 +110,7 @@ class Recap
       next unless mine && theirs
       next unless [ mine, theirs ].all? { |c| c["matches_played_before"].to_i >= Rating::PROVISIONAL_AFTER }
 
-      gap = (theirs["mu_before"] - mine["mu_before"]).round
+      gap = Ntrp.scale_delta(theirs["mu_before"] - mine["mu_before"])
       [ gap, m ] if gap.positive?
     end
     gap, m = candidates.max_by(&:first)

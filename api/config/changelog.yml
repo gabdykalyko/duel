@@ -4,14 +4,14 @@
 - id: 22
   date: 2026-10-20
   ru:
-    title: "Уровни — в NTRP"
-    body: "Уровень в Duel теперь в NTRP, как на любительских турнирах: «до 3,0», «до 3,5». Рядом с рейтингом видно «≈ NTRP 3.5», в заявках — диапазон NTRP, а в рейтинге можно отфильтровать игроков своего уровня."
+    title: "Рейтинг — по шкале NTRP"
+    body: "Рейтинг теперь в тех же цифрах, что и любительские турниры: 3.62 — это крепкий 3.5. Только он считается по каждому вашему матчу, а не назначается. При регистрации можно назвать свой NTRP, в заявках «Кто свободен» — указать диапазон, а в таблице — отфильтровать игроков своего уровня."
   kk:
-    title: "Деңгейлер — NTRP-де"
-    body: "Duel-дегі деңгей енді әуесқой турнирлердегідей NTRP-де: «3,0-ге дейін», «3,5-ке дейін». Рейтингтің жанында «≈ NTRP 3.5» көрінеді, өтінімдерде — NTRP диапазоны, ал рейтингте өз деңгейіңіздегі ойыншыларды сүзуге болады."
+    title: "Рейтинг — NTRP шкаласы бойынша"
+    body: "Рейтинг енді әуесқой турнирлердегі сандармен: 3.62 — мықты 3.5. Тек ол тағайындалмайды, әр матчыңыз бойынша есептеледі. Тіркелгенде өз NTRP-іңізді атауға, «Кім бос» өтінімдерінде диапазон көрсетуге, ал кестеде өз деңгейіңіздегі ойыншыларды сүзуге болады."
   en:
-    title: "Levels are NTRP now"
-    body: "Levels in Duel are NTRP now, as amateur tournaments use them: \"up to 3.0\", \"up to 3.5\". Your rating shows \"≈ NTRP 3.5\" beside it, posts carry an NTRP range, and the leaderboard can filter by level."
+    title: "Your rating, on the NTRP scale"
+    body: "Your rating now uses the same numbers as amateur tournaments: 3.62 is a solid 3.5 — except it moves with every match you play instead of being assigned. Name your NTRP when you sign up, set a range on \"Who's free\" posts, and filter the leaderboard by level."
 - id: 21
   date: 2026-10-20
   ru:

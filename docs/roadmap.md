@@ -352,7 +352,9 @@ Status as of 13 October 2026.
 - Levels are NTRP (2.0–5.5), as Almaty's tournaments announce them: named at
   onboarding (or worked out from three questions), "≈ NTRP 3.5" beside a
   calibrated rating, NTRP ranges on postings and in the leaderboard filter;
-  proper plurals for match counts
+  proper plurals for match counts. The rating itself is shown on the NTRP
+  scale with two decimals ("3.62", "+0.04"); the 1500-style number is gone
+  from every screen, card and text
 - "My courts": follow up to ten courts on the profile and hear when somebody
   posts a game there — filtered by blocks, "not again" and level, three a day
 

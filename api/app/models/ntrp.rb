@@ -1,11 +1,14 @@
 # NTRP (USTA's National Tennis Rating Program): the level scale amateur tennis
 # in Almaty already speaks — tournaments are "up to 3.0 NTRP", "up to 3.5".
-# Duel's rating is Glicko-2 and stays the source of truth; NTRP is the shared
-# language on top of it, in two ways:
+# Duel's rating is Glicko-2 underneath, but players only ever see it on the
+# NTRP scale, with two decimals (as DUPR and UTR do): 1586 points read "3.78",
+# so the whole part is the NTRP step and the decimals say where in it. NTRP
+# also appears as:
 #
 # - a level a player names before they have results (onboarding, while the
 #   rating is provisional), which seeds where the rating starts; and
-# - the band a calibrated rating falls in, shown as "≈ NTRP 3.5".
+# - a half step, the band a rating falls in (`for_mu`), for level ranges and
+#   filters.
 #
 # Each half step is a band of STEP points with 3.5 starting at BASE, so a new
 # player who skips onboarding (1500) reads as 3.5 — a typical club amateur.
@@ -16,7 +19,21 @@ module Ntrp
   STEP = 150.0
   BASE = 1500.0
 
+  # Glicko-2 points per whole NTRP step.
+  POINTS_PER_UNIT = STEP * 2
+
   def self.index(level) = LEVELS.index(level)
+
+  # A rating on the NTRP scale, two decimals: 1500 → 3.5, 1586 → 3.78.
+  # Truncated, not rounded, so the number never shows a step its band has not
+  # reached: 1499 points read 3.49 and filter as 3.0, not "3.50" and 3.0.
+  def self.scale(mu) = ((3.5 + (mu - BASE) / POINTS_PER_UNIT) * 100).floor / 100.0
+
+  # A change in points (a match, a year, a gap) on the same scale: +12 → +0.04.
+  def self.scale_delta(points) = (points / POINTS_PER_UNIT).round(2)
+
+  # "+0.04", "−0.08" (a real minus sign), for text.
+  def self.signed(delta) = delta.negative? ? "−#{format('%.2f', delta.abs)}" : "+#{format('%.2f', delta)}"
 
   # Where a level's band starts (2.0 has no floor: everything below 2.5).
   def self.floor(level)

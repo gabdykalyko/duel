@@ -34,7 +34,7 @@ RSpec.describe Recap do
     expect(recap[:top_opponent]).to include(matches: 2)
     expect(recap[:top_opponent][:user]["id"]).to eq bob.id
     expect(recap[:longest]).to include(games: 38, score: "7:5 6:7 7:6", won: true)
-    expect(recap[:rating][:delta]).to eq recap[:rating][:to] - recap[:rating][:from]
+    expect(recap[:rating][:delta]).to be_within(0.011).of(recap[:rating][:to] - recap[:rating][:from])
   end
 
   it "names the best win over somebody stronger, between calibrated ratings" do
@@ -42,7 +42,7 @@ RSpec.describe Recap do
     rating(bob).update!(mu: 1650.0, matches_played: 10, rd: 80)
     play(bob, winner: me, sets: [ [ 6, 4 ] ], at: Time.zone.local(year, 5, 1))
 
-    expect(recap[:best_win]).to include(gap: 250)
+    expect(recap[:best_win]).to include(gap: 0.83)
   end
 
   it "shows no rating while it is still calibrating" do

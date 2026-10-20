@@ -9,7 +9,7 @@ import WriteToDeveloper from "../components/WriteToDeveloper"
 import RecapCard from "../components/RecapCard"
 import MyCourts from "../components/MyCourts"
 import CourtRegularBadge from "../components/CourtRegularBadge"
-import { ntrpText } from "../lib/ntrp"
+import { ntrpText, fmtRating } from "../lib/ntrp"
 
 export default function MePage() {
   const { t, i18n } = useTranslation()
@@ -195,9 +195,9 @@ export default function MePage() {
                       )}
                     </>
                   ) : (
-                    <div className="text-2xl font-bold tabular-nums">{r.score}</div>
+                    <div className="text-2xl font-bold tabular-nums">{fmtRating(r.score)}</div>
                   )}
-                  {r.ntrp && <div className="text-xs font-semibold text-primary text-right">{ntrpText(t, r.ntrp, r.provisional)}</div>}
+                  {r.provisional && r.ntrp && <div className="text-xs font-semibold text-primary text-right">{ntrpText(t, r.ntrp, r.provisional)}</div>}
                 </div>
               </div>
             ))}

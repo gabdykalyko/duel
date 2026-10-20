@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { getSeasonRecap, type SeasonRecap as Recap, shareSeasonRecap } from "../lib/api"
 import { notify } from "../lib/confirm"
 import ShareButtons from "./ShareButtons"
+import { fmtRating, fmtDelta } from "../lib/ntrp"
 
 // A league season in numbers, on the season's card: where you stand and what
 // you played. Shareable once the season is over and the place is final.
@@ -25,7 +26,7 @@ export default function SeasonRecap({ seasonId }: { seasonId: number }) {
     [String(recap.matches), t("recap.matches")],
     [`${recap.wins}–${recap.losses}`, t("recap.wins_losses")],
     ...(recap.rating
-      ? [[`${recap.rating.delta > 0 ? "+" : ""}${recap.rating.delta}`, t("recap.rating", { from: recap.rating.from, to: recap.rating.to })] as [string, string]]
+      ? [[fmtDelta(recap.rating.delta), t("recap.rating", { from: fmtRating(recap.rating.from), to: fmtRating(recap.rating.to) })] as [string, string]]
       : []),
   ]
   return (

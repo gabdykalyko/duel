@@ -12,6 +12,7 @@ import {
   unwrapError,
 } from "../api"
 import { Button, Card, ErrorBanner } from "./ui"
+import { fmtRating } from "../lib/ntrp"
 
 const AWAY_DAYS = [7, 14, 30]
 
@@ -121,7 +122,7 @@ function LadderCard({ ladder, onChange, setError }: {
                 <Link to={`/players/${r.user.id}`} className="hover:underline truncate">{r.user.full_name || "—"}</Link>
               )}
               <span className="block text-xs text-muted-foreground">
-                {r.score ?? t("ladder.calibrating")}
+                {r.score != null ? fmtRating(r.score) : t("ladder.calibrating")}
                 {r.away_until && <> · {t("ladder.away_badge")}</>}
                 {r.busy && <> · {t("ladder.busy_badge")}</>}
               </span>

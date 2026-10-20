@@ -43,7 +43,7 @@ class YearCard
 
   def name = PublicUserSerializer.new(@user).serializable_hash["full_name"] || "—"
   def h(text) = ERB::Util.html_escape(text)
-  def signed(n) = n.negative? ? "−#{n.abs}" : "+#{n}"
+  def signed(n) = Ntrp.signed(n)
 
   def stats
     list = []
@@ -59,7 +59,7 @@ class YearCard
 
   def lines
     out = []
-    out << I18n.t("share_year.best_win", gap: @recap[:best_win][:gap]) if @recap[:best_win]
+    out << I18n.t("share_year.best_win", gap: format("%.2f", @recap[:best_win][:gap])) if @recap[:best_win]
     out << I18n.t("share_year.longest", score: @recap[:longest][:score]) if @recap[:longest]
     out
   end

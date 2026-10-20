@@ -4,12 +4,13 @@ import { useTranslation } from "react-i18next"
 import { router, type Href } from "expo-router"
 import { listOtpChannels, unwrapError, type OtpChannel } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
+import { fmtRating } from "../../lib/ntrp"
 
 // Invented players. A preview built out of famous names would imply they are
 // members, which is neither true nor ours to imply.
 const PREVIEW = [
-  { rank: 1, name: "Данияр К.", score: 1812 as number | null },
-  { rank: 2, name: "Айгуль С.", score: 1740 as number | null },
+  { rank: 1, name: "Данияр К.", score: 4.54 as number | null },
+  { rank: 2, name: "Айгуль С.", score: 4.3 as number | null },
   { rank: null as number | null, name: "Аружан Б.", score: null as number | null },
 ]
 
@@ -75,7 +76,7 @@ export default function Login() {
                 <View key={row.name} style={styles.previewRow}>
                   <Text style={styles.previewRank}>{row.rank ?? "—"}</Text>
                   <Text style={styles.previewName}>{row.name}</Text>
-                  <Text style={styles.previewScore}>{row.score ?? t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
+                  <Text style={styles.previewScore}>{row.score != null ? fmtRating(row.score) : t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
                 </View>
               ))}
             </View>

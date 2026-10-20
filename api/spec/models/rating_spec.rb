@@ -15,8 +15,10 @@ RSpec.describe Rating, type: :model do
   end
 
   describe "#display_score" do
-    it "rounds mu to the familiar 1500 scale" do
-      expect(build(:rating, mu: 1523.6).display_score).to eq 1524
+    it "is the rating on the NTRP scale, two decimals: 1500 is 3.5, 300 points a step" do
+      expect(build(:rating, mu: 1523.6).display_score).to eq 3.57
+      expect(build(:rating, mu: 1500.0).display_score).to eq 3.5
+      expect(build(:rating, mu: 1650.0).display_score).to eq 4.0
     end
   end
 
@@ -36,7 +38,7 @@ RSpec.describe Rating, type: :model do
     # settled number is the rating lying about how much it knows.
     it "refuses to publish a score" do
       expect(build(:rating, mu: 1523.6, matches_played: 1).public_score).to be_nil
-      expect(build(:rating, mu: 1523.6, matches_played: 5).public_score).to eq 1524
+      expect(build(:rating, mu: 1523.6, matches_played: 5).public_score).to eq 3.57
     end
   end
 

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Button, Card } from "../components/ui"
+import { fmtRating } from "../lib/ntrp"
 
 interface Slide {
   title: string
@@ -11,9 +12,9 @@ interface Slide {
 // they are members, which is neither true nor ours to imply — and for someone in
 // Almaty a familiar local name sells "an opponent near me" better anyway.
 const PREVIEW = [
-  { rank: 1, name: "Данияр К.", district: "Медеуский", score: 1812 },
-  { rank: 2, name: "Айгуль С.", district: "Бостандыкский", score: 1740 },
-  { rank: 3, name: "Тимур Ж.", district: "Алмалинский", score: 1685 },
+  { rank: 1, name: "Данияр К.", district: "Медеуский", score: 4.54 },
+  { rank: 2, name: "Айгуль С.", district: "Бостандыкский", score: 4.3 },
+  { rank: 3, name: "Тимур Ж.", district: "Алмалинский", score: 4.12 },
   { rank: null, name: "Аружан Б.", district: "Бостандыкский", score: null },
 ]
 
@@ -42,7 +43,7 @@ export default function WelcomePage() {
                 <td className="py-2 font-medium">{row.name}</td>
                 <td className="py-2 text-muted-foreground">{row.district}</td>
                 <td className="py-2 text-right font-semibold">
-                  {row.score ?? <span className="text-muted-foreground font-normal">{t("rating.calibrating")}</span>}
+                  {row.score != null ? fmtRating(row.score) : <span className="text-muted-foreground font-normal">{t("rating.calibrating")}</span>}
                 </td>
               </tr>
             ))}

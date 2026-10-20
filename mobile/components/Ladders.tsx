@@ -13,6 +13,7 @@ import {
   unwrapError,
 } from "../lib/api"
 import { confirmDestructive } from "../lib/confirm"
+import { fmtRating } from "../lib/ntrp"
 
 const AWAY_DAYS = [7, 14, 30]
 
@@ -128,7 +129,7 @@ function LadderCard({ ladder, onChange, setError }: {
               <Pressable style={{ flex: 1 }} disabled={r.user.deleted} onPress={() => router.push(`/players/${r.user.id}` as Href)}>
                 <Text style={{ fontWeight: mine ? "700" : "500" }} numberOfLines={1}>{r.user.full_name || "—"}</Text>
                 <Text style={{ fontSize: 12, color: "#71717a" }}>
-                  {r.score ?? t("ladder.calibrating")}
+                  {r.score != null ? fmtRating(r.score) : t("ladder.calibrating")}
                   {r.away_until ? ` · ${t("ladder.away_badge")}` : ""}
                   {r.busy ? ` · ${t("ladder.busy_badge")}` : ""}
                 </Text>

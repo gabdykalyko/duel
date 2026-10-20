@@ -72,9 +72,8 @@ class MatchCard
   def rating_line
     return nil if delta.nil?
 
-    to = @match.rating_changes.dig(@share.slot.to_s, "mu_after").round
-    sign = delta.negative? ? "−#{delta.abs}" : "+#{delta}"
-    I18n.t("share.rating", name: name_of(@share.user), to: to, delta: sign)
+    to = format("%.2f", Ntrp.scale(@match.rating_changes.dig(@share.slot.to_s, "mu_after")))
+    I18n.t("share.rating", name: name_of(@share.user), to: to, delta: Ntrp.signed(delta))
   end
 
   def fit(text) = text.length > NAME_LIMIT ? "#{text[0, NAME_LIMIT - 1]}…" : text

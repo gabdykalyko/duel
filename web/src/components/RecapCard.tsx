@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { getRecap, type Recap, shareRecap } from "../api"
 import ShareButtons from "./ShareButtons"
 import { Card } from "./ui"
+import { fmtRating, fmtDelta } from "../lib/ntrp"
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
@@ -23,14 +24,13 @@ export default function RecapCard() {
   }, [])
 
   if (!recap || recap.matches === 0) return null
-  const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
   return (
     <Card>
       <h2 className="text-lg font-bold mb-3">{t("recap.title", { year: recap.year })}</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Stat value={recap.matches} label={t("recap.matches")} />
         <Stat value={`${recap.wins}–${recap.losses}`} label={t("recap.wins_losses")} />
-        {recap.rating && <Stat value={signed(recap.rating.delta)} label={t("recap.rating", { from: recap.rating.from, to: recap.rating.to })} />}
+        {recap.rating && <Stat value={fmtDelta(recap.rating.delta)} label={t("recap.rating", { from: fmtRating(recap.rating.from), to: fmtRating(recap.rating.to) })} />}
         {!!recap.courts && <Stat value={recap.courts} label={t("recap.courts")} />}
       </div>
       <ul className="mt-4 space-y-1 text-sm">

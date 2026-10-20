@@ -28,6 +28,7 @@ import { confirmDestructive } from "../../lib/confirm"
 import WhenField from "../../components/WhenField"
 import ShareButtons from "../../components/ShareButtons"
 import Glyph from "../../components/Glyph"
+import { fmtDelta } from "../../lib/ntrp"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -247,7 +248,7 @@ export default function ChallengesScreen() {
                     if (delta === null) return null
                     return (
                       <Text style={{ marginTop: 2, fontSize: 12, fontWeight: "600", color: delta >= 0 ? "#16a34a" : "#dc2626" }}>
-                        {t("matches.your_delta", { delta: delta > 0 ? `+${delta}` : `${delta}` })}
+                        {t("matches.your_delta", { delta: fmtDelta(delta) })}
                       </Text>
                     )
                   })()}

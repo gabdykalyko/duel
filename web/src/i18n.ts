@@ -13,7 +13,7 @@ const resources = {
         courts: "courts",
         top_opponent: "Most often: {{name}} · {{count}} matches",
         longest: "Longest match: {{score}}, opponent — {{name}}",
-        best_win: "Best win: {{gap}} points above you — {{name}}",
+        best_win: "Best win: {{gap}} above you — {{name}}",
       },
       faq: {
         title: "Questions and answers",
@@ -236,7 +236,7 @@ const resources = {
         title: "Leaderboard",
         rank: "#",
         player: "Player",
-        score: "Score",
+        score: "Rating",
         matches: "Matches",
         empty: "Nobody here yet — be first on the table. Invite the people you play with: your invite link is in your profile.",
         filter_city: "City",
@@ -339,11 +339,11 @@ const resources = {
         sections: [
           {
             title: "Three numbers, not one",
-            body: "Your rating is your strength on the familiar 1500 scale. Behind it sit two more numbers you never see: how uncertain the system still is about you, and how erratic your results are. The uncertainty is the important one.",
+            body: "Your rating is your strength on the NTRP scale tournaments use, with two decimals: 3.62 is a solid 3.5. Behind it sit two more numbers you never see: how uncertain the system still is about you, and how erratic your results are. The uncertainty is the important one.",
           },
           {
             title: "Why there is no number at first",
-            body: "A brand new player could be anyone, and the system says so. Your first win can move you by about 170 points — a number that jumps that far is a guess, not a rating. So the rating stays in calibration until five confirmed matches, and only then shows a figure.",
+            body: "A brand new player could be anyone, and the system says so. Your first win can move you by about half a level — a number that jumps that far is a guess, not a rating. So the rating stays in calibration until five confirmed matches, and only then shows a figure.",
           },
           {
             title: "Beating someone stronger is worth more",
@@ -355,7 +355,7 @@ const resources = {
           },
           {
             title: "Very uneven matches do not count",
-            body: "If the gap between the two of you is more than 400 points, the match is recorded but neither rating changes. At that distance the result is a foregone conclusion, and counting it would only let people farm points off friends.",
+            body: "If the gap between the two of you is more than 1.33, the match is recorded but neither rating changes. At that distance the result is a foregone conclusion, and counting it would only let people farm points off friends.",
           },
           {
             title: "How to place yourself honestly",
@@ -425,7 +425,7 @@ const resources = {
         sections: [
           { title: "The problem", body: "Finding someone at your level means asking a group chat whether anybody is free, and hoping. Duel replaces that with a city leaderboard, a challenge for a specific court at a specific time, and a rating that moves when the match is confirmed." },
           { title: "Where it stands", body: "Early. The loop works end to end — find, challenge, play, confirm, rated — and the first players are being invited by hand. Expect rough edges and say so when you hit one." },
-          { title: "Why the number is honest", body: "A rating stays in calibration until five confirmed matches, because a first result is a guess, not a level. Matches across a gap of more than 400 points are recorded but change nothing, so nobody farms points off a friend." },
+          { title: "Why the number is honest", body: "A rating stays in calibration until five confirmed matches, because a first result is a guess, not a level. Matches across a gap of more than 1.33 are recorded but change nothing, so nobody farms points off a friend." },
         ],
         contact_title: "Say something",
         contact_body: "Bugs, ideas, a court we are missing, or a player who behaved badly — write to me directly. I read everything.",
@@ -486,7 +486,7 @@ const resources = {
         disputed_hint_reporter: "Your opponent disagrees. You get one chance to fix the score — after that the match is written off and counts for nobody.",
         disputed_hint_opponent: "Waiting for them to correct the score. If they do not, the match is written off in a week.",
         voided_hint: "Nobody's rating changed. The challenge is open again if you want to record the game.",
-        rating_capped: "Ratings unchanged — the two of you are more than {{cap}} points apart",
+        rating_capped: "Ratings unchanged — the two of you are more than {{cap}} apart",
         invalid_score: "Enter at least one set as two whole numbers",
       },
       common: {
@@ -562,7 +562,7 @@ const resources = {
         milestone_first_match: "Your first match on Duel is in. It only gets more interesting from here.",
         milestone_calibrated: "Calibration done: your rating is {{score}}, and it now shows on the leaderboard.",
         milestone_tenth_match: "Ten matches! Your rating says quite a lot about you by now.",
-        milestone_upset: "A win over someone {{gap}} points above you. Well played.",
+        milestone_upset: "A win over someone {{gap}} above you. Well played.",
         milestone_welcome_back: "Welcome back after {{days}} days! Your rating moved more than usual this time — that's expected after a break.",
         milestone_court_regular: "You are now the regular at {{court_label}}: the most matches there in the last 90 days ({{matches}}). Thanks for turning up!",
         open_game_nearby: "New post at {{court_label}}: {{when}} — {{actor}}.",
@@ -836,7 +836,7 @@ const resources = {
         title: "Рейтинг",
         rank: "#",
         player: "Игрок",
-        score: "Очки",
+        score: "Рейтинг",
         matches: "Матчи",
         empty: "Здесь пока пусто — станьте первым в таблице. Позовите тех, с кем играете: ссылка-приглашение в профиле.",
         filter_city: "Город",
@@ -941,11 +941,11 @@ const resources = {
         sections: [
           {
             title: "Три числа, а не одно",
-            body: "Рейтинг — это ваша сила по привычной шкале около 1500. За ним стоят ещё два числа, которых вы не видите: насколько система в вас ещё не уверена и насколько нестабильны ваши результаты. Главное из них — неуверенность.",
+            body: "Рейтинг — это ваша сила по шкале NTRP, как на турнирах, с двумя знаками после точки: 3.62 — это крепкий 3.5. За ним стоят ещё два числа, которых вы не видите: насколько система в вас ещё не уверена и насколько нестабильны ваши результаты. Главное из них — неуверенность.",
           },
           {
             title: "Почему сначала нет числа",
-            body: "О новом игроке система не знает ничего и честно это признаёт. Первая же победа может сдвинуть вас примерно на 170 очков — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей рейтинг остаётся на калибровке и только потом показывает цифру.",
+            body: "О новом игроке система не знает ничего и честно это признаёт. Первая же победа может сдвинуть вас примерно на полступени — число, которое так прыгает, это догадка, а не рейтинг. Поэтому до пяти подтверждённых матчей рейтинг остаётся на калибровке и только потом показывает цифру.",
           },
           {
             title: "Победа над сильным стоит дороже",
@@ -957,7 +957,7 @@ const resources = {
           },
           {
             title: "Слишком неравные матчи не считаются",
-            body: "Если разрыв между вами больше 400 очков, матч записывается, но рейтинги не меняются. На такой дистанции результат предрешён, а учитывать его — значит позволить набивать очки об знакомых.",
+            body: "Если разрыв между вами больше 1.33, матч записывается, но рейтинги не меняются. На такой дистанции результат предрешён, а учитывать его — значит позволить набивать очки об знакомых.",
           },
           {
             title: "Как оценить себя честно",
@@ -1029,7 +1029,7 @@ const resources = {
         sections: [
           { title: "Задача", body: "Найти соперника по силам — это спросить в общем чате, свободен ли кто-нибудь, и надеяться. Duel заменяет это городским рейтингом, вызовом на конкретный корт и конкретное время и рейтингом, который двигается, когда матч подтверждён." },
           { title: "На каком этапе", body: "Ранний. Цикл работает целиком — нашёл, вызвал, сыграл, подтвердил, рейтинг посчитан, — а первых игроков приглашают вручную. Шероховатости будут: наткнулись — скажите." },
-          { title: "Почему числу можно верить", body: "До пяти подтверждённых матчей рейтинг на калибровке: первый результат — догадка, а не уровень. Матчи с разрывом больше 400 очков записываются, но ничего не меняют, чтобы никто не набивал очки о знакомых." },
+          { title: "Почему числу можно верить", body: "До пяти подтверждённых матчей рейтинг на калибровке: первый результат — догадка, а не уровень. Матчи с разрывом больше 1.33 записываются, но ничего не меняют, чтобы никто не набивал очки о знакомых." },
         ],
         contact_title: "Написать",
         contact_body: "Ошибка, идея, корт, которого у нас нет, или игрок, который повёл себя плохо, — пишите мне напрямую. Я читаю всё.",
@@ -1091,7 +1091,7 @@ const resources = {
         disputed_hint_reporter: "Соперник не согласен. У вас одна попытка исправить счёт — после неё матч аннулируется и не засчитается никому.",
         disputed_hint_opponent: "Ждём, пока соперник исправит счёт. Если он этого не сделает, через неделю матч аннулируется.",
         voided_hint: "Рейтинги не изменились. Вызов снова открыт — можно записать результат заново.",
-        rating_capped: "Рейтинг не изменился — разрыв между вами больше {{cap}} очков",
+        rating_capped: "Рейтинг не изменился — разрыв между вами больше {{cap}}",
         invalid_score: "Укажите счёт хотя бы одного сета целыми числами",
       },
       common: {
@@ -1167,7 +1167,7 @@ const resources = {
         milestone_first_match: "Первый матч в Duel записан. Дальше — только интереснее.",
         milestone_calibrated: "Калибровка пройдена: ваш рейтинг — {{score}}. Теперь он виден в таблице.",
         milestone_tenth_match: "Десять матчей! Рейтинг уже довольно точно говорит о вас.",
-        milestone_upset: "Победа над соперником сильнее вас на {{gap}} очков. Так держать.",
+        milestone_upset: "Победа над соперником сильнее вас на {{gap}}. Так держать.",
         milestone_welcome_back: "С возвращением после {{days}} дней перерыва! В этот раз рейтинг сдвинулся сильнее обычного — после паузы так и должно быть.",
         milestone_court_regular: "Вы теперь завсегдатай корта {{court_label}}: больше всех матчей здесь за 90 дней ({{matches}}). Спасибо, что приходите!",
         open_game_nearby: "Новая заявка на {{court_label}}: {{when}} — {{actor}}.",
@@ -1216,7 +1216,7 @@ const resources = {
         courts: "корт",
         top_opponent: "Жиі ойнағаныңыз: {{name}} · матч: {{count}}",
         longest: "Ең ұзақ матч: {{score}}, қарсылас — {{name}}",
-        best_win: "Ең жақсы жеңіс: қарсылас {{gap}} ұпайға күшті — {{name}}",
+        best_win: "Ең жақсы жеңіс: қарсылас {{gap}} бірлікке күшті — {{name}}",
       },
       faq: {
         title: "Сұрақтар мен жауаптар",
@@ -1439,7 +1439,7 @@ const resources = {
         title: "Рейтинг",
         rank: "#",
         player: "Ойыншы",
-        score: "Ұпай",
+        score: "Рейтинг",
         matches: "Матчтар",
         empty: "Мұнда әзірге бос — кестеде бірінші болыңыз. Бірге ойнайтындарды шақырыңыз: шақыру сілтемесі профильде.",
         filter_city: "Қала",
@@ -1542,11 +1542,11 @@ const resources = {
         sections: [
           {
             title: "Бір емес, үш сан",
-            body: "Рейтинг — 1500 шкаласы бойынша сіздің күшіңіз. Оның артында сіз көрмейтін тағы екі сан тұр: жүйенің сізге қатысты сенімсіздігі және нәтижелеріңіздің тұрақсыздығы. Ең маңыздысы — сенімсіздік.",
+            body: "Рейтинг — турнирлердегідей NTRP шкаласы бойынша, нүктеден кейін екі таңбамен көрсетілген күшіңіз: 3.62 — мықты 3.5. Оның артында сіз көрмейтін тағы екі сан тұр: жүйенің сізге қатысты сенімсіздігі және нәтижелеріңіздің тұрақсыздығы. Ең маңыздысы — сенімсіздік.",
           },
           {
             title: "Неге алдымен сан жоқ",
-            body: "Жаңа ойыншы туралы жүйе ештеңе білмейді және мұны ашық айтады. Алғашқы жеңіс сізді шамамен 170 ұпайға жылжыта алады — сонша секіретін сан бұл болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін рейтинг калибрлеуде тұрады.",
+            body: "Жаңа ойыншы туралы жүйе ештеңе білмейді және мұны ашық айтады. Алғашқы жеңіс сізді шамамен жарты сатыға жылжыта алады — сонша секіретін сан бұл болжам, рейтинг емес. Сондықтан бес расталған матчқа дейін рейтинг калибрлеуде тұрады.",
           },
           {
             title: "Күштіні жеңу қымбат тұрады",
@@ -1558,7 +1558,7 @@ const resources = {
           },
           {
             title: "Тым тең емес матчтар есептелмейді",
-            body: "Араларыңдағы айырма 400 ұпайдан асса, матч жазылады, бірақ рейтингтер өзгермейді. Мұндай қашықтықта нәтиже алдын ала белгілі, ал оны есептеу таныстардан ұпай жинауға жол берер еді.",
+            body: "Араларыңдағы айырма 1.33-тен асса, матч жазылады, бірақ рейтингтер өзгермейді. Мұндай қашықтықта нәтиже алдын ала белгілі, ал оны есептеу таныстардан ұпай жинауға жол берер еді.",
           },
           {
             title: "Өзіңізді қалай әділ бағалау керек",
@@ -1628,7 +1628,7 @@ const resources = {
         sections: [
           { title: "Мәселе", body: "Күшіңізге сай қарсылас табу — жалпы чатта кім бос екенін сұрап, үміттену. Duel мұны қалалық рейтингпен, нақты кортқа және нақты уақытқа шақырумен және матч расталғанда жылжитын рейтингпен алмастырады." },
           { title: "Қай кезеңде", body: "Ерте. Цикл толық жұмыс істейді — таптың, шақырдың, ойнадың, растадың, рейтинг есептелді, — ал алғашқы ойыншылар қолмен шақырылады. Кемшіліктер болады: кездессе, айтыңыз." },
-          { title: "Неге санға сенуге болады", body: "Бес расталған матчқа дейін рейтинг калибрлеуде: алғашқы нәтиже — деңгей емес, болжам. Айырмасы 400 ұпайдан асатын матчтар жазылады, бірақ ештеңе өзгертпейді." },
+          { title: "Неге санға сенуге болады", body: "Бес расталған матчқа дейін рейтинг калибрлеуде: алғашқы нәтиже — деңгей емес, болжам. Айырмасы 1.33-тен асатын матчтар жазылады, бірақ ештеңе өзгертпейді." },
         ],
         contact_title: "Жазу",
         contact_body: "Қате, идея, бізде жоқ корт немесе өзін дұрыс ұстамаған ойыншы — маған тікелей жазыңыз. Бәрін оқимын.",
@@ -1689,7 +1689,7 @@ const resources = {
         disputed_hint_reporter: "Қарсылас келіспейді. Есепті түзетуге бір мүмкіндік бар — одан кейін матч жойылады және ешкімге есептелмейді.",
         disputed_hint_opponent: "Қарсыласыңыздың есепті түзетуін күтудеміз. Түзетпесе, бір аптадан кейін матч жойылады.",
         voided_hint: "Рейтингтер өзгерген жоқ. Шақыру қайта ашық — нәтижені жаңадан жазуға болады.",
-        rating_capped: "Рейтинг өзгерген жоқ — араларыңдағы айырма {{cap}} ұпайдан асады",
+        rating_capped: "Рейтинг өзгерген жоқ — араларыңдағы айырма {{cap}} шамасынан асады",
         invalid_score: "Кемінде бір сеттің есебін бүтін сандармен енгізіңіз",
       },
       common: {
@@ -1765,7 +1765,7 @@ const resources = {
         milestone_first_match: "Duel-дегі алғашқы матч жазылды. Әрі қарай — қызығырақ.",
         milestone_calibrated: "Калибровка аяқталды: рейтингіңіз — {{score}}. Енді ол кестеде көрінеді.",
         milestone_tenth_match: "Он матч! Рейтинг сіз туралы енді айтарлықтай дәл айтады.",
-        milestone_upset: "Сізден {{gap}} ұпайға күшті қарсыласты жеңдіңіз. Жарайсыз.",
+        milestone_upset: "Сізден {{gap}} бірлікке күшті қарсыласты жеңдіңіз. Жарайсыз.",
         milestone_welcome_back: "{{days}} күндік үзілістен кейін қош келдіңіз! Бұл жолы рейтинг әдеттегіден көбірек жылжыды — үзілістен кейін солай болуы керек.",
         milestone_court_regular: "Енді сіз {{court_label}} кортының тұрақтысысыз: соңғы 90 күнде мұнда бәрінен көп ойнадыңыз ({{matches}}). Келгеніңізге рақмет!",
         open_game_nearby: "{{court_label}} кортында жаңа өтінім: {{when}} — {{actor}}.",

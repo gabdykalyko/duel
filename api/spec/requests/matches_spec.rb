@@ -110,7 +110,7 @@ RSpec.describe "Matches", type: :request do
 
       expect(json["match"]["status"]).to eq "confirmed"
       expect(json["match"]["rating_outcome"]).to eq "skipped_gap"
-      expect(json["match"]["rating_gap_cap"]).to eq RatingRecalculator::RATING_GAP_CAP
+      expect(json["match"]["rating_gap_cap"]).to eq 1.33
     end
 
     it "reports an ordinary match as applied" do

@@ -30,7 +30,7 @@ en:
     record: "wins – losses"
     rating: "rating"
     courts: "courts"
-    best_win: "Best win: an opponent %{gap} points above"
+    best_win: "Best win: an opponent %{gap} above"
     longest: "Longest match: %{score}"
     title: "%{name}: my %{year} on Duel"
     description: "Matches: %{matches}, wins: %{wins}. Ratings, opponents and a league for amateur tennis."

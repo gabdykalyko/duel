@@ -35,7 +35,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
 
       get "/players/#{settled.id}", headers: headers, as: :json
 
-      expect(json["player"]).to include("score" => 1642, "provisional" => false)
+      expect(json["player"]).to include("score" => 3.97, "provisional" => false)
     end
 
     it "reaches a player the leaderboard page would never list" do
@@ -193,7 +193,7 @@ RSpec.describe "Players (leaderboard)", type: :request do
 
       rows = json["players"]
       expect(rows.map { |p| p["user"]["id"] }).to eq [ settled.id, newcomer.id ]
-      expect(rows.first).to include("rank" => 1, "score" => 1400, "provisional" => false)
+      expect(rows.first).to include("rank" => 1, "score" => 3.16, "provisional" => false)
       # A high self-assessment must not buy a place above people who have played.
       expect(rows.last).to include("rank" => nil, "score" => nil, "provisional" => true)
       expect(rows.last["matches_to_calibrate"]).to eq 4

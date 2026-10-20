@@ -8,6 +8,7 @@ import {
   markNotificationRead,
   type Notification,
 } from "../lib/api"
+import { fmtRating } from "../lib/ntrp"
 
 // Same wording the web bell uses, so the two clients say the same thing.
 function textKey(n: Notification): string {
@@ -111,8 +112,8 @@ export default function Notifications() {
                   opponents: item.data.opponents ?? 0,
                   place: item.data.place ?? "?",
                   players: item.data.players ?? "?",
-                  score: item.data.score ?? "",
-                  gap: item.data.gap ?? "",
+                  score: item.data.score != null ? fmtRating(item.data.score) : "",
+                  gap: item.data.gap != null ? fmtRating(item.data.gap) : "",
                   days: item.data.days ?? "",
                   court_label: item.data.court_label ?? "",
                   matches: item.data.matches ?? "",

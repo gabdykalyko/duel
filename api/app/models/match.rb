@@ -76,7 +76,7 @@ class Match < ApplicationRecord
     return nil if change.blank?
     return nil if change["matches_played_before"].to_i < Rating::PROVISIONAL_AFTER
 
-    change["mu_after"].round - change["mu_before"].round
+    Ntrp.scale_delta(change["mu_after"] - change["mu_before"])
   end
 
   private
