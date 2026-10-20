@@ -13,7 +13,10 @@ updates:
       api-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Avo paginates with pagy, and pagy 9+ is a rewrite; it moves with Avo.
+      # Avo 4 (and the pagy 43 it brings) is a move of the whole admin, done on
+      # purpose rather than as a bump; pagy moves with Avo.
+      - dependency-name: avo
+        update-types: [version-update:semver-major]
       - dependency-name: pagy
         update-types: [version-update:semver-major]
 
