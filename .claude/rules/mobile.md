@@ -3,7 +3,7 @@ paths:
   - "mobile/**"
 ---
 
-# Mobile rules (Expo SDK 57, `mobile/`)
+# Mobile rules (Expo SDK 58, `mobile/`)
 
 - Brand colour is clay `#a54a28` (the web's `--primary`); red is for errors
   only. Interface icons go through `components/Glyph.tsx` (Ionicons), never

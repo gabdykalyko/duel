@@ -365,14 +365,12 @@ Status as of 13 October 2026.
    [decisions.md](decisions.md#hosting-one-server-in-kazakhstan-shared-with-dentistry)).
    Comes with moving photos from Cloudinary to PS Cloud's object storage and
    serving the web client from the same server.
-2. **Move the phone app to the current Expo SDK** — done (Sprint 27): on
-   SDK 57. The next one when **Expo Go in the stores** opens it — not when npm
-   tags it `latest`: SDK 58 was `latest` on npm on 19 October while the
-   store's Expo Go still ran 57, and an upgrade that day made the app
-   unopenable on a phone (reverted 20 October). Check the SDK line in Expo
-   Go's settings on a real phone first. The upgrade itself is known to work:
-   `expo install --fix`, a freshly resolved lock (the old one ERESOLVEs over
-   an optional react-native-windows peer), Node 22.13+.
+2. **Move the phone app to the current Expo SDK** — done: on SDK 58 since
+   29 October 2026, the day the store's Expo Go on the user's phone showed
+   58 (a first try on 19 October, when only npm had it, was reverted). Next
+   time: check Expo Go's settings on a real phone first, then `expo install
+   --fix`, a freshly resolved lock (the old one ERESOLVEs over an optional
+   peer), Node 22.13+.
 3. **Real-phone testing flow polished** — cloudflared tunnel for the
    API + Expo `--tunnel` for Metro, all documented (done partially in
    `docs/development.md`).

@@ -20,7 +20,7 @@ export default function TabsLayout() {
         options={{
           title: t("leaderboard.title"),
           tabBarLabel: t("tabs.leaderboard"),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "trophy" : "trophy-outline"} size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "trophy" : "trophy-outline"} size={24} color={color as string} />,
         }}
       />
       <Tabs.Screen
@@ -28,7 +28,7 @@ export default function TabsLayout() {
         options={{
           title: t("games.title"),
           tabBarLabel: t("tabs.games"),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "tennisball" : "tennisball-outline"} size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "tennisball" : "tennisball-outline"} size={24} color={color as string} />,
         }}
       />
       <Tabs.Screen
@@ -36,7 +36,7 @@ export default function TabsLayout() {
         options={{
           title: t("challenges.title", { defaultValue: "Challenges" }),
           tabBarLabel: t("challenges.title", { defaultValue: "Challenges" }),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "calendar" : "calendar-outline"} size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "calendar" : "calendar-outline"} size={24} color={color as string} />,
         }}
       />
       <Tabs.Screen
@@ -44,7 +44,7 @@ export default function TabsLayout() {
         options={{
           title: t("tabs.chat"),
           tabBarLabel: t("tabs.chat"),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "chatbubbles" : "chatbubbles-outline"} size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "chatbubbles" : "chatbubbles-outline"} size={24} color={color as string} />,
         }}
       />
       <Tabs.Screen
@@ -52,7 +52,7 @@ export default function TabsLayout() {
         options={{
           title: t("tabs.me"),
           tabBarLabel: t("tabs.me"),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "person-circle" : "person-circle-outline"} size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "person-circle" : "person-circle-outline"} size={24} color={color as string} />,
         }}
       />
     </Tabs>
