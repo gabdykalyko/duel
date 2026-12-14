@@ -1,13 +1,18 @@
 import { useCallback, useState } from "react"
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native"
+import { FlatList, Pressable, StyleSheet, View } from "react-native"
+import { Text } from "../../components/Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
+import Avatar from "../../components/Avatar"
 import { listConversations, type Conversation } from "../../lib/api"
+import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
 // One inbox. A conversation nobody has answered is simply a conversation with
 // one message in it — the answer is what accepts it, so there is nothing to
 // accept and nothing to put in a second tab.
 export default function Chat() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const [convos, setConvos] = useState<Conversation[]>([])
   const [loading, setLoading] = useState(true)
@@ -26,25 +31,23 @@ export default function Chat() {
   if (convos.length === 0) {
     return (
       <View style={styles.center}>
-        <Text style={{ color: "#71717a", textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("chat.empty")}</Text>
+        <Text style={{ color: colors.muted, textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("chat.empty")}</Text>
       </View>
     )
   }
 
   return (
     <FlatList
-      style={{ backgroundColor: "#fff", flex: 1 }}
+      style={{ backgroundColor: colors.bg, flex: 1 }}
       data={convos}
       keyExtractor={(c) => String(c.id)}
       renderItem={({ item }) => (
         <Pressable style={styles.row} onPress={() => router.push(`/chat/${item.id}`)}>
-          <View style={styles.avatar}>
-            <Text>{(item.other_user.first_name?.[0] || "?").toUpperCase()}</Text>
-          </View>
+          <Avatar user={item.other_user} size={44} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.name} numberOfLines={1}>
               {item.other_user.full_name || "—"}
-              {item.support ? <Text style={{ color: "#a54a28", fontSize: 12 }}>  {t("support.badge")}</Text> : null}
+              {item.support ? <Text style={{ color: colors.hotText, fontSize: 12 }}>  {t("support.badge")}</Text> : null}
             </Text>
             <Text style={styles.preview} numberOfLines={1}>{item.last_message?.body || ""}</Text>
           </View>
@@ -53,17 +56,16 @@ export default function Chat() {
           )}
         </Pressable>
       )}
-      ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: "#f4f4f5" }} />}
+      ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: colors.surface2 }} />}
     />
   )
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fff" },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: colors.surface },
   row: { flexDirection: "row", padding: 16, gap: 12, alignItems: "center" },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#e4e4e7", justifyContent: "center", alignItems: "center" },
   name: { fontSize: 16, fontWeight: "600" },
-  preview: { fontSize: 13, color: "#71717a" },
-  badge: { backgroundColor: "#a54a28", borderRadius: 12, minWidth: 24, height: 24, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
-  badgeText: { color: "#fff", fontSize: 12, fontWeight: "700" },
+  preview: { fontSize: 13, color: colors.muted },
+  badge: { backgroundColor: colors.hot, borderRadius: 12, minWidth: 24, height: 24, paddingHorizontal: 8, justifyContent: "center", alignItems: "center" },
+  badgeText: { color: colors.hotInk, fontSize: 12, fontWeight: "700" },
 })

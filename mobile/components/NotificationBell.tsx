@@ -1,15 +1,19 @@
 import { useCallback, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, StyleSheet, View } from "react-native"
+import { Text } from "./Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { listNotifications } from "../lib/api"
 import Ionicons from "@expo/vector-icons/Ionicons"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 const POLL_MS = 15000
 
 // Six tabs left no room for a label, so notifications live behind a bell in
 // the header — the same place the web client keeps them.
 export default function NotificationBell() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const [unread, setUnread] = useState(0)
 
@@ -39,7 +43,7 @@ export default function NotificationBell() {
       accessibilityRole="button"
       accessibilityLabel={t("notifications.title", { defaultValue: "Notifications" })}
     >
-      <Ionicons name="notifications-outline" size={24} color="#18181b" />
+      <Ionicons name="notifications-outline" size={24} color={colors.text} />
       {unread > 0 && (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{unread > 99 ? "99+" : unread}</Text>
@@ -49,8 +53,8 @@ export default function NotificationBell() {
   )
 }
 
-const styles = StyleSheet.create({
-  btn: { marginRight: 16, padding: 4 },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  btn: { padding: 4 },
   icon: { fontSize: 20 },
   badge: {
     position: "absolute",
@@ -60,9 +64,9 @@ const styles = StyleSheet.create({
     height: 18,
     paddingHorizontal: 4,
     borderRadius: 9,
-    backgroundColor: "#dc2626",
+    backgroundColor: colors.hot,
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  badgeText: { color: colors.hotInk, fontSize: 11, fontWeight: "700" },
 })

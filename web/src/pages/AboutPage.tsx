@@ -16,7 +16,7 @@ export default function AboutPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-tight">{t("about.title")}</h1>
+        <h1 className="heading text-[26px] sm:text-[30px]">{t("about.title")}</h1>
         <p className="mt-2 text-muted-foreground leading-relaxed">{t("about.lead")}</p>
       </div>
 
@@ -45,8 +45,8 @@ export default function AboutPage() {
       </Card>
 
       <div className="flex gap-4 text-sm">
-        <Link to="/rules" className="text-primary hover:underline">{t("nav.rules")}</Link>
-        <Link to="/rating" className="text-primary hover:underline">{t("rating.title")}</Link>
+        <Link to="/rules" className="text-hot-text hover:underline">{t("nav.rules")}</Link>
+        <Link to="/rating" className="text-hot-text hover:underline">{t("rating.title")}</Link>
       </div>
     </div>
   )

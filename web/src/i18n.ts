@@ -5,6 +5,39 @@ import { initReactI18next } from "react-i18next"
 const resources = {
   en: {
     translation: {
+      board: {
+        all: "All",
+        my_level: "My level",
+        you: "You",
+        to_next: "{{gap}} short of #{{rank}}",
+        top: "You top the table",
+        chaser: "{{name}} is {{gap}} behind you",
+        champion: "Champion",
+        newcomers_hint: "They need a few more matches to make the table. Be the first to play them.",
+        ranked_empty: "Nobody on the table yet: a rating opens after {{count}} confirmed matches. For now everyone is a newcomer.",
+        see_newcomers: "See the newcomers",
+        matches: "matches",
+        more: "More",
+      },
+      challenge_sheet: {
+        title: "Play",
+        player: "Challenge a player",
+        player_hint: "Pick an opponent on the rating — “Even match” means your chances are close.",
+        free: "I'm free",
+        free_hint: "Post when and where you can play, and someone at your level answers.",
+        close: "Close",
+      },
+      sections: {
+        rating: "Rating",
+        free: "Who's free",
+        games: "Games",
+        league: "League",
+        chats: "Chats",
+        profile: "Profile",
+        challenge: "Challenge",
+        ladder: "Ladder",
+        newcomers: "Newcomers",
+      },
       recap: {
         title: "Your {{year}} on Duel",
         matches: "matches",
@@ -214,6 +247,7 @@ const resources = {
         wrong_credentials: "Email or password is wrong",
       },
       me: {
+        language: "Language",
         delete_title: "Delete account",
         delete_lead: "Your name, photo, number and profile are erased, and every device is signed out. Matches stay with your opponents, under \"Deleted player\". This cannot be undone; the same Telegram can start a new account.",
         delete_button: "Delete my account",
@@ -458,6 +492,8 @@ const resources = {
         back_to_leaderboard: "Back to the leaderboard",
       },
       matches: {
+        add_set: "set",
+        remove_set: "Remove set",
         again_question: "Would you play this opponent again?",
         again_yes: "Yes",
         again_no: "No",
@@ -602,6 +638,39 @@ const resources = {
   },
   ru: {
     translation: {
+      board: {
+        all: "Все",
+        my_level: "Мой уровень",
+        you: "Вы",
+        to_next: "до #{{rank}} не хватает {{gap}}",
+        top: "Вы первый в таблице",
+        chaser: "{{name}} догоняет вас: −{{gap}}",
+        champion: "Чемпион",
+        newcomers_hint: "Им осталось несколько матчей до таблицы. Сыграйте с ними первыми.",
+        ranked_empty: "В таблице пока никого: рейтинг открывается после {{count}} подтверждённых матчей. Пока все — новички.",
+        see_newcomers: "Смотреть новичков",
+        matches: "матчи",
+        more: "Ещё",
+      },
+      challenge_sheet: {
+        title: "Сыграть",
+        player: "Вызвать игрока",
+        player_hint: "Выберите соперника в рейтинге — «Равный соперник» значит, что шансы близки.",
+        free: "Я свободен",
+        free_hint: "Напишите, когда и где можете играть, — откликнется кто-то вашего уровня.",
+        close: "Закрыть",
+      },
+      sections: {
+        rating: "Рейтинг",
+        free: "Кто свободен",
+        games: "Игры",
+        league: "Лига",
+        chats: "Чаты",
+        profile: "Профиль",
+        challenge: "Вызов",
+        ladder: "Лестница",
+        newcomers: "Новички",
+      },
       recap: {
         title: "Ваш {{year}} в Duel",
         matches: "матчи",
@@ -811,6 +880,7 @@ const resources = {
         wrong_credentials: "Неверный email или пароль",
       },
       me: {
+        language: "Язык",
         delete_title: "Удаление аккаунта",
         delete_lead: "Имя, фото, номер и профиль сотрутся, на всех устройствах вы выйдете. Матчи останутся у соперников под именем «Удалённый игрок». Отменить нельзя; с этого же Telegram можно зарегистрироваться заново.",
         delete_button: "Удалить аккаунт",
@@ -1061,6 +1131,8 @@ const resources = {
         back_to_leaderboard: "Вернуться к рейтингу",
       },
       matches: {
+        add_set: "сет",
+        remove_set: "Убрать сет",
         again_question: "Сыграли бы с этим соперником ещё раз?",
         again_yes: "Да",
         again_no: "Нет",
@@ -1206,6 +1278,39 @@ const resources = {
   },
   kk: {
     translation: {
+      board: {
+        all: "Барлығы",
+        my_level: "Менің деңгейім",
+        you: "Сіз",
+        to_next: "#{{rank}} орынға дейін {{gap}} жетпейді",
+        top: "Сіз кестеде біріншісіз",
+        chaser: "{{name}} сізді қуып келеді: −{{gap}}",
+        champion: "Чемпион",
+        newcomers_hint: "Кестеге шығуға оларға бірнеше матч қалды. Олармен бірінші болып ойнаңыз.",
+        ranked_empty: "Кестеде әзірге ешкім жоқ: рейтинг {{count}} расталған матчтан кейін ашылады. Әзірге бәрі — жаңадан келгендер.",
+        see_newcomers: "Жаңадан келгендерді көру",
+        matches: "матч",
+        more: "Тағы",
+      },
+      challenge_sheet: {
+        title: "Ойнау",
+        player: "Ойыншыны шақыру",
+        player_hint: "Рейтингтен қарсылас таңдаңыз — «Тең қарсылас» мүмкіндіктер жақын дегенді білдіреді.",
+        free: "Мен боспын",
+        free_hint: "Қашан және қайда ойнай алатыныңызды жазыңыз — өз деңгейіңіздегі біреу жауап береді.",
+        close: "Жабу",
+      },
+      sections: {
+        rating: "Рейтинг",
+        free: "Кім бос",
+        games: "Ойындар",
+        league: "Лига",
+        chats: "Чаттар",
+        profile: "Профиль",
+        challenge: "Шақыру",
+        ladder: "Саты",
+        newcomers: "Жаңадан келгендер",
+      },
       recap: {
         title: "Duel-дегі {{year}} жылыңыз",
         matches: "матч",
@@ -1415,6 +1520,7 @@ const resources = {
         wrong_credentials: "Email немесе құпия сөз дұрыс емес",
       },
       me: {
+        language: "Тіл",
         delete_title: "Аккаунтты жою",
         delete_lead: "Атыңыз, фотоңыз, нөміріңіз бен профиліңіз өшіріледі, барлық құрылғылардан шығасыз. Матчтар қарсыластарыңызда «Жойылған ойыншы» деген атпен қалады. Қайтару мүмкін емес; осы Telegram арқылы қайта тіркелуге болады.",
         delete_button: "Аккаунтты жою",
@@ -1659,6 +1765,8 @@ const resources = {
         back_to_leaderboard: "Рейтингке оралу",
       },
       matches: {
+        add_set: "сет",
+        remove_set: "Сетті алып тастау",
         again_question: "Бұл қарсыласпен тағы ойнар ма едіңіз?",
         again_yes: "Иә",
         again_no: "Жоқ",

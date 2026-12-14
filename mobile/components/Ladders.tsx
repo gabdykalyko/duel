@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, StyleSheet, View } from "react-native"
+import { Text } from "./Text"
 import { router, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -14,12 +15,14 @@ import {
 } from "../lib/api"
 import { confirmDestructive } from "../lib/confirm"
 import { fmtRating } from "../lib/ntrp"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 const AWAY_DAYS = [7, 14, 30]
 
 // Club ladders, on the league screen: the other standing competition, without
 // seasons. The rules are the API's (Ladder#refusal); this only shows them.
 export default function Ladders() {
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const [ladders, setLadders] = useState<Ladder[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -47,6 +50,8 @@ function LadderCard({ ladder, onChange, setError }: {
   onChange: () => void
   setError: (e: string | null) => void
 }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const [busy, setBusy] = useState(false)
   const me = ladder.me
@@ -128,7 +133,7 @@ function LadderCard({ ladder, onChange, setError }: {
               <Text style={styles.position}>{r.position}</Text>
               <Pressable style={{ flex: 1 }} disabled={r.user.deleted} onPress={() => router.push(`/players/${r.user.id}` as Href)}>
                 <Text style={{ fontWeight: mine ? "700" : "500" }} numberOfLines={1}>{r.user.full_name || "—"}</Text>
-                <Text style={{ fontSize: 12, color: "#71717a" }}>
+                <Text style={{ fontSize: 12, color: colors.muted }}>
                   {r.score != null ? fmtRating(r.score) : t("ladder.calibrating")}
                   {r.away_until ? ` · ${t("ladder.away_badge")}` : ""}
                   {r.busy ? ` · ${t("ladder.busy_badge")}` : ""}
@@ -147,20 +152,20 @@ function LadderCard({ ladder, onChange, setError }: {
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   heading: { fontSize: 20, fontWeight: "700" },
-  card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
+  card: { backgroundColor: colors.surface, borderRadius: 10, padding: 14, borderWidth: 1, borderColor: colors.line },
   title: { fontSize: 17, fontWeight: "700" },
-  muted: { color: "#71717a", fontSize: 13 },
-  error: { color: "#dc2626" },
-  link: { color: "#a54a28", fontWeight: "600" },
-  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5" },
-  rowMine: { backgroundColor: "#fbf1ed", marginHorizontal: -6, paddingHorizontal: 6, borderRadius: 6 },
-  position: { width: 22, textAlign: "right", color: "#71717a", fontVariant: [ "tabular-nums" ] },
-  primaryBtn: { backgroundColor: "#a54a28", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6, alignItems: "center" },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
-  secondaryBtn: { alignSelf: "flex-start", backgroundColor: "#f4f4f5", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
-  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
-  chip: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center" },
-  chipText: { fontSize: 12, color: "#3f3f46" },
+  muted: { color: colors.muted, fontSize: 13 },
+  error: { color: colors.loss },
+  link: { color: colors.hotText, fontWeight: "600" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line },
+  rowMine: { backgroundColor: colors.hotSoft, marginHorizontal: -6, paddingHorizontal: 6, borderRadius: 6 },
+  position: { width: 22, textAlign: "right", color: colors.muted, fontVariant: [ "tabular-nums" ] },
+  primaryBtn: { backgroundColor: colors.hot, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6, alignItems: "center" },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
+  secondaryBtn: { alignSelf: "flex-start", backgroundColor: colors.surface2, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  secondaryBtnText: { color: colors.text, fontWeight: "600" },
+  chip: { borderWidth: 1, borderColor: colors.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center" },
+  chipText: { fontSize: 12, color: colors.text },
 })

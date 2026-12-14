@@ -10,8 +10,10 @@ import WhenPicker from "../components/WhenPicker"
 import CourtRegularBadge from "../components/CourtRegularBadge"
 import RatedToggle from "../components/RatedToggle"
 import { combineWhen } from "../lib/when"
-import { Scale } from "lucide-react"
-import { ntrpText, fmtRating } from "../lib/ntrp"
+import { MoreHorizontal, Scale, Swords } from "lucide-react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import Avatar from "../components/Avatar"
+import { fmtRating } from "../lib/ntrp"
 
 export default function PlayerPage() {
   const { id } = useParams()
@@ -144,7 +146,7 @@ export default function PlayerPage() {
       <Card>
         <p className="font-medium">{t("players.not_found")}</p>
         <p className="text-sm text-muted-foreground mt-1">{t("players.not_found_hint")}</p>
-        <Link to="/" className="inline-block mt-3 text-primary hover:underline">{t("players.back_to_leaderboard")}</Link>
+        <Link to="/" className="inline-block mt-3 text-hot-text hover:underline">{t("players.back_to_leaderboard")}</Link>
       </Card>
     )
   }
@@ -157,95 +159,113 @@ export default function PlayerPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <Card>
+      <Card className="p-5">
+        {/* One column at every width: the actions under the facts, full
+            width, so nothing pushes the card past a phone's edge. */}
         <div className="flex items-center gap-4">
-          {player.user.photo_url ? (
-            <img src={player.user.photo_url} alt="" className="w-20 h-20 rounded-full object-cover" />
-          ) : (
-            <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center text-2xl font-bold">
-              {(player.user.first_name?.[0] || "?").toUpperCase()}
-            </div>
-          )}
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold">{player.user.full_name || "—"}</h1>
-            {player.user.city && <p className="text-muted-foreground text-sm">{player.user.city}{player.user.district && `, ${player.user.district}`}</p>}
-            <div className="mt-2 flex items-baseline gap-3">
-              {player.provisional ? (
-                <span className="text-xl font-medium text-muted-foreground">{t("rating.calibrating")}</span>
-              ) : (
-                <span className="text-3xl font-bold tabular-nums">{fmtRating(player.score)}</span>
+          <span className="rounded-full p-1 shrink-0" style={{ background: `conic-gradient(var(--duel-ball) 0 ${player.reliability}%, var(--duel-line) ${player.reliability}% 100%)` }} title={t("players.reliability_hint")}>
+            <Avatar user={player.user} size={80} className="border-4 border-card" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[22px] font-bold leading-tight break-words">{player.user.full_name || "—"}</h1>
+            {player.user.city && <p className="text-muted-foreground text-sm mt-0.5">{player.user.city}{player.user.district && `, ${player.user.district}`}</p>}
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {player.level && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold">
+                  <span className="size-2 rounded-full bg-ball" aria-hidden="true" />
+                  {t("levels.ntrp", { level: player.level })}
+                </span>
               )}
-              {player.provisional && player.level && <span className="text-sm font-semibold text-primary">{ntrpText(t, player.level, player.provisional)}</span>}
-              <span className="text-sm text-muted-foreground">{t("leaderboard.matches_count", { count: player.matches_played })}</span>
-              {player.rank !== null && <span className="text-sm text-muted-foreground">#{player.rank}</span>}
+              {!isMe && player.even_match && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-ball-soft text-win px-2.5 py-1 text-xs font-bold" title={t("players.even_match_hint")}>
+                  <Scale className="size-3.5" aria-hidden="true" />{t("players.even_match")}
+                </span>
+              )}
             </div>
-            {player.provisional && (
-              <p className="text-xs text-muted-foreground mt-1">
-                {t("rating.calibrating_hint", { count: player.matches_to_calibrate })}
-              </p>
-            )}
-            <PlayerFacts player={player} isMe={isMe} />
-            {player.user.phone && (
-              <p className="text-sm mt-2">
-                <span className="text-muted-foreground">{t("players.phone")}: </span>
-                <a href={`tel:${player.user.phone}`} className="text-primary hover:underline tabular-nums">
-                  {player.user.phone}
-                </a>
-              </p>
-            )}
-            {player.user.bio && (
-              <p className="text-sm text-muted-foreground mt-3 leading-relaxed whitespace-pre-line">{player.user.bio}</p>
-            )}
           </div>
-          {user && !isMe && (
-            <div className="flex flex-col gap-2">
-              {!isBlocked && (
-                <>
-                  <Button onClick={() => setShowChallenge(!showChallenge)}>
-                    {t("challenges.propose_challenge")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={async () => {
-                      try {
-                        const c = await openConversation(player.user.id)
-                        navigate(`/chat/${c.id}`)
-                      } catch (err) {
-                        setError(unwrapError(err).message)
-                      }
-                    }}
-                  >
-                    {t("chat.message_button")}
-                  </Button>
-                </>
-              )}
-              {/* Blocking is rare and drastic: a quiet link beside reporting,
-                  not a red button the size of "Challenge". Unblocking, once
-                  blocked, is the one thing left to do, so it is a button. */}
-              {isBlocked && (
-                <Button variant="ghost" onClick={() => toggleBlock()}>{t("block.unblock")}</Button>
-              )}
-              <div className="flex flex-wrap justify-center gap-x-3 text-xs text-muted-foreground">
+        </div>
+
+        <div className="mt-5 flex items-end gap-4 flex-wrap">
+          {player.provisional ? (
+            <span className="heading text-2xl text-muted-foreground">{t("rating.calibrating")}</span>
+          ) : (
+            <span className="num font-extrabold text-[56px] leading-none tracking-tight">{fmtRating(player.score)}</span>
+          )}
+          <div className="pb-1 text-sm text-muted-foreground">
+            {player.rank !== null && <span className="num font-bold text-foreground mr-2">#{player.rank}</span>}
+            {t("leaderboard.matches_count", { count: player.matches_played })}
+          </div>
+        </div>
+        {player.provisional && (
+          <p className="text-xs text-muted-foreground mt-1">
+            {t("rating.calibrating_hint", { count: player.matches_to_calibrate })}
+          </p>
+        )}
+        <PlayerFacts player={player} isMe={isMe} />
+        {player.user.phone && (
+          <p className="text-sm mt-2">
+            <span className="text-muted-foreground">{t("players.phone")}: </span>
+            <a href={`tel:${player.user.phone}`} className="text-hot-text hover:underline tabular-nums">
+              {player.user.phone}
+            </a>
+          </p>
+        )}
+        {player.user.bio && (
+          <p className="text-sm text-muted-foreground mt-3 leading-relaxed whitespace-pre-line break-words">{player.user.bio}</p>
+        )}
+
+        {user && !isMe && (
+          <div className="mt-5 flex gap-2">
+            {!isBlocked ? (
+              <>
+                <Button className="flex-1 h-11 text-[15px] font-bold" onClick={() => setShowChallenge(!showChallenge)}>
+                  <Swords className="size-4" aria-hidden="true" />
+                  {t("challenges.propose_challenge")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="h-11 px-5"
+                  onClick={async () => {
+                    try {
+                      const c = await openConversation(player.user.id)
+                      navigate(`/chat/${c.id}`)
+                    } catch (err) {
+                      setError(unwrapError(err).message)
+                    }
+                  }}
+                >
+                  {t("chat.message_button")}
+                </Button>
+              </>
+            ) : (
+              // Unblocking, once blocked, is the one thing left to do.
+              <Button variant="ghost" className="flex-1 h-11" onClick={() => toggleBlock()}>{t("block.unblock")}</Button>
+            )}
+            {/* Blocking and reporting are rare and drastic: behind «···»,
+                not a link the size of "Challenge" beside it. */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" className="h-11 w-11 px-0" aria-label={t("board.more")}>
+                  <MoreHorizontal className="size-5" aria-hidden="true" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-56 p-1">
                 {!isBlocked && (
-                  <button type="button" className="hover:text-destructive underline underline-offset-2" onClick={() => toggleBlock()}>
+                  <button type="button" className="w-full text-left rounded-lg px-3 py-2 text-sm text-destructive hover:bg-secondary" onClick={() => toggleBlock()}>
                     {t("block.block")}
                   </button>
                 )}
                 {reported ? (
-                  <span className="text-center max-w-40">{t("report.already")}</span>
+                  <p className="px-3 py-2 text-sm text-muted-foreground">{t("report.already")}</p>
                 ) : (
-                  <button
-                    type="button"
-                    className="hover:text-foreground underline underline-offset-2"
-                    onClick={() => setShowReport(!showReport)}
-                  >
+                  <button type="button" className="w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-secondary" onClick={() => setShowReport(!showReport)}>
                     {t("report.report")}
                   </button>
                 )}
-              </div>
-            </div>
-          )}
-        </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+        )}
 
         {showChallenge && user && !isMe && (
           <form onSubmit={onSendChallenge} className="mt-4 space-y-3 border-t border-border pt-4">
@@ -332,11 +352,11 @@ export default function PlayerPage() {
           </form>
         )}
 
-        {reportSent && <p className="text-sm text-green-600 mt-3">✓ {t("report.sent")}</p>}
+        {reportSent && <p className="text-sm text-win mt-3">✓ {t("report.sent")}</p>}
 
         {success && (
-          <p className="text-sm text-green-600 mt-3">
-            ✓ <Link to="/challenges" className="underline">{t("nav.challenges")}</Link>
+          <p className="text-sm text-win mt-3">
+            ✓ <Link to="/challenges" className="underline">{t("sections.games")}</Link>
           </p>
         )}
       </Card>
@@ -359,9 +379,6 @@ function PlayerFacts({ player, isMe }: { player: PlayerListItem; isMe: boolean }
         <span title={t("players.turnout_hint")}>{t("players.turnout", { attended: turnout.attended, total })}</span>
       )}
       {player.regular_at?.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
-      {!isMe && player.even_match && (
-        <span className="text-green-700 dark:text-green-500 font-medium"><Scale className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{t("players.even_match")}</span>
-      )}
       {!isMe && player.win_chance != null && (
         <span>{t("players.win_chance", { pct: player.win_chance })}</span>
       )}

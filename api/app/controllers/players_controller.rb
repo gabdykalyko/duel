@@ -9,8 +9,10 @@ class PlayersController < ApplicationController
 
   # Ranked players first, each group by rating. PROVISIONAL_AFTER is an app
   # constant, not user input.
+  # A tie on the rating is settled by who got there first (the older rating),
+  # so a page and the viewer's own standing agree on who is #13 and who is #14.
   CALIBRATED_FIRST = Arel.sql(
-    "(ratings.matches_played >= #{Rating::PROVISIONAL_AFTER}) DESC, ratings.mu DESC"
+    "(ratings.matches_played >= #{Rating::PROVISIONAL_AFTER}) DESC, ratings.mu DESC, ratings.id ASC"
   )
 
   def show
@@ -52,23 +54,17 @@ class PlayersController < ApplicationController
   def index
     sport = Sport.find_by!(slug: params[:sport] || "tennis")
 
-    # PublicUserSerializer asks every user whether a photo is attached, so the
-    # attachment + blob have to come along or the leaderboard is an N+1.
-    ratings = Rating.where(sport: sport).joins(:user)
-                    .includes(user: { photo_attachment: :blob })
-    ratings = ratings.where(users: { show_in_leaderboard: true })
-
-    # Hide users blocked in either direction (only when authenticated).
-    hidden = hidden_ids
-    ratings = ratings.where.not(users: { id: hidden }) if hidden.any?
-
-    # An NTRP level filters on the band the rating sits in, not on what
-    # somebody once said about themselves.
-    if (level = Ntrp.normalize(params[:level]))
-      ratings = ratings.where(mu: Ntrp.mu_range(level))
+    listed      = listed_ratings(sport)
+    ranked      = listed.where("ratings.matches_played >= ?", Rating::PROVISIONAL_AFTER)
+    calibrating = listed.where("ratings.matches_played < ?", Rating::PROVISIONAL_AFTER)
+    # `standing`: the ranked table, or the players still calibrating
+    # («Новички»). Absent means both, ranked first, which is what the clients
+    # already on phones ask for.
+    ratings = case params[:standing]
+    when "ranked"      then ranked
+    when "calibrating" then calibrating
+    else listed
     end
-    ratings = ratings.where(users: { district: params[:district] }) if params[:district].present?
-    ratings = ratings.where(users: { city: params[:city] })         if params[:city].present?
 
     mine = viewer_rating(sport)
 
@@ -100,12 +96,72 @@ class PlayersController < ApplicationController
         per_page:    per_page,
         total:       total,
         total_pages: (total / per_page.to_f).ceil,
-        sport:       SportSerializer.new(sport).serializable_hash
+        sport:       SportSerializer.new(sport).serializable_hash,
+        # For the «Новички · 12» tab, under the same filters.
+        calibrating: calibrating.count,
+        # «Вы · #14 · до #13 — 0.04» and who is catching you up, under the
+        # same filters as the list, whatever page or tab is showing.
+        you:         standing_of(ranked, mine)
       }
     }
   end
 
   private
+
+  # Everyone the leaderboard may list under the request's filters: opted in,
+  # not blocked either way, in the city, district or NTRP band asked for.
+  def listed_ratings(sport)
+    # PublicUserSerializer asks every user whether a photo is attached, so the
+    # attachment + blob have to come along or the leaderboard is an N+1.
+    ratings = Rating.where(sport: sport).joins(:user)
+                    .includes(user: { photo_attachment: :blob })
+    ratings = ratings.where(users: { show_in_leaderboard: true })
+
+    # Hide users blocked in either direction (only when authenticated).
+    hidden = hidden_ids
+    ratings = ratings.where.not(users: { id: hidden }) if hidden.any?
+
+    # An NTRP level filters on the band the rating sits in, not on what
+    # somebody once said about themselves.
+    if (level = Ntrp.normalize(params[:level]))
+      ratings = ratings.where(mu: Ntrp.mu_range(level))
+    end
+    ratings = ratings.where(users: { district: params[:district] }) if params[:district].present?
+    ratings = ratings.where(users: { city: params[:city] })         if params[:city].present?
+    ratings
+  end
+
+  # The viewer's place in the ranked table, the player one place up and the
+  # one right behind. Nil when the viewer is not in the table: still
+  # calibrating, opted out, or filtered out (another city).
+  def standing_of(ranked, mine)
+    return nil if mine.nil? || mine.provisional?
+    return nil unless ranked.exists?(id: mine.id)
+
+    above  = ranked.where("ratings.mu > :mu OR (ratings.mu = :mu AND ratings.id < :id)", mu: mine.mu, id: mine.id)
+    below  = ranked.where("ratings.mu < :mu OR (ratings.mu = :mu AND ratings.id > :id)", mu: mine.mu, id: mine.id)
+    rank   = above.count + 1
+    ahead  = above.reorder("ratings.mu ASC, ratings.id DESC").first
+    behind = below.reorder("ratings.mu DESC, ratings.id ASC").first
+
+    {
+      rank:   rank,
+      score:  mine.public_score,
+      ahead:  ahead && neighbour(ahead, mine, rank - 1),
+      behind: behind && neighbour(behind, mine, rank + 1)
+    }
+  end
+
+  # The gap is on the NTRP scale, as the scores are, and never shows as 0.00:
+  # two players a hair apart are still a place apart.
+  def neighbour(rating, mine, rank)
+    {
+      rank:  rank,
+      score: rating.public_score,
+      gap:   [ Ntrp.scale_delta((rating.mu - mine.mu).abs), 0.01 ].max,
+      user:  PublicUserSerializer.new(rating.user).serializable_hash
+    }
+  end
 
   def viewer_rating(sport)
     current_user.ratings.find_by(sport: sport)

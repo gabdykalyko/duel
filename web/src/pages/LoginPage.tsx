@@ -40,7 +40,7 @@ export default function LoginPage() {
       <Card className="max-w-sm mx-auto" >
         <div role="status" aria-live="polite">
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
+            <Loader2 className="size-5 animate-spin text-hot-text" aria-hidden />
             {telegram.state === "done" ? t("auth.telegram_done") : t("auth.telegram_waiting")}
           </h1>
           {telegram.state === "waiting" && (
@@ -50,7 +50,7 @@ export default function LoginPage() {
         {telegram.state === "waiting" && (
           <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
             {telegram.link && (
-              <a href={telegram.link} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
+              <a href={telegram.link} target="_blank" rel="noopener noreferrer" className="font-medium text-hot-text hover:underline">
                 {t("auth.telegram_open_again")}
               </a>
             )}
@@ -73,9 +73,9 @@ export default function LoginPage() {
           <span>
             {t("legal.consent")}
             <span className="block mt-1 text-xs">
-              <Link to="/terms" target="_blank" className="text-primary hover:underline">{t("legal.terms")}</Link>
+              <Link to="/terms" target="_blank" className="text-hot-text hover:underline">{t("legal.terms")}</Link>
               {" · "}
-              <Link to="/privacy" target="_blank" className="text-primary hover:underline">{t("legal.privacy")}</Link>
+              <Link to="/privacy" target="_blank" className="text-hot-text hover:underline">{t("legal.privacy")}</Link>
             </span>
           </span>
         </label>

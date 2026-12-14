@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Image, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from "react-native"
+import { Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, View } from "react-native"
+import { Text, TextInput } from "../../components/Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
+import Avatar from "../../components/Avatar"
 import {
   type CityOption,
   type Court,
@@ -20,12 +22,15 @@ import FeedFilterBar from "../../components/FeedFilterBar"
 import { filtersActive, loadFilters, locate, NO_FILTERS, saveFilters } from "../../lib/feedFilters"
 import Glyph from "../../components/Glyph"
 import { ntrpText, fmtRating } from "../../lib/ntrp"
+import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 }
 
 export default function Games() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
   const { user } = useAuth()
@@ -154,7 +159,7 @@ export default function Games() {
       </ScrollView>
       <View style={{ paddingHorizontal: 12 }}>
         <FeedFilterBar value={filters} onChange={changeFilters} onNear={onNear} courts={courts} locating={locating} />
-        {notice && <Text style={{ color: "#dc2626", fontSize: 13, marginBottom: 6 }}>{notice}</Text>}
+        {notice && <Text style={{ color: colors.loss, fontSize: 13, marginBottom: 6 }}>{notice}</Text>}
       </View>
     </View>
   )
@@ -163,7 +168,7 @@ export default function Games() {
 
   return (
     <SectionList
-      style={{ flex: 1, backgroundColor: "#fafafa" }}
+      style={{ flex: 1, backgroundColor: colors.bg }}
       sections={sections}
       keyExtractor={(g) => String(g.id)}
       keyboardShouldPersistTaps="handled"
@@ -176,7 +181,7 @@ export default function Games() {
         ) : (
           <View style={styles.empty}>
             <Text style={{ fontWeight: "600" }}>{t("games.empty")}</Text>
-            <Text style={{ color: "#71717a", textAlign: "center", marginTop: 6 }}>{t("games.empty_hint")}</Text>
+            <Text style={{ color: colors.muted, textAlign: "center", marginTop: 6 }}>{t("games.empty_hint")}</Text>
           </View>
         )
       }
@@ -199,6 +204,8 @@ function levelRangeText(game: OpenGame, t: (key: string, opts?: Record<string, u
 }
 
 function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Promise<void>; near: boolean }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
   const [answering, setAnswering] = useState(false)
@@ -227,13 +234,7 @@ function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Pr
         <Text style={styles.time} numberOfLines={1}>{new Date(game.starts_at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}</Text>
         <View style={{ flex: 1 }}>
           <Pressable style={{ flexDirection: "row", gap: 10, alignItems: "center" }} onPress={() => router.push(`/players/${game.author.id}`)}>
-            {game.author.photo_url ? (
-              <Image source={{ uri: game.author.photo_url }} style={styles.avatar} />
-            ) : (
-              <View style={[styles.avatar, styles.avatarFallback]}>
-                <Text style={styles.avatarText}>{(game.author.first_name?.[0] || "?").toUpperCase()}</Text>
-              </View>
-            )}
+            <Avatar user={game.author} size={36} />
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{game.author.full_name || "—"}</Text>
               <Text style={styles.meta}>
@@ -243,19 +244,19 @@ function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Pr
             </View>
           </Pressable>
           <Text style={styles.body}>
-            <Glyph name="location-outline" color="#52525b" /> {game.location}
+            <Glyph name="location-outline" color={colors.muted} /> {game.location}
             {near ? ` · ${game.distance_km == null ? t("feed.km_unknown") : t("feed.km", { km: game.distance_km.toLocaleString(lang, { maximumFractionDigits: 1 }) })}` : ""}
             {near ? ` · ${new Date(game.starts_at).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}` : ""}
           </Text>
           {(game.min_level || game.max_level || game.even_match) && (
-            <Text style={{ fontSize: 12, marginTop: 4, color: game.fits_my_level === false ? "#71717a" : "#52525b" }}>
+            <Text style={{ fontSize: 12, marginTop: 4, color: game.fits_my_level === false ? colors.muted : colors.muted }}>
               {levelRangeText(game, t)}
               {game.fits_my_level === false ? ` · ${t("games.out_of_range")}` : ""}
-              {game.even_match ? <Text style={{ color: "#15803d", fontWeight: "600" }}>{(game.min_level || game.max_level) ? "   " : ""}<Glyph name="balance" size={12} color="#15803d" /> {t("players.even_match")}</Text> : null}
+              {game.even_match ? <Text style={{ color: colors.win, fontWeight: "600" }}>{(game.min_level || game.max_level) ? "   " : ""}<Glyph name="balance" size={12} color={colors.win} /> {t("players.even_match")}</Text> : null}
             </Text>
           )}
-          {!game.rated && <Text style={{ fontSize: 12, fontWeight: "600", color: "#0369a1" }}>{t("rated.friendly_tag")}</Text>}
-          {game.note ? <Text style={[styles.body, { color: "#52525b" }]}>{game.note}</Text> : null}
+          {!game.rated && <Text style={{ fontSize: 12, fontWeight: "600", color: colors.muted }}>{t("rated.friendly_tag")}</Text>}
+          {game.note ? <Text style={[styles.body, { color: colors.muted }]}>{game.note}</Text> : null}
           {game.pending_responses > 0 && !game.my_response && (
             <Text style={styles.meta}>{t("games.responses", { count: game.pending_responses })}</Text>
           )}
@@ -298,6 +299,8 @@ function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Pr
 }
 
 function MyGameCard({ game, onChange }: { game: OpenGame; onChange: () => Promise<void> }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
   const when = new Date(game.starts_at).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
@@ -324,7 +327,7 @@ function MyGameCard({ game, onChange }: { game: OpenGame; onChange: () => Promis
         : t("games.no_responses_yet")
 
   return (
-    <View style={[styles.card, { marginHorizontal: 0, backgroundColor: "#fbf1ed" }]}>
+    <View style={[styles.card, { marginHorizontal: 0, backgroundColor: colors.hotSoft }]}>
       <Text style={{ fontWeight: "600" }}>{when} · {game.location}{game.rated ? "" : ` · ${t("rated.friendly_tag")}`}</Text>
       {game.note ? <Text style={styles.meta} numberOfLines={1}>{game.note}</Text> : null}
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6, gap: 8 }}>
@@ -333,7 +336,7 @@ function MyGameCard({ game, onChange }: { game: OpenGame; onChange: () => Promis
         </Pressable>
         {game.state === "open" && (
           <Pressable onPress={withdraw} hitSlop={8}>
-            <Text style={{ color: "#71717a", fontSize: 13 }}>{t("games.withdraw")}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{t("games.withdraw")}</Text>
           </Pressable>
         )}
       </View>
@@ -341,30 +344,27 @@ function MyGameCard({ game, onChange }: { game: OpenGame; onChange: () => Promis
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   intro: { padding: 12, gap: 10 },
-  lead: { fontSize: 13, color: "#71717a", lineHeight: 18 },
-  sectionTitle: { fontSize: 13, fontWeight: "600", color: "#71717a" },
+  lead: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  sectionTitle: { fontSize: 13, fontWeight: "600", color: colors.muted },
   chipRow: { flexDirection: "row", gap: 6, paddingHorizontal: 12, paddingVertical: 4 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center", borderRadius: 18, backgroundColor: "#f4f4f5" },
-  chipActive: { backgroundColor: "#a54a28" },
-  chipText: { color: "#52525b", fontSize: 12, fontWeight: "600" },
-  chipActiveText: { color: "#fff", fontSize: 12, fontWeight: "600" },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center", borderRadius: 18, backgroundColor: colors.surface2 },
+  chipActive: { backgroundColor: colors.hot },
+  chipText: { color: colors.muted, fontSize: 12, fontWeight: "600" },
+  chipActiveText: { color: colors.hotInk, fontSize: 12, fontWeight: "600" },
   empty: { padding: 32, alignItems: "center" },
-  card: { backgroundColor: "#fff", borderRadius: 12, padding: 14, marginHorizontal: 12, marginTop: 8, borderWidth: 1, borderColor: "#e5e5e5" },
+  card: { backgroundColor: colors.surface, borderRadius: 12, padding: 14, marginHorizontal: 12, marginTop: 8, borderWidth: 1, borderColor: colors.line },
   time: { fontSize: 17, fontWeight: "700", minWidth: 58, fontVariant: ["tabular-nums"] },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#e4e4e7" },
-  avatarFallback: { justifyContent: "center", alignItems: "center" },
-  avatarText: { fontWeight: "700", color: "#52525b" },
   name: { fontSize: 15, fontWeight: "600" },
-  meta: { fontSize: 12, color: "#71717a", marginTop: 2 },
+  meta: { fontSize: 12, color: colors.muted, marginTop: 2 },
   body: { fontSize: 14, marginTop: 6 },
-  link: { fontSize: 13, color: "#a54a28", fontWeight: "600" },
-  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 14 },
-  error: { color: "#dc2626" },
-  primaryBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center" },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
-  secondaryBtn: { backgroundColor: "#f4f4f5", padding: 12, borderRadius: 8, alignItems: "center" },
-  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
+  link: { fontSize: 13, color: colors.hotText, fontWeight: "600" },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 8, padding: 12, fontSize: 14 },
+  error: { color: colors.loss },
+  primaryBtn: { backgroundColor: colors.hot, padding: 12, borderRadius: 8, alignItems: "center" },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
+  secondaryBtn: { backgroundColor: colors.surface2, padding: 12, borderRadius: 8, alignItems: "center" },
+  secondaryBtnText: { color: colors.text, fontWeight: "600" },
 })

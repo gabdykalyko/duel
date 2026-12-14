@@ -229,7 +229,7 @@ export default function OnboardingPage() {
             {t("onboarding.skip")}
           </button>
         </div>
-        <Link to="/rating" className="text-primary hover:underline">{t("onboarding.why_link")}</Link>
+        <Link to="/rating" className="text-hot-text hover:underline">{t("onboarding.why_link")}</Link>
       </div>
     </Card>
   )

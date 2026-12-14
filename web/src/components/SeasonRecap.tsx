@@ -7,7 +7,7 @@ import { fmtRating, fmtDelta } from "../lib/ntrp"
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     <div>
-      <div className="text-2xl font-bold tabular-nums">{value}</div>
+      <div className="num text-2xl font-extrabold">{value}</div>
       <div className="text-xs text-muted-foreground">{label}</div>
     </div>
   )

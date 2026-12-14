@@ -1,39 +1,59 @@
 import { useCallback, useEffect, useState } from "react"
-import { FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { type CityOption, type Level, NTRP_LEVELS, listCities, listPlayers, type PlayerListItem } from "../../lib/api"
+import { type CityOption, listCities, listPlayers, type PlayerListItem, type PlayerListResponse } from "../../lib/api"
+import { useAuth } from "../../lib/auth"
 import Glyph from "../../components/Glyph"
+import Avatar from "../../components/Avatar"
+import Ladders from "../../components/Ladders"
+import { Text } from "../../components/Text"
 import { ntrpText, fmtRating } from "../../lib/ntrp"
+import { fonts, type Palette, usePalette, useStyles } from "../../lib/theme"
 
-const LEVELS = NTRP_LEVELS
+type Tab = "rating" | "ladder" | "newcomers"
+type Standing = NonNullable<PlayerListResponse["meta"]["you"]>
 
+// The rating per direction A («Ночной корт»), as on the web: a podium for the
+// top three, the table, the viewer's own place pinned to the bottom with the
+// gap to the next place and who is catching them up (meta.you from the API).
+// No ▲▼ yet: there is no weekly snapshot to compare with, and an arrow made up
+// on the phone would be a lie.
 export default function Leaderboard() {
   const { t } = useTranslation()
-  const [players, setPlayers] = useState<PlayerListItem[]>([])
+  const { user } = useAuth()
+  const styles = useStyles(makeStyles)
+  const [tab, setTab] = useState<Tab>("rating")
+  const [res, setRes] = useState<PlayerListResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [city, setCity] = useState("")
   const [cities, setCities] = useState<CityOption[]>([])
-  const [level, setLevel] = useState<Level | null>(null)
+  const [myLevel, setMyLevel] = useState(false)
+
+  const mine = user?.ratings.find((r) => r.sport_slug === "tennis")
+  const level = myLevel ? mine?.ntrp ?? undefined : undefined
 
   const load = useCallback(async () => {
-    const res = await listPlayers({
+    if (tab === "ladder") return
+    const r = await listPlayers({
       sport: "tennis",
       city: city || undefined,
-      level: level || undefined,
+      level,
+      standing: tab === "newcomers" ? "calibrating" : "ranked",
+      per_page: 100,
     })
-    setPlayers(res.players)
-  }, [city, level])
+    setRes(r)
+  }, [city, level, tab])
 
   useEffect(() => {
     listCities().then((r) => setCities(r.cities)).catch(() => setCities([]))
   }, [])
 
-  // `loading` starts true; a reload keeps the list on screen until the new one
-  // arrives rather than flashing a spinner.
+  // A reload keeps the list on screen until the new one arrives rather than
+  // flashing a spinner.
   useEffect(() => {
-    Promise.resolve().then(load).finally(() => setLoading(false))
+    Promise.resolve().then(load).catch(() => {}).finally(() => setLoading(false))
   }, [load])
 
   const onRefresh = async () => {
@@ -41,115 +61,222 @@ export default function Leaderboard() {
     try { await load() } finally { setRefreshing(false) }
   }
 
-  return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
-      <View style={styles.filters}>
-        {/* Typed, this filtered on an exact string: "Алма" matched nobody and
-            every keystroke was a request. The API compares the canonical name,
-            so the canonical names are what we offer — and the rating screen
-            never raises a keyboard it cannot put away. */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-          <Pressable
-            style={[styles.levelChip, city === "" && styles.levelChipActive]}
-            onPress={() => setCity("")}
-          >
-            <Text style={city === "" ? styles.levelChipActiveText : styles.levelChipText}>{t("leaderboard.any_city")}</Text>
-          </Pressable>
-          {cities.map((c) => (
-            <Pressable
-              key={c.value}
-              style={[styles.levelChip, city === c.value && styles.levelChipActive]}
-              onPress={() => setCity(city === c.value ? "" : c.value)}
-            >
-              <Text style={city === c.value ? styles.levelChipActiveText : styles.levelChipText}>{c.label}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-        {/* One row, like the cities: wrapped, the levels pushed the table half a
-            screen down. */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-          <Pressable
-            style={[styles.levelChip, level === null && styles.levelChipActive]}
-            onPress={() => setLevel(null)}
-          >
-            <Text style={level === null ? styles.levelChipActiveText : styles.levelChipText}>{t("leaderboard.any_level")}</Text>
-          </Pressable>
-          {LEVELS.map((lv) => (
-            <Pressable
-              key={lv}
-              style={[styles.levelChip, level === lv && styles.levelChipActive]}
-              onPress={() => setLevel(lv === level ? null : lv)}
-            >
-              <Text style={level === lv ? styles.levelChipActiveText : styles.levelChipText}>
-                {t("levels.ntrp", { level: lv })}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </View>
+  const players = res?.players ?? []
+  const you = res?.meta.you ?? null
+  const calibrating = res?.meta.calibrating
+  const podium = tab === "rating" && players.length >= 3 ? players.slice(0, 3) : []
+  const rows = podium.length ? players.slice(3) : players
 
+  const header = (
+    <View>
+      {/* The competitions side by side, chips that scroll sideways: «Жаңадан
+          келгендер» does not fit a phone beside three others. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+        <Chip on={tab === "rating"} label={t("sections.rating")} onPress={() => setTab("rating")} />
+        <Chip on={tab === "ladder"} label={t("sections.ladder")} onPress={() => setTab("ladder")} />
+        <Chip on={false} label={t("sections.league")} onPress={() => router.push("/league")} />
+        <Chip
+          on={tab === "newcomers"}
+          label={calibrating ? `${t("sections.newcomers")} · ${calibrating}` : t("sections.newcomers")}
+          onPress={() => setTab("newcomers")}
+        />
+      </ScrollView>
+      {tab !== "ladder" && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+          <Chip on={!city && !myLevel} label={t("board.all")} onPress={() => { setCity(""); setMyLevel(false) }} />
+          {mine?.ntrp && <Chip on={myLevel} label={t("board.my_level")} onPress={() => setMyLevel(!myLevel)} />}
+          {cities.map((c) => (
+            <Chip key={c.value} on={city === c.value} label={c.label} onPress={() => setCity(city === c.value ? "" : c.value)} />
+          ))}
+        </ScrollView>
+      )}
+      {tab === "newcomers" && <Text style={styles.hint}>{t("board.newcomers_hint")}</Text>}
+      {podium.length > 0 && <Podium players={podium} />}
+    </View>
+  )
+
+  if (tab === "ladder") {
+    return (
+      <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 24 }}>
+        {header}
+        <View style={{ paddingHorizontal: 16 }}><Ladders /></View>
+      </ScrollView>
+    )
+  }
+
+  return (
+    <View style={styles.screen}>
       {loading ? (
-        <View style={styles.center}><Text>{t("common.loading")}</Text></View>
-      ) : players.length === 0 ? (
-        <View style={styles.center}><Text style={{ color: "#71717a", textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("leaderboard.empty")}</Text></View>
+        <>{header}<View style={styles.center}><Text style={styles.muted}>{t("common.loading")}</Text></View></>
       ) : (
         <FlatList
-          data={players}
+          data={rows}
           keyExtractor={(p) => String(p.user.id)}
-          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={header}
+          ListEmptyComponent={
+            podium.length ? undefined : (
+              <View style={styles.emptyBox}>
+                <Text style={styles.muted}>
+                  {/* 5 is Rating::PROVISIONAL_AFTER. */}
+                  {tab === "rating" && calibrating ? t("board.ranked_empty", { count: 5 }) : t("leaderboard.empty")}
+                </Text>
+                {tab === "rating" && !!calibrating && (
+                  <Pressable style={styles.cta} onPress={() => setTab("newcomers")} accessibilityRole="button">
+                    <Text style={styles.ctaText}>{t("board.see_newcomers")}</Text>
+                  </Pressable>
+                )}
+              </View>
+            )
+          }
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          renderItem={({ item }) => (
-            <Pressable style={styles.row} onPress={() => router.push(`/players/${item.user.id}`)}>
-              <Text style={styles.rank}>{item.rank ?? "—"}</Text>
-              {item.user.photo_url ? (
-                <Image source={{ uri: item.user.photo_url }} style={styles.avatar} />
-              ) : (
-                <View style={[styles.avatar, styles.avatarFallback]}>
-                  <Text style={styles.avatarText}>{(item.user.first_name?.[0] || "?").toUpperCase()}</Text>
-                </View>
-              )}
-              <View style={{ flex: 1 }}>
-                <Text style={styles.name}>{item.user.full_name || "—"}</Text>
-                {(item.user.city || item.level) && (
-                  <Text style={styles.city}>
-                    {[ item.user.city, item.level && ntrpText(t, item.level, item.provisional) ].filter(Boolean).join(" · ")}
-                  </Text>
-                )}
-                {item.even_match && <Text style={{ fontSize: 11, color: "#15803d", fontWeight: "600" }}><Glyph name="balance" size={11} color="#15803d" /> {t("players.even_match")}</Text>}
-              </View>
-              <View style={{ alignItems: "flex-end" }}>
-                {item.provisional ? (
-                  <Text style={[ styles.score, { color: "#71717a", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
-                ) : (
-                  <Text style={styles.score}>{fmtRating(item.score)}</Text>
-                )}
-                <Text style={styles.matches}>{t("leaderboard.matches_count", { count: item.matches_played })}</Text>
-              </View>
-            </Pressable>
-          )}
-          ItemSeparatorComponent={() => <View style={styles.sep} />}
+          contentContainerStyle={{ paddingBottom: you || mine?.provisional ? 110 : 24 }}
+          renderItem={({ item, index }) => <Row p={item} me={item.user.id === user?.id} first={index === 0} last={index === rows.length - 1} />}
         />
       )}
+      {tab === "rating" && user && (you ? <YouBar you={you} name={user.first_name} /> : mine?.provisional ? <CalibratingBar count={mine.matches_to_calibrate} /> : null)}
     </View>
   )
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  filters: { padding: 12, gap: 8, backgroundColor: "#fafafa", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
-  chipRow: { flexDirection: "row", gap: 6, paddingRight: 12 },
-  levelChip: { paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center", borderRadius: 18, backgroundColor: "#f4f4f5" },
-  levelChipActive: { backgroundColor: "#a54a28" },
-  levelChipText: { color: "#52525b", fontSize: 12, fontWeight: "600" },
-  levelChipActiveText: { color: "#fff", fontSize: 12, fontWeight: "600" },
-  row: { flexDirection: "row", alignItems: "center", padding: 16, gap: 12 },
-  rank: { width: 32, color: "#71717a", fontWeight: "600" },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#e4e4e7" },
-  avatarFallback: { justifyContent: "center", alignItems: "center" },
-  avatarText: { fontWeight: "700", color: "#52525b" },
-  name: { fontSize: 16, fontWeight: "600" },
-  city: { fontSize: 12, color: "#71717a" },
-  score: { fontSize: 18, fontWeight: "700" },
-  matches: { fontSize: 11, color: "#71717a" },
-  sep: { height: 1, backgroundColor: "#f4f4f5" },
+function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+  const styles = useStyles(makeStyles)
+  return (
+    <Pressable style={[styles.chip, on && styles.chipOn]} onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}>
+      <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
+    </Pressable>
+  )
+}
+
+function Podium({ players }: { players: PlayerListItem[] }) {
+  const { t } = useTranslation()
+  const styles = useStyles(makeStyles)
+  const colors = usePalette()
+  // Second, first, third: the champion stands in the middle.
+  const order = [players[1], players[0], players[2]]
+  return (
+    <View style={styles.podium}>
+      {order.map((p) => {
+        const first = p.rank === 1
+        return (
+          <Pressable key={p.user.id} style={[styles.pod, first && styles.podFirst]} onPress={() => router.push(`/players/${p.user.id}`)}>
+            <Text style={[styles.podRank, first && { color: colors.win }]}>#{p.rank}</Text>
+            {first && <Text style={[styles.champion, { color: colors.win }]}>{t("board.champion")}</Text>}
+            <View style={{ marginVertical: 8 }}>
+              <Avatar user={p.user} size={first ? 60 : 48} ring={first ? colors.ball : undefined} />
+            </View>
+            <Text style={styles.podName} numberOfLines={2}>{p.user.full_name || "—"}</Text>
+            <Text style={[styles.podScore, first && { color: colors.win, fontSize: 22 }]}>{fmtRating(p.score)}</Text>
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}
+
+function Row({ p, me, first, last }: { p: PlayerListItem; me: boolean; first: boolean; last: boolean }) {
+  const { t } = useTranslation()
+  const styles = useStyles(makeStyles)
+  const colors = usePalette()
+  const sub = p.provisional && p.level
+    ? [ntrpText(t, p.level, true), t("rating.calibrating_hint", { count: p.matches_to_calibrate })].join(" · ")
+    : [p.user.district || p.user.city, t("leaderboard.matches_count", { count: p.matches_played })].filter(Boolean).join(" · ")
+  return (
+    <Pressable style={[styles.row, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
+      <Text style={styles.rank}>{p.rank ?? "—"}</Text>
+      <Avatar user={p.user} size={40} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={styles.name}>{p.user.full_name || "—"}</Text>
+        {p.even_match && (
+          <View style={styles.even}>
+            <Glyph name="balance" size={12} color={colors.win} />
+            <Text style={styles.evenText}>{t("players.even_match")}</Text>
+          </View>
+        )}
+        <Text style={styles.sub} numberOfLines={1}>{sub}</Text>
+      </View>
+      {p.provisional ? (
+        <Text style={styles.calibrating}>{t("rating.calibrating")}</Text>
+      ) : (
+        <Text style={styles.score}>{fmtRating(p.score)}</Text>
+      )}
+    </Pressable>
+  )
+}
+
+function YouBar({ you, name }: { you: Standing; name: string | null }) {
+  const { t } = useTranslation()
+  const styles = useStyles(makeStyles)
+  return (
+    <View style={styles.youWrap} pointerEvents="box-none">
+      <View style={styles.you}>
+        <Text style={styles.youRank}>{you.rank}</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.youName} numberOfLines={1}>{[t("board.you"), name].filter(Boolean).join(" · ")}</Text>
+          <Text style={styles.youLine}>
+            {you.ahead ? t("board.to_next", { rank: you.ahead.rank, gap: you.ahead.gap.toFixed(2) }) : t("board.top")}
+          </Text>
+          {you.behind && (
+            <Text style={styles.youLine} numberOfLines={1}>
+              {t("board.chaser", { name: you.behind.user.first_name || you.behind.user.full_name, gap: you.behind.gap.toFixed(2) })}
+            </Text>
+          )}
+        </View>
+        <Text style={styles.youScore}>{fmtRating(you.score)}</Text>
+      </View>
+    </View>
+  )
+}
+
+function CalibratingBar({ count }: { count: number }) {
+  const { t } = useTranslation()
+  const styles = useStyles(makeStyles)
+  return (
+    <View style={styles.youWrap} pointerEvents="box-none">
+      <View style={styles.calBar}>
+        <Text style={{ fontSize: 13 }}>
+          <Text style={{ fontWeight: "700" }}>{t("board.you")}</Text> · {t("rating.calibrating_hint_self", { count })}
+        </Text>
+      </View>
+    </View>
+  )
+}
+
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg },
+  center: { paddingVertical: 32, alignItems: "center" },
+  muted: { color: colors.muted, textAlign: "center", lineHeight: 20 },
+  chipRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 12 },
+  chip: { paddingHorizontal: 14, minHeight: 36, justifyContent: "center", borderRadius: 999, borderWidth: 1, borderColor: colors.line },
+  chipOn: { backgroundColor: colors.text, borderColor: colors.text },
+  chipText: { color: colors.muted, fontSize: 13, fontWeight: "600" },
+  chipTextOn: { color: colors.bg },
+  hint: { color: colors.muted, fontSize: 13, lineHeight: 18, paddingHorizontal: 16, paddingTop: 12 },
+  podium: { flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  pod: { flex: 1, alignItems: "center", backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, paddingTop: 12, paddingBottom: 12, paddingHorizontal: 6 },
+  podFirst: { flex: 1.15, backgroundColor: colors.ballSoft, borderColor: colors.ball, paddingTop: 16 },
+  podRank: { fontFamily: fonts.displayHeavy, fontSize: 13, color: colors.muted },
+  champion: { fontSize: 10, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.4 },
+  podName: { fontSize: 13, fontWeight: "600", textAlign: "center", lineHeight: 16 },
+  podScore: { fontFamily: fonts.display, fontSize: 18, marginTop: 6 },
+  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12, backgroundColor: colors.surface, marginHorizontal: 16 },
+  rowFirst: { borderTopLeftRadius: 18, borderTopRightRadius: 18, marginTop: 8 },
+  rowLast: { borderBottomLeftRadius: 18, borderBottomRightRadius: 18 },
+  rowLine: { borderTopWidth: 1, borderTopColor: colors.line },
+  rank: { width: 26, textAlign: "center", color: colors.muted, fontFamily: fonts.display, fontSize: 15 },
+  name: { fontSize: 15, fontWeight: "600" },
+  even: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", backgroundColor: colors.ballSoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2 },
+  evenText: { color: colors.win, fontSize: 11, fontWeight: "700" },
+  sub: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  score: { fontFamily: fonts.display, fontSize: 18 },
+  calibrating: { fontSize: 12, fontWeight: "600", color: colors.muted, backgroundColor: colors.surface2, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden" },
+  emptyBox: { margin: 16, padding: 20, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, gap: 12, alignItems: "center" },
+  cta: { backgroundColor: colors.hot, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  ctaText: { color: colors.hotInk, fontWeight: "700" },
+  youWrap: { position: "absolute", left: 12, right: 12, bottom: 12 },
+  you: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.ball, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 },
+  youRank: { fontFamily: fonts.displayHeavy, fontSize: 20, color: colors.ballInk },
+  youName: { fontSize: 15, fontWeight: "700", color: colors.ballInk },
+  youLine: { fontSize: 12, color: colors.ballInk, opacity: 0.8 },
+  youScore: { fontFamily: fonts.displayHeavy, fontSize: 22, color: colors.ballInk },
+  calBar: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 },
 })

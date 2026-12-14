@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { Text } from "../components/Text"
 import { router, Stack, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -14,12 +15,15 @@ import { useAuth } from "../lib/auth"
 import Ladders from "../components/Ladders"
 import Arenas from "../components/Arenas"
 import SeasonRecap from "../components/SeasonRecap"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 function formatDay(iso: string, lang: string) {
   return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "long" })
 }
 
 export default function LeagueScreen() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const { user } = useAuth()
   const [seasons, setSeasons] = useState<LeagueSeason[] | null>(null)
@@ -36,7 +40,7 @@ export default function LeagueScreen() {
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: "#fafafa" }}
+      style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ padding: 12, gap: 12 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false) }} />}
     >
@@ -62,6 +66,8 @@ function SeasonCard({ season, userId, onChange, setError }: {
   onChange: () => void
   setError: (e: string | null) => void
 }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
   const [busy, setBusy] = useState(false)
@@ -105,7 +111,7 @@ function SeasonCard({ season, userId, onChange, setError }: {
 
       {season.status === "active" && mine && (
         <Pressable onPress={() => router.push("/challenges" as Href)} style={{ marginTop: 10 }}>
-          <Text>{t("league.deadline", { date: formatDay(season.ends_at, lang) })} <Text style={{ color: "#a54a28", fontWeight: "600" }}>{t("league.my_games")}</Text></Text>
+          <Text>{t("league.deadline", { date: formatDay(season.ends_at, lang) })} <Text style={{ color: colors.hotText, fontWeight: "600" }}>{t("league.my_games")}</Text></Text>
         </Pressable>
       )}
 
@@ -138,6 +144,7 @@ function SeasonCard({ season, userId, onChange, setError }: {
 
 // Narrow on purpose: place, name, played, wins–losses, sets, points.
 function Standings({ rows, userId }: { rows: LeagueStandingRow[]; userId: number }) {
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   return (
     <View>
@@ -169,22 +176,22 @@ function Standings({ rows, userId }: { rows: LeagueStandingRow[]; userId: number
   )
 }
 
-const styles = StyleSheet.create({
-  lead: { fontSize: 13, color: "#52525b", lineHeight: 19 },
-  card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  lead: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  card: { backgroundColor: colors.surface, borderRadius: 10, padding: 14, borderWidth: 1, borderColor: colors.line },
   title: { fontSize: 17, fontWeight: "700" },
   sub: { fontSize: 13, fontWeight: "600", marginBottom: 4 },
-  muted: { color: "#71717a", fontSize: 13 },
-  badge: { alignSelf: "flex-start", marginTop: 6, backgroundColor: "#f4f4f5", color: "#3f3f46", fontSize: 11, fontWeight: "600", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden" },
-  error: { color: "#dc2626" },
-  primaryBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
-  secondaryBtn: { backgroundColor: "#f4f4f5", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 },
-  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
-  row: { flexDirection: "row", alignItems: "center", paddingVertical: 6, borderTopWidth: 1, borderTopColor: "#f4f4f5" },
+  muted: { color: colors.muted, fontSize: 13 },
+  badge: { alignSelf: "flex-start", marginTop: 6, backgroundColor: colors.surface2, color: colors.text, fontSize: 11, fontWeight: "600", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden" },
+  error: { color: colors.loss },
+  primaryBtn: { backgroundColor: colors.hot, padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
+  secondaryBtn: { backgroundColor: colors.surface2, padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 },
+  secondaryBtnText: { color: colors.text, fontWeight: "600" },
+  row: { flexDirection: "row", alignItems: "center", paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line },
   head: { borderTopWidth: 0 },
-  headText: { color: "#71717a", fontSize: 11 },
-  meRow: { backgroundColor: "#fcf5f2" },
+  headText: { color: colors.muted, fontSize: 11 },
+  meRow: { backgroundColor: colors.hotSoft },
   cPlace: { width: 22, fontVariant: ["tabular-nums"] },
   cName: { flex: 1, paddingRight: 6, fontSize: 13 },
   cNum: { width: 40, textAlign: "right", fontVariant: ["tabular-nums"], fontSize: 13 },

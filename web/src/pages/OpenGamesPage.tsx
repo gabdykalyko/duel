@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import type { FormEvent } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import {
   createOpenGame,
@@ -28,6 +28,7 @@ import WhenPicker from "../components/WhenPicker"
 import { combineWhen } from "../lib/when"
 import { ntrpText, fmtRating } from "../lib/ntrp"
 import { MapPin, Scale } from "lucide-react"
+import Avatar from "../components/Avatar"
 
 const LEVELS = NTRP_LEVELS
 
@@ -67,7 +68,16 @@ export default function OpenGamesPage() {
   const [mine, setMine] = useState<OpenGame[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [showForm, setShowForm] = useState(false)
+  // «+ Вызов» → «Я свободен» on a phone lands here with ?new=1: the form open.
+  // It is read on every render, not copied into state once, so the button
+  // works on this page too.
+  const [params, setParams] = useSearchParams()
+  const [formToggled, setFormToggled] = useState(false)
+  const showForm = formToggled || params.get("new") === "1"
+  const setShowForm = (open: boolean) => {
+    setFormToggled(open)
+    if (!open && params.has("new")) setParams({}, { replace: true })
+  }
   const [saved] = useState(loadFilters)
   const [filters, setFilters] = useState<FeedFilters>({ ...saved, near: null })
   const [courts, setCourts] = useState<Court[]>([])
@@ -158,7 +168,7 @@ export default function OpenGamesPage() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="flex items-start justify-between gap-4 mb-1">
-        <h1 className="text-2xl font-bold">{t("games.title")}</h1>
+        <h1 className="heading text-[26px]">{t("sections.free")}</h1>
         {!showForm && <Button onClick={() => setShowForm(true)}>{t("games.post")}</Button>}
       </div>
       <p className="text-sm text-muted-foreground mb-4">{t("games.lead")}</p>
@@ -234,16 +244,6 @@ function timeOf(iso: string, lang: string) {
   return new Date(iso).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
 }
 
-function Avatar({ name, url }: { name: string | null; url: string | null }) {
-  return url ? (
-    <img src={url} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
-  ) : (
-    <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold shrink-0">
-      {(name?.[0] || "?").toUpperCase()}
-    </div>
-  )
-}
-
 function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange: () => void; near: boolean; dayLabel: string | null }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
@@ -272,10 +272,10 @@ function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange
     <Card>
       {/* On a phone the button goes under the text rather than squeezing it. */}
       <div className="flex flex-wrap sm:flex-nowrap items-start gap-3">
-        <div className="w-14 shrink-0 text-lg font-semibold tabular-nums pt-1.5">{timeOf(game.starts_at, lang)}</div>
+        <div className="w-16 shrink-0 num text-base font-bold pt-2">{timeOf(game.starts_at, lang)}</div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3">
-            <Avatar name={game.author.first_name} url={game.author.photo_url} />
+            <Avatar user={game.author} size={40} />
             <div className="min-w-0">
               <Link to={`/players/${game.author.id}`} className="font-medium hover:underline">
                 {game.author.full_name || "—"}
@@ -306,10 +306,10 @@ function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange
                   {game.fits_my_level === false && <> · {t("games.out_of_range")}</>}
                 </span>
               )}
-              {game.even_match && <span className="text-green-700 dark:text-green-500 font-medium"><Scale className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{t("players.even_match")}</span>}
+              {game.even_match && <span className="text-win font-medium"><Scale className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{t("players.even_match")}</span>}
             </p>
           )}
-          {!game.rated && <p className="text-xs mt-1 font-medium text-sky-700 dark:text-sky-400">{t("rated.friendly_tag")}</p>}
+          {!game.rated && <p className="text-xs mt-1 font-medium text-muted-foreground">{t("rated.friendly_tag")}</p>}
           {game.note && <p className="text-sm mt-1 text-muted-foreground whitespace-pre-line">{game.note}</p>}
           {game.pending_responses > 0 && !game.my_response && (
             <p className="text-xs text-muted-foreground mt-2">{t("games.responses", { count: game.pending_responses })}</p>
@@ -334,7 +334,7 @@ function GameCard({ game, onChange, near, dayLabel }: { game: OpenGame; onChange
         </div>
         <div className="w-full sm:w-auto shrink-0 flex justify-end">
           {game.my_response ? (
-            <Link to="/challenges" className="text-xs text-primary hover:underline block text-right sm:max-w-32">
+            <Link to="/challenges" className="text-xs text-hot-text hover:underline block text-right sm:max-w-32">
               {t(game.my_response.status === "accepted" ? "games.you_are_playing" : "games.you_responded")}
             </Link>
           ) : (
@@ -375,9 +375,9 @@ function MyGameCard({ game, onChange, setError }: { game: OpenGame; onChange: ()
           {game.note && <p className="text-xs text-muted-foreground mt-0.5 truncate">{game.note}</p>}
           <p className="text-xs mt-1">
             {game.state === "filled" ? (
-              <Link to="/challenges" className="text-primary hover:underline">{t("games.filled")}</Link>
+              <Link to="/challenges" className="text-hot-text hover:underline">{t("games.filled")}</Link>
             ) : game.pending_responses > 0 ? (
-              <Link to="/challenges" className="text-primary font-medium hover:underline">
+              <Link to="/challenges" className="text-hot-text font-medium hover:underline">
                 {t("games.pick_from", { count: game.pending_responses })}
               </Link>
             ) : (

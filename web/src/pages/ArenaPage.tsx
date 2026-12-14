@@ -78,14 +78,14 @@ export default function ArenaPage() {
             {me.final_place ? (
               <p className="text-lg font-bold">🏆 {t("arena.final_place", { place: me.final_place, players: arena.players_count })}</p>
             ) : me.state === "playing" && me.court ? (
-              <p className="text-lg font-bold text-primary">{t("arena.playing", { court: me.court, name: me.opponent?.full_name || "—" })}</p>
+              <p className="text-lg font-bold text-hot-text">{t("arena.playing", { court: me.court, name: me.opponent?.full_name || "—" })}</p>
             ) : me.state === "paused" ? (
               <p className="text-sm">{t("arena.paused")}</p>
             ) : open ? (
               <p className="text-sm">{t("arena.waiting")}</p>
             ) : null}
             <p className="text-sm font-medium">{t("arena.you", { points: me.points, wins: me.wins, losses: me.losses })}</p>
-            {me.on_fire && open && <p className="text-sm text-amber-700 dark:text-amber-400">{t("arena.on_fire")}</p>}
+            {me.on_fire && open && <p className="text-sm text-hot-text">{t("arena.on_fire")}</p>}
             {open && (
               me.state === "paused" ? (
                 <Button disabled={busy} onClick={() => act(() => arenaPause(arena.id, false))}>{t("arena.resume")}</Button>
@@ -167,7 +167,7 @@ export default function ArenaPage() {
                     {arena.is_host && open && (
                       <td className="p-1">
                         <button
-                          className="text-xs text-primary hover:underline disabled:opacity-50"
+                          className="text-xs text-hot-text hover:underline disabled:opacity-50"
                           disabled={busy}
                           onClick={() => act(() => arenaPausePlayer(arena.id, r.user.id, r.state !== "paused"))}
                         >

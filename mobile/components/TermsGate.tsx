@@ -1,13 +1,16 @@
 import { useState } from "react"
-import { Modal, Pressable, Text, View } from "react-native"
+import { Modal, Pressable, View } from "react-native"
+import { Text } from "./Text"
 import { router, useSegments, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { acceptTerms, getLegal, unwrapError } from "../lib/api"
 import { useAuth } from "../lib/auth"
+import { usePalette } from "../lib/theme"
 
 // When the terms changed since this player accepted them, nothing else until
 // they accept the new version (the API records which).
 export default function TermsGate() {
+  const colors = usePalette()
   const { t } = useTranslation()
   const { user, refresh } = useAuth()
   const segments = useSegments()
@@ -33,20 +36,20 @@ export default function TermsGate() {
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", padding: 20 }}>
-        <View style={{ backgroundColor: "#fff", borderRadius: 12, padding: 18 }}>
+        <View style={{ backgroundColor: colors.surface, borderRadius: 12, padding: 18 }}>
           <Text style={{ fontSize: 18, fontWeight: "700" }}>{t("legal.updated_title")}</Text>
           <Text style={{ marginTop: 8, lineHeight: 20 }}>{t("legal.updated_body")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 12 }}>
-            <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#a54a28", fontWeight: "600" }}>{t("legal.terms")}</Text></Pressable>
-            <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#a54a28", fontWeight: "600" }}>{t("legal.privacy")}</Text></Pressable>
+            <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: colors.hotText, fontWeight: "600" }}>{t("legal.terms")}</Text></Pressable>
+            <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: colors.hotText, fontWeight: "600" }}>{t("legal.privacy")}</Text></Pressable>
           </View>
-          {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
+          {error && <Text style={{ color: colors.loss, marginTop: 8 }}>{error}</Text>}
           <Pressable
-            style={{ backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 16, opacity: busy ? 0.6 : 1 }}
+            style={{ backgroundColor: colors.hot, padding: 12, borderRadius: 8, alignItems: "center", marginTop: 16, opacity: busy ? 0.6 : 1 }}
             disabled={busy}
             onPress={accept}
           >
-            <Text style={{ color: "#fff", fontWeight: "600" }}>{t("legal.accept")}</Text>
+            <Text style={{ color: colors.hotInk, fontWeight: "600" }}>{t("legal.accept")}</Text>
           </Pressable>
         </View>
       </View>

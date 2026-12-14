@@ -137,6 +137,11 @@ jobs:
       - name: Translations
         run: node ../scripts/check-i18n.mjs src/i18n.ts src
 
+      # src/tokens.css is generated from design/tokens.json and committed
+      # (the image build copies only web/); fail when the two disagree.
+      - name: Design tokens
+        run: node ../scripts/build-tokens.mjs --check
+
       # `build` is `tsc -b && vite build`, so this covers type checking too.
       - name: Build
         run: npm run build

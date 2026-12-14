@@ -1,12 +1,16 @@
 import { useState } from "react"
-import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native"
+import { Linking, Platform, Pressable, Share, StyleSheet, View } from "react-native"
+import { Text } from "./Text"
 import { useTranslation } from "react-i18next"
 import { type MatchShareLink, telegramUrl, unwrapError, whatsappUrl } from "../lib/api"
 import Glyph from "./Glyph"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 // "Share", then WhatsApp, Telegram and the system sheet — for anything the API
 // can make a share link for (a match, the year in numbers).
 export default function ShareButtons({ load, onError }: { load: () => Promise<MatchShareLink>; onError: (e: string) => void }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const [link, setLink] = useState<MatchShareLink | null>(null)
 
@@ -18,7 +22,7 @@ export default function ShareButtons({ load, onError }: { load: () => Promise<Ma
           try { setLink(await load()) } catch (e) { onError(unwrapError(e).message) }
         }}
       >
-        <Text style={styles.secondaryText}><Glyph name="share-outline" size={15} color="#18181b" /> {t("matches.share")}</Text>
+        <Text style={styles.secondaryText}><Glyph name="share-outline" size={15} color={colors.text} /> {t("matches.share")}</Text>
       </Pressable>
     )
   }
@@ -39,9 +43,9 @@ export default function ShareButtons({ load, onError }: { load: () => Promise<Ma
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   primary: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
-  primaryText: { color: "#fff", fontWeight: "600" },
-  secondary: { backgroundColor: "#f4f4f5", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
-  secondaryText: { color: "#18181b", fontWeight: "600" },
+  primaryText: { color: colors.hotInk, fontWeight: "600" },
+  secondary: { backgroundColor: colors.surface2, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  secondaryText: { color: colors.text, fontWeight: "600" },
 })

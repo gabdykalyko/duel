@@ -36,8 +36,8 @@ export default function TermsGate() {
         <h2 className="text-lg font-bold">{t("legal.updated_title")}</h2>
         <p className="text-sm mt-2">{t("legal.updated_body")}</p>
         <p className="text-sm mt-3 flex flex-wrap gap-x-4">
-          <Link to="/terms" className="text-primary hover:underline">{t("legal.terms")}</Link>
-          <Link to="/privacy" className="text-primary hover:underline">{t("legal.privacy")}</Link>
+          <Link to="/terms" className="text-hot-text hover:underline">{t("legal.terms")}</Link>
+          <Link to="/privacy" className="text-hot-text hover:underline">{t("legal.privacy")}</Link>
         </p>
         <ErrorBanner message={error} />
         <Button className="w-full mt-4" disabled={busy} onClick={accept}>{t("legal.accept")}</Button>

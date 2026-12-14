@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native"
+import { FlatList, Pressable, StyleSheet, View } from "react-native"
+import { Text } from "../components/Text"
 import { router, Stack, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -9,6 +10,7 @@ import {
   type Notification,
 } from "../lib/api"
 import { fmtRating } from "../lib/ntrp"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 // Same wording the web bell uses, so the two clients say the same thing.
 function textKey(n: Notification): string {
@@ -40,6 +42,8 @@ function destination(n: Notification): Href | null {
 }
 
 export default function Notifications() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const [items, setItems] = useState<Notification[]>([])
   const [unread, setUnread] = useState(0)
@@ -81,13 +85,13 @@ export default function Notifications() {
     return (
       <View style={styles.center}>
         {header}
-        <Text style={{ color: "#71717a", textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("notifications.empty")}</Text>
+        <Text style={{ color: colors.muted, textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("notifications.empty")}</Text>
       </View>
     )
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {header}
       {unread > 0 && (
         <Pressable style={styles.markAll} onPress={markAll}>
@@ -131,19 +135,19 @@ export default function Notifications() {
             {!item.read_at && <View style={styles.dot} />}
           </Pressable>
         )}
-        ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: "#f4f4f5" }} />}
+        ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: colors.surface2 }} />}
       />
     </View>
   )
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fff" },
-  markAll: { padding: 12, alignItems: "flex-end", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
-  markAllText: { color: "#a54a28", fontWeight: "600", fontSize: 13 },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: colors.surface },
+  markAll: { padding: 12, alignItems: "flex-end", borderBottomWidth: 1, borderBottomColor: colors.line },
+  markAllText: { color: colors.hotText, fontWeight: "600", fontSize: 13 },
   row: { flexDirection: "row", alignItems: "center", padding: 16, gap: 12 },
-  rowUnread: { backgroundColor: "#fcf5f2" },
-  body: { fontSize: 14, color: "#18181b" },
-  when: { fontSize: 12, color: "#71717a", marginTop: 4 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#a54a28" },
+  rowUnread: { backgroundColor: colors.hotSoft },
+  body: { fontSize: 14, color: colors.text },
+  when: { fontSize: 12, color: colors.muted, marginTop: 4 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.hot },
 })

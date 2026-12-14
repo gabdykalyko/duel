@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
-import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native"
+import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, View } from "react-native"
+import { Text, TextInput } from "../../components/Text"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -29,6 +30,7 @@ import WhenField from "../../components/WhenField"
 import ShareButtons from "../../components/ShareButtons"
 import Glyph from "../../components/Glyph"
 import { fmtDelta } from "../../lib/ntrp"
+import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -40,6 +42,8 @@ function formatWhen(iso: string, lang?: string) {
 }
 
 export default function ChallengesScreen() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const [challenges, setChallenges] = useState<Challenge[]>([])
@@ -166,7 +170,7 @@ export default function ChallengesScreen() {
   const sorted = [...challenges].sort((a, b) => order[turnOf(a)] - order[turnOf(b)])
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {error && <Text style={styles.errorBanner}>{error}</Text>}
       <FlatList
         data={sorted}
@@ -174,7 +178,7 @@ export default function ChallengesScreen() {
         keyExtractor={(c) => String(c.id)}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={<View style={styles.center}><Text style={{ color: "#71717a", textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("challenges.empty")}</Text></View>}
+        ListEmptyComponent={<View style={styles.center}><Text style={{ color: colors.muted, textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("challenges.empty")}</Text></View>}
         contentContainerStyle={challenges.length === 0 ? { flex: 1 } : { padding: 12, gap: 8 }}
         renderItem={({ item }) => {
           const opp = item.challenger.id === user.id ? item.opponent : item.challenger
@@ -184,7 +188,7 @@ export default function ChallengesScreen() {
             <View style={styles.card}>
               {/* The card is about a person, so their name is the way to them. */}
               {opp.deleted ? (
-                <Text style={{ fontSize: 16, fontWeight: "600", color: "#71717a" }}>{opp.full_name}</Text>
+                <Text style={{ fontSize: 16, fontWeight: "600", color: colors.muted }}>{opp.full_name}</Text>
               ) : (
                 <Pressable
                   onPress={() => router.push(`/players/${opp.id}`)}
@@ -192,10 +196,10 @@ export default function ChallengesScreen() {
                   hitSlop={8}
                 >
                   <Text style={{ fontSize: 16, fontWeight: "600" }}>{opp.full_name || "—"}</Text>
-                  <Text style={{ fontSize: 16, color: "#71717a" }}>›</Text>
+                  <Text style={{ fontSize: 16, color: colors.muted }}>›</Text>
                 </Pressable>
               )}
-              <Text style={{ color: "#71717a", fontSize: 12 }}>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>
                 {item.sport.name} · {t(`challenges.status.${item.status}`, { defaultValue: item.status })}
                 {item.open_game_id ? ` · ${t(item.challenger.id === user?.id ? "challenges.by_their_posting" : "challenges.by_posting")}` : ""}
                 {item.league ? ` · ${t("challenges.league_tag", { division: item.league.division_name })}` : ""}
@@ -203,15 +207,15 @@ export default function ChallengesScreen() {
                 {item.rated ? "" : ` · ${t("rated.friendly_tag")}`}
               </Text>
               {hintFor(item) && (
-                <Text style={{ fontSize: 12, marginTop: 2, color: turnOf(item) === "you" ? "#a54a28" : "#71717a", fontWeight: turnOf(item) === "you" ? "600" : "400" }}>
+                <Text style={{ fontSize: 12, marginTop: 2, color: turnOf(item) === "you" ? colors.hotText : colors.muted, fontWeight: turnOf(item) === "you" ? "600" : "400" }}>
                   {t(hintFor(item) as string, { defaultValue: "" })}
                 </Text>
               )}
               {(item.scheduled_for || item.location) && (
                 <Text style={{ marginTop: 6, fontSize: 13 }}>
-                  {item.scheduled_for ? <><Glyph name="calendar-outline" color="#52525b" /> {formatWhen(item.scheduled_for, i18n.resolvedLanguage)}</> : null}
+                  {item.scheduled_for ? <><Glyph name="calendar-outline" color={colors.muted} /> {formatWhen(item.scheduled_for, i18n.resolvedLanguage)}</> : null}
                   {item.scheduled_for && item.location ? "   " : ""}
-                  {item.location ? <><Glyph name="location-outline" color="#52525b" /> {item.location}</> : null}
+                  {item.location ? <><Glyph name="location-outline" color={colors.muted} /> {item.location}</> : null}
                 </Text>
               )}
               {item.status === "accepted" && isAhead(item) && (item.confirmed.challenger || item.confirmed.opponent) && (
@@ -229,14 +233,14 @@ export default function ChallengesScreen() {
                 <Text style={styles.mutedNote}>{t("challenges.cancelled_late_you")}</Text>
               )}
               {item.status === "pending" && item.expires_at && (
-                <Text style={{ marginTop: 4, fontSize: 11, color: "#71717a" }}>
+                <Text style={{ marginTop: 4, fontSize: 11, color: colors.muted }}>
                   {t("challenges.expires_at", { when: formatWhen(item.expires_at, i18n.resolvedLanguage) })}
                 </Text>
               )}
               {item.status === "pending" && item.ladder && item.challenger.id !== user.id && (
-                <Text style={{ marginTop: 2, fontSize: 12, color: "#b45309" }}>{t("challenges.ladder_pending_hint")}</Text>
+                <Text style={{ marginTop: 2, fontSize: 12, color: colors.hotText }}>{t("challenges.ladder_pending_hint")}</Text>
               )}
-              {item.message && <Text style={{ marginTop: 6, color: "#52525b" }}>{item.message}</Text>}
+              {item.message && <Text style={{ marginTop: 6, color: colors.muted }}>{item.message}</Text>}
 
               {m && (
                 <View style={styles.matchBlock}>
@@ -247,7 +251,7 @@ export default function ChallengesScreen() {
                     const delta = m.rating_deltas?.[m.player1.id === user.id ? "player1" : "player2"] ?? null
                     if (delta === null) return null
                     return (
-                      <Text style={{ marginTop: 2, fontSize: 12, fontWeight: "600", color: delta >= 0 ? "#16a34a" : "#dc2626" }}>
+                      <Text style={{ marginTop: 2, fontSize: 12, fontWeight: "600", color: delta >= 0 ? colors.win : colors.loss }}>
                         {t("matches.your_delta", { delta: fmtDelta(delta) })}
                       </Text>
                     )
@@ -258,12 +262,12 @@ export default function ChallengesScreen() {
                       {m.score_data.sets.map(([a, b]) => (m.winner_id === m.player1.id ? `${a}-${b}` : `${b}-${a}`)).join(" · ")}
                     </Text>
                   )}
-                  <Text style={{ color: "#71717a", fontSize: 11, marginTop: 2 }}>{t(`matches.${m.status}`, { defaultValue: m.status })}</Text>
+                  <Text style={{ color: colors.muted, fontSize: 11, marginTop: 2 }}>{t(`matches.${m.status}`, { defaultValue: m.status })}</Text>
                   {m.rating_outcome === "friendly" && (
-                    <Text style={{ color: "#71717a", fontSize: 11, marginTop: 4 }}>{t("rated.match_friendly")}</Text>
+                    <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{t("rated.match_friendly")}</Text>
                   )}
                   {m.rating_outcome === "skipped_gap" && (
-                    <Text style={{ color: "#b45309", fontSize: 11, marginTop: 4 }}>
+                    <Text style={{ color: colors.hotText, fontSize: 11, marginTop: 4 }}>
                       {t("matches.rating_capped", {
                         cap: m.rating_gap_cap,
                         defaultValue: `Ratings unchanged — the two of you are more than ${m.rating_gap_cap} points apart`,
@@ -273,7 +277,7 @@ export default function ChallengesScreen() {
                   {/* The API refuses both actions to whoever filed the result. */}
                   {m.status === "disputed" && m.correctable && m.reporter_id === user.id && (
                     <View style={{ marginTop: 8 }}>
-                      <Text style={{ fontSize: 11, color: "#71717a", marginBottom: 6 }}>
+                      <Text style={{ fontSize: 11, color: colors.muted, marginBottom: 6 }}>
                         {t("matches.disputed_hint_reporter", { defaultValue: "Your opponent disagrees. One chance to fix the score." })}
                       </Text>
                       <Pressable style={styles.primaryBtn} onPress={() => setCorrecting({ challenge: item, match: m })}>
@@ -282,12 +286,12 @@ export default function ChallengesScreen() {
                     </View>
                   )}
                   {m.status === "disputed" && m.reporter_id !== user.id && (
-                    <Text style={{ fontSize: 11, color: "#71717a", marginTop: 6 }}>
+                    <Text style={{ fontSize: 11, color: colors.muted, marginTop: 6 }}>
                       {t("matches.disputed_hint_opponent", { defaultValue: "Waiting for them to correct the score." })}
                     </Text>
                   )}
                   {m.status === "voided" && (
-                    <Text style={{ fontSize: 11, color: "#71717a", marginTop: 6 }}>
+                    <Text style={{ fontSize: 11, color: colors.muted, marginTop: 6 }}>
                       {t("matches.voided_hint", { defaultValue: "Nobody's rating changed." })}
                     </Text>
                   )}
@@ -379,6 +383,8 @@ export default function ChallengesScreen() {
 // Hinge's "We met": private, and a no keeps that player's postings out of your
 // feed. Not a rating of the person — nobody else ever sees the answer.
 function PlayAgain({ match, onError }: { match: Match; onError: (e: string) => void }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const [answer, setAnswer] = useState<boolean | null>(match.my_feedback ?? null)
   const [editing, setEditing] = useState(false)
@@ -394,7 +400,7 @@ function PlayAgain({ match, onError }: { match: Match; onError: (e: string) => v
 
   if (answer !== null && !editing) {
     return (
-      <Text style={{ marginTop: 10, fontSize: 12, color: "#71717a", lineHeight: 17 }}>
+      <Text style={{ marginTop: 10, fontSize: 12, color: colors.muted, lineHeight: 17 }}>
         {t(answer ? "matches.again_thanks_yes" : "matches.again_thanks_no")}{" "}
         <Text style={{ textDecorationLine: "underline" }} onPress={() => setEditing(true)}>{t("matches.again_change")}</Text>
       </Text>
@@ -414,6 +420,8 @@ function PlayAgain({ match, onError }: { match: Match; onError: (e: string) => v
 // One line on top of Games: the season you are in, one open for sign-up in
 // your city, or the last one you finished. Nothing at all when there is none.
 function LeagueBanner({ seasons, city }: { seasons: LeagueSeason[]; city: string | null }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const mine = seasons.find((s) => s.my_entry && s.status === "active")
   const open = seasons.find((s) => s.status === "registration" && (s.city === city || s.my_entry))
@@ -422,12 +430,12 @@ function LeagueBanner({ seasons, city }: { seasons: LeagueSeason[]; city: string
   if (!season) return null
   const label = mine ? "league.banner_active" : open ? "league.banner_open" : "league.banner_finished"
   return (
-    <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center", backgroundColor: "#fcf5f2", borderColor: "#f0d5ca" }]} onPress={() => router.push("/league")}>
+    <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center", backgroundColor: colors.hotSoft, borderColor: colors.hot }]} onPress={() => router.push("/league")}>
       <Text style={{ fontSize: 18, marginRight: 8 }}>🏆</Text>
-      <Text style={{ flex: 1, fontWeight: "600", color: "#8a3c1f" }}>
+      <Text style={{ flex: 1, fontWeight: "600", color: colors.hotText }}>
         {t(label, { name: season.name, place: season.my_entry?.final_place })}
       </Text>
-      <Text style={{ color: "#c9785a", fontSize: 18 }}>›</Text>
+      <Text style={{ color: colors.hotText, fontSize: 18 }}>›</Text>
     </Pressable>
   )
 }
@@ -435,6 +443,9 @@ function LeagueBanner({ seasons, city }: { seasons: LeagueSeason[]; city: string
 // Setting or moving the time of an agreed game — how a league pairing, which
 // starts with none, gets one. Both are asked to confirm again afterwards.
 function ScheduleModal({ challenge, onClose, onSaved }: { challenge: Challenge; onClose: () => void; onSaved: () => void }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
+  const modalStyles = useStyles(makeModalStyles)
   const { t } = useTranslation()
   const [when, setWhen] = useState<Date | null>(challenge.scheduled_for ? new Date(challenge.scheduled_for) : null)
   const [location, setLocation] = useState(challenge.location ?? "")
@@ -467,7 +478,7 @@ function ScheduleModal({ challenge, onClose, onSaved }: { challenge: Challenge; 
             onChangeText={setLocation}
             maxLength={200}
           />
-          {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
+          {error && <Text style={{ color: colors.loss, marginTop: 8 }}>{error}</Text>}
           <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
             <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text></Pressable>
             <Pressable style={[styles.primaryBtn, busy && { opacity: 0.5 }]} onPress={save} disabled={busy}>
@@ -481,6 +492,9 @@ function ScheduleModal({ challenge, onClose, onSaved }: { challenge: Challenge; 
 }
 
 function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onReported }: { challenge: Challenge; currentUserId: number; correcting?: Match; onClose: () => void; onReported: () => void }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
+  const modalStyles = useStyles(makeModalStyles)
   const { t } = useTranslation()
   const [winnerId, setWinnerId] = useState<number>(correcting?.winner_id ?? currentUserId)
   const [sets, setSets] = useState<[string, string][]>(
@@ -539,12 +553,12 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
               <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" value={s[0]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [v, x[1]] : x))} />
               <Text>—</Text>
               <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" value={s[1]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [x[0], v] : x))} />
-              {sets.length > 1 && <Pressable onPress={() => setSets(sets.filter((_, j) => j !== i))}><Text style={{ color: "#dc2626" }}>×</Text></Pressable>}
+              {sets.length > 1 && <Pressable onPress={() => setSets(sets.filter((_, j) => j !== i))}><Text style={{ color: colors.loss }}>×</Text></Pressable>}
             </View>
           ))}
-          <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: "#a54a28", marginTop: 4 }}>{t("matches.add_set")}</Text></Pressable>
+          <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: colors.hotText, marginTop: 4 }}>{t("matches.add_set")}</Text></Pressable>
 
-          {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
+          {error && <Text style={{ color: colors.loss, marginTop: 8 }}>{error}</Text>}
 
           <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
             <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text></Pressable>
@@ -558,34 +572,34 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
   )
 }
 
-const styles = StyleSheet.create({
-  okText: { fontSize: 12, color: "#15803d" },
-  mutedNote: { marginTop: 6, fontSize: 12, color: "#71717a" },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  okText: { fontSize: 12, color: colors.win },
+  mutedNote: { marginTop: 6, fontSize: 12, color: colors.muted },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  tabs: { flexDirection: "row", padding: 12, gap: 8, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#f4f4f5" },
-  tab: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, backgroundColor: "#f4f4f5" },
-  tabActive: { backgroundColor: "#a54a28" },
-  tabText: { color: "#52525b", fontWeight: "600" },
-  tabActiveText: { color: "#fff", fontWeight: "600" },
-  card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
-  matchBlock: { marginTop: 10, padding: 10, backgroundColor: "#fafafa", borderRadius: 8 },
-  primaryBtn: { backgroundColor: "#a54a28", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
-  secondaryBtn: { backgroundColor: "#f4f4f5", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
-  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
-  dangerBtn: { backgroundColor: "#dc2626", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
-  dangerBtnText: { color: "#fff", fontWeight: "600" },
-  errorBanner: { backgroundColor: "#fef2f2", color: "#dc2626", padding: 10, fontSize: 13 },
+  tabs: { flexDirection: "row", padding: 12, gap: 8, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
+  tab: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, backgroundColor: colors.surface2 },
+  tabActive: { backgroundColor: colors.hot },
+  tabText: { color: colors.muted, fontWeight: "600" },
+  tabActiveText: { color: colors.hotInk, fontWeight: "600" },
+  card: { backgroundColor: colors.surface, borderRadius: 10, padding: 14, borderWidth: 1, borderColor: colors.line },
+  matchBlock: { marginTop: 10, padding: 10, backgroundColor: colors.bg, borderRadius: 8 },
+  primaryBtn: { backgroundColor: colors.hot, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
+  secondaryBtn: { backgroundColor: colors.surface2, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  secondaryBtnText: { color: colors.text, fontWeight: "600" },
+  dangerBtn: { backgroundColor: colors.lossSoft, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
+  dangerBtnText: { color: colors.loss, fontWeight: "600" },
+  errorBanner: { backgroundColor: colors.lossSoft, color: colors.loss, padding: 10, fontSize: 13 },
 })
 
-const modalStyles = StyleSheet.create({
+const makeModalStyles = (colors: Palette) => StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: "#fff", padding: 20, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  sheet: { backgroundColor: colors.surface, padding: 20, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   title: { fontSize: 18, fontWeight: "700", marginBottom: 16 },
-  label: { fontSize: 13, fontWeight: "600", color: "#52525b", marginBottom: 6, marginTop: 12 },
-  choice: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6, backgroundColor: "#f4f4f5", flex: 1, alignItems: "center" },
-  choiceActive: { backgroundColor: "#a54a28" },
-  choiceText: { color: "#52525b", fontWeight: "600" },
-  choiceActiveText: { color: "#fff", fontWeight: "600" },
-  scoreBox: { width: 60, borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 6, padding: 8, textAlign: "center" },
+  label: { fontSize: 13, fontWeight: "600", color: colors.muted, marginBottom: 6, marginTop: 12 },
+  choice: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6, backgroundColor: colors.surface2, flex: 1, alignItems: "center" },
+  choiceActive: { backgroundColor: colors.hot },
+  choiceText: { color: colors.muted, fontWeight: "600" },
+  choiceActiveText: { color: colors.hotInk, fontWeight: "600" },
+  scoreBox: { width: 60, borderWidth: 1, borderColor: colors.line, borderRadius: 6, padding: 8, textAlign: "center" },
 })

@@ -14,7 +14,7 @@ export default function RulesPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-tight">{t("rules.title")}</h1>
+        <h1 className="heading text-[26px] sm:text-[30px]">{t("rules.title")}</h1>
         <p className="mt-2 text-muted-foreground leading-relaxed">{t("rules.lead")}</p>
       </div>
 
@@ -31,7 +31,7 @@ export default function RulesPage() {
           </Card>
         ))}
 
-      <Link to="/rating" className="inline-block text-sm text-primary hover:underline">
+      <Link to="/rating" className="inline-block text-sm text-hot-text hover:underline">
         {t("rules.rating_link")}
       </Link>
     </div>

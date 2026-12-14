@@ -1,10 +1,14 @@
 import { Stack, useRouter, useSegments } from "expo-router"
 import { useEffect } from "react"
 import { StatusBar } from "expo-status-bar"
+import { useFonts } from "expo-font"
+import { useTranslation } from "react-i18next"
+import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router/react-navigation"
 import { AuthProvider, useAuth } from "../lib/auth"
 import TermsGate from "../components/TermsGate"
 import Unreachable from "../components/Unreachable"
 import "../lib/i18n"
+import { fontFiles, fonts, useIsDark, usePalette } from "../lib/theme"
 
 function AuthGate() {
   const { user, loading, unreachable } = useAuth()
@@ -32,19 +36,45 @@ function AuthGate() {
 }
 
 export default function RootLayout() {
+  const { t } = useTranslation()
+  const colors = usePalette()
+  const dark = useIsDark()
+  // Inter and Unbounded ship with the app (assets/fonts, OFL). Until they are
+  // in, the system font stands in rather than holding up the first screen.
+  useFonts(fontFiles)
+  const base = dark ? DarkTheme : DefaultTheme
+  // The navigator's own surfaces — headers, tab bar, the space behind a
+  // screen — in the same tokens as the screens.
+  const theme = {
+    ...base,
+    dark,
+    colors: { ...base.colors, primary: colors.hot, background: colors.bg, card: colors.tabbar, text: colors.text, border: colors.line, notification: colors.hot },
+    // Weight is in the family name: a weight on a custom font makes Android
+    // fall back to the system one.
+    fonts: {
+      ...base.fonts,
+      regular: { fontFamily: fonts.regular, fontWeight: "normal" as const },
+      medium: { fontFamily: fonts.medium, fontWeight: "normal" as const },
+      bold: { fontFamily: fonts.bold, fontWeight: "normal" as const },
+      heavy: { fontFamily: fonts.bold, fontWeight: "normal" as const },
+    },
+  }
   return (
-    <AuthProvider>
-      <AuthGate />
-      <TermsGate />
-      <Unreachable />
-      <StatusBar style="auto" />
-      <Stack>
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-        <Stack.Screen name="rating" />
-        <Stack.Screen name="legal/[id]" />
-      </Stack>
-    </AuthProvider>
+    <ThemeProvider value={theme}>
+      <AuthProvider>
+        <AuthGate />
+        <TermsGate />
+        <Unreachable />
+        <StatusBar style="auto" />
+        <Stack>
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+          <Stack.Screen name="rating" />
+          <Stack.Screen name="legal/[id]" />
+          <Stack.Screen name="me" options={{ title: t("sections.profile") }} />
+        </Stack>
+      </AuthProvider>
+    </ThemeProvider>
   )
 }

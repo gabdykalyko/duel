@@ -1,12 +1,15 @@
-import { Pressable, ScrollView, Text, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
+import { Text } from "./Text"
 import { useTranslation } from "react-i18next"
 import type { Court, FeedFilters, FeedWhen } from "../lib/api"
 import { filtersActive, NO_FILTERS } from "../lib/feedFilters"
 import Glyph, { type GlyphName } from "./Glyph"
+import { usePalette } from "../lib/theme"
 
 const WHEN: FeedWhen[] = ["soon", "today", "tomorrow", "week"]
 
 function Chip({ on, onPress, label, disabled, icon }: { on: boolean; onPress: () => void; label: string; disabled?: boolean; icon?: GlyphName }) {
+  const colors = usePalette()
   return (
     <Pressable
       onPress={onPress}
@@ -15,11 +18,11 @@ function Chip({ on, onPress, label, disabled, icon }: { on: boolean; onPress: ()
       accessibilityState={{ selected: on }}
       style={{
         paddingHorizontal: 12, paddingVertical: 8, minHeight: 36, justifyContent: "center", borderRadius: 999, borderWidth: 1,
-        borderColor: on ? "#a54a28" : "#e4e4e7", backgroundColor: on ? "#a54a28" : "#fff", opacity: disabled ? 0.6 : 1,
+        borderColor: on ? colors.hot : colors.line, backgroundColor: on ? colors.hot : colors.surface, opacity: disabled ? 0.6 : 1,
       }}
     >
-      <Text style={{ fontSize: 13, color: on ? "#fff" : "#3f3f46" }}>
-        {icon ? <><Glyph name={icon} size={13} color={on ? "#fff" : "#3f3f46"} /> </> : null}{label}
+      <Text style={{ fontSize: 13, color: on ? colors.hotInk : colors.text }}>
+        {icon ? <><Glyph name={icon} size={13} color={on ? colors.hotInk : colors.text} /> </> : null}{label}
       </Text>
     </Pressable>
   )
@@ -34,6 +37,7 @@ export default function FeedFilterBar({ value, onChange, onNear, courts, locatin
   courts: Court[]
   locating: boolean
 }) {
+  const colors = usePalette()
   const { t } = useTranslation()
   const set = (patch: Partial<FeedFilters>) => onChange({ ...value, ...patch })
   const toggleCourt = (id: number) =>
@@ -54,11 +58,11 @@ export default function FeedFilterBar({ value, onChange, onNear, courts, locatin
         ))}
         {filtersActive(value) && (
           <Pressable onPress={() => onChange(NO_FILTERS)}>
-            <Text style={{ fontSize: 13, color: "#71717a", paddingHorizontal: 4 }}>{t("feed.clear")}</Text>
+            <Text style={{ fontSize: 13, color: colors.muted, paddingHorizontal: 4 }}>{t("feed.clear")}</Text>
           </Pressable>
         )}
       </ScrollView>
-      {value.near && <Text style={{ fontSize: 12, color: "#71717a" }}>{t("feed.near_hint")}</Text>}
+      {value.near && <Text style={{ fontSize: 12, color: colors.muted }}>{t("feed.near_hint")}</Text>}
     </View>
   )
 }

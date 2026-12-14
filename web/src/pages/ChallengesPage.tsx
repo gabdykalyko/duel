@@ -25,7 +25,8 @@ import { Button, Card, ErrorBanner, Input } from "../components/ui"
 import WhenPicker from "../components/WhenPicker"
 import ShareButtons from "../components/ShareButtons"
 import { combineWhen } from "../lib/when"
-import { CalendarDays, MapPin } from "lucide-react"
+import { CalendarDays, MapPin, X } from "lucide-react"
+import Avatar from "../components/Avatar"
 import { fmtDelta } from "../lib/ntrp"
 
 function formatWhen(iso: string, lang?: string) {
@@ -130,7 +131,7 @@ export default function ChallengesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-4">{t("challenges.title")}</h1>
+      <h1 className="heading text-[26px] mb-4">{t("sections.games")}</h1>
 
       <ErrorBanner message={error} />
 
@@ -146,21 +147,17 @@ export default function ChallengesPage() {
             const myMatch = matches.find((m) => m.challenge_id === c.id)
             return (
               <Card key={c.id}>
-                <div className="flex justify-between items-start gap-4">
-                  <div className="flex-1">
+                {/* Side by side on a computer; on a phone the actions go under
+                    the card, the main one first and widest. */}
+                <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-start gap-4">
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3">
-                      {opp.photo_url ? (
-                        <img src={opp.photo_url} alt="" className="w-10 h-10 rounded-full object-cover" />
-                      ) : (
-                        <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
-                          {(opp.first_name?.[0] || "?").toUpperCase()}
-                        </div>
-                      )}
-                      <div>
+                      <Avatar user={opp} size={44} />
+                      <div className="min-w-0">
                         {opp.deleted ? (
                           <span className="font-medium text-muted-foreground">{opp.full_name}</span>
                         ) : (
-                          <Link to={`/players/${opp.id}`} className="font-medium hover:underline">
+                          <Link to={`/players/${opp.id}`} className="font-semibold hover:underline break-words">
                             {opp.full_name || "—"}
                           </Link>
                         )}
@@ -172,7 +169,7 @@ export default function ChallengesPage() {
                           {c.ladder && <> · <Link to="/league" className="hover:underline">{t("challenges.ladder_tag", { name: c.ladder.name })}</Link></>}
                         </div>
                         {hint(c) && (
-                          <div className={`text-xs mt-0.5 ${turnOf(c) === "you" ? "text-primary font-medium" : "text-muted-foreground"}`}>
+                          <div className={`text-xs mt-0.5 ${turnOf(c) === "you" ? "text-hot-text font-semibold" : "text-muted-foreground"}`}>
                             {t(hint(c) as string)}
                           </div>
                         )}
@@ -187,12 +184,12 @@ export default function ChallengesPage() {
                     {c.status === "pending" && c.expires_at && (
                       <p className="text-xs text-muted-foreground mt-1">
                         {t("challenges.expires_at", { when: formatWhen(c.expires_at, i18n.resolvedLanguage) })}
-                        {c.ladder && !isChallenger && <span className="block text-amber-700 dark:text-amber-400">{t("challenges.ladder_pending_hint")}</span>}
+                        {c.ladder && !isChallenger && <span className="block text-hot-text">{t("challenges.ladder_pending_hint")}</span>}
                       </p>
                     )}
                     {c.message && <p className="text-sm mt-2 text-muted-foreground">{c.message}</p>}
                     {c.status === "accepted" && isAhead(c) && (c.confirmed.challenger || c.confirmed.opponent) && (
-                      <p className="text-xs mt-2 flex flex-wrap gap-x-3 text-green-700 dark:text-green-500">
+                      <p className="text-xs mt-2 flex flex-wrap gap-x-3 text-win font-medium">
                         {c.confirmed[myRole(c)] && <span>✓ {t("challenges.you_confirmed")}</span>}
                         {c.confirmed[theirRole(c)] && <span>✓ {t("challenges.they_confirmed")}</span>}
                       </p>
@@ -212,7 +209,7 @@ export default function ChallengesPage() {
                       <MatchBlock match={myMatch} currentUserId={user.id} onCorrect={() => setCorrecting({ challenge: c, match: myMatch })} onChange={refresh} setError={setError} />
                     )}
                   </div>
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap gap-2 empty:hidden sm:flex-col sm:w-48 *:flex-1 sm:*:flex-none *:min-w-[9rem] sm:*:min-w-0 *:whitespace-normal *:h-auto *:min-h-10 *:py-2">
                     {c.status === "pending" && !isChallenger && (
                       <>
                         <Button onClick={() => onAccept(c.id)}>{t("challenges.accept")}</Button>
@@ -365,13 +362,13 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
           <span className="text-muted-foreground">{t(`matches.${match.status}`)}</span> ·{" "}
           <strong>{t("matches.won_by", { name: winner.full_name || "?" })}</strong>
           {myDelta !== null && (
-            <span className={`ml-2 tabular-nums font-medium ${myDelta >= 0 ? "text-green-600" : "text-red-600"}`}>
+            <span className={`ml-2 tabular-nums font-medium ${myDelta >= 0 ? "text-win" : "text-loss"}`}>
               {t("matches.your_delta", { delta: fmtDelta(myDelta) })}
             </span>
           )}
         </div>
         {match.score_data?.sets && (
-          <div className="font-mono">
+          <div className="num font-bold">
             {/* From the winner's side, so it reads with "Победа: …" next to it. */}
             {match.score_data.sets.map(([a, b]) => (match.winner_id === match.player1.id ? [a, b] : [b, a])).map(([a, b], i) => (
               <span key={i} className="mx-1">{a}-{b}</span>
@@ -395,7 +392,7 @@ function MatchBlock({ match, currentUserId, onCorrect, onChange, setError }: { m
         <div className="mt-2 text-xs text-muted-foreground">{t("rated.match_friendly")}</div>
       )}
       {match.rating_outcome === "skipped_gap" && (
-        <div className="mt-2 text-xs text-amber-700 dark:text-amber-500">
+        <div className="mt-2 text-xs text-hot-text">
           {t("matches.rating_capped", { cap: match.rating_gap_cap })}
         </div>
       )}
@@ -487,14 +484,14 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
               {sets.map((s, i) => (
                 <div key={i} className="flex gap-2 items-center">
                   <Input className="w-20" type="number" min={0} max={20} value={s[0]} onChange={(e) => updateSet(i, 0, e.target.value)} />
-                  <span>-</span>
+                  <span aria-hidden="true">:</span>
                   <Input className="w-20" type="number" min={0} max={20} value={s[1]} onChange={(e) => updateSet(i, 1, e.target.value)} />
                   {sets.length > 1 && (
-                    <button type="button" onClick={() => removeSet(i)} className="text-red-500 text-sm">×</button>
+                    <button type="button" onClick={() => removeSet(i)} aria-label={t("matches.remove_set")} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary"><X className="size-4" aria-hidden="true" /></button>
                   )}
                 </div>
               ))}
-              <button type="button" onClick={addSet} className="text-sm text-primary">+ set</button>
+              <button type="button" onClick={addSet} className="text-sm font-semibold text-hot-text">+ {t("matches.add_set")}</button>
             </div>
           </div>
 

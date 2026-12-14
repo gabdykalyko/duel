@@ -15,7 +15,7 @@ export default function RatingPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       <Card>
-        <h1 className="text-2xl font-bold">{t("rating.title")}</h1>
+        <h1 className="heading text-[26px]">{t("rating.title")}</h1>
         <p className="mt-2 text-muted-foreground">{t("rating.intro")}</p>
       </Card>
 
@@ -26,7 +26,7 @@ export default function RatingPage() {
         </Card>
       ))}
 
-      <Link to="/leaderboard" className="inline-block text-primary hover:underline">
+      <Link to="/leaderboard" className="inline-block text-hot-text hover:underline">
         {t("players.back_to_leaderboard")}
       </Link>
     </div>
