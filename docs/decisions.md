@@ -97,7 +97,8 @@ don't second-guess them later when the reasons fade.
   the web client's `baseURL: "/api"` is unchanged), `/up`, `/cable`, `/avo`,
   `/avo-assets`, `/s/*`, `/rails/*` and `/assets/*` stay at the root, and any other GET gets
   `index.html` with `no-cache` (`api/lib/middleware/web_client.rb`). The phone
-  app's base is `https://duel.hokage.dev/api`.
+  app's base is `https://duel.hokage.dev/api`. Since 2026-12-14 `/app/*` is
+  the Expo app's web build (below).
 - **Why the prefix and not the API at the root**: the web client's routes and
   the API's overlap — `/players/12`, `/i/:token`, `/challenges` are both. A
   browser opening a link has to get the page, and the API has to get the
@@ -115,6 +116,26 @@ don't second-guess them later when the reasons fade.
 - **Note**: `hokage` is a Hetzner server, not PS Cloud in Kazakhstan, so the
   data-residency reason in the hosting decision above is not met by this
   deploy. Fine for a beta; revisit before real users.
+
+### The app's web build under `/app`, from the same image
+- **Decided 2026-12-14** with ADR 0001 (`hokage-ops`), step 2 of its plan.
+- **Picked**: the Dockerfile exports `mobile/` for the web (`npx expo export
+  -p web`, `web.output: "single"`, `experiments.baseUrl: "/app"`,
+  `EXPO_PUBLIC_API_URL=/api`) and puts it in `public/app`. `WebClient`
+  answers `/app` and every route under it with `public/app/index.html`
+  (`no-cache`), and lets the hashed bundles through to the static server and
+  its year-long cache. Same origin as the API, so the web build signs in with
+  the session cookie and needs no CORS. `web/` stays at the root until the
+  public pages and the wide layouts have moved (steps 1 and 4).
+- **Rejected**: `web.output: "static"` or `"server"`. Static pre-renders
+  each route at build time with no theme or user, which is the hydration
+  error #418 PR #42 ran into; server needs a Node process per product on a
+  3.7 GB machine. Search is the Rails pages' job, not the app's.
+- **Rejected**: the web build at the root and the public pages under a
+  prefix. Links people share (`/i/…`, `/s/…`, a profile) are the public
+  pages, so they keep the short paths; the app is behind sign-in anyway.
+- **Cost**: the image build runs Metro once more (about a minute and a few
+  hundred MB of node_modules in the build stage, none in the final image).
 
 ### Superseded: Web and mobile: a separate web client and an Expo app on one API
 - **Superseded 2026-12-14 by [ADR 0001](https://github.com/gabdykalyko/hokage-ops/blob/main/docs/decisions/0001-client-architecture.md)

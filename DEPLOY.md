@@ -6,7 +6,7 @@ Compose** build pack. `docker-compose.yaml` brings up two containers:
 
 | Container | What it is |
 | --- | --- |
-| `web` | Rails API + the built React web client, port 3000. Migrates the database on boot. Runs the jobs too (Solid Queue inside Puma): auto-confirm after 48 h, expiring challenges, reminders, rating recalculation, and the hourly sweep from `config/recurring.yml`. Answers `/api/*` (the API), `/cable` (chat WebSocket), `/avo` (admin), `/s/*` (shared match pages), `/up` (health) and the web client on every other path |
+| `web` | Rails API + the built React web client, port 3000. Migrates the database on boot. Runs the jobs too (Solid Queue inside Puma): auto-confirm after 48 h, expiring challenges, reminders, rating recalculation, and the hourly sweep from `config/recurring.yml`. Answers `/api/*` (the API), `/cable` (chat WebSocket), `/avo` (admin), `/s/*` (shared match pages), `/up` (health), `/app/*` (the Expo app's web build) and the old web client on every other path |
 | `db` | Postgres 16, volume `duel-pg-data`. Dumped nightly by `hokage-backup` with the other app databases. Also holds the job queue, the chat socket's pub/sub and the throttling counters (Solid Queue, Solid Cable, Solid Cache): no Redis |
 
 Photos are on the `duel-storage` volume (`ALLOW_LOCAL_STORAGE=1`).

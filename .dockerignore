@@ -6,9 +6,14 @@
 **/.env
 **/.env.*
 !.env.example
-mobile
 docs
 scripts
+# The app's web build is made in the image (Dockerfile, stage "app"); its own
+# build output and caches stay out.
+mobile/.expo
+mobile/dist
+mobile/ios
+mobile/android
 
 web/dist
 

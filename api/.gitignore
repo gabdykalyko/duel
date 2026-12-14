@@ -31,3 +31,6 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+
+# The app's web build, copied in by the Docker image (or by hand to try it).
+/public/app

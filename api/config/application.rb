@@ -67,10 +67,11 @@ module Api
     # affected.
     config.middleware.use Rack::MethodOverride
 
-    # The Docker image puts the built web client in public/ and serves it from
-    # this process (lib/middleware/web_client.rb). Ahead of the static server,
-    # so index.html is answered with no-cache rather than a year-long cache.
-    if Rails.root.join("public/index.html").exist?
+    # The Docker image puts the built clients in public/ (the app's web build
+    # in public/app) and serves them from this process
+    # (lib/middleware/web_client.rb). Ahead of the static server, so an
+    # index.html is answered with no-cache rather than a year-long cache.
+    if WebClient.installable?(Rails.root.join("public"))
       config.middleware.insert_before 0, WebClient, root: Rails.root.join("public")
     end
   end

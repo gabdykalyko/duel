@@ -166,7 +166,7 @@ Metro.
 
 # Terminal B — Expo with the API URL baked in
 cd mobile
-EXPO_PUBLIC_API_BASE=https://<that-url>.trycloudflare.com \
+EXPO_PUBLIC_API_URL=https://<that-url>.trycloudflare.com \
   npx expo start --tunnel
 ```
 

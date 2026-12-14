@@ -1,55 +1,83 @@
-# Serves the built web client from the API's own public/ folder, so one
-# container answers https://duel.hokage.dev for both (docs/decisions.md,
-# "One image for the API and the web client").
-#
-# The split is the one the Vite dev server already makes (web/vite.config.ts):
+# Serves the built clients from the API's own public/ folder, so one container
+# answers https://duel.hokage.dev for all of it (docs/decisions.md, "One image
+# for the API and the web client" and "The app's web build under /app").
 #
 # - /api/... is the API with the prefix taken off, exactly as Vite's proxy
-#   rewrites it. The web client's baseURL is "/api", and the phone app's
-#   EXPO_PUBLIC_API_BASE ends in "/api".
+#   rewrites it. The web clients' base is "/api", and the phone app's
+#   EXPO_PUBLIC_API_URL ends in "/api".
+# - /app/... is the web build of the Expo app (public/app, `web.output:
+#   "single"`, `experiments.baseUrl: "/app"`). A file that exists there
+#   (_expo/static/..., assets/...) goes to the static server with its long
+#   cache; any other GET is a route of the app (/app/players/12) and gets
+#   public/app/index.html with no-cache.
 # - /up, /cable, /avo, /avo-assets, /s/..., /rails/... (Active Storage) and
 #   /assets/... stay where they are: health check, WebSocket, admin and the
 #   files Avo serves itself, shared-link pages that WhatsApp and Telegram
 #   unfurl, photos, and digested files.
-# - Any other GET is a route of the single-page app (/players/12, /chat) and
-#   gets index.html, unless it names a file that exists in public/.
+# - Any other GET is a route of the old single-page app in web/ (/players/12,
+#   /chat) and gets public/index.html, unless it names a file that exists in
+#   public/. Only while web/ is still built into the image.
 #
-# Only installed when public/index.html exists (config/application.rb), which
-# is true in the Docker image and nowhere else: development and tests keep the
-# API at the root, as they always had it.
+# Only installed when the image put a client in public/ (config/application.rb):
+# development and tests keep the API at the root, as they always had it.
 class WebClient
   PREFIX = "/api".freeze
-  SERVER_PATHS = %r{\A/(?:up|cable|avo|avo-assets|s|rails|assets)(?:/|\z)}
+  APP_PREFIX = "/app".freeze
+  SERVER_PATHS = %r{\A/(?:up|cable|avo|avo-assets|s|rails|assets|app)(?:/|\z)}
+
+  def self.installable?(root)
+    File.file?(File.join(root, "index.html")) || File.file?(File.join(root, "app", "index.html"))
+  end
 
   def initialize(app, root:)
     @app = app
     @root = root.to_s
-    @index = File.join(@root, "index.html")
+    @spa_index = File.join(@root, "index.html")
+    @app_index = File.join(@root, "app", "index.html")
   end
 
   def call(env)
     path = env["PATH_INFO"].to_s
 
-    if path == PREFIX || path.start_with?("#{PREFIX}/")
+    if under?(path, PREFIX)
       env["PATH_INFO"] = path.delete_prefix(PREFIX).presence || "/"
       return @app.call(env)
     end
 
-    return index if spa_route?(env, path)
+    return index(@app_index) if app_route?(env, path)
+    return index(@spa_index) if spa_route?(env, path)
 
     @app.call(env)
   end
 
   private
 
+  def under?(path, prefix)
+    path == prefix || path.start_with?("#{prefix}/")
+  end
+
+  def page_request?(env)
+    %w[GET HEAD].include?(env["REQUEST_METHOD"])
+  end
+
+  # /app, /app/ and /app/index.html are always the page itself: the static
+  # server would hand index.html out with a year-long cache.
+  def app_route?(env, path)
+    return false unless page_request?(env) && under?(path, APP_PREFIX) && File.file?(@app_index)
+
+    rest = path.delete_prefix(APP_PREFIX)
+    rest.empty? || rest == "/" || rest == "/index.html" || !public_file?(path)
+  end
+
   def spa_route?(env, path)
-    return false unless %w[GET HEAD].include?(env["REQUEST_METHOD"])
+    return false unless page_request?(env) && File.file?(@spa_index)
     return false if path.match?(SERVER_PATHS)
 
     path == "/" || path == "/index.html" || !public_file?(path)
   end
 
-  # A file the static server will answer: favicon.svg, robots.txt.
+  # A file the static server will answer: favicon.svg, robots.txt,
+  # app/_expo/static/js/web/entry-….js.
   def public_file?(path)
     return false if path.include?("..")
 
@@ -58,8 +86,8 @@ class WebClient
 
   # Never cached: every deploy changes which digested bundles it points at,
   # and a cached index.html keeps a browser on the old ones.
-  def index
-    body = File.binread(@index)
+  def index(file)
+    body = File.binread(file)
     headers = {
       "content-type" => "text/html; charset=utf-8",
       "content-length" => body.bytesize.to_s,

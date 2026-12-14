@@ -11,7 +11,7 @@ npx expo start     # Metro on http://localhost:8081
 ```
 
 Press `i` / `a` for a simulator, `w` for the web target, or scan the QR with
-Expo Go. The API base URL comes from `EXPO_PUBLIC_API_BASE`, defaulting to
+Expo Go. The API base URL comes from `EXPO_PUBLIC_API_URL`, defaulting to
 `http://localhost:3030`.
 
 **On WSL2 with a real phone**, Expo Go cannot reach either Metro or the API
