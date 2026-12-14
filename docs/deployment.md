@@ -1,16 +1,16 @@
 # Deploying Duel
 
-> **The host has changed (2026-10-13).** Duel will run on one PS Cloud server
-> in Kazakhstan, deployed with Coolify and shared with `dentistry`. The web
-> client is served from that server too, and photos move from Cloudinary to
-> PS Cloud's object storage. The reasons are in
-> [decisions.md](decisions.md#hosting-one-server-in-kazakhstan-shared-with-dentistry).
+> **Live deploy: see [DEPLOY.md](../DEPLOY.md)** (2026-12-14). Duel runs on the
+> `hokage` server in Coolify, Docker Compose build pack, next to `dentistry`
+> and `mybudget`: the root `Dockerfile` (API + web client in one image) and
+> `docker-compose.yaml` (web, worker, Postgres, Redis). The sweep is a Coolify
+> scheduled task. Why one image and `/api`:
+> [decisions.md](decisions.md#one-image-for-the-api-and-the-web-client-the-api-under-api).
 >
-> What follows describes the Render / Vercel blueprints. They were written but
-> never applied, and they stay until the Coolify setup replaces them. The
-> variables table and the EAS section still hold. So does the reasoning about
-> the worker and the sweep, even though the free-plan traps themselves go away
-> on our own server.
+> What follows describes the Render / Vercel blueprints (`render.yaml`,
+> `web/vercel.json`, `api/Dockerfile`). They were never applied and are
+> superseded. The variables table, the EAS section, the mobile checklist and
+> the reasoning about the worker and the sweep still hold.
 
 Three pieces, three hosts: the API and its worker on **Render**
 ([render.yaml](../render.yaml)), the web client on **Vercel**

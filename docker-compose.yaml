@@ -1,0 +1,108 @@
+# Coolify (Docker Compose build pack) for https://duel.hokage.dev — see DEPLOY.md.
+# Same shape as dentistry and mybudget on the same server: the app and its own
+# Postgres, plus Redis and a Sidekiq worker, which Duel cannot run without
+# (every deadline in the product is a scheduled job).
+#
+# SERVICE_PASSWORD_* / SERVICE_BASE64_* are Coolify magic variables: generated
+# on the first deploy and kept across deploys. Everything else is set in
+# Coolify's Environment Variables tab; .env.example says what each one is.
+#
+# compose.yaml (no "docker-") is the local development Postgres, not this.
+x-env: &env
+  DATABASE_URL: postgres://duel:${SERVICE_PASSWORD_POSTGRES}@db:5432/duel_production
+  REDIS_URL: redis://:${SERVICE_PASSWORD_REDIS}@redis:6379/0
+  SECRET_KEY_BASE: ${SERVICE_BASE64_128_RAILS}
+  # Signs the players' tokens. Rotating it signs everybody out.
+  DEVISE_JWT_SECRET: ${SERVICE_BASE64_128_JWT}
+  APP_HOST: ${APP_HOST:-duel.hokage.dev}
+  PUBLIC_SHARE_URL: ${PUBLIC_SHARE_URL:-https://duel.hokage.dev}
+  WEB_APP_URL: ${WEB_APP_URL:-https://duel.hokage.dev}
+  DUEL_CORS_ORIGINS: ${DUEL_CORS_ORIGINS:-https://duel.hokage.dev}
+  # Without it nobody can sign in: it is how the one-time code is sent.
+  TELEGRAM_GATEWAY_TOKEN: ${TELEGRAM_GATEWAY_TOKEN:-}
+  AVO_USERNAME: ${AVO_USERNAME:-admin}
+  AVO_PASSWORD: ${SERVICE_PASSWORD_AVO}
+  # Photos on the duel-storage volume below. Leave it at 1 unless the
+  # CLOUDINARY_* keys are set, which then take over.
+  ALLOW_LOCAL_STORAGE: ${ALLOW_LOCAL_STORAGE:-1}
+  CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+  CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+  CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+  SUPPORT_USER_ID: ${SUPPORT_USER_ID:-}
+  LEGAL_OPERATOR: ${LEGAL_OPERATOR:-}
+  LEGAL_EMAIL: ${LEGAL_EMAIL:-}
+  OTP_DAILY_CAP: ${OTP_DAILY_CAP:-1000}
+  RAILS_MAX_THREADS: 3
+  RAILS_LOG_LEVEL: info
+
+x-app: &app
+  build: .
+  environment: *env
+  volumes:
+    - duel-storage:/rails/storage
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  # Migrates on boot (bin/docker-entrypoint), then serves the API under /api,
+  # the WebSocket at /cable, Avo at /avo and the web client everywhere else.
+  web:
+    <<: *app
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/up || exit 1"]
+      # Coolify's proxy only routes to a healthy container, and a deploy stops
+      # the old one first: checking every 2s while starting keeps the 503 short.
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+
+  # Auto-confirm after 48h, expiring challenges, reminders, rating recalcs.
+  # Does not migrate. Concurrency matches the database pool (RAILS_MAX_THREADS).
+  worker:
+    <<: *app
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    environment:
+      <<: *env
+      SIDEKIQ_CONCURRENCY: 3
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: duel
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: duel_production
+    volumes:
+      - duel-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U duel -d duel_production"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Sidekiq's queue (including the 48h and two-week timers) and Action Cable's
+  # pub/sub. Append-only file on a volume, so the timers survive a restart;
+  # the hourly sweep (DEPLOY.md, scheduled task) is the floor under them anyway.
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${SERVICE_PASSWORD_REDIS}"]
+    volumes:
+      - duel-redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
+    restart: unless-stopped
+
+volumes:
+  duel-pg-data:
+  duel-storage:
+  duel-redis-data:

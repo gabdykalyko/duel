@@ -14,13 +14,13 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE": "https://duel-api.onrender.com"
+        "EXPO_PUBLIC_API_BASE": "https://duel.hokage.dev/api"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_BASE": "https://duel-api.onrender.com"
+        "EXPO_PUBLIC_API_BASE": "https://duel.hokage.dev/api"
       }
     }
   },

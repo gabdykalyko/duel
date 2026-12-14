@@ -18,6 +18,8 @@ require "action_cable/engine"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+require_relative "../lib/middleware/web_client"
+
 module Api
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -26,7 +28,7 @@ module Api
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks])
+    config.autoload_lib(ignore: %w[assets middleware tasks])
 
     # Configuration for the application, engines, and railties goes here.
     #
@@ -59,5 +61,12 @@ module Api
     # matches [POST]"). JSON clients send real PATCH and DELETE and are not
     # affected.
     config.middleware.use Rack::MethodOverride
+
+    # The Docker image puts the built web client in public/ and serves it from
+    # this process (lib/middleware/web_client.rb). Ahead of the static server,
+    # so index.html is answered with no-cache rather than a year-long cache.
+    if Rails.root.join("public/index.html").exist?
+      config.middleware.insert_before 0, WebClient, root: Rails.root.join("public")
+    end
   end
 end

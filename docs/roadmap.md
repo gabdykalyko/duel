@@ -364,7 +364,11 @@ Status as of 13 October 2026.
    rather than the Render / Vercel blueprints, which were never applied (see
    [decisions.md](decisions.md#hosting-one-server-in-kazakhstan-shared-with-dentistry)).
    Comes with moving photos from Cloudinary to PS Cloud's object storage and
-   serving the web client from the same server.
+   serving the web client from the same server. **In progress (14 December
+   2026)**: the image and the Coolify setup are in the repo (`Dockerfile`,
+   `docker-compose.yaml`, [DEPLOY.md](../DEPLOY.md)) for `duel.hokage.dev`
+   on the `hokage` server; the web client is served from the same image.
+   Photos sit on a Docker volume until the object storage lands.
 2. **Move the phone app to the current Expo SDK** — done: on SDK 58 since
    29 October 2026, the day the store's Expo Go on the user's phone showed
    58 (a first try on 19 October, when only npm had it, was reverted). Next
