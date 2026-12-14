@@ -39,6 +39,8 @@ x-env: &env
   SUPPORT_USER_ID: ${SUPPORT_USER_ID:-}
   LEGAL_OPERATOR: ${LEGAL_OPERATOR:-}
   LEGAL_EMAIL: ${LEGAL_EMAIL:-}
+  # Error reports to sentry.io; empty keeps Sentry off.
+  SENTRY_DSN: ${SENTRY_DSN:-}
   RAILS_MAX_THREADS: 3
   RAILS_LOG_LEVEL: info
   # Solid Queue's supervisor, dispatcher, worker and scheduler as threads of

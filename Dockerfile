@@ -68,6 +68,12 @@ RUN SECRET_KEY_BASE_DUMMY=1 ALLOW_LOCAL_STORAGE=1 ./bin/rails assets:precompile
 # --- runtime -----------------------------------------------------------------
 FROM base
 
+# The commit this image was built from: Sentry's release
+# (config/initializers/sentry.rb). Passed as a build arg by whatever builds the
+# image; empty is fine.
+ARG SOURCE_COMMIT=""
+ENV SOURCE_COMMIT=${SOURCE_COMMIT}
+
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash
 

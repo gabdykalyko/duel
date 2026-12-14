@@ -120,6 +120,13 @@ npx eas-cli@latest build --profile preview --platform android
 `eas.json` sets `EXPO_PUBLIC_API_BASE` per profile: `preview` and `production`
 point at the deployed API, `development` at `localhost:3030`.
 
+**Sentry** (optional): set `EXPO_PUBLIC_SENTRY_DSN` in the EAS environment
+(`eas env:create --environment production --name EXPO_PUBLIC_SENTRY_DSN
+--visibility plaintext`), and for readable stack traces `SENTRY_ORG`,
+`SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (secret). Without the DSN the app
+initialises nothing; without the other three the build still works and
+uploads no source maps.
+
 **Change `kz.duel.app` before the first store submission** if you want
 something else. `ios.bundleIdentifier` and `android.package` cannot be changed
 once an app is published under them.
@@ -135,7 +142,7 @@ list applies to dentistry's app; keep the two in step.
 | 2 | **A preview channel before production.** Every build profile gets a `channel`, and an update goes to `preview` first. | Todo — profiles exist, no channels, no `expo-updates` |
 | 3 | **Over-the-air updates that cannot land on the wrong binary.** `expo-updates` with `runtimeVersion: { policy: "fingerprint" }`; roll out with `--rollout-percentage` and keep the update group id for a rollback. | Todo |
 | 4 | **A minimum-version gate served by the API.** A `min_supported_version` the app compares as semver on launch and on returning to the foreground. Soft prompt by default, hard block only for a breaking API change, and if the check itself fails the app keeps working. | Todo |
-| 5 | **Crash reports with readable stacks.** Sentry for React Native, source maps uploaded by EAS, tagged with release and environment. | Todo — no Sentry in `mobile/` or `api/` |
+| 5 | **Crash reports with readable stacks.** Sentry for React Native, source maps uploaded by EAS, tagged with release and environment. | Done — `mobile/lib/sentry.ts` and `metro.config.js` (on when `EXPO_PUBLIC_SENTRY_DSN` is set; source maps with the `SENTRY_*` build variables), `api/config/initializers/sentry.rb` |
 | 6 | **Links that open the app.** `apple-app-site-association` and `assetlinks.json` served from the API host for the paths the app handles (a player card, a challenge); `associatedDomains` in `app.json`. Testable only in a dev build, not Expo Go. | Todo — only the `duel://` scheme |
 | 7 | **Push devices in their own table.** user, token, platform, app version, locale, last seen; unique on token, deleted on logout, pruned on `DeviceNotRegistered`. Sent from a job, like the in-app `Notification`. | Todo — `notifications` is the in-app bell, not push |
 | 8 | **Nothing personal in a push payload.** "New challenge", not the name and the message; the app fetches the rest after the tap. | Rule for when push lands |

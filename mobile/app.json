@@ -50,6 +50,12 @@
         {
           "locationWhenInUsePermission": "Duel спрашивает, где вы, только когда вы нажимаете «Рядом со мной», чтобы показать ближайшие корты с заявками. Место не сохраняется."
         }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/"
+        }
       ]
     ],
     "experiments": {

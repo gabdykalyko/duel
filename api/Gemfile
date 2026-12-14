@@ -44,6 +44,11 @@ gem "solid_queue"
 gem "solid_cable"
 gem "solid_cache"
 
+# Error reports to sentry.io, only when SENTRY_DSN is set
+# (config/initializers/sentry.rb).
+gem "sentry-ruby"
+gem "sentry-rails"
+
 # Admin
 gem "avo"
 
