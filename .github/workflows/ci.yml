@@ -174,3 +174,37 @@ jobs:
 
       - name: Translations
         run: node ../scripts/check-i18n.mjs lib/i18n.ts app components lib
+
+  # The image Coolify builds for duel.hokage.dev (Dockerfile, DEPLOY.md). Built,
+  # not pushed: a broken Dockerfile shows up here instead of in a failed deploy.
+  # Also boots it once, so a production config that refuses to start (storage,
+  # a missing require) fails the PR.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build -t duel .
+
+      - name: Boot and answer /up and the web client
+        run: |
+          docker network create duel
+          docker run -d --name db --network duel -e POSTGRES_USER=duel -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=duel_production postgres:16-alpine
+          docker run -d --name redis --network duel redis:7-alpine
+          sleep 5
+          docker run -d --name web --network duel -p 3000:3000 \
+            -e DATABASE_URL=postgres://duel:ci@db:5432/duel_production \
+            -e REDIS_URL=redis://redis:6379/0 \
+            -e SECRET_KEY_BASE=ci-only-not-a-secret \
+            -e ALLOW_LOCAL_STORAGE=1 \
+            duel
+          for i in $(seq 1 60); do curl -fs http://localhost:3000/up >/dev/null && break; sleep 2; done
+          curl -fsS http://localhost:3000/up >/dev/null
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/players/1 | grep -q '<div id="root">'
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/api/sports | grep -q '"sports"'
+
+      - name: Logs
+        if: failure()
+        run: docker logs web

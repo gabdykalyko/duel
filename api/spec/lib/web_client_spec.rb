@@ -1,0 +1,73 @@
+require "rails_helper"
+require "tmpdir"
+
+RSpec.describe WebClient do
+  let(:root) { Dir.mktmpdir }
+  let(:seen) { [] }
+  let(:inner) do
+    lambda do |env|
+      seen << env["PATH_INFO"]
+      [ 200, { "content-type" => "application/json" }, [ "{}" ] ]
+    end
+  end
+  let(:app) { described_class.new(inner, root: root) }
+
+  before do
+    File.write(File.join(root, "index.html"), "<!doctype html><title>Duel</title>")
+    File.write(File.join(root, "favicon.svg"), "<svg/>")
+  end
+
+  after { FileUtils.remove_entry(root) }
+
+  def get(path, method: "GET")
+    app.call(Rack::MockRequest.env_for(path, method: method))
+  end
+
+  it "hands /api/... to the API without the prefix, as the Vite proxy does" do
+    status, = get("/api/players/12?near=1")
+    expect(status).to eq(200)
+    expect(seen).to eq([ "/players/12" ])
+  end
+
+  it "maps a bare /api to the API's root" do
+    get("/api")
+    expect(seen).to eq([ "/" ])
+  end
+
+  it "does not strip a path that only starts with the letters api" do
+    status, headers, = get("/apis")
+    expect(seen).to be_empty
+    expect([ status, headers["content-type"] ]).to eq([ 200, "text/html; charset=utf-8" ])
+  end
+
+  it "answers a route of the web client with index.html, never cached" do
+    status, headers, body = get("/players/12")
+    expect(status).to eq(200)
+    expect(headers["cache-control"]).to eq("no-cache")
+    expect(body.join).to include("<title>Duel</title>")
+    expect(seen).to be_empty
+  end
+
+  it "answers the root with index.html too, so the static server cannot cache it for a year" do
+    _, headers, = get("/")
+    expect(headers["cache-control"]).to eq("no-cache")
+    expect(seen).to be_empty
+  end
+
+  it "leaves the server's own paths at the root" do
+    %w[/up /cable /avo /avo/resources/users /s/abc /s/abc/card.png /rails/active_storage/blobs/x /assets/avo.css].each do |path|
+      get(path)
+    end
+    expect(seen).to eq(%w[/up /cable /avo /avo/resources/users /s/abc /s/abc/card.png /rails/active_storage/blobs/x /assets/avo.css])
+  end
+
+  it "lets a file that exists in public/ through to the static server" do
+    get("/favicon.svg")
+    expect(seen).to eq([ "/favicon.svg" ])
+  end
+
+  it "does not answer a POST outside /api with the web client" do
+    get("/players", method: "POST")
+    expect(seen).to eq([ "/players" ])
+  end
+end

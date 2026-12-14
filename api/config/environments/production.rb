@@ -50,8 +50,14 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
 
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Skip http-to-https redirect for the default health check endpoint: the
+  # container's health check calls it over plain http on localhost.
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+
+  # Photo URLs are built outside a request (serializers, APP_HOST), where Rails
+  # would otherwise default to http:// and an https page would load them as
+  # mixed content.
+  Rails.application.routes.default_url_options[:protocol] = "https"
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]

@@ -1,0 +1,26 @@
+# Build context is the repo root (Dockerfile). Keep it to what the image needs.
+.git
+.github
+.claude
+**/node_modules
+**/.env
+**/.env.*
+!.env.example
+mobile
+docs
+scripts
+
+web/dist
+
+api/config/master.key
+api/config/credentials/*.key
+api/log/*
+api/tmp/*
+api/storage/*
+api/.bundle
+api/vendor/bundle
+api/spec
+!api/log/.keep
+!api/tmp/.keep
+!api/tmp/pids/.keep
+!api/storage/.keep

@@ -57,6 +57,34 @@ don't second-guess them later when the reasons fade.
   there are no real users to migrate.
 - **Unchanged**: EAS builds the phone app. It is a build service, not a host.
 
+### One image for the API and the web client, the API under `/api`
+- Decided 2026-12-14, when Duel was made deployable on the `hokage` server
+  next to `dentistry` and `mybudget` (`DEPLOY.md`).
+- **Picked**: the Docker image builds `web/` and puts it in the API's
+  `public/`. One container answers `https://duel.hokage.dev`: `/api/*` is the
+  API with the prefix taken off (the same rewrite the Vite dev proxy does, so
+  the web client's `baseURL: "/api"` is unchanged), `/up`, `/cable`, `/avo`,
+  `/s/*`, `/rails/*` and `/assets/*` stay at the root, and any other GET gets
+  `index.html` with `no-cache` (`api/lib/middleware/web_client.rb`). The phone
+  app's base is `https://duel.hokage.dev/api`.
+- **Why the prefix and not the API at the root**: the web client's routes and
+  the API's overlap — `/players/12`, `/i/:token`, `/challenges` are both. A
+  browser opening a link has to get the page, and the API has to get the
+  JSON request; the prefix is the only thing that tells them apart.
+- **Rejected**: two containers (nginx for the static files, Rails for the API)
+  with Traefik routing `/api` by path. One more image and service to keep, a
+  strip-prefix middleware in Coolify's labels instead of in code with a spec,
+  for no gain at this size. mybudget already serves its SPA from Rails.
+- **Rejected**: the API on its own subdomain (`api.duel.hokage.dev`). Brings
+  back CORS, `VITE_CABLE_URL` and a second certificate — the traps the
+  hosting decision above wanted gone.
+- **Photos**: on a Docker volume (`ALLOW_LOCAL_STORAGE=1`) for now. The disk
+  on our own server persists, which is the condition that escape hatch was
+  written for; S3-compatible storage is still the plan.
+- **Note**: `hokage` is a Hetzner server, not PS Cloud in Kazakhstan, so the
+  data-residency reason in the hosting decision above is not met by this
+  deploy. Fine for a beta; revisit before real users.
+
 ### Web and mobile: a separate web client and an Expo app on one API
 - Decided 2026-10-13, when dentistry chose how to become a web and mobile
   product and the same question was put to Duel.
