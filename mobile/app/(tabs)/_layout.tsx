@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Pressable, View } from "react-native"
 import { router, Tabs } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -8,6 +8,7 @@ import ChallengeSheet from "../../components/ChallengeSheet"
 import Avatar from "../../components/Avatar"
 import { Text } from "../../components/Text"
 import { useAuth } from "../../lib/auth"
+import { listConversations } from "../../lib/api"
 import { fonts, usePalette } from "../../lib/theme"
 
 // The same sections, under the same names, as the web (sections.* in i18n):
@@ -18,6 +19,20 @@ export default function TabsLayout() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const [sheet, setSheet] = useState(false)
+  // Unread messages across every chat, on the Chats tab. A poll, like the
+  // chat's own fallback: cheap, and right even when the socket is down.
+  const [unread, setUnread] = useState(0)
+  useEffect(() => {
+    if (!user) return
+    let alive = true
+    const load = () =>
+      listConversations()
+        .then((list) => { if (alive) setUnread(list.reduce((sum, c) => sum + (c.unread_count || 0), 0)) })
+        .catch(() => {})
+    load()
+    const timer = setInterval(load, 15000)
+    return () => { alive = false; clearInterval(timer) }
+  }, [user])
 
   const headerRight = () => (
     <View style={{ flexDirection: "row", alignItems: "center", marginRight: 12, gap: 4 }}>
@@ -95,6 +110,8 @@ export default function TabsLayout() {
           name="chat"
           options={{
             title: t("sections.chats"),
+            tabBarBadge: unread > 0 ? (unread > 99 ? "99+" : unread) : undefined,
+            tabBarBadgeStyle: { backgroundColor: colors.hot, color: colors.hotInk, fontSize: 11 },
             tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "chatbubbles" : "chatbubbles-outline"} size={24} color={color as string} />,
           }}
         />

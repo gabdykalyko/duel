@@ -226,6 +226,11 @@ export type TelegramLoginStatus = "pending" | "confirmed" | "rejected" | "expire
  *  secret (the app has no secure random source to hand) and answers with the
  *  t.me link to open. The screen does not let anyone this far without ticking
  *  the terms box; the API refuses a start without it. */
+/** Whether "Sign in with Telegram" can work here (a bot is configured). */
+export async function getTelegramLogin(): Promise<{ enabled: boolean }> {
+  return (await api.get("/auth/telegram")).data
+}
+
 export async function startTelegramLogin(device: string): Promise<{ url: string; token: string; secret: string }> {
   return (await api.post("/auth/telegram", { accept_terms: true, device })).data
 }

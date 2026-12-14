@@ -170,7 +170,8 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
   label: { fontSize: 14, fontWeight: "600", marginTop: 6 },
   hint: { fontSize: 12, color: colors.muted },
   chipRow: { gap: 8, paddingVertical: 2, alignItems: "center" },
-  chipLead: { fontSize: 13, color: colors.muted, minWidth: 36 },
+  // flexShrink 0: the chips scroll, the label never wraps ("Бастап" did in kk).
+  chipLead: { fontSize: 13, color: colors.muted, minWidth: 36, flexShrink: 0 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   chipActive: { backgroundColor: colors.hot, borderColor: colors.hot },
   chipText: { fontSize: 13, color: colors.text },

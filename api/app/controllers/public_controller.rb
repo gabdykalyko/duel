@@ -33,9 +33,10 @@ class PublicController < ActionController::Base
   end
 
   # The app's web build, under the same origin (WebClient). A path there is an
-  # app route: "/players/12" → "/app/players/12".
+  # app route: "/players/12" → "/app/players/12". From a Kazakh page the app
+  # starts in Kazakh too (mobile/lib/language.web.ts reads ?lng=).
   def app_url(path = "")
-    "#{APP_PATH}#{path}"
+    "#{APP_PATH}#{path}#{'?lng=kk' if I18n.locale == :kk}"
   end
 
   # The same page in the other language, for hreflang and the switcher.

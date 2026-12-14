@@ -23,6 +23,7 @@ RSpec.describe "Public pages", type: :request do
       page "/kk"
 
       expect(response.body).to include('<html lang="kk">', "Күшіңізге сай қарсылас табыңыз", 'href="/kk/terms"')
+      expect(response.body).to include('href="/app?lng=kk"') # the app starts in Kazakh too
     end
 
     it "stays out of search unless the owner opens it up" do

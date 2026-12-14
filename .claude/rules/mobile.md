@@ -22,6 +22,11 @@ paths:
   `lib/session.ts` (iOS/Android: JWT in `expo-secure-store`, Bearer) and
   `lib/session.web.ts` (web build: the httpOnly session cookie and its CSRF
   token). Never a token in `localStorage`. Socket `lib/cable.ts`.
+- The web build is the site's product (`/app`), so a web difference lives in
+  a `*.web.ts(x)` beside the native file, never in `Platform.OS` branches:
+  `session`, `language`, `share`, `telegramWindow` in `lib/`, `WhenField`
+  and `WebFrame` (the centred column on a wide window) in `components/`.
+  Check a screen at 390 and 1280 px in the web build, ru and kk.
 - Every string goes through `t()` with a key present in ru, kk and en —
   a `defaultValue` hides a missing key, which is how the match buttons shipped
   in English. CI runs

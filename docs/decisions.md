@@ -151,6 +151,25 @@ don't second-guess them later when the reasons fade.
   today, but the standard says Tailwind on tokens, and dentistry's public
   pages are written that way.
 
+### What only `web/` could do moves into `*.web` files
+- **Decided 2026-12-15**, step 4 of ADR 0001's plan, before `web/` goes.
+- **Picked**: the gaps that made the web build worse than `web/` are closed
+  in the app, a web difference in a `*.web.ts(x)` file next to the native
+  one: the browser's date and time inputs (`WhenField.web.tsx`; the native
+  picker renders nothing on the web, so a posting could not get a time), copy
+  a link where the phone opens its share sheet (`lib/share.web.ts`), the
+  Telegram tab claimed inside the click (`lib/telegramWindow.web.ts`) with
+  "Open Telegram again", the language from `?lng=`, the browser and the last
+  choice (`lib/language.web.ts`; the profile's wins after sign-in, on every
+  device), a centred column on a wide window (`WebFrame.web.tsx`). For both:
+  the unread count on the Chats tab, notifications follow the API's `href`,
+  the player's own card link in the profile, and "sign-in is unavailable"
+  when no bot is configured.
+- **Rejected**: a desktop layout per screen (wide tables, side columns). The
+  screens are phone screens and most use is on a phone; a 760 px column
+  reads well at 1280. A screen that needs more width gets its own
+  `*.web.tsx` when there is a reason.
+
 ### The app's web build under `/app`, from the same image
 - **Decided 2026-12-14** with ADR 0001 (`hokage-ops`), step 2 of its plan.
 - **Picked**: the Dockerfile exports `mobile/` for the web (`npx expo export

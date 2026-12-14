@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { AppState, Linking, Platform } from "react-native"
+import i18n from "i18next"
 import { isAxiosError } from "axios"
 import { deleteAccount as apiDeleteAccount, getMe, logout as apiLogout, pollTelegramLogin, startTelegramLogin } from "./api"
 import { forgetSession, mayBeSignedIn } from "./session"
+import { reserveTelegramWindow } from "./telegramWindow"
 import type { User } from "./api"
 
 /** How a Telegram sign-in ended, for the login screen to say. */
@@ -21,6 +23,9 @@ interface AuthState {
   signInWithTelegram: () => Promise<{ outcome: TelegramOutcome; error?: string }>
   /** Stops a sign-in that is waiting. */
   cancelTelegram: () => void
+  /** Opens the bot again for the sign-in that is waiting (a closed tab, a
+   *  blocked popup). */
+  reopenTelegram: () => void
   logout: () => Promise<void>
   deleteAccount: () => Promise<void>
   refresh: () => Promise<void>
@@ -35,6 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const [unreachable, setUnreachable] = useState(false)
+  const telegramUrl = useRef<string | null>(null)
+
+  // The profile's language wins once somebody is signed in, on every device.
+  useEffect(() => {
+    if (user?.locale && user.locale !== i18n.resolvedLanguage) i18n.changeLanguage(user.locale)
+  }, [user?.locale])
 
   const refresh = useCallback(async () => {
     // The phone knows it is signed out when it holds no token; the web build
@@ -89,6 +100,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithTelegram = useCallback(async (): Promise<{ outcome: TelegramOutcome; error?: string }> => {
     const mine = ++attempt.current
+    // Before any await: the web build may open a tab only inside the click.
+    const tab = reserveTelegramWindow()
     const pause = () => new Promise<void>((resolve) => {
       const timer = setTimeout(done, POLL_MS)
       function done() { clearTimeout(timer); wake.current = null; resolve() }
@@ -97,7 +110,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const device = `Duel, ${Platform.OS === "ios" ? "iPhone" : Platform.OS === "android" ? "Android" : "web"}`
       const started = await startTelegramLogin(device)
-      await Linking.openURL(started.url)
+      telegramUrl.current = started.url
+      await tab.open(started.url)
 
       const startedAt = Date.now()
       while (Date.now() - startedAt < TIMEOUT_MS) {
@@ -116,9 +130,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return { outcome: "expired" }
     } catch (e) {
+      tab.close()
       const message = isAxiosError(e) ? e.response?.data?.error : undefined
       return { outcome: "failed", error: message }
     }
+  }, [])
+
+  const reopenTelegram = useCallback(() => {
+    if (telegramUrl.current) Linking.openURL(telegramUrl.current)
   }, [])
 
   const logout = useCallback(async () => {
@@ -132,8 +151,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, signInWithTelegram, cancelTelegram, logout, deleteAccount, refresh, unreachable }),
-    [user, loading, signInWithTelegram, cancelTelegram, logout, deleteAccount, refresh, unreachable],
+    () => ({ user, loading, signInWithTelegram, cancelTelegram, reopenTelegram, logout, deleteAccount, refresh, unreachable }),
+    [user, loading, signInWithTelegram, cancelTelegram, reopenTelegram, logout, deleteAccount, refresh, unreachable],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
