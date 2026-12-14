@@ -208,10 +208,14 @@ jobs:
           # Avo opens, and its precompiled stylesheet is served (not the SPA).
           # Avo redirects /avo to its first page with an https URL (assume_ssl);
           # follow it by path, since this container speaks plain http.
-          page=$(curl -fsS -u ci:ci -o /dev/null -w '%{redirect_url}' http://localhost:3000/avo | sed -E 's|^https?://[^/]+||')
-          css=$(curl -fsS -u ci:ci "http://localhost:3000${page:-/avo}" | grep -o '/assets/[^"]*\.css' | head -1)
+          page=$(curl -sS -u ci:ci -o /dev/null -w '%{redirect_url}' http://localhost:3000/avo | sed -E 's|^https?://[^/]+||')
+          echo "avo page: ${page:-/avo}"
+          curl -sS -u ci:ci -D - -o avo.html "http://localhost:3000${page:-/avo}" | head -1
+          grep -o '<link[^>]*stylesheet[^>]*>' avo.html | head -3 || true
+          css=$(grep -oE 'href="[^"]*\.css[^"]*"' avo.html | head -1 | sed -E 's/^href="|"$//g; s|^https?://[^/]+||')
+          echo "stylesheet: $css"
           test -n "$css"
-          curl -fsS -o /dev/null -w '%{content_type}\n' "http://localhost:3000$css" | grep -q text/css
+          curl -fsS -o /dev/null -w '%{http_code} %{content_type}\n' "http://localhost:3000$css" | tee /dev/stderr | grep -q text/css
 
       - name: Logs
         if: failure()
