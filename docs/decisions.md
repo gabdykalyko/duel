@@ -154,6 +154,31 @@ don't second-guess them later when the reasons fade.
   today, but the standard says Tailwind on tokens, and dentistry's public
   pages are written that way.
 
+### Links open the app, and the bell reaches the phone
+- **Decided 2026-12-15** with ADR 0001 (`hokage-ops`), step 6 of its plan;
+  the shape is dentistry's.
+- **Universal links**: Rails serves `/.well-known/apple-app-site-association`
+  and `/.well-known/assetlinks.json` (`AppLinksController`, from
+  `APPLE_TEAM_ID` and `ANDROID_CERT_SHA256`; 404 until the store accounts
+  exist) claiming `/app/*`, `/i/*` and `/kk/i/*`. `app.json` declares the
+  domain (`associatedDomains`, `intentFilters`). `app/+native-intent.tsx`
+  drops the site and the `/app` and `/kk` prefixes, and `app/i/[token].tsx`
+  turns a player's card link into their profile. The landing and the
+  documents are not claimed: the app has no screen for them.
+- **Push**: every `Notification` (the bell) is also pushed to the player's
+  phones by `PushNotificationJob` through Expo's Push Service
+  (`PushSender`). `push_devices` holds one row per Expo token, moved to
+  whoever signs in on that phone, deleted on sign-out, suspension, account
+  deletion and `DeviceNotRegistered`. The payload is the kind, the
+  notification id and the app path; the visible text is a generic line per
+  kind, never a name or a message (STANDARDS §4, §8). The web build has no
+  push; the Telegram bot is the second channel.
+- **Rejected**: Firebase or APNs directly. Two credentials and two code
+  paths where Expo's service is one call, and the standard names it.
+- **Rejected**: the actor's name in the push ("Айгерим вызвала вас"). Kinder
+  to read, but it puts a person's name on a lock screen and through Expo,
+  Apple and Google; the tap shows it behind the player's own credential.
+
 ### The API's contract is OpenAPI, and the app's types are generated
 - **Decided 2026-12-15** with ADR 0001 (`hokage-ops`, STANDARDS §8), step 5
   of its plan.

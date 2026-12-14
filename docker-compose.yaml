@@ -41,6 +41,11 @@ x-env: &env
   LEGAL_EMAIL: ${LEGAL_EMAIL:-}
   # Error reports to sentry.io; empty keeps Sentry off.
   SENTRY_DSN: ${SENTRY_DSN:-}
+  # Universal links (AppLinksController): empty until the store accounts exist.
+  APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+  ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+  # Optional: Expo push with "enhanced security" switched on in the Expo account.
+  EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
   RAILS_MAX_THREADS: 3
   RAILS_LOG_LEVEL: info
   # Solid Queue's supervisor, dispatcher, worker and scheduler as threads of

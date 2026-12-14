@@ -31,6 +31,9 @@ class Notification < ApplicationRecord
     open_game_nearby:      26
   }, prefix: true
 
+  # The same event on the player's phones, when they have registered one.
+  after_create_commit :push_to_phones
+
   scope :unread, -> { where(read_at: nil) }
   scope :recent, -> { order(created_at: :desc) }
 
@@ -41,5 +44,11 @@ class Notification < ApplicationRecord
   rescue StandardError => e
     Rails.logger.warn("Notification creation failed: #{e.class}: #{e.message}")
     nil
+  end
+
+  private
+
+  def push_to_phones
+    PushNotificationJob.perform_later(id) if user.push_devices.exists?
   end
 end
