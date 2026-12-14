@@ -3,7 +3,6 @@ source "https://rubygems.org"
 gem "rails", "~> 8.1.3"
 gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
-gem "redis", ">= 4.0.1"
 
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
@@ -39,8 +38,11 @@ gem "pagy", "~> 8.6"
 # Rating algorithm
 gem "glicko2"
 
-# Background jobs
-gem "sidekiq"
+# Jobs, the chat socket's pub/sub and the throttling counters, all in the one
+# Postgres (STANDARDS §1): no Redis. Jobs run inside Puma (config/puma.rb).
+gem "solid_queue"
+gem "solid_cable"
+gem "solid_cache"
 
 # Admin
 gem "avo"

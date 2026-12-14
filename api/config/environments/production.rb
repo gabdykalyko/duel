@@ -72,14 +72,15 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  # config.cache_store = :mem_cache_store
+  # Solid Cache in the main database (config/cache.yml): Rack::Attack's
+  # counters and the per-player limits.
+  config.cache_store = :solid_cache_store
 
-  # Replace the default in-process and non-durable queuing backend for Active Job.
-  # Sidekiq, not :async: the 48h MatchAutoConfirmJob has to outlive a deploy or
-  # a crash, and :async keeps its queue in this process's memory. Needs a worker
-  # (`bundle exec sidekiq`) and REDIS_URL alongside the web process.
-  config.active_job.queue_adapter = :sidekiq
+  # Solid Queue in the main database, not :async: the 48h MatchAutoConfirmJob
+  # has to outlive a deploy or a crash, and :async keeps its queue in this
+  # process's memory. The jobs run inside Puma (config/puma.rb), and the
+  # hourly OverdueSweepJob (config/recurring.yml) is the floor under them.
+  config.active_job.queue_adapter = :solid_queue
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

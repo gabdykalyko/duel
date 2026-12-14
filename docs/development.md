@@ -5,7 +5,6 @@
 - **Ruby 3.3** (via [mise](https://mise.jdx.dev/))
 - **Node 22** (`.nvmrc`; 22.13 or newer, which the next Expo SDK needs) + npm 10
 - **Postgres 16**
-- **Redis** (optional in dev — needed by Sidekiq in prod)
 - **git**, **gh** CLI authenticated
 
 This repo was set up on WSL2 Ubuntu. macOS / Linux work the same;
@@ -21,7 +20,7 @@ source ~/.bashrc
 
 # 2. System packages
 sudo apt update && sudo apt install -y \
-  postgresql postgresql-contrib redis-server libpq-dev \
+  postgresql postgresql-contrib libpq-dev \
   libyaml-dev libssl-dev libreadline-dev zlib1g-dev build-essential
 
 # 3. Ruby
@@ -38,7 +37,6 @@ sudo -u postgres createuser -s "$(whoami)"
 | ----------------------------- | ----- | ---------------------------------------- |
 | Rails API                     | 3030  | bind 127.0.0.1                           |
 | Postgres 16 cluster           | 5433  | port 5432 is assumed taken by Docker     |
-| Redis                         | 6379  | default                                  |
 | Web (Vite)                    | 5180  | strictPort: true                         |
 | Mobile (Expo Metro)           | 8081  | falls back to 8082+ if taken             |
 | Avo admin                     | 3030  | `/avo` (HTTP basic auth)                 |
@@ -134,7 +132,7 @@ cd api && bundle exec rspec
 ```
 
 Needs the Postgres cluster up (`sudo pg_ctlcluster 16 main start`) and
-nothing else — jobs run on the `:test` adapter and Redis is not involved.
+nothing else — jobs run on the `:test` adapter.
 
 ### Reset rating data for a clean test
 ```bash

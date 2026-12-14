@@ -4,7 +4,11 @@ development:
 test:
   adapter: test
 
+# Solid Cable: the chat socket's pub/sub in the main database instead of
+# Redis. Every Puma process polls the table; one process here, and a tenth of
+# a second is well under what a person notices in a chat. The poll in the
+# chat screen stays as the fallback (CLAUDE.md).
 production:
-  adapter: redis
-  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
-  channel_prefix: api_production
+  adapter: solid_cable
+  polling_interval: 0.1.seconds
+  message_retention: 1.day

@@ -1,0 +1,18 @@
+# Solid Queue's recurring tasks, run by the scheduler inside Puma. The only
+# place a schedule lives (STANDARDS §1): no cron, no Coolify Scheduled Task.
+# Production only: development runs jobs on :async and has no scheduler.
+development: {}
+test: {}
+production:
+  # The floor under every scheduled job (OverdueSweepJob): a 48h
+  # auto-confirm, an expiring challenge, a reminder or a season's end whose
+  # own job was lost still happens within the hour. Idempotent, so running
+  # it when nothing is overdue does nothing.
+  overdue_sweep:
+    class: OverdueSweepJob
+    schedule: every hour at minute 5
+  # Solid Queue keeps a finished job's row for a day; this clears them. No
+  # job here carries a secret, but nothing needs them longer either.
+  clear_solid_queue_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12

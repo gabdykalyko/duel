@@ -5,12 +5,12 @@
 #
 #   docker build -t duel .
 #   docker run --rm -p 3000:3000 -e SECRET_KEY_BASE=... -e DATABASE_URL=... \
-#     -e REDIS_URL=... -e ALLOW_LOCAL_STORAGE=1 duel
+#     -e ALLOW_LOCAL_STORAGE=1 -e SOLID_QUEUE_IN_PUMA=true duel
 #
-# The Sidekiq worker is this same image with another command
-# (`bundle exec sidekiq -C config/sidekiq.yml`). Only the web process runs
-# db:prepare (bin/docker-entrypoint), so two processes starting at once cannot
-# race on a migration.
+# The jobs run inside Puma (SOLID_QUEUE_IN_PUMA, config/puma.rb). Should they
+# ever need their own container, it is this image with `./bin/jobs`; only the
+# web process runs db:prepare (bin/docker-entrypoint), so two processes
+# starting at once cannot race on a migration.
 #
 # api/Dockerfile is the API-only image the superseded render.yaml points at.
 
@@ -83,7 +83,6 @@ USER 1000:1000
 
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
-# The health check is in docker-compose.yaml, on the web service only: the
-# worker runs this image too and answers no HTTP.
+# The health check is in docker-compose.yaml, on the web service.
 EXPOSE 3000
 CMD ["./bin/rails", "server"]

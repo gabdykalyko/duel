@@ -18,6 +18,10 @@ test:
 
 production:
   <<: *default
+  # Puma's threads, plus what Solid Queue runs beside them in the same process
+  # (its workers, the dispatcher, the scheduler and their heartbeats) and
+  # Solid Cable's poller.
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 3 }.to_i + ENV.fetch("JOB_THREADS") { 2 }.to_i + 4 %>
   database: duel_production
   username: duel
   password: <%= ENV["DUEL_DATABASE_PASSWORD"] %>

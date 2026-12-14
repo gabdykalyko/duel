@@ -1,6 +1,6 @@
 # Limits on what one signed-in player can do in a window — sending messages,
-# challenges, postings, links — on the same store as Rack::Attack (Redis in
-# production, so every process counts together). Rack::Attack limits a source;
+# challenges, postings, links — on the same store as Rack::Attack (Solid
+# Cache in production, so every process counts together). Rack::Attack limits a source;
 # these limit a person, which is what stops one account messaging the whole
 # city. The numbers are far above what somebody arranging games produces.
 #

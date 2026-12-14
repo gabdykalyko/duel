@@ -3,11 +3,12 @@
 # single source hammering the app; TelegramLogin's single-use claim and
 # ten-minute life are what actually keep a sign-in safe.
 class Rack::Attack
-  # Redis in production so the count is shared across processes; in-process
-  # memory elsewhere, where there is only one.
+  # Solid Cache in production (Rails.cache, config/cache.yml), so the count
+  # survives a restart and would be shared by a second process; in-process
+  # memory elsewhere (the test and development cache stores keep nothing).
   self.cache.store =
-    if ENV["REDIS_URL"].present?
-      ActiveSupport::Cache::RedisCacheStore.new(url: ENV["REDIS_URL"])
+    if Rails.env.production?
+      Rails.cache
     else
       ActiveSupport::Cache::MemoryStore.new
     end
