@@ -89,6 +89,9 @@ don't second-guess them later when the reasons fade.
 - **Unchanged**: EAS builds the phone app. It is a build service, not a host.
 
 ### One image for the API and the web client, the API under `/api`
+- **Since 2026-12-15** the web client in this image is the Expo app's web
+  build under `/app`; `web/` is gone, and its old addresses redirect into
+  `/app` (`WebClient::LEGACY`). The `/api` prefix stays for the reason below.
 - Decided 2026-12-14, when Duel was made deployable on the `hokage` server
   next to `dentistry` and `mybudget` (`DEPLOY.md`).
 - **Picked**: the Docker image builds `web/` and puts it in the API's
@@ -196,8 +199,9 @@ don't second-guess them later when the reasons fade.
   Rails, and the product after sign-in is the one Expo app, built for iOS,
   Android and the web (`/app`, `web.output: "single"`, no Node server). The
   react-native-web objections below no longer hold: Rails does the SEO, and
-  `single` has no hydration step to fail. `web/` goes away step by step
-  (`docs/research/migration-plan.md` in `hokage-ops`, section "duel").
+  `single` has no hydration step to fail. `web/` went away step by step
+  (`docs/research/migration-plan.md` in `hokage-ops`, section "duel") and
+  was deleted on 2026-12-15, once the app's web build did what it did.
 - Decided 2026-10-13, when dentistry chose how to become a web and mobile
   product and the same question was put to Duel.
 - **Picked**: what Duel already is. A React SPA in `web/` and an Expo app in

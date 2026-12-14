@@ -1,18 +1,18 @@
 # Duel — project context for coding agents
 
-A monorepo Rails API + React web client + Expo mobile app for sports
+A monorepo Rails API (with the public pages) + one Expo app for sports
 ratings, peer challenges, and chat. Tennis-first, multi-sport-ready.
 Targeted at the Almaty / Kazakhstan tennis community. UI in ru / kk / en.
 
 ```
 api/      Rails 8.1 API-only — Postgres 16 on 5433, Devise + devise-jwt, alba,
           Avo, glicko2; Solid Queue inside Puma, Solid Cable, Solid Cache
-web/      React 19 + Vite + TypeScript + Tailwind v4 (dev: localhost:5180)
-mobile/   Expo SDK 58 + React Native 0.88 + expo-router (dev: localhost:8081)
+mobile/   Expo SDK 58 + React Native 0.88 + expo-router (dev: localhost:8081);
+          iOS, Android and the web build under /app (ADR 0001 in hokage-ops)
 docs/     decisions.md (why), roadmap.md (what next), deployment.md, development.md
 ```
 
-**Per-project rules live in `.claude/rules/{api,web,mobile}.md`** and load when
+**Per-project rules live in `.claude/rules/{api,mobile}.md`** and load when
 you touch that directory. Another agent reading this file through `AGENTS.md`
 should open the one for the project it works on.
 
@@ -61,12 +61,12 @@ Reasons and rejected alternatives are in `docs/decisions.md`.
 Done means the checks CI runs pass locally for every project you touched:
 
 - `cd api && bundle exec rubocop && bundle exec rspec`
-- `cd web && npm run lint && npm run build` (the build runs `tsc -b`)
 - `cd mobile && npx tsc --noEmit && npm run lint`
 - `node scripts/check-i18n.mjs` for a bundle you changed (see the rules files)
 
-A screen change is run, not just compiled: web in the browser, mobile in
-Expo (simulator or Expo Go), and the report says what was looked at. If a
+A screen change is run, not just compiled: the app's web build in the browser
+at 390 and 1280 px (ru and kk), the app in Expo (simulator or Expo Go), a
+public page in the browser, and the report says what was looked at. If a
 platform could not be checked, say which and why, rather than implying it
 was.
 
@@ -74,17 +74,17 @@ An edited Ruby file under `api/` is autocorrected by a hook
 (`.claude/hooks/format-ruby.sh`); what rubocop cannot fix comes back to you in
 the same turn. Another hook (`guard-edits.sh`) refuses edits to `schema.rb`, a
 committed migration, keys and `.env`. Two skills carry the routine:
-`add-endpoint` (the checklist across API and both clients) and `verify-screen`
+`add-endpoint` (the checklist across the API and the app) and `verify-screen`
 (running the apps and looking at a screen in a headless browser).
 
 ## Running things
 
 Full setup in `docs/development.md`. Port 5432 and 3000 are taken on the dev
-machine, hence Postgres on 5433 and web on 5180. The loop: API `cd api &&
-bin/rails server -p 3030 -b 127.0.0.1`, web `cd web && npm run dev`, mobile
-`cd mobile && npx expo start`. Avo is at `localhost:3030/avo`, `admin` /
+machine, hence Postgres on 5433. The loop: API and public pages `cd api &&
+bin/rails server -p 3030 -b 127.0.0.1`, the app `cd mobile && npx expo start`
+(press `w` for the web build). Avo is at `localhost:3030/avo`, `admin` /
 `admin` in dev.
 
-Deploy: `docs/deployment.md` — moving to PS Cloud + Coolify next to
-`dentistry`; `render.yaml` and `web/vercel.json` are superseded. The mobile
-release checklist is in the same file.
+Deploy: `DEPLOY.md` (Coolify on the `hokage` server, next to `dentistry`).
+The phone app's builds and the store release checklist are in
+`docs/deployment.md`.

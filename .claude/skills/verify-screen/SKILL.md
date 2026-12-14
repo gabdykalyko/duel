@@ -1,6 +1,6 @@
 ---
 name: verify-screen
-description: Run Duel's API, web client and mobile web build locally and look at a changed screen in a headless browser, signed in as a real dev user, at phone and desktop width. Use after any change to web/ or mobile/ that shows up on a screen, before saying it is done.
+description: Run Duel's API (with its public pages) and the Expo app's web build locally and look at a changed screen or page in a headless browser, signed in as a real dev user, at phone and desktop width, in ru and kk. Use after any change to mobile/ or to a public page in api/ that shows up on a screen, before saying it is done.
 ---
 
 # Verify a screen
@@ -13,54 +13,46 @@ a phone or a person clicking.
 ```bash
 # Postgres 16 on 5433 (see docs/development.md). Then:
 cd api && bin/rails db:migrate && bin/rails server -p 3030 -b 127.0.0.1   # background
-cd web && npm run dev                                                      # background, :5180
-# Mobile: the app's web build, the way the image serves it (/app on the API)
+# The app's web build, the way the image serves it (/app on the API)
 cd mobile && EXPO_PUBLIC_API_URL=/api npx expo export --platform web --output-dir <scratch>/app-dist
 rm -rf ../api/public/app && cp -r <scratch>/app-dist ../api/public/app       # git-ignored
 # restart the API: WebClient installs itself when public/app/index.html exists
 ```
 
-Open `http://localhost:3030/app/...`: same origin as the API, so the session
-cookie needs no CORS, and deep routes (`/app/players/12`) load directly.
-Delete `api/public/app` afterwards, or development keeps serving that build.
+Open `http://localhost:3030/app/...` for the app and `http://localhost:3030/`,
+`/kk`, `/i/<token>`, `/terms` for the public pages. Same origin, so the
+session cookie needs no CORS, and deep routes (`/app/players/12`) load
+directly. Delete `api/public/app` afterwards, or development keeps serving
+that build (and the API's `/api` prefix with it).
 
 ## 2. Sign in without Telegram
 
-`web/` keeps the JWT in `localStorage` under `duel.token`. Mint one for a dev
-user instead of going through the bot:
-
-```bash
-cd api && bin/rails runner 'puts Warden::JWTAuth::UserEncoder.new.call(User.find(ID), :user, nil).first' > <scratch>/token.txt
-```
-
-The Expo web build has no token to set: it signs in with the httpOnly session
-cookie. Go through the sign-in once per browser context (below) — the dev
-stand-in page has a "pick a player" list, so any dev user is two clicks.
-
-To look at the sign-in itself: without `TELEGRAM_BOT_TOKEN` the button opens
+The web build has no token to set: it signs in with the httpOnly session
+cookie. Without `TELEGRAM_BOT_TOKEN` the sign-in button opens
 `/dev/telegram/<token>` on the API, a page that stands in for the bot (it
-waits a second for the token to arrive, then offers Confirm / Not me). In
-Playwright, catch it with `context.waitForEvent("page")`.
+waits a second for the token to arrive, then offers a "pick a player" list
+and Confirm / Not me). In Playwright: tick the consent (`[role=checkbox]`),
+click `[data-testid=login-telegram]`, catch the new tab with
+`context.waitForEvent("page")`, reload it once, `selectOption("select[name=user_id]", id)`,
+press Confirm, close it; the app signs in by itself within two seconds.
 
-Seed whatever the screen needs the same way (a confirmed match, a season, a
-posting) — real models, real callbacks — and say in the report what was seeded.
+Seed whatever the screen needs with real models and callbacks (a confirmed
+match, a season, a posting) and say in the report what was seeded.
 
 ## 3. Look
 
-A Playwright script outside the repo (`npx --yes playwright@1.47.2`, Chromium
-headless shell): open the base URL, set `localStorage` (`duel.token`; the web
-client's language is `duel.lang`, or `?lng=kk` in the URL — not `i18nextLng`),
-go to the page, act, screenshot. Without a language set, web follows the
-browser's, which in a headless browser is English.
+A Playwright script outside the repo (Chromium headless shell): sign in as
+above, go to the page, act, screenshot. The app's language before sign-in is
+`?lng=kk` in the URL, then `duel.lang` in localStorage, then the browser's;
+after sign-in the profile's `locale` wins — set it with `bin/rails runner` to
+see kk.
 
-Port 8081 may belong to another project's Metro on this machine; that is one
-more reason to look at the app through the API's `/app`.
-
-- Widths: 390 px (phone) and 1280 px (desktop) for web; 390 px for mobile.
+- Widths: 390 px (phone) and 1280 px (desktop, where the app is a centred
+  column), light and dark (`colorScheme` on the context), ru and kk.
 - Check `document.documentElement.scrollWidth` equals the viewport at 390 px.
 - Read the screenshots. Check the text, not just that something rendered:
   translations (ru and kk at least), names not declined wrongly ("с Дамир"),
-  numbers that agree between the two clients and with the API.
+  numbers that agree with the API.
 - `window.confirm` dialogs: accept them with `page.on("dialog")`.
 - Both sides of an interaction: the player who acted and the one who is told
   (their notification text, their card).
@@ -72,8 +64,9 @@ directory and put its `usr/lib/x86_64-linux-gnu` on `LD_LIBRARY_PATH`.
 ## 4. Report
 
 Say which pages, which widths, which languages, as whom, and what was seeded.
-If something could not be checked (a native-only API such as the share sheet,
-a messenger unfurling a link), say so instead of implying it was.
+If something could not be checked (iOS or Android, a native-only API such as
+the share sheet, a messenger unfurling a link), say so instead of implying it
+was.
 
 Stop every server you started (by the PID on the port, not `pkill -f`, which
 matches its own shell).

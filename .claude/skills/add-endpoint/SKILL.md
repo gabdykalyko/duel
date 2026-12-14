@@ -38,11 +38,13 @@ done when all of this is, not when the controller answers.
 
 ## Clients
 
-9. **Types and calls** in `web/src/api.ts` and `mobile/lib/api.ts` — the same
-   shape in both.
-10. **Screens** in `web/src/pages/` and `mobile/app/`. Mobile confirms go
-    through `lib/confirm.ts` (`Alert.alert` with buttons does nothing on the
-    web build).
+9. **Types and calls** in `mobile/lib/api.ts` (one client for iOS, Android
+   and the web build).
+10. **Screens** in `mobile/app/`; a web-only difference in a `*.web.tsx`
+    beside it. Confirms go through `lib/confirm.ts` (`Alert.alert` with
+    buttons does nothing on the web build). A public page (no sign-in, found
+    by search or a link) is Rails: `PagesController`, `app/views/pages/`,
+    `config/locales/pages.{ru,kk}.yml`.
 11. **Translations** — every string through `t()` with a key in ru, kk and en;
     `node scripts/check-i18n.mjs` for each bundle. Names are not declined in
     templates: "соперник — {{name}}", not "игра с {{name}}".

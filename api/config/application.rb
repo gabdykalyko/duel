@@ -71,7 +71,9 @@ module Api
     # in public/app) and serves them from this process
     # (lib/middleware/web_client.rb). Ahead of the static server, so an
     # index.html is answered with no-cache rather than a year-long cache.
-    if WebClient.installable?(Rails.root.join("public"))
+    # Never in tests: a web build left in public/app on a developer's machine
+    # would redirect the old web-client paths the request specs call.
+    if !Rails.env.test? && WebClient.installable?(Rails.root.join("public"))
       config.middleware.insert_before 0, WebClient, root: Rails.root.join("public")
     end
   end

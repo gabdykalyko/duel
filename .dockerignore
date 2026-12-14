@@ -15,7 +15,6 @@ mobile/dist
 mobile/ios
 mobile/android
 
-web/dist
 
 api/config/master.key
 api/config/credentials/*.key
