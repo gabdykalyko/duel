@@ -921,6 +921,19 @@ don't second-guess them later when the reasons fade.
   service abroad; the request id and the time are enough to find them in our
   own logs.
 
+### Avo 4 for the admin
+- **Decided 2026-12-15** (STANDARDS §1 in `hokage-ops`: "Admin: Avo 4.x").
+- **Picked**: `avo ~> 4.5`; Avo brings pagy 43, so the old `pagy ~> 8.6` pin
+  (there only for Avo 3) is gone. Nothing in our resources or actions used an
+  option Avo 4 removed (`main_panel`, `no_confirmation`, `cluster`,
+  `branding`…), so the change is the gem and a few comments in the
+  initializer. Basic auth in front (`AdminCredentials`) is unchanged.
+- **Avo talks to avohq.io** once a day in production (its version, the
+  host, the app name). `config.send_metadata = false` keeps it from adding
+  counts of our resources and models. No personal data either way.
+- **Rejected**: staying on Avo 3. It works, but the standard and the sibling
+  apps move to 4, and its 3.x line only gets fixes.
+
 ## Privacy / safety
 
 ### The phone is shared on the profile, and nowhere else

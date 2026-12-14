@@ -68,7 +68,7 @@ Avo.configure do |config|
   # config.pagination = -> do
   #   {
   #     type: :default,
-  #     size: 9, # `[1, 2, 2, 1]` for pagy < 9.0
+  #     slots: 9,
   #   }
   # end
 
@@ -114,11 +114,15 @@ Avo.configure do |config|
   ## == Customization ==
   config.click_row_to_view_record = true
   config.app_name = "Duel"
+  # Avo reports to avohq.io once a day in production (Avo::Services::HqReporter:
+  # its version, the host and the app name). Without this it also sends counts
+  # of our resources and models; they are nobody's business.
+  config.send_metadata = false
   # config.timezone = 'UTC'
   # config.currency = 'USD'
   # config.hide_layout_when_printing = false
   # config.full_width_container = false
-  # config.full_width_index_view = false
+  # config.container_width = { index: :full }
   # config.search_debounce = 300
   # config.view_component_path = "app/components"
   # config.display_license_request_timeout_error = true
@@ -130,15 +134,9 @@ Avo.configure do |config|
   # config.exclude_from_status = []
   # config.model_generator_hook = true
 
-  ## == Branding ==
-  # config.branding = {
-  #   colors: {
-  #     background: "248 246 242",
-  #     100 => "#CEE7F8",
-  #     400 => "#399EE5",
-  #     500 => "#0886DE",
-  #     600 => "#066BB2",
-  #   },
+  ## == Appearance (Avo 4; was config.branding) ==
+  # config.appearance = {
+  #   accent: :orange, # see https://docs.avohq.io/4.0/customization.html
   #   chart_colors: ["#0B8AE2", "#34C683", "#2AB1EE", "#34C6A8"],
   #   logo: "/avo-assets/logo.png",
   #   logomark: "/avo-assets/logomark.png",
@@ -149,7 +147,7 @@ Avo.configure do |config|
   ## == Breadcrumbs ==
   # config.display_breadcrumbs = true
   # config.set_initial_breadcrumbs do
-  #   add_breadcrumb "Home", '/avo'
+  #   add_breadcrumb title: "Home", path: "/avo"
   # end
 
   ## == Menus ==
