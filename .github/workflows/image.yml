@@ -69,6 +69,9 @@ jobs:
         with:
           context: .
           push: true
+          # Sentry's release (api/config/initializers/sentry.rb).
+          build-args: |
+            SOURCE_COMMIT=${{ steps.rev.outputs.sha }}
           tags: |
             ${{ env.IMAGE }}:${{ steps.rev.outputs.sha }}
             ${{ env.IMAGE }}:main
