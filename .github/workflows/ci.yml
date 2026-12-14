@@ -211,7 +211,8 @@ jobs:
           page=$(curl -sS -u ci:ci -o /dev/null -w '%{redirect_url}' http://localhost:3000/avo | sed -E 's|^https?://[^/]+||')
           echo "avo page: ${page:-/avo}"
           curl -sS -u ci:ci -D - -o avo.html "http://localhost:3000${page:-/avo}" | head -1
-          grep -o '<link[^>]*stylesheet[^>]*>' avo.html | head -3 || true
+          grep -oE '<(link|script)[^>]*>' avo.html | head -10 || true
+          head -c 600 avo.html; echo
           css=$(grep -oE 'href="[^"]*\.css[^"]*"' avo.html | head -1 | sed -E 's/^href="|"$//g; s|^https?://[^/]+||')
           echo "stylesheet: $css"
           test -n "$css"
