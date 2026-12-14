@@ -211,6 +211,12 @@ jobs:
           docker logs web 2>&1 | grep -q "Started Scheduler"
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/players/1 | grep -q '<div id="root">'
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/api/sports | grep -q '"sports"'
+          # The app's web build under /app: its page on any route, and its bundle.
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/app/players/1 -o app.html
+          grep -q '_expo/static/js/web/' app.html
+          bundle=$(grep -oE '/app/_expo/static/js/web/[^"]+\.js' app.html | head -1)
+          echo "app bundle: $bundle"
+          curl -fsS -H 'X-Forwarded-Proto: https' -o /dev/null "http://localhost:3000$bundle"
           # Avo opens, and its precompiled stylesheet is served (not the SPA).
           # Avo opens, and its stylesheet (served by Avo from /avo-assets) comes
           # back as CSS rather than as the web client's index.html. /avo

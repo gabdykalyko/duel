@@ -8,19 +8,19 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE": "http://localhost:3030"
+        "EXPO_PUBLIC_API_URL": "http://localhost:3030"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE": "https://duel.hokage.dev/api"
+        "EXPO_PUBLIC_API_URL": "https://duel.hokage.dev/api"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_BASE": "https://duel.hokage.dev/api"
+        "EXPO_PUBLIC_API_URL": "https://duel.hokage.dev/api"
       }
     }
   },

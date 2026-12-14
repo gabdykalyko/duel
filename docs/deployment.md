@@ -117,7 +117,7 @@ npx eas-cli@latest build:configure   # creates the project, writes the id into a
 npx eas-cli@latest build --profile preview --platform android
 ```
 
-`eas.json` sets `EXPO_PUBLIC_API_BASE` per profile: `preview` and `production`
+`eas.json` sets `EXPO_PUBLIC_API_URL` per profile: `preview` and `production`
 point at the deployed API, `development` at `localhost:3030`.
 
 **Sentry** (optional): set `EXPO_PUBLIC_SENTRY_DSN` in the EAS environment

@@ -14,13 +14,15 @@ a phone or a person clicking.
 # Postgres 16 on 5433 (see docs/development.md). Then:
 cd api && bin/rails db:migrate && bin/rails server -p 3030 -b 127.0.0.1   # background
 cd web && npm run dev                                                      # background, :5180
-# Mobile: a static web build of the Expo app, served on :8091
-cd mobile && npx expo export --platform web --output-dir <scratch>/mobile-dist
-npx --yes serve@14.2.4 -l 8091 <scratch>/mobile-dist                        # background
+# Mobile: the app's web build, the way the image serves it (/app on the API)
+cd mobile && EXPO_PUBLIC_API_URL=/api npx expo export --platform web --output-dir <scratch>/app-dist
+rm -rf ../api/public/app && cp -r <scratch>/app-dist ../api/public/app       # git-ignored
+# restart the API: WebClient installs itself when public/app/index.html exists
 ```
 
-`serve` does not know expo-router's dynamic routes (`/players/[id]`): open the
-app at `/` and click through to them instead of loading the URL.
+Open `http://localhost:3030/app/...`: same origin as the API, so the session
+cookie needs no CORS, and deep routes (`/app/players/12`) load directly.
+Delete `api/public/app` afterwards, or development keeps serving that build.
 
 ## 2. Sign in without Telegram
 
@@ -51,9 +53,8 @@ client's language is `duel.lang`, or `?lng=kk` in the URL — not `i18nextLng`),
 go to the page, act, screenshot. Without a language set, web follows the
 browser's, which in a headless browser is English.
 
-Port 8081 may belong to another project's Metro on this machine; serve the
-mobile build elsewhere (8091) and start the API with
-`DUEL_CORS_ORIGINS="http://localhost:8091,http://localhost:5180"`.
+Port 8081 may belong to another project's Metro on this machine; that is one
+more reason to look at the app through the API's `/app`.
 
 - Widths: 390 px (phone) and 1280 px (desktop) for web; 390 px for mobile.
 - Check `document.documentElement.scrollWidth` equals the viewport at 390 px.

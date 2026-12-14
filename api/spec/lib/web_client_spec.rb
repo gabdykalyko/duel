@@ -66,6 +66,44 @@ RSpec.describe WebClient do
     expect(seen).to eq([ "/favicon.svg" ])
   end
 
+  describe "the app's web build under /app" do
+    before do
+      FileUtils.mkdir_p(File.join(root, "app/_expo/static/js/web"))
+      File.write(File.join(root, "app/index.html"), "<!doctype html><title>Duel app</title>")
+      File.write(File.join(root, "app/_expo/static/js/web/entry-abc123.js"), "1")
+    end
+
+    it "answers /app and every route under it with the app's index.html, never cached" do
+      %w[/app /app/ /app/index.html /app/players/12 /app/chat/3].each do |path|
+        status, headers, body = get(path)
+        expect([ status, headers["cache-control"] ]).to eq([ 200, "no-cache" ]), path
+        expect(body.join).to include("<title>Duel app</title>"), path
+      end
+      expect(seen).to be_empty
+    end
+
+    it "lets the app's bundles through to the static server and its long cache" do
+      get("/app/_expo/static/js/web/entry-abc123.js")
+      expect(seen).to eq([ "/app/_expo/static/js/web/entry-abc123.js" ])
+    end
+
+    it "never answers an /app path with the old web client" do
+      FileUtils.rm(File.join(root, "app/index.html"))
+      get("/app/players/12")
+      expect(seen).to eq([ "/app/players/12" ])
+    end
+
+    it "is enough on its own to install the middleware" do
+      FileUtils.rm(File.join(root, "index.html"))
+      expect(described_class.installable?(root)).to be true
+
+      _, _, body = get("/app/players/12")
+      expect(body.join).to include("Duel app")
+      get("/players/12") # no web/ build: the API (and later Rails pages) answer
+      expect(seen).to eq([ "/players/12" ])
+    end
+  end
+
   it "does not answer a POST outside /api with the web client" do
     get("/players", method: "POST")
     expect(seen).to eq([ "/players" ])
