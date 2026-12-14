@@ -64,6 +64,9 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 
   gem "rspec-rails"
+  # The API's contract (swagger/openapi.yaml) is generated from request specs;
+  # the app's types are generated from it (STANDARDS §8).
+  gem "rswag-specs"
   gem "factory_bot_rails"
   gem "faker"
   gem "shoulda-matchers"

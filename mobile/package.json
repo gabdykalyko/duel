@@ -8,12 +8,14 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "openapi": "npx --yes openapi-typescript@7.13.0 ../api/swagger/openapi.yaml -o lib/api/schema.d.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
     "@react-native-community/datetimepicker": "9.2.1",
     "@sentry/react-native": "~8.28.1",
+    "@tanstack/react-query": "^5.108.7",
     "axios": "^1.15.2",
     "expo": "~58.0.21",
     "expo-constants": "~58.0.14",
@@ -31,6 +33,8 @@
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.0.7",
     "i18next": "^26.0.8",
+    "openapi-fetch": "^0.17.0",
+    "openapi-react-query": "^0.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "^17.0.4",

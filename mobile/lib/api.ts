@@ -160,28 +160,6 @@ export interface ChatMessage {
   is_mine: boolean
 }
 
-export interface PlayerListItem {
-  /** Null for a player who opted out of the leaderboard: no listing, no standing. */
-  rank: number | null
-  /** Null until the rating is calibrated — see `provisional`. */
-  score: number | null
-  provisional: boolean
-  matches_to_calibrate: number
-  confidence: "low" | "medium" | "high"
-  reliability: number
-  /** A game either of you could win: the viewer's chance is between 35% and 65%. */
-  even_match: boolean
-  /** The viewer's chance, in percent. Only on a profile, and only when both scores are public. */
-  win_chance?: number | null
-  /** Only on a profile. */
-  turnout?: Turnout
-  /** Only on a profile. */
-  regular_at?: CourtRegular[]
-  matches_played: number
-  level: Level | null
-  user: PublicUser
-}
-
 export const api = axios.create({ baseURL: API_BASE })
 
 // The credential is the one difference between the phone app (a Bearer JWT
@@ -299,31 +277,7 @@ export async function listSports(): Promise<Sport[]> {
   return res.data.sports
 }
 
-// --- Players ---
-export interface PlayerListResponse {
-  players: PlayerListItem[]
-  meta: {
-    page: number; per_page: number; total: number; total_pages: number; sport: Sport
-    /** Players still calibrating under the same filters: the «Новички» tab. */
-    calibrating?: number
-    /** The viewer's place in the ranked table under the same filters; null when not in it. */
-    you?: Standing | null
-  }
-}
-
 /** A player one place from the viewer: the gap is on the NTRP scale, never 0.00. */
-export interface Neighbour { rank: number; score: number | null; gap: number; user: PublicUser }
-export interface Standing { rank: number; score: number | null; ahead: Neighbour | null; behind: Neighbour | null }
-
-export async function listPlayers(params: {
-  sport?: string; city?: string; district?: string; level?: Level
-  /** The ranked table, or the players still calibrating; absent means both. */
-  standing?: "ranked" | "calibrating"
-  page?: number; per_page?: number
-} = {}): Promise<PlayerListResponse> {
-  const res = await api.get("/players", { params })
-  return res.data
-}
 
 // --- Challenges ---
 export async function listChallenges(params: { status?: Challenge["status"] } = {}): Promise<Challenge[]> {
@@ -390,13 +344,6 @@ export async function followCourt(id: number): Promise<void> {
 
 export async function unfollowCourt(id: number): Promise<void> {
   await api.delete(`/courts/${id}/follow`)
-}
-export async function getInvite(token: string): Promise<PlayerListItem> {
-  return (await api.get(`/i/${token}`)).data.player
-}
-export async function getPlayer(id: number, sport = "tennis"): Promise<PlayerListItem> {
-  const res = await api.get(`/players/${id}`, { params: { sport } })
-  return res.data.player
 }
 export async function createChallenge(input: { opponent_id: number; sport_id: number; scheduled_for?: string | null; location?: string | null; message?: string | null; rated?: boolean }): Promise<Challenge> {
   const res = await api.post("/challenges", { challenge: input })

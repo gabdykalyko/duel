@@ -67,3 +67,16 @@ export function cableUrl(apiBase: string): string | null {
   absolute.protocol = absolute.protocol === "https:" ? "wss:" : "ws:"
   return `${absolute.toString().replace(/\/$/, "")}/cable`
 }
+
+// --- The same for the generated client (lib/client.ts, openapi-fetch) ---
+
+/** fetch's credentials: the session cookie goes with every call. */
+export const FETCH_CREDENTIALS: RequestCredentials = "include"
+
+/** Adds the CSRF token to a request of the generated client that changes state. */
+export async function authorizeRequest(request: Request): Promise<Request> {
+  if (!SAFE_METHODS.includes(request.method.toLowerCase())) {
+    request.headers.set("X-CSRF-Token", await currentCsrf())
+  }
+  return request
+}

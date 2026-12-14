@@ -35,11 +35,15 @@ done when all of this is, not when the controller answers.
 8. **Specs** — request specs over the real JWT (`auth_headers_for`), the
    refusal paths as well as the happy one, the message text not "Translation
    missing", and a constant query count for any list.
+8a. **The contract** — a spec in `spec/openapi/` with a strict response
+   schema, then `bin/openapi` (writes `swagger/openapi.yaml`) and, in
+   `mobile/`, `npm run openapi` (writes `lib/api/schema.d.ts`). Commit both.
 
 ## Clients
 
-9. **Types and calls** in `mobile/lib/api.ts` (one client for iOS, Android
-   and the web build).
+9. **Calls** through the generated client: `$api.useQuery` /
+   `$api.useMutation` from `mobile/lib/client.ts`, types from `Schemas`. No
+   hand-written response type (one client for iOS, Android and the web build).
 10. **Screens** in `mobile/app/`; a web-only difference in a `*.web.tsx`
     beside it. Confirms go through `lib/confirm.ts` (`Alert.alert` with
     buttons does nothing on the web build). A public page (no sign-in, found

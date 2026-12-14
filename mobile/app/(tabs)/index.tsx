@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { type CityOption, listCities, listPlayers, type PlayerListItem, type PlayerListResponse } from "../../lib/api"
+import { type CityOption, listCities } from "../../lib/api"
+import { $api, type Schemas } from "../../lib/client"
 import { useAuth } from "../../lib/auth"
 import Glyph from "../../components/Glyph"
 import Avatar from "../../components/Avatar"
@@ -12,7 +13,8 @@ import { ntrpText, fmtRating } from "../../lib/ntrp"
 import { fonts, type Palette, usePalette, useStyles } from "../../lib/theme"
 
 type Tab = "rating" | "ladder" | "newcomers"
-type Standing = NonNullable<PlayerListResponse["meta"]["you"]>
+type PlayerListItem = Schemas["PlayerListItem"]
+type Standing = NonNullable<Schemas["Standing"]>
 
 // The rating per direction A («Ночной корт»), as on the web: a podium for the
 // top three, the table, the viewer's own place pinned to the bottom with the
@@ -24,8 +26,6 @@ export default function Leaderboard() {
   const { user } = useAuth()
   const styles = useStyles(makeStyles)
   const [tab, setTab] = useState<Tab>("rating")
-  const [res, setRes] = useState<PlayerListResponse | null>(null)
-  const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [city, setCity] = useState("")
   const [cities, setCities] = useState<CityOption[]>([])
@@ -34,31 +34,35 @@ export default function Leaderboard() {
   const mine = user?.ratings.find((r) => r.sport_slug === "tennis")
   const level = myLevel ? mine?.ntrp ?? undefined : undefined
 
-  const load = useCallback(async () => {
-    if (tab === "ladder") return
-    const r = await listPlayers({
-      sport: "tennis",
-      city: city || undefined,
-      level,
-      standing: tab === "newcomers" ? "calibrating" : "ranked",
-      per_page: 100,
-    })
-    setRes(r)
-  }, [city, level, tab])
+  // Through the generated client and TanStack Query: a change of tab, city
+  // or level is a new query, and coming back to one shows the cached table
+  // at once while it refreshes.
+  const players$ = $api.useQuery(
+    "get",
+    "/players",
+    {
+      params: {
+        query: {
+          sport: "tennis",
+          city: city || undefined,
+          level,
+          standing: tab === "newcomers" ? "calibrating" : "ranked",
+          per_page: 100,
+        },
+      },
+    },
+    { enabled: tab !== "ladder", placeholderData: (previous) => previous },
+  )
+  const res = players$.data
+  const loading = players$.isPending && tab !== "ladder"
 
   useEffect(() => {
     listCities().then((r) => setCities(r.cities)).catch(() => setCities([]))
   }, [])
 
-  // A reload keeps the list on screen until the new one arrives rather than
-  // flashing a spinner.
-  useEffect(() => {
-    Promise.resolve().then(load).catch(() => {}).finally(() => setLoading(false))
-  }, [load])
-
   const onRefresh = async () => {
     setRefreshing(true)
-    try { await load() } finally { setRefreshing(false) }
+    try { await players$.refetch() } finally { setRefreshing(false) }
   }
 
   const players = res?.players ?? []

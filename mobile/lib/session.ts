@@ -67,3 +67,15 @@ export function cableUrl(apiBase: string): string | null {
   if (!memoToken) return null
   return `${apiBase.replace(/^http/, "ws")}/cable?token=${encodeURIComponent(memoToken)}`
 }
+
+// --- The same for the generated client (lib/client.ts, openapi-fetch) ---
+
+/** fetch's credentials: the phone sends its token, never a cookie. */
+export const FETCH_CREDENTIALS: RequestCredentials = "omit"
+
+/** Adds the Bearer token to a request of the generated client. */
+export async function authorizeRequest(request: Request): Promise<Request> {
+  await storedTokenRead
+  if (memoToken) request.headers.set("Authorization", `Bearer ${memoToken}`)
+  return request
+}

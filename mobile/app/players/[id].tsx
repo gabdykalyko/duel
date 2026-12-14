@@ -7,13 +7,11 @@ import Avatar from "../../components/Avatar"
 import {
   blockUser,
   createChallenge,
-  getPlayer,
   listBlocks,
   listCourts,
   listReports,
   listSports,
   openConversation,
-  type PlayerListItem,
   type Court,
   REPORT_REASONS,
   type ReportReason,
@@ -23,6 +21,7 @@ import {
   unwrapError,
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
+import { $api } from "../../lib/client"
 import { confirmDestructive, notify } from "../../lib/confirm"
 import WhenField from "../../components/WhenField"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
@@ -38,8 +37,10 @@ export default function PlayerScreen() {
   const playerId = Number(id)
   const { t } = useTranslation()
   const { user } = useAuth()
-  const [player, setPlayer] = useState<PlayerListItem | null>(null)
-  const [notFound, setNotFound] = useState(false)
+  // The profile through the generated client: typed from the API's contract.
+  const player$ = $api.useQuery("get", "/players/{id}", { params: { path: { id: playerId } } }, { retry: false })
+  const player = player$.data?.player ?? null
+  const notFound = player$.isError
   const [sports, setSports] = useState<Sport[]>([])
   const [courts, setCourts] = useState<Court[]>([])
   const [isBlocked, setIsBlocked] = useState(false)
@@ -60,15 +61,6 @@ export default function PlayerScreen() {
   useEffect(() => {
     listSports().then(setSports)
     listCourts().then(setCourts).catch(() => setCourts([]))
-    getPlayer(playerId)
-      .then((p) => {
-        setPlayer(p)
-        setNotFound(false)
-      })
-      .catch(() => {
-        setPlayer(null)
-        setNotFound(true)
-      })
     if (user) {
       listBlocks().then((bs) => setIsBlocked(bs.some((b) => b.id === playerId)))
       // An open report is one per pair, so a second attempt would only earn a

@@ -103,6 +103,11 @@ jobs:
       - name: RSpec
         run: bundle exec rspec
 
+      # swagger/openapi.yaml is generated from spec/openapi and committed: the
+      # app's types are made from it.
+      - name: OpenAPI is up to date
+        run: bin/openapi && git diff --exit-code swagger/openapi.yaml
+
   mobile:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -136,6 +141,10 @@ jobs:
 
       - name: Translations
         run: node ../scripts/check-i18n.mjs lib/i18n.ts app components lib
+
+      # lib/api/schema.d.ts is generated from api/swagger/openapi.yaml.
+      - name: API types are up to date
+        run: npm run openapi && git diff --exit-code lib/api/schema.d.ts
 
       # mobile/lib/tokens.ts and the public pages' tokens.css are generated
       # from design/tokens.json and committed; fail when they disagree.
