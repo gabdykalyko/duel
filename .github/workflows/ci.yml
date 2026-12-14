@@ -199,11 +199,16 @@ jobs:
             -e REDIS_URL=redis://redis:6379/0 \
             -e SECRET_KEY_BASE=ci-only-not-a-secret \
             -e ALLOW_LOCAL_STORAGE=1 \
+            -e AVO_USERNAME=ci -e AVO_PASSWORD=ci \
             duel
           for i in $(seq 1 60); do curl -fs http://localhost:3000/up >/dev/null && break; sleep 2; done
           curl -fsS http://localhost:3000/up >/dev/null
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/players/1 | grep -q '<div id="root">'
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/api/sports | grep -q '"sports"'
+          # Avo opens, and its precompiled stylesheet is served (not the SPA).
+          css=$(curl -fsS -u ci:ci http://localhost:3000/avo -L | grep -o '/assets/[^"]*\.css' | head -1)
+          test -n "$css"
+          curl -fsS -o /dev/null -w '%{content_type}\n' "http://localhost:3000$css" | grep -q text/css
 
       - name: Logs
         if: failure()
