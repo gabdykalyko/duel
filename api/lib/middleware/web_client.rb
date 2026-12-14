@@ -14,6 +14,8 @@
 #   /assets/... stay where they are: health check, WebSocket, admin and the
 #   files Avo serves itself, shared-link pages that WhatsApp and Telegram
 #   unfurl, photos, and digested files.
+# - The public pages are Rails' own: / (the landing), /kk, /i/:token, /terms,
+#   /privacy (PublicController).
 # - Any other GET is a route of the old single-page app in web/ (/players/12,
 #   /chat) and gets public/index.html, unless it names a file that exists in
 #   public/. Only while web/ is still built into the image.
@@ -23,7 +25,12 @@
 class WebClient
   PREFIX = "/api".freeze
   APP_PREFIX = "/app".freeze
-  SERVER_PATHS = %r{\A/(?:up|cable|avo|avo-assets|s|rails|assets|app)(?:/|\z)}
+  # Set on a request that came in through /api, so a public page on the same
+  # path (/i/:token) never answers an API call (Constraints::PageRequest).
+  API_ENV_KEY = "duel.api".freeze
+  # Rails answers these itself: the server's own paths and the public pages
+  # (/, /kk, /i/..., /terms, /privacy, /s/...).
+  SERVER_PATHS = %r{\A/(?:up|cable|avo|avo-assets|s|rails|assets|app|kk|i|terms|privacy)(?:/|\z)}
 
   def self.installable?(root)
     File.file?(File.join(root, "index.html")) || File.file?(File.join(root, "app", "index.html"))
@@ -41,6 +48,7 @@ class WebClient
 
     if under?(path, PREFIX)
       env["PATH_INFO"] = path.delete_prefix(PREFIX).presence || "/"
+      env[API_ENV_KEY] = true
       return @app.call(env)
     end
 
@@ -73,7 +81,7 @@ class WebClient
     return false unless page_request?(env) && File.file?(@spa_index)
     return false if path.match?(SERVER_PATHS)
 
-    path == "/" || path == "/index.html" || !public_file?(path)
+    path != "/" && (path == "/index.html" || !public_file?(path))
   end
 
   # A file the static server will answer: favicon.svg, robots.txt,
