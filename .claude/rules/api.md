@@ -124,6 +124,14 @@ paths:
 - Tunnel hostnames for a phone on WSL2 are allowed in
   `config/environments/development.rb`.
 
+## The contract (OpenAPI)
+
+- An endpoint the app calls gets a spec in `spec/openapi/` (rswag): its
+  parameters and a strict response schema (`spec/swagger_helper.rb` holds the
+  shared ones). Then `bin/openapi` rewrites `swagger/openapi.yaml`, and
+  `cd mobile && npm run openapi` the app's types; commit both. CI fails when
+  either is stale. Behaviour stays in `spec/requests/`.
+
 ## Tests
 
 - `bundle exec rubocop && bundle exec rspec`; CI also runs brakeman,

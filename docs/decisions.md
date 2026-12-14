@@ -154,6 +154,29 @@ don't second-guess them later when the reasons fade.
   today, but the standard says Tailwind on tokens, and dentistry's public
   pages are written that way.
 
+### The API's contract is OpenAPI, and the app's types are generated
+- **Decided 2026-12-15** with ADR 0001 (`hokage-ops`, STANDARDS §8), step 5
+  of its plan.
+- **Picked**: request specs in `api/spec/openapi` (rswag) describe each
+  endpoint the app calls, with strict schemas (`additionalProperties: false`,
+  so a field added to a response fails its spec until it is documented).
+  `api/bin/openapi` writes `api/swagger/openapi.yaml`; `npm run openapi` in
+  `mobile/` turns it into `lib/api/schema.d.ts` (openapi-typescript). Both are
+  committed and CI fails when either is stale. Screens read through
+  `$api.useQuery` (openapi-fetch + openapi-react-query + TanStack Query,
+  `lib/client.ts`) on the same credential as before (`lib/session*.ts`).
+- **One screen at a time**: the leaderboard and a player's profile are on
+  it, with sign-in, sports and the invite card in the contract; the rest of
+  `lib/api.ts` (axios, hand-written types) moves screen by screen, deleting
+  each hand-written type as its last user leaves.
+- **openapi-typescript runs through `npx` at a pinned version**, not as a
+  dev dependency: 7.x declares a peer of TypeScript 5 and the app is on 6.
+- **Rejected**: writing the schemas by hand in a YAML file. It would drift
+  from the code the way the hand-written types did; a schema that a spec
+  checks cannot.
+- **Rejected**: GraphQL, as in dentistry. Duel's API is REST already, and the
+  standard keeps GraphQL only where it exists.
+
 ### What only `web/` could do moves into `*.web` files
 - **Decided 2026-12-15**, step 4 of ADR 0001's plan, before `web/` goes.
 - **Picked**: the gaps that made the web build worse than `web/` are closed

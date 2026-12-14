@@ -9,6 +9,8 @@ import { AuthProvider, useAuth } from "../lib/auth"
 import TermsGate from "../components/TermsGate"
 import Unreachable from "../components/Unreachable"
 import WebFrame from "../components/WebFrame"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { queryClient } from "../lib/client"
 import "../lib/i18n"
 import { withSentry } from "../lib/sentry"
 import { fontFiles, fonts, useIsDark, usePalette } from "../lib/theme"
@@ -76,6 +78,7 @@ function RootLayout() {
   }
   return (
     <ThemeProvider value={theme}>
+      <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <AuthGate />
         <TermsGate />
@@ -92,6 +95,7 @@ function RootLayout() {
         </Stack>
         </WebFrame>
       </AuthProvider>
+      </QueryClientProvider>
     </ThemeProvider>
   )
 }

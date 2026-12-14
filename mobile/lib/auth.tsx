@@ -6,6 +6,7 @@ import { isAxiosError } from "axios"
 import { deleteAccount as apiDeleteAccount, getMe, logout as apiLogout, pollTelegramLogin, startTelegramLogin } from "./api"
 import { forgetSession, mayBeSignedIn } from "./session"
 import { reserveTelegramWindow } from "./telegramWindow"
+import { queryClient } from "./client"
 import type { User } from "./api"
 
 /** How a Telegram sign-in ended, for the login screen to say. */
@@ -64,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // token too, and a player opening the app offline had to sign in again.
       if (isAxiosError(e) && e.response?.status === 401) {
         await forgetSession()
+        queryClient.clear()
         setUser(null)
         setUnreachable(false)
       } else {
@@ -142,11 +144,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await apiLogout()
+    // Nothing one player saw stays cached for the next one on this device.
+    queryClient.clear()
     setUser(null)
   }, [])
 
   const deleteAccount = useCallback(async () => {
     await apiDeleteAccount()
+    queryClient.clear()
     setUser(null)
   }, [])
 

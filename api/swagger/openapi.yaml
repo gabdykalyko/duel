@@ -1,0 +1,697 @@
+---
+openapi: 3.0.3
+info:
+  title: Duel API
+  version: '1'
+  description: The JSON API the Duel app calls (iOS, Android and its web build). In
+    production it lives under /api (https://duel.hokage.dev/api).
+servers:
+- url: "{base}"
+  variables:
+    base:
+      default: ''
+      description: '"/api" in production'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    cookie:
+      type: apiKey
+      in: cookie
+      name: _duel_session
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+      required:
+      - error
+    Level:
+      type: string
+      enum:
+      - '2.0'
+      - '2.5'
+      - '3.0'
+      - '3.5'
+      - '4.0'
+      - '4.5'
+      - '5.0'
+      - '5.5'
+    Sport:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        active:
+          type: boolean
+        name:
+          type: string
+        name_translations:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - id
+      - slug
+      - active
+      - name
+      - name_translations
+    PublicUser:
+      type: object
+      additionalProperties: false
+      description: Anything that shows another player (PublicUserSerializer). `phone`
+        is present only on GET /players/:id, and only when the player shares it with
+        the viewer.
+      properties:
+        id:
+          type: integer
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        full_name:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        district:
+          type: string
+          nullable: true
+        photo_url:
+          type: string
+          nullable: true
+        deleted:
+          type: boolean
+        phone:
+          type: string
+      required:
+      - id
+      - first_name
+      - last_name
+      - full_name
+      - bio
+      - city
+      - district
+      - photo_url
+      - deleted
+    Turnout:
+      type: object
+      additionalProperties: false
+      properties:
+        attended:
+          type: integer
+        missed:
+          type: integer
+      required:
+      - attended
+      - missed
+    CourtRegular:
+      type: object
+      additionalProperties: false
+      properties:
+        court_id:
+          type: integer
+        label:
+          type: string
+        matches:
+          type: integer
+      required:
+      - court_id
+      - label
+      - matches
+    PlayerListItem:
+      type: object
+      additionalProperties: false
+      properties:
+        rank:
+          type: integer
+          nullable: true
+        score:
+          type: number
+          nullable: true
+        provisional:
+          type: boolean
+        matches_to_calibrate:
+          type: integer
+        confidence:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+        reliability:
+          type: integer
+        even_match:
+          type: boolean
+        matches_played:
+          type: integer
+        level:
+          type: string
+          enum:
+          - '2.0'
+          - '2.5'
+          - '3.0'
+          - '3.5'
+          - '4.0'
+          - '4.5'
+          - '5.0'
+          - '5.5'
+          nullable: true
+        user:
+          "$ref": "#/components/schemas/PublicUser"
+      required:
+      - rank
+      - score
+      - provisional
+      - matches_to_calibrate
+      - confidence
+      - reliability
+      - even_match
+      - matches_played
+      - level
+      - user
+    Neighbour:
+      type: object
+      additionalProperties: false
+      properties:
+        rank:
+          type: integer
+        score:
+          type: number
+        gap:
+          type: number
+        user:
+          "$ref": "#/components/schemas/PublicUser"
+      required:
+      - rank
+      - score
+      - gap
+      - user
+    Standing:
+      type: object
+      additionalProperties: false
+      nullable: true
+      description: The viewer's own place, and who is just above and below. Null while
+        calibrating or hidden.
+      properties:
+        rank:
+          type: integer
+        score:
+          type: number
+        ahead:
+          "$ref": "#/components/schemas/Neighbour"
+          nullable: true
+        behind:
+          "$ref": "#/components/schemas/Neighbour"
+          nullable: true
+      required:
+      - rank
+      - score
+      - ahead
+      - behind
+    PlayerProfile:
+      type: object
+      additionalProperties: false
+      properties:
+        rank:
+          type: integer
+          nullable: true
+        score:
+          type: number
+          nullable: true
+        provisional:
+          type: boolean
+        matches_to_calibrate:
+          type: integer
+        confidence:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+        reliability:
+          type: integer
+        even_match:
+          type: boolean
+        win_chance:
+          type: integer
+          nullable: true
+        turnout:
+          "$ref": "#/components/schemas/Turnout"
+        regular_at:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CourtRegular"
+        matches_played:
+          type: integer
+        level:
+          type: string
+          enum:
+          - '2.0'
+          - '2.5'
+          - '3.0'
+          - '3.5'
+          - '4.0'
+          - '4.5'
+          - '5.0'
+          - '5.5'
+          nullable: true
+        user:
+          "$ref": "#/components/schemas/PublicUser"
+      required:
+      - rank
+      - score
+      - provisional
+      - matches_to_calibrate
+      - confidence
+      - reliability
+      - even_match
+      - win_chance
+      - turnout
+      - regular_at
+      - matches_played
+      - level
+      - user
+    InviteCard:
+      type: object
+      additionalProperties: false
+      properties:
+        score:
+          type: number
+          nullable: true
+        provisional:
+          type: boolean
+        matches_to_calibrate:
+          type: integer
+        matches_played:
+          type: integer
+        user:
+          "$ref": "#/components/schemas/PublicUser"
+      required:
+      - score
+      - provisional
+      - matches_to_calibrate
+      - matches_played
+      - user
+    TelegramLoginStart:
+      type: object
+      additionalProperties: false
+      properties:
+        url:
+          type: string
+        token:
+          type: string
+        secret:
+          type: string
+          description: Only when the server made it (the client sent none).
+          nullable: true
+        expires_in:
+          type: integer
+      required:
+      - url
+      - token
+      - secret
+      - expires_in
+    TelegramLoginPoll:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - rejected
+          - expired
+          - suspended
+        user:
+          type: object
+          description: The signed-in player (UserSerializer), on confirmed.
+        new_user:
+          type: boolean
+        csrf_token:
+          type: string
+          description: The web build's new CSRF token (session poll only).
+        error:
+          type: string
+      required:
+      - status
+paths:
+  "/auth/telegram":
+    get:
+      summary: Whether sign-in can work here, and where the button leads
+      tags:
+      - Sign-in
+      operationId: getTelegramLogin
+      responses:
+        '200':
+          description: the bot
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  enabled:
+                    type: boolean
+                  bot:
+                    type: string
+                    nullable: true
+                  link_prefix:
+                    type: string
+                    nullable: true
+                required:
+                - enabled
+                - bot
+                - link_prefix
+    post:
+      summary: 'Start a sign-in: the t.me link to open'
+      tags:
+      - Sign-in
+      operationId: startTelegramLogin
+      parameters: []
+      responses:
+        '201':
+          description: started
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramLoginStart"
+        '422':
+          description: terms not accepted
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accept_terms:
+                  type: boolean
+                device:
+                  type: string
+                token:
+                  type: string
+                  description: With secret, when the client makes both itself
+                secret:
+                  type: string
+              required:
+              - accept_terms
+  "/auth/telegram/poll":
+    post:
+      summary: 'The phone app''s poll: the JWT in Authorization, once'
+      tags:
+      - Sign-in
+      operationId: pollTelegramLogin
+      parameters: []
+      responses:
+        '200':
+          description: 'confirmed: Authorization carries the Bearer token'
+          headers:
+            Authorization:
+              schema:
+                type: string
+              description: Bearer <JWT>
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramLoginPoll"
+        '410':
+          description: expired, rejected, unknown or a wrong secret
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramLoginPoll"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                secret:
+                  type: string
+              required:
+              - token
+              - secret
+  "/auth/csrf":
+    get:
+      summary: The web build's CSRF token for its session
+      tags:
+      - Sign-in
+      operationId: getCsrf
+      responses:
+        '200':
+          description: the token
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  csrf_token:
+                    type: string
+                required:
+                - csrf_token
+  "/auth/telegram/session":
+    post:
+      summary: 'The web build''s poll: the session cookie, once'
+      tags:
+      - Sign-in
+      operationId: pollTelegramSession
+      description: Needs X-CSRF-Token (GET /auth/csrf) and answers with the session's
+        new CSRF token.
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'confirmed: Set-Cookie carries the session'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramLoginPoll"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                secret:
+                  type: string
+              required:
+              - token
+              - secret
+  "/players":
+    get:
+      summary: The leaderboard
+      tags:
+      - Players
+      operationId: listPlayers
+      security:
+      - bearer: []
+      - cookie: []
+      parameters:
+      - name: sport
+        in: query
+        schema:
+          type: string
+        required: false
+        description: Sport slug; tennis when absent
+      - name: standing
+        in: query
+        schema:
+          type: string
+          enum:
+          - ranked
+          - calibrating
+        required: false
+      - name: level
+        in: query
+        schema:
+          "$ref": "#/components/schemas/Level"
+        required: false
+      - name: city
+        in: query
+        schema:
+          type: string
+        required: false
+      - name: district
+        in: query
+        schema:
+          type: string
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+        required: false
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+        required: false
+      responses:
+        '200':
+          description: a page of players
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  players:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/PlayerListItem"
+                  meta:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      page:
+                        type: integer
+                      per_page:
+                        type: integer
+                      total:
+                        type: integer
+                      total_pages:
+                        type: integer
+                      calibrating:
+                        type: integer
+                      sport:
+                        "$ref": "#/components/schemas/Sport"
+                      you:
+                        "$ref": "#/components/schemas/Standing"
+                    required:
+                    - page
+                    - per_page
+                    - total
+                    - total_pages
+                    - calibrating
+                    - sport
+                    - you
+                required:
+                - players
+                - meta
+        '401':
+          description: not signed in
+  "/players/{id}":
+    get:
+      summary: A player's profile
+      tags:
+      - Players
+      operationId: getPlayer
+      security:
+      - bearer: []
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+        required: true
+      - name: sport
+        in: query
+        schema:
+          type: string
+        required: false
+      responses:
+        '200':
+          description: the player
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  player:
+                    "$ref": "#/components/schemas/PlayerProfile"
+                  meta:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      sport:
+                        "$ref": "#/components/schemas/Sport"
+                    required:
+                    - sport
+                required:
+                - player
+                - meta
+        '404':
+          description: no such player, or one the viewer cannot see
+  "/i/{token}":
+    get:
+      summary: A player's public card, by the link they handed out
+      tags:
+      - Players
+      operationId: getInvite
+      parameters:
+      - name: token
+        in: path
+        schema:
+          type: string
+        required: true
+      responses:
+        '200':
+          description: the card
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  player:
+                    "$ref": "#/components/schemas/InviteCard"
+                  meta:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      sport:
+                        "$ref": "#/components/schemas/Sport"
+                    required:
+                    - sport
+                required:
+                - player
+                - meta
+  "/sports":
+    get:
+      summary: The sports
+      tags:
+      - Players
+      operationId: listSports
+      responses:
+        '200':
+          description: every sport
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  sports:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/Sport"
+                required:
+                - sports
