@@ -12,10 +12,10 @@ the store release or before Duel takes any money.
   `/legal/terms`, `/legal/privacy` in the app (readable before signing in,
   linked from the sign-in screen and the profile).
 - **Consent at sign-in.** "I am 18 or over and accept the terms of use and the
-  privacy policy" must be ticked before a code is sent; `POST /otp/verify`
-  refuses without `accept_terms`, before the code is spent. Asked at every
-  sign-in, not only for new numbers — asking only new ones would tell anybody
-  which numbers have an account.
+  privacy policy" must be ticked before Telegram is opened; `POST
+  /auth/telegram` refuses without `accept_terms`. Asked at every sign-in, not
+  only for new people — asking only new ones would tell anybody who has an
+  account.
 - **Proof of consent.** `users.terms_accepted_at` and `users.terms_version`.
 - **New versions.** Changing `version` in `legal.yml` makes every player's
   `terms_current` false; both clients then show "We've updated the terms" and

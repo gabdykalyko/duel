@@ -23,8 +23,13 @@ export default function OnboardingScreen() {
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  // A phone-only signup collects no name, so the wizard asks for it first.
-  const [profile, setProfile] = useState({ first_name: "", last_name: "", city: "" })
+  // Telegram gives a name (maybe a nickname, maybe in Latin letters) and no
+  // city: this step shows the name to correct and asks the city.
+  const [profile, setProfile] = useState({
+    first_name: user?.first_name ?? "",
+    last_name: user?.last_name ?? "",
+    city: user?.city ?? "",
+  })
   const [cities, setCities] = useState<CityOption[]>([])
   const [named, setNamed] = useState(false)
 
@@ -96,7 +101,7 @@ export default function OnboardingScreen() {
     } finally { setBusy(false) }
   }
 
-  if (!named && !user?.first_name) {
+  if (!named && (!user?.first_name || !user?.city)) {
     return (
       <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
         <Text style={styles.heading}>{t("onboarding.name_title", { defaultValue: "What should we call you?" })}</Text>

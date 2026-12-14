@@ -102,8 +102,8 @@ export default function Me() {
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{user.full_name || user.phone}</Text>
-            <Text style={styles.email}>{user.phone}</Text>
+            <Text style={styles.name}>{user.full_name || (user.telegram_username ? `@${user.telegram_username}` : "—")}</Text>
+            {user.telegram_username ? <Text style={styles.email}>Telegram: @{user.telegram_username}</Text> : null}
             {user.city && <Text style={styles.city}>{user.city}{user.district && `, ${user.district}`}</Text>}
           </View>
         </View>

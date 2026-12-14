@@ -88,8 +88,8 @@ export default function MePage() {
             </div>
           )}
           <div className="flex-1">
-            <h1 className="text-2xl font-bold">{user.full_name || user.phone}</h1>
-            <p className="text-muted-foreground text-sm">{user.phone}</p>
+            <h1 className="text-2xl font-bold">{user.full_name || (user.telegram_username ? `@${user.telegram_username}` : "—")}</h1>
+            {user.telegram_username && <p className="text-muted-foreground text-sm">Telegram: @{user.telegram_username}</p>}
             {user.city && <p className="text-sm text-muted-foreground mt-1">{user.city}{user.district && `, ${user.district}`}</p>}
             <div className="mt-3 flex gap-2">
               <label className="text-sm px-3 py-1.5 rounded bg-secondary hover:bg-secondary dark:hover:bg-secondary cursor-pointer">

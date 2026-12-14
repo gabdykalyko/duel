@@ -16,6 +16,8 @@ class Avo::Resources::User < Avo::BaseResource
     field :gender, as: :select, enum: ::User.genders
     field :dob, as: :date
     field :bio, as: :textarea
+    field :telegram_username, as: :text, readonly: true, name: "Telegram"
+    field :telegram_id, as: :number, readonly: true, name: "Telegram id"
     field :phone, as: :text
     field :admin, as: :boolean
     field :suspended_at, as: :date_time, readonly: true, name: "Заблокирован"

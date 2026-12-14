@@ -107,16 +107,25 @@ echo 'DATABASE_HOST=127.0.0.1' > api/.env
 
 Data lives in a named volume and survives `docker compose down`.
 
-### Sending real codes
+### Signing in locally
 
-Without configuration the code is printed to `log/development.log` and every
-channel is offered. Set `TELEGRAM_GATEWAY_TOKEN` (from
-https://gateway.telegram.org) and delivery goes through Telegram instead, which
-then becomes the only channel offered — the Gateway reaches Telegram accounts
-and nothing else.
+Signing in is "Войти через Telegram" and a confirmation in the bot
+(docs/decisions.md, "One sign-in for every project"). Without
+`TELEGRAM_BOT_TOKEN`, development needs no Telegram at all: the button opens a
+page on the API (`/dev/telegram/<token>`, development only) that stands in for
+the bot. Pick an existing player or type a Telegram user (a new one becomes a
+new account) and press Confirm; the site or the app that started it signs in
+by itself, through the same code the bot's buttons run.
 
-Messages to the number the gateway account was created with are free, so the
-whole flow can be exercised end to end before funding anything.
+To try the real bot, create a test bot in @BotFather, put its token in
+`api/.env` as `TELEGRAM_BOT_TOKEN`, give the API a public HTTPS address (a
+tunnel) and point the bot at it:
+
+```bash
+APP_HOST=<tunnel host> bin/rails telegram:set_webhook
+```
+
+The stand-in page then refuses (404), and t.me links lead to the bot.
 
 ### Run the test suite
 

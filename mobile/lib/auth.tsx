@@ -1,15 +1,25 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
+import { AppState, Linking, Platform } from "react-native"
 import { isAxiosError } from "axios"
-import { deleteAccount as apiDeleteAccount, getMe, loadToken, logout as apiLogout, requestOtp, setToken, verifyOtp } from "./api"
-import type { OtpChannel, User } from "./api"
+import { deleteAccount as apiDeleteAccount, getMe, loadToken, logout as apiLogout, pollTelegramLogin, setToken, startTelegramLogin } from "./api"
+import type { User } from "./api"
+
+/** How a Telegram sign-in ended, for the login screen to say. */
+export type TelegramOutcome = "signedIn" | "rejected" | "expired" | "suspended" | "cancelled" | "failed"
+
+const POLL_MS = 2000
+const TIMEOUT_MS = 10 * 60 * 1000
 
 interface AuthState {
   user: User | null
   loading: boolean
-  requestCode: (phone: string, channel?: OtpChannel) => Promise<void>
-  /** Returns true when the number had no account yet. */
-  verifyCode: (phone: string, code: string) => Promise<boolean>
+  /** The only way in, as on the site and in the owner's other projects:
+   *  opens the bot in Telegram and waits (polling) until the person confirms
+   *  there. The root layout routes a new account into onboarding. */
+  signInWithTelegram: () => Promise<{ outcome: TelegramOutcome; error?: string }>
+  /** Stops a sign-in that is waiting. */
+  cancelTelegram: () => void
   logout: () => Promise<void>
   deleteAccount: () => Promise<void>
   refresh: () => Promise<void>
@@ -38,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       // Only the API saying the token is no good ends the session. Anything
       // else — no network on the metro, a 429, a deploy — used to wipe the
-      // token too, and a player opening the app offline had to get a new code.
+      // token too, and a player opening the app offline had to sign in again.
       if (isAxiosError(e) && e.response?.status === 401) {
         await setToken(null)
         setUser(null)
@@ -57,14 +67,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     Promise.resolve().then(refresh)
   }, [refresh])
 
-  const requestCode = useCallback(async (phone: string, channel?: OtpChannel) => {
-    await requestOtp(phone, channel)
+  // Bumped to stop a waiting sign-in (cancel, or a new one); `wake` asks
+  // again at once when the player comes back from Telegram, instead of
+  // leaving them looking at "waiting" for up to two seconds.
+  const attempt = useRef(0)
+  const wake = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") wake.current?.()
+    })
+    return () => sub.remove()
   }, [])
 
-  const verifyCode = useCallback(async (phone: string, code: string) => {
-    const { user, new_user } = await verifyOtp(phone, code)
-    setUser(user)
-    return new_user
+  const cancelTelegram = useCallback(() => {
+    attempt.current += 1
+    wake.current?.()
+  }, [])
+
+  const signInWithTelegram = useCallback(async (): Promise<{ outcome: TelegramOutcome; error?: string }> => {
+    const mine = ++attempt.current
+    const pause = () => new Promise<void>((resolve) => {
+      const timer = setTimeout(done, POLL_MS)
+      function done() { clearTimeout(timer); wake.current = null; resolve() }
+      wake.current = done
+    })
+    try {
+      const device = `Duel, ${Platform.OS === "ios" ? "iPhone" : Platform.OS === "android" ? "Android" : "web"}`
+      const started = await startTelegramLogin(device)
+      await Linking.openURL(started.url)
+
+      const startedAt = Date.now()
+      while (Date.now() - startedAt < TIMEOUT_MS) {
+        await pause()
+        if (attempt.current !== mine) return { outcome: "cancelled" }
+        // Coming back from Telegram can drop a request: ask again next time.
+        const answer = await pollTelegramLogin(started.token, started.secret).catch(() => null)
+        if (attempt.current !== mine) return { outcome: "cancelled" }
+        if (answer?.status === "confirmed" && answer.user) {
+          setUnreachable(false)
+          setUser(answer.user)
+          return { outcome: "signedIn" }
+        }
+        if (answer?.status === "rejected" || answer?.status === "expired") return { outcome: answer.status }
+        if (answer?.status === "suspended") return { outcome: "suspended", error: answer.error }
+      }
+      return { outcome: "expired" }
+    } catch (e) {
+      const message = isAxiosError(e) ? e.response?.data?.error : undefined
+      return { outcome: "failed", error: message }
+    }
   }, [])
 
   const logout = useCallback(async () => {
@@ -78,8 +130,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, requestCode, verifyCode, logout, deleteAccount, refresh, unreachable }),
-    [user, loading, requestCode, verifyCode, logout, deleteAccount, refresh, unreachable],
+    () => ({ user, loading, signInWithTelegram, cancelTelegram, logout, deleteAccount, refresh, unreachable }),
+    [user, loading, signInWithTelegram, cancelTelegram, logout, deleteAccount, refresh, unreachable],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -19,11 +19,22 @@ Coolify magic variable.
 
 ## Before you start
 
-1. **A Telegram Gateway token** — the only thing that has to be created by
-   hand. Without it nobody can sign in.
-   [gateway.telegram.org](https://gateway.telegram.org) → log in with your
-   Telegram → **API** → copy the token. Put some money on the balance there;
-   each code costs a few cents.
+1. **A Telegram bot** — the only thing that has to be created by hand.
+   Everybody signs in through it ("Войти через Telegram" → "Подтвердить" in
+   the bot), the same way as on `dentistry` and `mybudget`, but with a bot of
+   its own: Telegram allows one webhook per bot. Without it nobody can sign in.
+   In Telegram, open [@BotFather](https://t.me/BotFather):
+   - `/newbot` → name `Duel` → username, e.g. `duel_kz_bot` (must end in
+     `bot`) → copy the **token** it answers with.
+   - `/setdescription` → the bot → «Duel — рейтинг и соперники для любителей
+     тенниса. Нажмите «Войти через Telegram» на duel.hokage.dev или в
+     приложении, и я подтвержу вход.» (shown before a person presses Start).
+   - `/setabouttext` → the bot → «Вход в Duel: duel.hokage.dev».
+   - `/setuserpic` → the bot → the Duel icon (`mobile/assets/images/icon.png`).
+   - Nothing else. **No `/setdomain`**: that is for the Telegram Login Widget,
+     which Duel does not use (docs/decisions.md, "One sign-in for every
+     project"); the sign-in goes through the bot's webhook, which the app sets
+     itself on every boot. No commands, no inline mode, no payments.
 2. **GitHub access for Coolify.** The `hokage-coolify` GitHub App has to see
    the `duel` repo. If it is not in the repo list in step 2 below: GitHub →
    Settings → Applications → Installed GitHub Apps → `hokage-coolify` →
@@ -48,18 +59,20 @@ Coolify magic variable.
 
    | Variable | Value | Where it comes from |
    | --- | --- | --- |
-   | `TELEGRAM_GATEWAY_TOKEN` | the token | step 1 of "Before you start". **Required** |
+   | `TELEGRAM_BOT_TOKEN` | the bot's token | step 1 of "Before you start". **Required** |
    | `LEGAL_OPERATOR` | your full name (or the legal entity) | shown in the terms and privacy policy; see `docs/legal.md` |
    | `LEGAL_EMAIL` | an address for data requests | same |
    | `SUPPORT_USER_ID` | leave empty for now | filled after the first sign-in, step 9 |
 
    Everything else has the right default for `duel.hokage.dev` in
    `docker-compose.yaml`; `.env.example` explains every variable if you want
-   to change one (`AVO_USERNAME`, `OTP_DAILY_CAP`, `CLOUDINARY_*`, …).
+   to change one (`AVO_USERNAME`, `APP_HOST`, `CLOUDINARY_*`, …).
    **Save**.
 6. **Deploy**. The first build takes 5–10 minutes (Ruby gems plus the web
    client). Watch the log: the `web` container runs `db:prepare`, which
-   creates every table, then turns healthy.
+   creates every table, then `telegram:set_webhook`, which should print
+   `[telegram] webhook set: https://duel.hokage.dev/telegram/webhook`, then
+   turns healthy. (`webhook NOT set` means a wrong token; fix it and Restart.)
 7. **Scheduled Tasks** tab → **+ Add**:
    - Name: `sweep`
    - Command: `bin/rails duel:sweep`
@@ -75,8 +88,9 @@ Coolify magic variable.
    - `https://duel.hokage.dev` → the landing page.
    - `https://duel.hokage.dev/avo` → login `admin`, password = the value of
      `SERVICE_PASSWORD_AVO` in the Environment Variables tab (click the eye).
-   - Sign in on the site with your own phone number: the code arrives in
-     Telegram.
+   - Sign in on the site: tick the box, «Войти через Telegram», Telegram
+     opens the bot → **Start** → «✅ Подтвердить», and the site signs you in
+     by itself. Your Telegram name and photo are on the new profile.
 9. **Your support account**: in `/avo` → Users, find yourself, note the id,
    put it in `SUPPORT_USER_ID`, and **Redeploy** (or Restart). "Write to the
    developer" then opens a chat with you. While you are in Avo, make yourself
@@ -93,6 +107,10 @@ redeploys.
 `docs/deployment.md` → "Mobile — EAS". The phone app sends no `Origin`, which
 the API allows as long as `DUEL_CORS_ORIGINS` is set (it is, by default).
 
+Signing in in the app is the same bot: the app opens the `t.me` link, Telegram
+opens the bot, the player confirms and switches back to Duel, which has been
+waiting and signs in by itself. Nothing to set up in BotFather for the app.
+
 ## Day to day
 
 - **Logs**: the application → Logs, per container.
@@ -107,3 +125,7 @@ the API allows as long as `DUEL_CORS_ORIGINS` is set (it is, by default).
   migration is not undone by that; check `api/db/migrate` first.
 - **Never rotate** `SERVICE_BASE64_128_JWT`: it signs every player's token,
   and changing it signs everybody out at once.
+- **The bot does not answer?** Terminal → `web` → `bin/rails
+  telegram:set_webhook` prints whether Telegram accepted the webhook. A new
+  bot token (BotFather → `/revoke`) only needs the variable changed and a
+  Restart; the webhook follows.

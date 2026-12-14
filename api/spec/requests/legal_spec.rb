@@ -25,21 +25,17 @@ RSpec.describe "Terms and privacy", type: :request do
   end
 
   describe "consent" do
-    let(:phone) { "+77011234567" }
+    let(:from) { { "id" => 501_001, "first_name" => "Айгерим" } }
 
-    def request_code = post("/otp/request", params: { phone: phone }, as: :json)
-
-    it "is required at sign-in, before the code is spent, and recorded" do
-      request_code
-      code = otp_mailbox.last_code_for(phone)
-
-      post "/otp/verify", params: { phone: phone, code: code }, as: :json
+    it "is required at sign-in, before Telegram is even opened, and recorded" do
+      telegram_sign_in(from, accept_terms: false)
       expect(response).to have_http_status(:unprocessable_content)
       expect(json["error"]).to include("соглашение")
+      expect(TelegramLogin.count).to eq 0
 
-      post "/otp/verify", params: { phone: phone, code: code, accept_terms: true }, as: :json
-      expect(response).to have_http_status(:created)
-      user = User.find_by!(phone: phone)
+      telegram_sign_in(from)
+      expect(response).to have_http_status(:ok)
+      user = User.find_by!(telegram_id: 501_001)
       expect(user.terms_version).to eq Legal::VERSION
       expect(user.terms_accepted_at).to be_present
       expect(json["user"]["terms_current"]).to be true

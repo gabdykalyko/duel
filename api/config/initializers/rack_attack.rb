@@ -1,8 +1,7 @@
-# Every one-time code costs money to deliver, so the endpoint that sends them
-# must not be an open tap. PhoneVerification enforces its own per-number ceiling
-# in the database — that one is authoritative and survives a cold cache — and
-# these limits sit in front of it to stop a single source hammering the app at
-# all, including guessing codes and walking the API.
+# Signing in through Telegram costs nothing to send, but every press makes a
+# row and the waiting client polls every two seconds. These limits stop a
+# single source hammering the app; TelegramLogin's single-use claim and
+# ten-minute life are what actually keep a sign-in safe.
 class Rack::Attack
   # Redis in production so the count is shared across processes; in-process
   # memory elsewhere, where there is only one.
@@ -13,23 +12,25 @@ class Rack::Attack
       ActiveSupport::Cache::MemoryStore.new
     end
 
-  # Sending codes: tight, because each one is a paid message.
-  throttle("otp/request by ip", limit: 10, period: 1.hour) do |req|
-    req.ip if req.post? && req.path == "/otp/request"
+  # Starting a sign-in: far more than a person presses, far fewer than a
+  # script filling the table.
+  throttle("auth/telegram by ip", limit: 20, period: 15.minutes) do |req|
+    req.ip if req.post? && req.path == "/auth/telegram"
   end
 
-  throttle("otp/request by phone", limit: 5, period: 1.hour) do |req|
-    PhoneNumber.normalize(req.params["phone"]) if req.post? && req.path == "/otp/request"
-  end
-
-  # Guessing codes. PhoneVerification also stops after five tries against one
-  # code; this stops someone cycling through fresh ones.
-  throttle("otp/verify by ip", limit: 20, period: 15.minutes) do |req|
-    req.ip if req.post? && req.path == "/otp/verify"
+  # Waiting for the bot: one poll every two seconds for up to ten minutes is
+  # 300; a few people behind one carrier NAT need room above that.
+  POLL_PATH = "/auth/telegram/poll".freeze
+  throttle("auth/telegram/poll by ip", limit: 1000, period: 10.minutes) do |req|
+    req.ip if req.post? && req.path == POLL_PATH
   end
 
   # A blunt ceiling on everything else, well above what a person can produce.
-  throttle("requests by ip", limit: 300, period: 5.minutes, &:ip)
+  # The poll has its own limit above, and Telegram's webhook comes from a few
+  # addresses carrying everybody's presses.
+  throttle("requests by ip", limit: 300, period: 5.minutes) do |req|
+    req.ip unless req.path == POLL_PATH || req.path == "/telegram/webhook"
+  end
 
   self.throttled_responder = lambda do |request|
     retry_after = (request.env["rack.attack.match_data"] || {})[:period]

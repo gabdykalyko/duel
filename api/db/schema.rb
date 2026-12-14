@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -369,20 +369,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_120000) do
     t.index ["user_id"], name: "index_open_games_on_user_id"
   end
 
-  create_table "phone_verifications", force: :cascade do |t|
-    t.integer "attempts", default: 0, null: false
-    t.integer "channel", default: 0, null: false
-    t.string "code_digest", null: false
-    t.datetime "consumed_at"
-    t.datetime "created_at", null: false
-    t.datetime "expires_at", null: false
-    t.string "phone", null: false
-    t.string "request_ip"
-    t.datetime "updated_at", null: false
-    t.index ["expires_at"], name: "index_phone_verifications_on_expires_at"
-    t.index ["phone", "created_at"], name: "index_phone_verifications_on_phone_and_created_at"
-  end
-
   create_table "ratings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "last_rated_at"
@@ -437,6 +423,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_120000) do
     t.index ["slug"], name: "index_sports_on_slug", unique: true
   end
 
+  create_table "telegram_logins", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "poll_secret_digest", null: false
+    t.string "status", default: "pending", null: false
+    t.bigint "user_id"
+    t.string "client_info"
+    t.string "locale", default: "ru", null: false
+    t.boolean "created_user", default: false, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_telegram_logins_on_expires_at"
+    t.index ["token"], name: "index_telegram_logins_on_token", unique: true
+    t.index ["user_id"], name: "index_telegram_logins_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.boolean "admin", default: false, null: false
     t.text "bio"
@@ -464,10 +466,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_120000) do
     t.datetime "terms_accepted_at"
     t.string "terms_version"
     t.datetime "updated_at", null: false
+    t.bigint "telegram_id"
+    t.string "telegram_username"
     t.index ["email"], name: "index_users_on_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["invite_token"], name: "index_users_on_invite_token", unique: true
     t.index ["phone"], name: "index_users_on_phone", unique: true
     t.index ["show_in_leaderboard"], name: "index_users_on_show_in_leaderboard"
+    t.index ["telegram_id"], name: "index_users_on_telegram_id", unique: true, where: "(telegram_id IS NOT NULL)"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -528,4 +533,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_120000) do
   add_foreign_key "recap_shares", "users"
   add_foreign_key "reports", "users", column: "reported_id"
   add_foreign_key "reports", "users", column: "reporter_id"
+  add_foreign_key "telegram_logins", "users", on_delete: :cascade
 end

@@ -8,8 +8,10 @@ export const NTRP_LEVELS: Level[] = ["2.0", "2.5", "3.0", "3.5", "4.0", "4.5", "
 
 export interface User {
   id: number
-  /** The account itself, normalised to +7XXXXXXXXXX. */
-  phone: string
+  /** Optional; shared with opponents only behind show_phone_to_opponents. */
+  phone: string | null
+  /** The Telegram the account signs in with, when it has a @username. */
+  telegram_username: string | null
   phone_verified_at: string | null
   email: string | null
   first_name: string | null
@@ -230,29 +232,44 @@ export function unwrapError(err: unknown): ApiError {
 
 // --- Auth ---
 
-export type OtpChannel = "sms" | "whatsapp" | "telegram"
-
-/** Step one: ask for a code. Signing up and signing in are the same act. */
-/** What this deployment can actually send over — do not offer the rest. */
-export async function listOtpChannels(): Promise<OtpChannel[]> {
-  const res = await api.get("/otp/channels")
-  return res.data.channels
+/** GET /auth/telegram: whether "Sign in with Telegram" can work here, and the
+ *  link a token is appended to (the bot, or the dev stand-in page). */
+export interface TelegramLoginInfo {
+  enabled: boolean
+  bot: string | null
+  link_prefix: string | null
 }
 
-export async function requestOtp(phone: string, channel?: OtpChannel): Promise<{ channel: OtpChannel; expires_at: string }> {
-  const res = await api.post("/otp/request", channel ? { phone, channel } : { phone })
+export type TelegramLoginStatus = "pending" | "confirmed" | "rejected" | "expired" | "suspended"
+
+export async function getTelegramLogin(): Promise<TelegramLoginInfo> {
+  return (await api.get("/auth/telegram")).data
+}
+
+/** Step one: register the token and secret this browser made. The sign-in
+ *  screen does not let anyone this far without ticking the terms box. */
+export async function startTelegramLogin(token: string, secret: string): Promise<void> {
+  await api.post("/auth/telegram", { token, secret, accept_terms: true })
+}
+
+/** Step two, every couple of seconds until the bot has an answer. A 410 or a
+ *  403 carries the final status; a 429 means "keep waiting". */
+export async function pollTelegramLogin(
+  token: string,
+  secret: string,
+): Promise<{ status: TelegramLoginStatus; user?: User; new_user?: boolean; error?: string }> {
+  const res = await api.post(
+    "/auth/telegram/poll",
+    { token, secret },
+    { validateStatus: (s) => s === 200 || s === 403 || s === 410 || s === 429 },
+  )
+  if (res.status === 429) return { status: "pending" }
+  if (res.data.status === "confirmed") {
+    const jwt = tokenFromHeaders(res.headers)
+    if (!jwt) throw new Error("No token in the sign-in response")
+    setToken(jwt)
+  }
   return res.data
-}
-
-/** Step two: prove it. A new number becomes a new account. */
-export async function verifyOtp(phone: string, code: string): Promise<{ user: User; new_user: boolean }> {
-  // The sign-in screen does not let anyone this far without ticking the
-  // terms and privacy box; the API refuses a sign-in without it.
-  const res = await api.post("/otp/verify", { phone, code, accept_terms: true })
-  const token = tokenFromHeaders(res.headers)
-  if (!token) throw new Error("No token in verify response")
-  setToken(token)
-  return { user: res.data.user, new_user: res.data.new_user }
 }
 
 export async function logout(): Promise<void> {

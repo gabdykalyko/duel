@@ -21,8 +21,11 @@ should open the one for the project it works on.
 The API enforces each of these; a client only renders its answers and errors.
 Reasons and rejected alternatives are in `docs/decisions.md`.
 
-- **The phone number is the account.** No passwords; a one-time code by SMS,
-  WhatsApp or Telegram. `POST /otp/verify` issues the JWT.
+- **A Telegram is the account**, the same way in as `dentistry` and
+  `mybudget`: "Войти через Telegram", a confirmation in the Duel bot, and the
+  client that started it (and holds its secret) gets the JWT from
+  `POST /auth/telegram/poll`, once. No passwords, no codes. The phone is an
+  optional profile field.
 - **The phone is shared through one door**: only `GET /players/:id`, only when
   `User#shares_phone_with?` (toggle on, a challenge accepted or a match played,
   no block). Everything else that shows a user goes through
@@ -49,9 +52,9 @@ Reasons and rejected alternatives are in `docs/decisions.md`.
 - **Ask first**: a schema change on a table with data in it, a new gem or npm
   package, anything in auth or token handling, deleting files, changing the
   bundle id.
-- **Never**: commit secrets or `.env`; weaken the phone-as-account rule or
-  the one-door phone sharing to make a screen easier; drop the chat poll or
-  the overdue sweep.
+- **Never**: commit secrets or `.env`; weaken the sign-in's secret, single-use
+  claim or webhook check, or the one-door phone sharing, to make a screen
+  easier; drop the chat poll or the overdue sweep.
 
 ## Verification
 

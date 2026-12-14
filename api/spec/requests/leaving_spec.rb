@@ -26,19 +26,19 @@ RSpec.describe "Leaving", type: :request do
       leaver.reload
 
       expect(leaver).to be_deleted
-      expect(leaver.attributes.values_at("phone", "first_name", "last_name", "bio", "city"))
+      expect(leaver.attributes.values_at("telegram_id", "phone", "first_name", "last_name", "bio", "city"))
         .to all(be_nil)
       expect(leaver.show_in_leaderboard).to be false
     end
 
-    it "lets the number start a fresh account" do
-      phone = leaver.phone
-      delete "/me", headers: auth_headers_for(leaver), as: :json
+    it "lets the same Telegram start a fresh account" do
+      headers = auth_headers_for(leaver)
+      telegram_id = leaver.reload.telegram_id
+      delete "/me", headers: headers, as: :json
 
-      post "/otp/request", params: { phone: phone }, as: :json
-      post "/otp/verify", params: { phone: phone, code: otp_mailbox.last_code_for(phone), accept_terms: true }, as: :json
+      telegram_sign_in({ "id" => telegram_id, "first_name" => "Ерлан" })
 
-      expect(response).to have_http_status(:created)
+      expect(response).to have_http_status(:ok)
       expect(json["new_user"]).to be true
       expect(json["user"]["id"]).not_to eq leaver.id
     end
@@ -119,19 +119,25 @@ RSpec.describe "Leaving", type: :request do
       get "/me", headers: headers, as: :json
       expect(response).to have_http_status(:unauthorized)
 
-      come_back_later(leaver.phone)
-      post "/otp/request", params: { phone: leaver.phone }, as: :json
-      post "/otp/verify", params: { phone: leaver.phone, code: otp_mailbox.last_code_for(leaver.phone), accept_terms: true }, as: :json
+      telegram_sign_in({ "id" => leaver.telegram_id })
       expect(response).to have_http_status(:forbidden)
       expect(response.headers["Authorization"]).to be_nil
       expect(json["error"]).to include("заблокирован")
     end
 
-    it "does not tell somebody who cannot prove the number" do
+    it "tells the bot, which only the holder of that Telegram can read" do
+      leaver.update!(telegram_id: next_telegram_id)
       leaver.suspend!("spam")
+      token = SecureRandom.alphanumeric(32)
+      post "/auth/telegram", params: { token: token, secret: "s" * 43, accept_terms: true }, as: :json
 
-      post "/otp/verify", params: { phone: leaver.phone, code: "000000", accept_terms: true }, as: :json
-      expect(response).to have_http_status(:unauthorized)
+      outcome = TelegramLogin.find_by!(token: token).confirm_with!("id" => leaver.telegram_id)
+      expect(outcome).to eq :suspended
+
+      # Somebody holding the link but not the secret learns nothing.
+      post "/auth/telegram/poll", params: { token: token, secret: "x" * 43 }, as: :json
+      expect(response).to have_http_status(:gone)
+      expect(json).to eq("status" => "expired")
     end
 
     it "takes the player out of the list and out of reach" do
@@ -184,9 +190,10 @@ RSpec.describe "Leaving", type: :request do
       leaver.suspend!("spam")
       leaver.unsuspend!
 
-      post "/otp/request", params: { phone: leaver.phone }, as: :json
-      post "/otp/verify", params: { phone: leaver.phone, code: otp_mailbox.last_code_for(leaver.phone), accept_terms: true }, as: :json
+      leaver.update!(telegram_id: next_telegram_id)
+      telegram_sign_in({ "id" => leaver.telegram_id })
       expect(response).to have_http_status(:ok)
+      expect(json["user"]["id"]).to eq leaver.id
     end
   end
 end

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useTranslation } from "react-i18next"
 import { router, type Href } from "expo-router"
-import { listOtpChannels, unwrapError, type OtpChannel } from "../../lib/api"
+import Glyph from "../../components/Glyph"
 import { useAuth } from "../../lib/auth"
 import { fmtRating } from "../../lib/ntrp"
 
@@ -14,145 +14,91 @@ const PREVIEW = [
   { rank: null as number | null, name: "Аружан Б.", score: null as number | null },
 ]
 
-// One screen for signing in and signing up: the number is the account.
+// One screen for signing in and signing up: the Telegram bot confirms who you
+// are, and a Telegram nobody has used yet becomes a new account — the same way
+// in as on the site and in the owner's other projects.
 export default function Login() {
   const { t } = useTranslation()
-  const { requestCode, verifyCode } = useAuth()
-  const [step, setStep] = useState<"phone" | "code">("phone")
+  const { signInWithTelegram, cancelTelegram } = useAuth()
   const [consent, setConsent] = useState(false)
-  const [phone, setPhone] = useState("+7 ")
-  const [channel, setChannel] = useState<OtpChannel | null>(null)
-  const [channels, setChannels] = useState<OtpChannel[]>([])
-  const [code, setCode] = useState("")
+  const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
 
-  // Offering a channel this deployment cannot send over is a promise it cannot keep.
-  useEffect(() => {
-    listOtpChannels()
-      .then((cs) => {
-        setChannels(cs)
-        setChannel((c) => c ?? cs[0] ?? null)
-      })
-      .catch(() => setChannels([]))
-  }, [])
+  // Leaving the screen stops the waiting.
+  useEffect(() => cancelTelegram, [cancelTelegram])
 
-  const send = async () => {
+  const start = async () => {
     setError(null)
     if (!consent) return setError(t("legal.consent_needed"))
-    setBusy(true)
-    try {
-      await requestCode(phone, channel ?? undefined)
-      setStep("code")
-    } catch (err) {
-      setError(unwrapError(err).message)
-    } finally { setBusy(false) }
-  }
-
-  const check = async () => {
-    setError(null); setBusy(true)
-    try {
-      // The root layout routes a new account into onboarding on its own.
-      await verifyCode(phone, code)
-    } catch (err) {
-      setError(unwrapError(err).message)
-      setBusy(false)
-    }
+    setWaiting(true)
+    const { outcome, error: reason } = await signInWithTelegram()
+    setWaiting(false)
+    // Signed in: the root layout moves on, to onboarding for a new account.
+    if (outcome === "signedIn" || outcome === "cancelled") return
+    setError(
+      outcome === "rejected" ? t("auth.telegram_rejected")
+      : outcome === "expired" ? t("auth.telegram_expired")
+      : reason || t("auth.telegram_failed"),
+    )
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.container}>
-      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
-        <Text style={styles.brand}>{t("app_name")}</Text>
+    <ScrollView style={styles.container} contentContainerStyle={styles.form}>
+      <Text style={styles.brand}>{t("app_name")}</Text>
 
-        {step === "phone" ? (
-          <>
-            <Text style={styles.pitch}>{t("welcome.headline", { defaultValue: "" })}</Text>
-            <Text style={styles.pitchSub}>{t("welcome.sub", { defaultValue: "" })}</Text>
+      <Text style={styles.pitch}>{t("welcome.headline", { defaultValue: "" })}</Text>
+      <Text style={styles.pitchSub}>{t("welcome.sub", { defaultValue: "" })}</Text>
 
-            <View style={styles.preview}>
-              <Text style={styles.previewLabel}>{t("welcome.preview_label", { defaultValue: "" })}</Text>
-              {PREVIEW.map((row) => (
-                <View key={row.name} style={styles.previewRow}>
-                  <Text style={styles.previewRank}>{row.rank ?? "—"}</Text>
-                  <Text style={styles.previewName}>{row.name}</Text>
-                  <Text style={styles.previewScore}>{row.score != null ? fmtRating(row.score) : t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
-                </View>
-              ))}
-            </View>
+      <View style={styles.preview}>
+        <Text style={styles.previewLabel}>{t("welcome.preview_label", { defaultValue: "" })}</Text>
+        {PREVIEW.map((row) => (
+          <View key={row.name} style={styles.previewRow}>
+            <Text style={styles.previewRank}>{row.rank ?? "—"}</Text>
+            <Text style={styles.previewName}>{row.name}</Text>
+            <Text style={styles.previewScore}>{row.score != null ? fmtRating(row.score) : t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
+          </View>
+        ))}
+      </View>
 
-            <Text style={styles.title}>{t("auth.phone_title", { defaultValue: "Enter your number" })}</Text>
-            <Text style={styles.hint}>{t("auth.phone_hint", { defaultValue: "" })}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="+7 777 123 45 67"
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              value={phone}
-              onChangeText={setPhone}
-            />
+      <Text style={styles.title}>{t("auth.telegram_title")}</Text>
+      <Text style={styles.hint}>{t("auth.telegram_hint")}</Text>
 
-            {channels.length > 1 && (
-              <>
-            <Text style={styles.label}>{t("auth.channel", { defaultValue: "Send it via" })}</Text>
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              {channels.map((c) => (
-                <Pressable key={c} onPress={() => setChannel(c)} style={[ styles.chip, channel === c && styles.chipActive ]}>
-                  <Text style={[ styles.chipText, channel === c && styles.chipTextActive ]}>
-                    {t(`auth.channel_${c}`, { defaultValue: c })}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-              </>
-            )}
+      {waiting ? (
+        <View style={styles.waiting} accessibilityLiveRegion="polite">
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <ActivityIndicator color="#a54a28" />
+            <Text style={styles.waitingTitle}>{t("auth.telegram_waiting")}</Text>
+          </View>
+          <Text style={styles.hint}>{t("auth.telegram_waiting_hint")}</Text>
+          <Pressable onPress={cancelTelegram} accessibilityRole="button" hitSlop={8}>
+            <Text style={styles.link}>{t("common.cancel")}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          <Pressable
+            style={{ flexDirection: "row", gap: 10, alignItems: "flex-start", marginTop: 4 }}
+            onPress={() => setConsent(!consent)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: consent }}
+          >
+            <Glyph name={consent ? "checkbox" : "square-outline"} size={20} color={consent ? "#a54a28" : "#71717a"} />
+            <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: "#3f3f46" }}>{t("legal.consent")}</Text>
+          </Pressable>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 6, marginLeft: 30 }}>
+            <Pressable hitSlop={8} onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#a54a28", fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
+            <Pressable hitSlop={8} onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#a54a28", fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
+          </View>
 
-            <Pressable
-              style={{ flexDirection: "row", gap: 10, alignItems: "flex-start", marginTop: 4 }}
-              onPress={() => setConsent(!consent)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: consent }}
-            >
-              <Text style={{ fontSize: 18, lineHeight: 20 }}>{consent ? "☑" : "☐"}</Text>
-              <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: "#3f3f46" }}>{t("legal.consent")}</Text>
-            </Pressable>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 6, marginLeft: 28 }}>
-              <Pressable hitSlop={8} onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#a54a28", fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
-              <Pressable hitSlop={8} onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#a54a28", fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
-            </View>
-
-            {error && <Text style={styles.error}>{error}</Text>}
-            <Pressable style={[ styles.button, busy && styles.buttonDisabled ]} onPress={send} disabled={busy}>
-              <Text style={styles.buttonText}>{busy ? "…" : t("auth.phone_cta", { defaultValue: "Send the code" })}</Text>
-            </Pressable>
-          </>
-        ) : (
-          <>
-            <Text style={styles.title}>{t("auth.code_title", { defaultValue: "Enter the code" })}</Text>
-            <Text style={styles.hint}>{t("auth.code_sent", { phone, defaultValue: "" })}</Text>
-            <TextInput
-              style={[ styles.input, { letterSpacing: 8, fontSize: 22, textAlign: "center" } ]}
-              keyboardType="number-pad"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={code}
-              onChangeText={(v) => setCode(v.replace(/\D/g, ""))}
-            />
-            {error && <Text style={styles.error}>{error}</Text>}
-            <Pressable
-              style={[ styles.button, (busy || code.length < 6) && styles.buttonDisabled ]}
-              onPress={check}
-              disabled={busy || code.length < 6}
-            >
-              <Text style={styles.buttonText}>{busy ? "…" : t("auth.code_cta", { defaultValue: "Continue" })}</Text>
-            </Pressable>
-            <Pressable onPress={() => { setStep("phone"); setCode(""); setError(null) }}>
-              <Text style={styles.link}>{t("auth.change_phone", { defaultValue: "Use a different number" })}</Text>
-            </Pressable>
-          </>
-        )}
-      </ScrollView>
-    </KeyboardAvoidingView>
+          {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+          <Pressable style={styles.button} onPress={start} accessibilityRole="button" testID="login-telegram">
+            <Glyph name="paper-plane" size={18} color="#fff" />
+            <Text style={styles.buttonText}>{t("auth.telegram_cta")}</Text>
+          </Pressable>
+          <Text style={styles.footnote}>{t("auth.telegram_footnote")}</Text>
+        </>
+      )}
+    </ScrollView>
   )
 }
 
@@ -170,14 +116,10 @@ const styles = StyleSheet.create({
   previewScore: { fontSize: 13, fontWeight: "700", color: "#3f3f46" },
   title: { fontSize: 20, fontWeight: "700", marginTop: 8 },
   hint: { fontSize: 13, color: "#71717a" },
-  label: { fontSize: 13, fontWeight: "600", marginTop: 4 },
-  input: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, padding: 14, fontSize: 16 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: "#e4e4e7" },
-  chipActive: { backgroundColor: "#a54a28", borderColor: "#a54a28" },
-  chipText: { fontSize: 13, color: "#3f3f46" },
-  chipTextActive: { color: "#fff", fontWeight: "600" },
-  button: { backgroundColor: "#a54a28", padding: 15, borderRadius: 10, alignItems: "center", marginTop: 8 },
-  buttonDisabled: { opacity: 0.5 },
+  waiting: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 12, padding: 16, gap: 10, marginTop: 8 },
+  waitingTitle: { fontSize: 15, fontWeight: "700", color: "#3f3f46" },
+  button: { backgroundColor: "#a54a28", padding: 15, borderRadius: 10, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 8 },
+  footnote: { fontSize: 12, color: "#71717a", textAlign: "center" },
   buttonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   link: { color: "#71717a", textAlign: "center", marginTop: 12, fontSize: 13 },
   error: { color: "#dc2626", fontSize: 13 },

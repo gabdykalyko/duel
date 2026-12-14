@@ -1,6 +1,7 @@
 FactoryBot.define do
   factory :user do
-    sequence(:phone) { |n| format("+7777%07d", n) }
+    # The account is a Telegram id; the phone is an optional profile field.
+    sequence(:telegram_id) { |n| 600_000_000 + n }
     sequence(:first_name) { |n| "Player#{n}" }
     last_name { "Almatynskiy" }
     locale { "ru" }

@@ -29,9 +29,6 @@ gem "rack-attack"
 # Auth
 gem "devise"
 gem "devise-jwt"
-# One-time codes are hashed, not stored. It arrived transitively through
-# Devise's database_authenticatable, which phone login does not use.
-gem "bcrypt", "~> 3.1"
 
 # JSON serialization
 gem "alba"

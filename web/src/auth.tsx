@@ -1,17 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import type { ReactNode } from "react"
 import { isAxiosError } from "axios"
-import { deleteAccount as apiDeleteAccount, getMe, getToken, logout as apiLogout, requestOtp, setToken, verifyOtp } from "./api"
-import type { OtpChannel, User } from "./api"
+import { deleteAccount as apiDeleteAccount, getMe, getToken, logout as apiLogout, setToken } from "./api"
+import type { User } from "./api"
 import { resetCable } from "./cable"
 
 interface AuthState {
   user: User | null
   loading: boolean
-  /** Step one of the only way in: ask for a code. */
-  requestCode: (phone: string, channel?: OtpChannel) => Promise<void>
-  /** Step two. Returns true when the number had no account yet. */
-  verifyCode: (phone: string, code: string) => Promise<boolean>
+  /** The Telegram sign-in finished (lib/telegramLogin.ts): the token is
+   *  stored, this is the account. */
+  signedIn: (user: User) => void
   logout: () => Promise<void>
   deleteAccount: () => Promise<void>
   refresh: () => Promise<void>
@@ -40,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       // Only the API saying the token is no good ends the session. Anything
       // else — no network on the metro, a 429, a deploy — used to wipe the
-      // token too, and a player opening the app offline had to get a new code.
+      // token too, and a player opening the app offline had to sign in again.
       if (isAxiosError(e) && e.response?.status === 401) {
         setToken(null)
         setUser(null)
@@ -57,16 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh()
   }, [refresh])
 
-  const requestCode = useCallback(async (phone: string, channel?: OtpChannel) => {
-    await requestOtp(phone, channel)
-  }, [])
-
-  const verifyCode = useCallback(async (phone: string, code: string) => {
-    const { user, new_user } = await verifyOtp(phone, code)
+  const signedIn = useCallback((user: User) => {
     // The socket URL carries the token, so a new session needs a new socket.
     resetCable()
+    setUnreachable(false)
     setUser(user)
-    return new_user
   }, [])
 
   const logout = useCallback(async () => {
@@ -82,8 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, requestCode, verifyCode, logout, deleteAccount, refresh, unreachable }),
-    [user, loading, requestCode, verifyCode, logout, deleteAccount, refresh, unreachable],
+    () => ({ user, loading, signedIn, logout, deleteAccount, refresh, unreachable }),
+    [user, loading, signedIn, logout, deleteAccount, refresh, unreachable],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

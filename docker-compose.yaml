@@ -18,8 +18,9 @@ x-env: &env
   PUBLIC_SHARE_URL: ${PUBLIC_SHARE_URL:-https://duel.hokage.dev}
   WEB_APP_URL: ${WEB_APP_URL:-https://duel.hokage.dev}
   DUEL_CORS_ORIGINS: ${DUEL_CORS_ORIGINS:-https://duel.hokage.dev}
-  # Without it nobody can sign in: it is how the one-time code is sent.
-  TELEGRAM_GATEWAY_TOKEN: ${TELEGRAM_GATEWAY_TOKEN:-}
+  # The bot everybody signs in through (@BotFather). Without it nobody can
+  # sign in. The web container points its webhook at https://APP_HOST on boot.
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
   AVO_USERNAME: ${AVO_USERNAME:-admin}
   AVO_PASSWORD: ${SERVICE_PASSWORD_AVO}
   # Photos on the duel-storage volume below. Leave it at 1 unless the
@@ -31,7 +32,6 @@ x-env: &env
   SUPPORT_USER_ID: ${SUPPORT_USER_ID:-}
   LEGAL_OPERATOR: ${LEGAL_OPERATOR:-}
   LEGAL_EMAIL: ${LEGAL_EMAIL:-}
-  OTP_DAILY_CAP: ${OTP_DAILY_CAP:-1000}
   RAILS_MAX_THREADS: 3
   RAILS_LOG_LEVEL: info
 

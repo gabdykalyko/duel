@@ -53,6 +53,10 @@ class OverdueSweepJob < ApplicationJob
       swept[:arenas_to_close] += 1
     end
 
+    # Sign-ins are dead ten minutes after they start; the rows only say who
+    # pressed what and when, so they go a day after that.
+    swept[:telegram_logins_deleted] = TelegramLogin.stale.delete_all
+
     Rails.logger.info("[sweep] #{swept.to_json}") if swept.values.sum.positive?
     swept
   end

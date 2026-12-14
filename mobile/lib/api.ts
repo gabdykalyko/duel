@@ -14,8 +14,10 @@ export const NTRP_LEVELS: Level[] = ["2.0", "2.5", "3.0", "3.5", "4.0", "4.5", "
 
 export interface User {
   id: number
-  /** The account itself, normalised to +7XXXXXXXXXX. */
-  phone: string
+  /** Optional; shared with opponents only behind show_phone_to_opponents. */
+  phone: string | null
+  /** The Telegram the account signs in with, when it has a @username. */
+  telegram_username: string | null
   phone_verified_at: string | null
   email: string | null
   first_name: string | null
@@ -254,23 +256,35 @@ export function unwrapError(err: unknown): ApiError {
 
 // --- Auth ---
 
-export type OtpChannel = "sms" | "whatsapp" | "telegram"
+export type TelegramLoginStatus = "pending" | "confirmed" | "rejected" | "expired" | "suspended"
 
-export async function listOtpChannels(): Promise<OtpChannel[]> {
-  return (await api.get("/otp/channels")).data.channels
-}
-export async function requestOtp(phone: string, channel?: OtpChannel): Promise<{ channel: OtpChannel; expires_at: string }> {
-  return (await api.post("/otp/request", channel ? { phone, channel } : { phone })).data
+/** Step one of "Sign in with Telegram": the server makes the token and the
+ *  secret (the app has no secure random source to hand) and answers with the
+ *  t.me link to open. The screen does not let anyone this far without ticking
+ *  the terms box; the API refuses a start without it. */
+export async function startTelegramLogin(device: string): Promise<{ url: string; token: string; secret: string }> {
+  return (await api.post("/auth/telegram", { accept_terms: true, device })).data
 }
 
-export async function verifyOtp(phone: string, code: string): Promise<{ user: User; new_user: boolean }> {
-  // The sign-in screen does not let anyone this far without ticking the
-  // terms and privacy box; the API refuses a sign-in without it.
-  const res = await api.post("/otp/verify", { phone, code, accept_terms: true })
-  const token = tokenFromHeaders(res.headers)
-  if (!token) throw new Error("No token in verify response")
-  await setToken(token)
-  return { user: res.data.user, new_user: res.data.new_user }
+/** Step two, every couple of seconds until the bot has an answer. A 410 or a
+ *  403 carries the final status; a 429 means "keep waiting". On "confirmed"
+ *  the token is stored before this returns. */
+export async function pollTelegramLogin(
+  token: string,
+  secret: string,
+): Promise<{ status: TelegramLoginStatus; user?: User; new_user?: boolean; error?: string }> {
+  const res = await api.post(
+    "/auth/telegram/poll",
+    { token, secret },
+    { validateStatus: (s) => s === 200 || s === 403 || s === 410 || s === 429 },
+  )
+  if (res.status === 429) return { status: "pending" }
+  if (res.data.status === "confirmed") {
+    const jwt = tokenFromHeaders(res.headers)
+    if (!jwt) throw new Error("No token in the sign-in response")
+    await setToken(jwt)
+  }
+  return res.data
 }
 
 export async function logout(): Promise<void> {

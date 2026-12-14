@@ -51,8 +51,9 @@ RSpec.configure do |config|
   # still until a test asks for them.
   config.before { ActiveJob::Base.queue_adapter = :test }
 
-  # Nothing leaves the process, and examples can read the code that was sent.
-  config.before { OtpDelivery.adapter = OtpDelivery::Capturing.new }
+  # Nothing reaches Telegram: a bot that is "configured" for the example and
+  # writes down what it would have sent (spec/support/telegram_helpers.rb).
+  config.before { stub_telegram_bot }
 
   # Throttling stays switched on so its behaviour is real, but the counters
   # cannot carry from one example into the next.

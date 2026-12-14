@@ -73,8 +73,8 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
-      # Without this nobody can sign in: it is how the one-time code is sent.
-      - key: TELEGRAM_GATEWAY_TOKEN
+      # The bot everybody signs in through. Without it nobody can sign in.
+      - key: TELEGRAM_BOT_TOKEN
         sync: false
       # Avo fails closed when these are unset outside development.
       - key: AVO_USERNAME

@@ -1,8 +1,8 @@
 class User < ApplicationRecord
   # All that is left of Devise is the JWT plumbing: issuing tokens and
-  # revoking them through the denylist. Signing in happens over one-time codes
-  # (see OtpController), so there is no password to authenticate, nothing to
-  # recover by email, and nothing to remember.
+  # revoking them through the denylist. Signing in happens through the Telegram
+  # bot (TelegramLoginsController), so there is no password to authenticate,
+  # nothing to recover by email, and nothing to remember.
   devise :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
 
   # Every token, REST and socket alike, resolves its user here. A suspended or
@@ -17,15 +17,18 @@ class User < ApplicationRecord
   AVAILABLE_LOCALES = %w[ru kk en].freeze
   validates :locale, inclusion: { in: AVAILABLE_LOCALES }
 
-  # The account is the phone number. Stored in one shape so that the many ways
-  # people write a Kazakh mobile all resolve to the same person.
-  # A deleted account gives its number up, so the same person can start over.
-  validates :phone, presence: true, unless: :deleted?
+  # The account is a Telegram id (docs/decisions.md, "One sign-in for every
+  # project"). A deleted account gives it up, so the same person can start over.
+  validates :telegram_id, uniqueness: true, allow_nil: true
+
+  # The phone is an optional profile field now, there for the players who
+  # share it with opponents (shares_phone_with?). Stored in one shape so that
+  # the many ways people write a Kazakh mobile all compare equal.
   validates :phone, uniqueness: true, allow_nil: true
   validate  :phone_is_a_kazakh_mobile
   validates :email, uniqueness: true, allow_nil: true
 
-  normalizes :phone, with: ->(value) { PhoneNumber.normalize(value) || value }
+  normalizes :phone, with: ->(value) { value.blank? ? nil : (PhoneNumber.normalize(value) || value) }
   normalizes :email, with: ->(value) { value.presence&.strip&.downcase }
 
   # Lets a player hand out a link to their own card without opening the whole
@@ -62,6 +65,7 @@ class User < ApplicationRecord
   has_many :reports_received,    class_name: "Report", foreign_key: :reported_id, dependent: :destroy
 
   has_many :notifications, dependent: :destroy
+  has_many :telegram_logins, dependent: :delete_all
   has_many :open_games, dependent: :destroy
 
   scope :admins, -> { where(admin: true) }
@@ -71,6 +75,19 @@ class User < ApplicationRecord
   scope :gone,   -> { where.not(suspended_at: nil).or(where.not(deleted_at: nil)) }
 
   after_create :seed_default_ratings
+
+  # The account behind a confirmed Telegram sign-in (`from` is the Telegram
+  # user the bot saw). Name and @username come from Telegram as defaults the
+  # player can change; the photo follows in TelegramPhotoJob.
+  def self.create_from_telegram!(from, locale:)
+    create!(
+      telegram_id: from["id"],
+      telegram_username: from["username"].presence,
+      first_name: from["first_name"].to_s.strip.first(50).presence,
+      last_name: from["last_name"].to_s.strip.first(50).presence,
+      locale: locale
+    )
+  end
 
   def rating_for(sport)
     ratings.find_or_create_by!(sport: sport)

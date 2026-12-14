@@ -278,7 +278,7 @@ Devise.setup do |config|
     # and raises in production when neither is set.
     jwt.secret = ENV.fetch("DEVISE_JWT_SECRET") { Rails.application.secret_key_base }
     jwt.dispatch_requests = [
-      [ "POST", %r{^/otp/verify$} ]
+      [ "POST", %r{^/auth/telegram/poll$} ]
     ]
     jwt.revocation_requests = [
       [ "DELETE", %r{^/logout$} ]
