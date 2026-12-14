@@ -12,8 +12,6 @@
 # ever need their own container, it is this image with `./bin/jobs`; only the
 # web process runs db:prepare (bin/docker-entrypoint), so two processes
 # starting at once cannot race on a migration.
-#
-# api/Dockerfile is the API-only image the superseded render.yaml points at.
 
 # Matches api/.ruby-version. Declared before the first FROM so every stage sees it.
 ARG RUBY_VERSION=3.3.11

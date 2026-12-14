@@ -44,8 +44,9 @@ npx expo start
   workflows, phone testing
 - [docs/decisions.md](docs/decisions.md) — design log: why Glicko-2, why
   message-first, why monorepo, etc.
-- [docs/deployment.md](docs/deployment.md) — the move to one PS Cloud server
-  with Coolify, plus the original Render, Vercel and EAS blueprints
+- [DEPLOY.md](DEPLOY.md) — the live deploy on Coolify;
+  [docs/deployment.md](docs/deployment.md) — the phone app's builds and the
+  store release checklist
 - [docs/roadmap.md](docs/roadmap.md) — what's done, what's next, what's
   parked
 - [docs/audit-2026-08-30.md](docs/audit-2026-08-30.md) — comprehensive

@@ -85,6 +85,6 @@ bin/rails server -p 3030 -b 127.0.0.1`, the app `cd mobile && npx expo start`
 (press `w` for the web build). Avo is at `localhost:3030/avo`, `admin` /
 `admin` in dev.
 
-Deploy: `docs/deployment.md` — moving to PS Cloud + Coolify next to
-`dentistry`; `render.yaml` is superseded. The mobile
-release checklist is in the same file.
+Deploy: `DEPLOY.md` (Coolify on the `hokage` server, next to `dentistry`).
+The phone app's builds and the store release checklist are in
+`docs/deployment.md`.
