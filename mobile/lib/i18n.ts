@@ -1,4 +1,5 @@
 import i18n from "i18next"
+import { initialLanguage } from "./language"
 import { initReactI18next } from "react-i18next"
 
 const resources = {
@@ -215,6 +216,8 @@ const resources = {
         telegram_footnote: "We take your name and photo from Telegram; you can change them in your profile. Your phone number stays private.",
         telegram_waiting: "Waiting for Telegram…",
         telegram_waiting_hint: "Telegram has opened: press “Start” for the Duel bot, then “Confirm”. Come back to the app — it signs you in by itself.",
+        telegram_open_again: "Open Telegram again",
+        telegram_unavailable: "Signing in with Telegram is not available right now. Try again later.",
         telegram_rejected: "Sign-in cancelled in Telegram.",
         telegram_expired: "The sign-in took too long. Press the button again.",
         telegram_failed: "Could not sign in. Try again.",
@@ -683,6 +686,8 @@ const resources = {
         telegram_footnote: "Имя и фото возьмём из Telegram — их можно поменять в профиле. Номер телефона мы не видим.",
         telegram_waiting: "Ждём подтверждения в Telegram…",
         telegram_waiting_hint: "Открылся Telegram: нажмите «Запустить» у бота Duel, затем «Подтвердить». Возвращайтесь в приложение — оно войдёт само.",
+        telegram_open_again: "Открыть Telegram ещё раз",
+        telegram_unavailable: "Вход через Telegram сейчас недоступен. Попробуйте позже.",
         telegram_rejected: "Вход отменён в Telegram.",
         telegram_expired: "Время на вход вышло. Нажмите кнопку ещё раз.",
         telegram_failed: "Не получилось войти. Попробуйте ещё раз.",
@@ -1153,6 +1158,8 @@ const resources = {
         telegram_footnote: "Аты мен суретті Telegram-нан аламыз — оларды профильде өзгертуге болады. Телефон нөміріңізді көрмейміз.",
         telegram_waiting: "Telegram-дағы растауды күтудеміз…",
         telegram_waiting_hint: "Telegram ашылды: Duel ботында «Бастау», содан кейін «Растау» батырмасын басыңыз. Қолданбаға оралыңыз — ол өзі кіреді.",
+        telegram_open_again: "Telegram-ды қайта ашу",
+        telegram_unavailable: "Telegram арқылы кіру қазір қолжетімсіз. Кейінірек қайталаңыз.",
         telegram_rejected: "Кіру Telegram-да тоқтатылды.",
         telegram_expired: "Кіру уақыты өтті. Батырманы қайта басыңыз.",
         telegram_failed: "Кіру мүмкін болмады. Қайталап көріңіз.",
@@ -1412,7 +1419,7 @@ const resources = {
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: "ru",
+  lng: initialLanguage(),
   fallbackLng: "ru",
   supportedLngs: ["ru", "kk", "en"],
   interpolation: { escapeValue: false },

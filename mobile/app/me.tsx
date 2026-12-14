@@ -10,6 +10,9 @@ import { deletePhoto, getChangelog, getRecap, getSupport, type Recap, shareRecap
 import { confirmDestructive, notify } from "../lib/confirm"
 import { changelogSeenId } from "../lib/changelog"
 import ShareButtons from "../components/ShareButtons"
+import { shareLink } from "../lib/share"
+import { rememberLanguage } from "../lib/language"
+import { siteUrl } from "../lib/config"
 import MyCourts from "../components/MyCourts"
 import CourtRegularBadge from "../components/CourtRegularBadge"
 import { ntrpText, fmtDelta, fmtRating } from "../lib/ntrp"
@@ -22,6 +25,7 @@ export default function Me() {
   const { user, logout, deleteAccount, refresh } = useAuth()
   // Whether somebody is set up to answer "Write to the developer".
   const [support, setSupport] = useState(false)
+  const [inviteCopied, setInviteCopied] = useState(false)
   useEffect(() => {
     getSupport().then((s) => setSupport(s.available)).catch(() => setSupport(false))
   }, [])
@@ -92,6 +96,7 @@ export default function Me() {
 
   const switchLanguage = (lng: Locale) => {
     i18n.changeLanguage(lng)
+    rememberLanguage(lng)
     updateMe({ locale: lng }).then(refresh).catch(() => {})
   }
 
@@ -160,6 +165,22 @@ export default function Me() {
           ))}
         </View>
       </View>
+
+      {/* The player's public card (/i/<token> on the site): the one page about
+          them anybody can open, and only with this link. */}
+      <Pressable
+        style={[styles.card, { flexDirection: "row", alignItems: "center", justifyContent: "space-between" }]}
+        accessibilityRole="button"
+        onPress={async () => {
+          const prefix = i18n.resolvedLanguage === "kk" ? "/kk" : ""
+          try {
+            const how = await shareLink(t("invite.copy"), `${siteUrl()}${prefix}/i/${user.invite_token}`)
+            if (how === "copied") setInviteCopied(true)
+          } catch (e) { notify(unwrapError(e).message) }
+        }}
+      >
+        <Text style={{ color: colors.hotText, fontWeight: "600" }}>{inviteCopied ? t("invite.copied") : t("invite.copy")}</Text>
+      </Pressable>
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>{t("me.ratings")}</Text>

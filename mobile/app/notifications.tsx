@@ -30,6 +30,9 @@ function formatGameTime(iso: string | undefined, lang: string): string {
 }
 
 function destination(n: Notification): Href | null {
+  // The API says where each kind leads (NotificationSerializer#href); the
+  // rest is for a server that predates it.
+  if (n.href) return n.href as Href
   if (n.kind === "open_game_closed" || n.kind === "open_game_reopened") return "/games" as Href
   if (n.kind === "league_started" || n.kind === "league_finished") return "/league" as Href
   if (n.kind === "milestone") return "/me" as Href

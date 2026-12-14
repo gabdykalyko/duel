@@ -8,6 +8,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router/react-naviga
 import { AuthProvider, useAuth } from "../lib/auth"
 import TermsGate from "../components/TermsGate"
 import Unreachable from "../components/Unreachable"
+import WebFrame from "../components/WebFrame"
 import "../lib/i18n"
 import { withSentry } from "../lib/sentry"
 import { fontFiles, fonts, useIsDark, usePalette } from "../lib/theme"
@@ -80,6 +81,7 @@ function RootLayout() {
         <TermsGate />
         <Unreachable />
         <StatusBar style="auto" />
+        <WebFrame>
         <Stack>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -88,6 +90,7 @@ function RootLayout() {
           <Stack.Screen name="legal/[id]" />
           <Stack.Screen name="me" options={{ title: t("sections.profile") }} />
         </Stack>
+        </WebFrame>
       </AuthProvider>
     </ThemeProvider>
   )

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { router, type Href } from "expo-router"
 import Glyph from "../../components/Glyph"
 import { useAuth } from "../../lib/auth"
+import { getTelegramLogin } from "../../lib/api"
 import { fmtRating } from "../../lib/ntrp"
 import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
@@ -23,13 +24,19 @@ export default function Login() {
   const colors = usePalette()
   const styles = useStyles(makeStyles)
   const { t } = useTranslation()
-  const { signInWithTelegram, cancelTelegram } = useAuth()
+  const { signInWithTelegram, cancelTelegram, reopenTelegram } = useAuth()
   const [consent, setConsent] = useState(false)
   const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // Leaving the screen stops the waiting.
   useEffect(() => cancelTelegram, [cancelTelegram])
+
+  // No bot configured on this server: say so instead of a button that fails.
+  const [available, setAvailable] = useState(true)
+  useEffect(() => {
+    getTelegramLogin().then((r) => setAvailable(r.enabled)).catch(() => {})
+  }, [])
 
   const start = async () => {
     setError(null)
@@ -74,9 +81,14 @@ export default function Login() {
             <Text style={styles.waitingTitle}>{t("auth.telegram_waiting")}</Text>
           </View>
           <Text style={styles.hint}>{t("auth.telegram_waiting_hint")}</Text>
-          <Pressable onPress={cancelTelegram} accessibilityRole="button" hitSlop={8}>
-            <Text style={styles.link}>{t("common.cancel")}</Text>
-          </Pressable>
+          <View style={{ flexDirection: "row", gap: 20 }}>
+            <Pressable onPress={reopenTelegram} accessibilityRole="button" hitSlop={8}>
+              <Text style={styles.link}>{t("auth.telegram_open_again")}</Text>
+            </Pressable>
+            <Pressable onPress={cancelTelegram} accessibilityRole="button" hitSlop={8}>
+              <Text style={styles.link}>{t("common.cancel")}</Text>
+            </Pressable>
+          </View>
         </View>
       ) : (
         <>
@@ -95,7 +107,15 @@ export default function Login() {
           </View>
 
           {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
-          <Pressable style={styles.button} onPress={start} accessibilityRole="button" testID="login-telegram">
+          {!available && <Text style={styles.error} accessibilityRole="alert">{t("auth.telegram_unavailable")}</Text>}
+          <Pressable
+            style={[styles.button, !available && { opacity: 0.5 }]}
+            onPress={start}
+            disabled={!available}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !available }}
+            testID="login-telegram"
+          >
             <Glyph name="paper-plane" size={18} color={colors.hotInk} />
             <Text style={styles.buttonText}>{t("auth.telegram_cta")}</Text>
           </Pressable>
