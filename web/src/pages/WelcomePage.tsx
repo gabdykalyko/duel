@@ -42,8 +42,8 @@ export default function WelcomePage() {
                 <td className="py-2 w-8 text-muted-foreground">{row.rank ?? "—"}</td>
                 <td className="py-2 font-medium">{row.name}</td>
                 <td className="py-2 text-muted-foreground">{row.district}</td>
-                <td className="py-2 text-right font-semibold">
-                  {row.score != null ? fmtRating(row.score) : <span className="text-muted-foreground font-normal">{t("rating.calibrating")}</span>}
+                <td className="py-2 text-right num font-bold">
+                  {row.score != null ? fmtRating(row.score) : <span className="text-muted-foreground font-sans font-normal">{t("rating.calibrating")}</span>}
                 </td>
               </tr>
             ))}
@@ -63,7 +63,7 @@ export default function WelcomePage() {
       </div>
 
       <p className="text-center">
-        <Link to="/rating" className="text-primary hover:underline text-sm">{t("rating.title")}</Link>
+        <Link to="/rating" className="text-hot-text hover:underline text-sm">{t("rating.title")}</Link>
       </p>
     </div>
   )

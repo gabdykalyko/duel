@@ -9,6 +9,9 @@ import WriteToDeveloper from "../components/WriteToDeveloper"
 import RecapCard from "../components/RecapCard"
 import MyCourts from "../components/MyCourts"
 import CourtRegularBadge from "../components/CourtRegularBadge"
+import Avatar from "../components/Avatar"
+import { FooterLinks } from "../components/Layout"
+import { useChangelogUnseen } from "../lib/changelog"
 import { ntrpText, fmtRating } from "../lib/ntrp"
 
 export default function MePage() {
@@ -80,19 +83,13 @@ export default function MePage() {
     <div className="max-w-2xl mx-auto space-y-4">
       <Card>
         <div className="flex items-start gap-4">
-          {user.photo_url ? (
-            <img src={user.photo_url} alt="" className="w-24 h-24 rounded-full object-cover" />
-          ) : (
-            <div className="w-24 h-24 rounded-full bg-secondary flex items-center justify-center text-2xl font-bold">
-              {(user.first_name?.[0] || "?").toUpperCase()}
-            </div>
-          )}
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold">{user.full_name || (user.telegram_username ? `@${user.telegram_username}` : "—")}</h1>
+          <Avatar user={user} size={88} />
+          <div className="flex-1 min-w-0">
+            <h1 className="text-[22px] font-bold leading-tight break-words">{user.full_name || (user.telegram_username ? `@${user.telegram_username}` : "—")}</h1>
             {user.telegram_username && <p className="text-muted-foreground text-sm">Telegram: @{user.telegram_username}</p>}
             {user.city && <p className="text-sm text-muted-foreground mt-1">{user.city}{user.district && `, ${user.district}`}</p>}
-            <div className="mt-3 flex gap-2">
-              <label className="text-sm px-3 py-1.5 rounded bg-secondary hover:bg-secondary dark:hover:bg-secondary cursor-pointer">
+            <div className="mt-3 flex flex-wrap gap-2">
+              <label className="inline-flex items-center h-9 text-sm font-medium px-4 rounded-lg bg-secondary hover:bg-secondary/80 cursor-pointer">
                 {t("me.upload_photo")}
                 <input type="file" accept="image/*" onChange={onPhoto} className="hidden" />
               </label>
@@ -142,18 +139,18 @@ export default function MePage() {
       <PrivacyCard user={user} onChange={refresh} />
 
       <Card>
-        <h2 className="text-lg font-bold mb-3">{t("me.ratings")}</h2>
+        <h2 className="heading text-lg mb-3">{t("me.ratings")}</h2>
         {user.ratings.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t("me.no_ratings")}</p>
         ) : (
           <div className="space-y-2">
             <div className="flex items-center gap-4 flex-wrap">
-              <Link to="/rating" className="text-sm text-primary hover:underline">
+              <Link to="/rating" className="text-sm font-medium text-hot-text hover:underline">
                 {t("rating.title")}
               </Link>
               <button
                 type="button"
-                className="text-sm text-primary hover:underline"
+                className="text-sm font-medium text-hot-text hover:underline"
                 onClick={async () => {
                   await navigator.clipboard.writeText(`${window.location.origin}/i/${user.invite_token}`)
                   setCopied(true)
@@ -189,15 +186,15 @@ export default function MePage() {
                         {t("rating.calibrating_hint_self", { count: r.matches_to_calibrate })}
                       </div>
                       {awaiting > 0 && (
-                        <div className="text-xs text-primary mt-1">
+                        <div className="text-xs text-hot-text mt-1">
                           {t("matches.awaiting_confirmation", { count: awaiting })}
                         </div>
                       )}
                     </>
                   ) : (
-                    <div className="text-2xl font-bold tabular-nums">{fmtRating(r.score)}</div>
+                    <div className="num font-extrabold text-[28px] leading-none">{fmtRating(r.score)}</div>
                   )}
-                  {r.provisional && r.ntrp && <div className="text-xs font-semibold text-primary text-right">{ntrpText(t, r.ntrp, r.provisional)}</div>}
+                  {r.provisional && r.ntrp && <div className="text-xs font-semibold text-hot-text text-right">{ntrpText(t, r.ntrp, r.provisional)}</div>}
                 </div>
               </div>
             ))}
@@ -216,8 +213,52 @@ export default function MePage() {
         </WriteToDeveloper>
       </Card>
 
+      <PhoneLinks />
       <DeleteAccountCard />
     </div>
+  )
+}
+
+// A phone has no footer and no header room once signed in, so the language,
+// signing out and the footer's links live here.
+function PhoneLinks() {
+  const { t, i18n } = useTranslation()
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  const unseen = useChangelogUnseen()
+  return (
+    <Card className="sm:hidden space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-medium">{t("me.language")}</span>
+        <div className="flex gap-1" role="radiogroup" aria-label={t("me.language")}>
+          {(["ru", "kk", "en"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              role="radio"
+              aria-checked={i18n.resolvedLanguage === l}
+              onClick={() => i18n.changeLanguage(l)}
+              className={`h-9 px-3 rounded-full text-sm font-semibold border ${i18n.resolvedLanguage === l ? "bg-foreground text-background border-foreground" : "border-border text-muted-foreground"}`}
+            >
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
+      <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+        <FooterLinks unseen={unseen} signedIn />
+      </nav>
+      <Button
+        variant="outline"
+        className="w-full h-10"
+        onClick={async () => {
+          await logout()
+          navigate("/login")
+        }}
+      >
+        {t("nav.logout")}
+      </Button>
+    </Card>
   )
 }
 

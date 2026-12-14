@@ -12,8 +12,8 @@ function Chip({ on, onClick, children, disabled }: { on: boolean; onClick: () =>
       disabled={disabled}
       onClick={onClick}
       aria-pressed={on}
-      className={`h-8 px-3 rounded-full text-sm whitespace-nowrap border transition disabled:opacity-60 ${
-        on ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-secondary"
+      className={`shrink-0 inline-flex items-center gap-1 h-9 px-4 rounded-full text-sm font-semibold whitespace-nowrap border transition disabled:opacity-60 ${
+        on ? "bg-foreground text-background border-foreground" : "border-border text-muted-foreground hover:text-foreground"
       }`}
     >
       {children}
@@ -38,12 +38,12 @@ export default function FeedFilterBar({ value, onChange, onNear, courts, locatin
 
   return (
     <div className="space-y-2 mb-3">
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
         {WHEN.map((w) => (
           <Chip key={w} on={value.when === w} onClick={() => set({ when: value.when === w ? "" : w })}>{t(`feed.${w}`)}</Chip>
         ))}
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
         <Chip on={value.near !== null} disabled={locating} onClick={() => onNear(value.near === null)}>
           <MapPin className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{locating ? t("feed.locating") : t("feed.near")}
         </Chip>

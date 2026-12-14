@@ -20,7 +20,7 @@ export default function WhatsNewPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold">{t("whats_new.title")}</h1>
+      <h1 className="heading text-[26px]">{t("whats_new.title")}</h1>
       <p className="text-sm text-muted-foreground mt-1 mb-4">{t("whats_new.lead")}</p>
       {entries === null ? (
         <p className="text-muted-foreground">{t("common.loading")}</p>
@@ -39,7 +39,7 @@ export default function WhatsNewPage() {
       )}
       <p className="text-sm text-muted-foreground mt-6">
         {t("whats_new.ask")}{" "}
-        <WriteToDeveloper className="text-primary hover:underline">{t("support.title")}</WriteToDeveloper>
+        <WriteToDeveloper className="text-hot-text hover:underline">{t("support.title")}</WriteToDeveloper>
       </p>
     </div>
   )

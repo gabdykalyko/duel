@@ -18,7 +18,8 @@ const AWAY_DAYS = [7, 14, 30]
 
 // Club ladders, on the league page: the other standing competition, without
 // seasons. The rules are the API's (Ladder#refusal); this only shows them.
-export default function Ladders() {
+// `bare`: inside the rating's «Лестница» chip, which already says what this is.
+export default function Ladders({ bare = false }: { bare?: boolean }) {
   const { t } = useTranslation()
   const [ladders, setLadders] = useState<Ladder[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -29,8 +30,8 @@ export default function Ladders() {
   }, [])
 
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-bold">{t("ladder.title")}</h2>
+    <section className={bare ? "" : "mt-8"}>
+      {!bare && <h2 className="heading text-xl">{t("ladder.title")}</h2>}
       <ErrorBanner message={error} />
       {ladders === null ? (
         <p className="text-muted-foreground mt-2">{t("common.loading")}</p>
@@ -88,7 +89,7 @@ function LadderCard({ ladder, onChange, setError }: {
         <div className="mt-3 text-sm space-y-1">
           <p className="font-medium">{t("ladder.you_are_at", { position: me.position })}</p>
           {me.open_challenge_id && (
-            <p>{t("ladder.open_challenge")} <Link to="/challenges" className="text-primary hover:underline">{t("ladder.open_challenge_link")}</Link></p>
+            <p>{t("ladder.open_challenge")} <Link to="/challenges" className="text-hot-text hover:underline">{t("ladder.open_challenge_link")}</Link></p>
           )}
           {me.away_until ? (
             <p className="flex flex-wrap items-center gap-2">
@@ -114,7 +115,7 @@ function LadderCard({ ladder, onChange, setError }: {
       <ol className="mt-4 divide-y divide-border">
         {ladder.rungs.map((r) => (
           <li key={r.user.id} className={`flex items-center gap-3 py-2 ${me && r.position === me.position ? "bg-secondary/60 -mx-2 px-2 rounded-md font-medium" : ""}`}>
-            <span className="w-6 text-right tabular-nums text-muted-foreground">{r.position}</span>
+            <span className="w-7 text-right num font-bold text-muted-foreground">{r.position}</span>
             <span className="flex-1 min-w-0">
               {r.user.deleted ? (
                 <span className="text-muted-foreground">{r.user.full_name}</span>

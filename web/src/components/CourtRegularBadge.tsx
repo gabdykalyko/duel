@@ -8,7 +8,7 @@ export default function CourtRegularBadge({ regular }: { regular: CourtRegular }
   const { t } = useTranslation()
   return (
     <span
-      className="text-amber-700 dark:text-amber-400 font-medium"
+      className="text-hot-text font-medium"
       title={t("players.regular_at_hint", { count: regular.matches })}
     >
       <Star className="inline size-[1em] -mt-0.5 mr-1" aria-hidden="true" />{t("players.regular_at", { court: regular.label })}

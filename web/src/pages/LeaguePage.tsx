@@ -39,7 +39,7 @@ export default function LeaguePage() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="text-2xl font-bold">{t("league.title")}</h1>
+      <h1 className="heading text-[26px]">{t("sections.league")}</h1>
       <p className="text-sm text-muted-foreground mt-1 mb-4">{t("league.lead")}</p>
       <ErrorBanner message={error} />
       {seasons === null ? (
@@ -116,7 +116,7 @@ function SeasonCard({ season, userId, onChange, setError }: {
       {season.status === "active" && mine && (
         <p className="text-sm mt-3">
           {t("league.deadline", { date: formatDay(season.ends_at, lang) })}{" "}
-          <Link to="/challenges" className="text-primary hover:underline">{t("league.my_games")}</Link>
+          <Link to="/challenges" className="text-hot-text hover:underline">{t("league.my_games")}</Link>
         </p>
       )}
 

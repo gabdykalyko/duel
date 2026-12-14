@@ -28,7 +28,7 @@ export default function LegalPage({ id }: { id: LegalId }) {
         </section>
       ))}
       <p className="mt-8 text-sm">
-        <Link to={id === "terms" ? "/privacy" : "/terms"} className="text-primary hover:underline">
+        <Link to={id === "terms" ? "/privacy" : "/terms"} className="text-hot-text hover:underline">
           {t(id === "terms" ? "legal.privacy" : "legal.terms")}
         </Link>
       </p>

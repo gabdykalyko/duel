@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import type { FormEvent } from "react"
 import { Link, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
+import Avatar from "../components/Avatar"
+import { ArrowLeft, SendHorizontal } from "lucide-react"
 import {
   type ChatMessage,
   type Conversation,
@@ -40,7 +42,7 @@ export default function ChatPage() {
   // covers the gap before the new subscription is confirmed.
   const [liveFor, setLiveFor] = useState<number | null>(null)
   const live = liveFor === conversationId
-  const bottomRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
 
   // initial load: conversation + messages, then mark read
   useEffect(() => {
@@ -91,9 +93,11 @@ export default function ChatPage() {
     return () => window.clearInterval(handle)
   }, [conversationId, messages, live])
 
-  // auto-scroll to bottom on new messages
+  // auto-scroll to bottom on new messages — the list, not the page, so a
+  // desktop window does not jump past the header when a chat opens
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
+    const el = listRef.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })
   }, [messages.length])
 
   const onSend = async (e: FormEvent) => {
@@ -124,41 +128,38 @@ export default function ChatPage() {
   const awaitingAnswer = !canSend && convo.status === "requested" && user?.id === convo.requester_id
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <Link to="/chat" className="text-sm text-primary hover:underline">← {t("chat.title")}</Link>
-      <Card className="mt-3 p-0 overflow-hidden flex flex-col" >
-        <div className="px-5 py-3 border-b border-border flex items-center gap-3">
-          {convo.other_user.photo_url ? (
-            <img src={convo.other_user.photo_url} alt="" className="w-10 h-10 rounded-full object-cover" />
-          ) : (
-            <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
-              {(convo.other_user.first_name?.[0] || "?").toUpperCase()}
-            </div>
-          )}
-          <Link to={`/players/${convo.other_user.id}`} className="font-medium hover:underline">
+    // A phone gets the whole screen under the header, the input pinned to
+    // the bottom where a thumb is; no tab bar and no footer here.
+    <div className="max-w-2xl mx-auto flex flex-col h-[calc(100dvh-6rem)] sm:h-[calc(100dvh-10rem)] min-h-[360px]">
+      <Card className="p-0 overflow-hidden flex flex-col flex-1 min-h-0">
+        <div className="px-3 sm:px-5 py-3 border-b border-border flex items-center gap-3">
+          <Link to="/chat" aria-label={t("sections.chats")} className="p-1.5 -ml-1 rounded-lg hover:bg-secondary text-muted-foreground">
+            <ArrowLeft className="size-5" aria-hidden="true" />
+          </Link>
+          <Avatar user={convo.other_user} size={40} />
+          <Link to={`/players/${convo.other_user.id}`} className="font-semibold hover:underline min-w-0 truncate">
             {convo.other_user.full_name || "—"}
-            {convo.support && <span className="ml-2 text-xs font-medium text-primary">{t("support.badge")}</span>}
+            {convo.support && <span className="ml-2 text-xs font-medium text-hot-text">{t("support.badge")}</span>}
           </Link>
         </div>
 
-        <div className="px-5 py-4 flex-1 overflow-y-auto" style={{ minHeight: 400, maxHeight: "60vh" }}>
+        <div ref={listRef} className="px-3 sm:px-5 py-4 flex-1 min-h-0 overflow-y-auto">
           {messages.map((m) => (
             <div key={m.id} className={`flex mb-3 ${m.is_mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap break-words ${
+                className={`max-w-[80%] rounded-2xl px-4 py-2 text-[15px] whitespace-pre-wrap break-words ${
                   m.is_mine
-                    ? "bg-primary text-white rounded-br-sm"
+                    ? "bg-hot text-hot-ink rounded-br-sm"
                     : "bg-secondary text-foreground rounded-bl-sm"
                 }`}
               >
                 {m.body}
-                <div className={`text-xs mt-1 ${m.is_mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                <div className={`text-xs mt-1 ${m.is_mine ? "text-hot-ink/70" : "text-muted-foreground"}`}>
                   {formatTime(m.created_at)}
                 </div>
               </div>
             </div>
           ))}
-          <div ref={bottomRef} />
         </div>
 
         {awaitingAnswer && (
@@ -167,17 +168,20 @@ export default function ChatPage() {
           </div>
         )}
 
-        <form onSubmit={onSend} className="px-5 py-3 border-t border-border flex gap-2">
+        <form onSubmit={onSend} className="px-3 sm:px-5 py-3 border-t border-border flex gap-2">
           <input
             type="text"
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder={t("chat.write_placeholder")}
             disabled={!canSend}
-            className="flex-1 px-3 py-2 rounded border border-input bg-background focus:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-secondary dark:disabled:bg-secondary disabled:text-muted-foreground"
+            className="flex-1 min-w-0 h-11 px-4 rounded-xl border border-input bg-background text-[15px] focus:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-secondary disabled:text-muted-foreground"
             autoFocus={canSend}
           />
-          <Button type="submit" disabled={sending || !body.trim() || !canSend}>{t("chat.send")}</Button>
+          <Button type="submit" className="h-11 shrink-0 px-3 sm:px-4" aria-label={t("chat.send")} disabled={sending || !body.trim() || !canSend}>
+            <SendHorizontal className="size-5" aria-hidden="true" />
+            <span className="hidden sm:inline">{t("chat.send")}</span>
+          </Button>
         </form>
         {error && <div className="px-5 pb-3"><ErrorBanner message={error} /></div>}
       </Card>

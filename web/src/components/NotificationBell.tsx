@@ -89,23 +89,23 @@ export default function NotificationBell() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="px-3 py-2 rounded text-sm text-foreground hover:bg-secondary dark:hover:bg-secondary relative"
+        className="p-2 rounded-xl text-sm text-foreground hover:bg-secondary relative"
         aria-label={t("notifications.title")}
       >
         <Bell className="size-5" aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-semibold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
+          <span className="absolute -top-1 -right-1 bg-hot text-hot-ink text-[11px] font-bold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
             {unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-96 bg-background border border-border rounded-lg shadow-xl overflow-hidden z-50 max-h-[80vh] flex flex-col">
+        <div className="fixed inset-x-2 top-14 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 bg-card border border-border rounded-2xl shadow-lg overflow-hidden z-50 max-h-[80vh] flex flex-col">
           <div className="px-4 py-3 border-b border-border flex justify-between items-center">
             <span className="font-semibold">{t("notifications.title")}</span>
             {unread > 0 && (
-              <button onClick={onMarkAll} className="text-xs text-primary hover:underline">
+              <button onClick={onMarkAll} className="text-xs text-hot-text hover:underline">
                 {t("notifications.mark_all_read")}
               </button>
             )}
@@ -119,7 +119,7 @@ export default function NotificationBell() {
                 <button
                   key={n.id}
                   onClick={() => onClickItem(n)}
-                  className={`w-full text-left px-4 py-3 hover:bg-muted dark:hover:bg-secondary border-b border-border last:border-0 ${
+                  className={`w-full text-left px-4 py-3 hover:bg-secondary border-b border-border last:border-0 ${
                     !n.read_at ? "bg-secondary/60" : ""
                   }`}
                 >

@@ -14,7 +14,7 @@ export default function FaqPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold">{t("faq.title")}</h1>
+      <h1 className="heading text-[26px]">{t("faq.title")}</h1>
       <p className="text-sm text-muted-foreground mt-1 mb-4">{t("faq.lead")}</p>
       {items === null ? (
         <p className="text-muted-foreground">{t("common.loading")}</p>
@@ -33,7 +33,7 @@ export default function FaqPage() {
       )}
       <p className="text-sm text-muted-foreground mt-6">
         {t("faq.not_found")}{" "}
-        <WriteToDeveloper className="text-primary hover:underline">{t("support.title")}</WriteToDeveloper>
+        <WriteToDeveloper className="text-hot-text hover:underline">{t("support.title")}</WriteToDeveloper>
       </p>
     </div>
   )

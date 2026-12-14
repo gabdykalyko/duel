@@ -44,7 +44,7 @@ export default function InvitePage() {
         {player.provisional ? (
           <span className="text-xl font-medium text-muted-foreground">{t("rating.calibrating")}</span>
         ) : (
-          <span className="text-3xl font-bold tabular-nums">{fmtRating(player.score)}</span>
+          <span className="num text-4xl font-extrabold">{fmtRating(player.score)}</span>
         )}
         <span className="text-sm text-muted-foreground">
           {t("leaderboard.matches_count", { count: player.matches_played })}

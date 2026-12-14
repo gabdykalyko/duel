@@ -329,7 +329,26 @@ export interface PlayerListResponse {
     total: number
     total_pages: number
     sport: Sport
+    /** Players still calibrating under the same filters: the «Новички» tab. */
+    calibrating?: number
+    /** The viewer's place in the ranked table under the same filters; null when not in it. */
+    you?: Standing | null
   }
+}
+
+/** A player one place from the viewer: the gap is on the NTRP scale, never 0.00. */
+export interface Neighbour {
+  rank: number
+  score: number | null
+  gap: number
+  user: PublicUser
+}
+
+export interface Standing {
+  rank: number
+  score: number | null
+  ahead: Neighbour | null
+  behind: Neighbour | null
 }
 
 export async function listPlayers(params: {
@@ -337,6 +356,8 @@ export async function listPlayers(params: {
   city?: string
   district?: string
   level?: Level
+  /** The ranked table, or the players still calibrating; absent means both. */
+  standing?: "ranked" | "calibrating"
   page?: number
   per_page?: number
 } = {}): Promise<PlayerListResponse> {
