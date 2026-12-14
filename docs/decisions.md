@@ -584,7 +584,9 @@ don't second-guess them later when the reasons fade.
   location. It answers "near me" badly at a district's edge, and the court
   chips already cover "I only play at these two".
 
-### One brand colour: clay
+### One brand colour: clay (superseded)
+- Replaced on 2026-12-14 by "Night court" below; kept so the order of
+  events is readable.
 - **Picked**: terracotta `#a54a28` (web `--primary`, `oklch(0.52 0.13 40)`)
   on web, in the app and on the share cards — the colour of a clay court, so
   it says tennis without a logo, and it stands out among the blue and green of
@@ -599,6 +601,61 @@ don't second-guess them later when the reasons fade.
   🔥 stay where they are feelings in a sentence rather than controls.
 - **Rejected**: purple, the app's colour until then — it is every other
   app's colour and means nothing about tennis.
+
+### Night court: one set of tokens, the phone's theme, two fonts
+- Decided 2026-12-14 after the design audit (direction A, "Ночной корт", with
+  the owner's adjustments). Replaces clay above.
+- **Picked**: one source of colours, radii, spacing and type sizes,
+  `design/tokens.json`; `scripts/build-tokens.mjs` writes
+  `web/src/tokens.css` and `mobile/lib/tokens.ts`, and CI fails when they
+  differ from the JSON (`--check`). The outputs are committed because the
+  image build copies only `web/`.
+- Two themes, chosen by the phone's system setting and nothing else: dark
+  "night court" (`#0B0E13`, ball `#D6F33B`, signal orange `#FF6A2B`) and a warm
+  light theme with the same names. Orange carries dark ink, never white
+  (white on it is 2.9:1); orange *text* is `hotText` (`#B83A08` light,
+  `#FF7A40` dark). Every text pair is AA; both themes were checked for glare
+  outdoors, which is where the app is used.
+- Unbounded for numbers (rating, place, score) and short headings only;
+  Inter for every other word, because Unbounded is wide and Kazakh labels are
+  long. Both are self-hosted (woff2 on web, ttf through `expo-font` in the
+  app) from their OFL releases, not npm packages.
+- Motion is short and transform-only. No `backdrop-filter`, no large blurred
+  shadows: they cost frames on a mid-range Android, and the phone is the
+  target.
+- **Rejected**: direction C ("scoreboard") as a whole — its caps tabs truncate
+  in Kazakh; its section chips and "who is catching you" line were kept.
+  Direction B's glass surfaces — blur is slow on Android, so B gave only its
+  warmth to the light theme. A manual theme switch — one more setting, and
+  the phone already knows. Fonts from `@fontsource`/`@expo-google-fonts` — a
+  dependency for a file that never changes.
+
+### One name per section, and a centre "+ Вызов"
+- **Picked**: Рейтинг / Кто свободен / Игры / Лига / Чаты / Профиль
+  (`sections.*` in both bundles) — the same words in a tab, a heading and the
+  desktop nav. On a phone (web ≤640px and the app) the bottom bar is Рейтинг ·
+  Кто свободен · **+ Вызов** · Игры · Чаты; "+ Вызов" opens a sheet with "Call
+  out a player" and "I'm free". Profile is the avatar in the header, the
+  league a chip on the leaderboard. The web footer is hidden on a phone when
+  signed in; its links moved into the profile.
+- **Rejected**: a sixth tab for the profile (it truncated every label, as the
+  notifications tab did), and a hamburger menu (hides the two things a player
+  does: find an opponent, say they are free).
+
+### The leaderboard knows where you stand
+- **Picked**: `GET /players` returns `meta.you` — your place among the
+  ranked players with the same filters, and the players directly above and
+  below with the gap in NTRP — so the pinned "Вы · #5 · до #4 0.12" bar and
+  "who is catching you" come from the API, not from a client counting a page.
+  `standing=ranked|calibrating` splits the list into the podium table and the
+  newcomers chip; without it the old combined list comes back, so store builds
+  keep working. Ties break on `ratings.id`, the same in the list and in the
+  place.
+- Movement arrows (▲▼) are not shown: there is no weekly snapshot to compare
+  with yet, and an arrow made up from nothing is worse than none. They come
+  with the snapshot.
+- **Rejected**: computing the place in the client from the loaded page — wrong
+  as soon as the list is paginated or filtered.
 
 ### A session ends only when the API says so
 - **Picked**: both clients drop the stored token only on a 401 from `/me`.

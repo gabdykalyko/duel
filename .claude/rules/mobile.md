@@ -5,12 +5,19 @@ paths:
 
 # Mobile rules (Expo SDK 58, `mobile/`)
 
-- Brand colour is clay `#a54a28` (the web's `--primary`); red is for errors
-  only. Interface icons go through `components/Glyph.tsx` (Ionicons), never
-  emoji. Grey text is `#71717a` at the lightest — `#a1a1aa` fails contrast.
-- Screens are files under `app/` (expo-router). Five tabs in `app/(tabs)/`;
-  notifications sit behind the header bell (`components/NotificationBell.tsx`)
-  at `app/notifications.tsx`, because a sixth tab truncated every label.
+- Colours come from `usePalette()` (`lib/theme.ts`, generated tokens in
+  `lib/tokens.ts` from `design/tokens.json`); styles are
+  `makeStyles(colors)` through `useStyles`, so light and dark follow the
+  phone. Never a raw hex in a screen. Text is `components/Text.tsx` (Inter by
+  weight, theme colour); Unbounded (`fonts.display*`) for numbers and short
+  headings only. Orange (`hot`) carries `hotInk`, never white; orange text is
+  `hotText`. Interface icons go through `components/Glyph.tsx`, never emoji;
+  faces through `components/Avatar.tsx`.
+- Screens are files under `app/` (expo-router). Tabs in `app/(tabs)/`:
+  Рейтинг · Кто свободен · + Вызов (`new.tsx` is a placeholder; the button
+  opens `components/ChallengeSheet.tsx`) · Игры · Чаты. The profile is
+  `app/me.tsx`, behind the header avatar; notifications behind the bell
+  (`app/notifications.tsx`) — a sixth tab truncated every label.
 - API client `lib/api.ts`: the token is in `expo-secure-store` on native and
   `localStorage` only on the web target. Socket `lib/cable.ts`.
 - Every string goes through `t()` with a key present in ru, kk and en —
