@@ -32,8 +32,6 @@ gem "devise-jwt"
 # JSON serialization
 gem "alba"
 
-# Pagination (pinned to ~> 8 for Avo compatibility)
-gem "pagy", "~> 8.6"
 
 # Rating algorithm
 gem "glicko2"
@@ -49,8 +47,8 @@ gem "solid_cache"
 gem "sentry-ruby"
 gem "sentry-rails"
 
-# Admin
-gem "avo"
+# Admin (/avo). Avo 4 brings its own pagy (>= 43); nothing else here paginates.
+gem "avo", "~> 4.5"
 
 # Cloudinary for production photo storage
 gem "cloudinary"

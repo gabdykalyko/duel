@@ -39,6 +39,12 @@ RSpec.describe "Avo", type: :request do
 
   # The forms are POSTs with `_method`, which an API-only app does not
   # understand until Rack::MethodOverride is in the stack.
+  # Avo 4 reports to avohq.io once a day in production; only its version, the
+  # host and the app name, not counts of what is in our database.
+  it "does not send our resource and model counts to avohq.io" do
+    expect(Avo.configuration.send_metadata).to be false
+  end
+
   it "saves an edited record and deletes one, the way the forms send them" do
     court = create(:court)
     post "/avo/resources/courts/#{court.id}", params: { _method: "patch", court: { coordinates: "43.2400, 76.8900" } }, headers: auth
