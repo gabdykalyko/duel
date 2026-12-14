@@ -28,7 +28,8 @@ bin/rails zeitwerk:check
 
 Two request specs pin a *constant* query count, so the leaderboard and the
 inbox cannot slide back into an N+1. `spec/support/api_helpers.rb` signs in
-over the real `/otp/verify` and then drops the cookie jar — Devise's session
+over the real `/auth/telegram` and `/auth/telegram/poll` (the bot's
+confirmation written straight to the row) and then drops the cookie jar — Devise's session
 middleware would otherwise let the first user signed in win over every later
 `Authorization` header.
 
@@ -38,7 +39,7 @@ middleware would otherwise let the first user signed in win over every later
 | --- | --- |
 | Routes | `config/routes.rb` |
 | Rating maths | `app/services/rating_recalculator.rb` (Glicko-2) |
-| Signing in | `app/controllers/otp_controller.rb`, `app/services/otp_delivery.rb` |
+| Signing in (Telegram bot) | `app/controllers/telegram_logins_controller.rb`, `app/models/telegram_login.rb`, `app/services/telegram_update.rb`, `app/services/telegram_bot.rb`, `app/controllers/telegram_webhook_controller.rb` |
 | Privacy | `app/serializers/public_user_serializer.rb` |
 | Safety | `app/models/block.rb`, `app/models/report.rb` |
 | Admin | `app/avo/resources/`, `app/controllers/avo/` |
@@ -49,15 +50,16 @@ Serializers are **alba**, not jsonapi-serializer. Responses wrap entities:
 
 ## Environment
 
-Nothing is required in development — codes print to the log, storage is the
-local disk, and Avo takes `admin` / `admin`.
+Nothing is required in development — without a bot, signing in goes through a
+stand-in page (`/dev/telegram/<token>`), storage is the local disk, and Avo
+takes `admin` / `admin`.
 
 | Variable | What it does |
 | --- | --- |
 | `DATABASE_HOST` | Set to `127.0.0.1` for the Docker Postgres |
 | `DEVISE_JWT_SECRET` | JWT signing key; falls back to `secret_key_base` |
 | `AVO_USERNAME` / `AVO_PASSWORD` | Avo basic auth. Unset outside dev locks Avo |
-| `TELEGRAM_GATEWAY_TOKEN` | Sends real one-time codes instead of logging them |
+| `TELEGRAM_BOT_TOKEN` | The bot everybody signs in through; without it, development uses the stand-in page and production has no way in |
 | `CLOUDINARY_*` | File storage. Production refuses to boot without it |
 | `ALLOW_LOCAL_STORAGE` | Escape hatch for a production host whose disk persists |
 | `REDIS_URL` | Sidekiq, in production |

@@ -13,6 +13,7 @@ class UserSerializer
              :bio,
              :phone,
              :phone_verified_at,
+             :telegram_username,
              :admin,
              :created_at,
              :onboarded_at,

@@ -112,7 +112,71 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: rolling our own JWT auth (more code, more bugs around
   password reset etc.), session-only cookies (poor mobile UX).
 
-### Telegram Gateway is the first delivery channel
+### One sign-in for every project: the Telegram bot
+- **Decided 2026-12-14** (the owner), before the first deploy, with no real
+  users. Signing in and signing up are one act: "Войти через Telegram", then
+  "✅ Подтвердить" in the Duel bot. No phone, no code, no password. It replaces
+  the phone number and the Telegram Gateway code (both below, superseded).
+- **Why: one way in across the owner's projects.** `dentistry` and `mybudget`
+  already sign in exactly like this (dentistry's "Telegram-only sign-in for the
+  beta", mybudget's "Telegram is the only way to sign in"). The same flow, the
+  same env variable, the same webhook and the same mental model means one thing
+  to run, debug and explain, and code can move between the three. On top: it
+  costs nothing per sign-in (the Gateway charged $0.01 a code and needed a
+  topped-up balance), Telegram is near-universal in Kazakhstan, and the
+  Gateway reached only numbers with a Telegram account anyway.
+- **How** (`TelegramLoginsController`, `TelegramLogin`, `TelegramUpdate`):
+  1. The site makes a 32-character token and a secret (`crypto.getRandomValues`)
+     and opens `t.me/<bot>?start=login_<token>` inside the click, so no popup
+     blocker interferes; the app lets the server make both. `POST
+     /auth/telegram` stores the token and a SHA-256 digest of the secret.
+  2. The bot gets `/start login_<token>` through the webhook and asks "Войти в
+     Duel?" with the device ("Chrome · Windows", "Duel, iPhone") and two
+     buttons. "✅" finds the account by Telegram id or makes one; "❌ Это не я"
+     closes the attempt.
+  3. The client polls `POST /auth/telegram/poll` every 2 s with its secret; the
+     first poll after the confirmation gets the JWT (the devise-jwt dispatch
+     request, as `/otp/verify` was), once.
+- **Why it is safe without the Login Widget's hash.** The widget hands the
+  browser a signed blob, so the server has to check an HMAC of it and a
+  freshness window. Here nothing signed passes through the client: Telegram
+  talks to us directly, and the webhook is accepted only with the
+  `X-Telegram-Bot-Api-Secret-Token` that `setWebhook` registered (an HMAC of
+  `secret_key_base`, compared in constant time). Replay is closed by the
+  secret (the t.me link can be forwarded or screenshotted; the secret never
+  leaves the client, only its digest is stored), the single-use claim (an
+  `UPDATE … WHERE status = 'confirmed'` that one poll wins), and a 10-minute
+  life. A wrong secret looks exactly like an unknown token (410).
+- **Rejected: the Telegram Login Widget** (and its `/setdomain` in BotFather).
+  It does not exist inside the Expo app — a native app would need a browser
+  round trip and a deep link back — and neither sibling uses it. The bot flow
+  is the same on the site and in the app. **Rejected: a bot shared with the
+  other projects**: Telegram allows one webhook per bot, and players should
+  hear from "Duel".
+- **Kept**: `users.phone` is an optional profile field now, there for the
+  players who turn on "share phone with opponents" — the one door
+  (`GET /players/:id`, `User#shares_phone_with?`) is unchanged. Telegram never
+  gives us a phone number.
+- **Defaults from Telegram**: first and last name and @username at signup, and
+  the profile photo (`TelegramPhotoJob`, the largest size up to 640 px, checked
+  with Marcel like an upload). Onboarding shows the name to correct and asks
+  the city. The @username is refreshed at every sign-in; the name and photo
+  are the player's after that.
+- **Consent** is still asked at every sign-in: `POST /auth/telegram` refuses
+  without `accept_terms`, so nothing reaches Telegram before the box is ticked.
+- **Development** needs no bot: without `TELEGRAM_BOT_TOKEN` the link leads to
+  a page on the API that stands in for the bot (`Dev::TelegramLoginsController`,
+  routed in development only) and goes through the same confirm code. Specs
+  stub `TelegramBot` and sign in over the real endpoints
+  (`spec/support/api_helpers.rb`).
+- **Known limits**: a person without Telegram cannot sign in (acceptable in
+  KZ; the same trade the siblings made). In the app the player switches back
+  from Telegram by hand — the bot's buttons cannot carry an app link — and the
+  app polls at once when it comes to the foreground.
+
+### Superseded: Telegram Gateway is the first delivery channel
+- **Superseded 2026-12-14** by "One sign-in for every project" above; the
+  Gateway code and `TELEGRAM_GATEWAY_TOKEN` are gone. Kept for the reasoning.
 - **Picked**: `OtpDelivery::Telegram`, wired by `TELEGRAM_GATEWAY_TOKEN`. It is
   $0.01 per delivered code — not free, despite the landing page's "free
   testing", which covers only messages to the number you signed up with. That
@@ -141,7 +205,10 @@ don't second-guess them later when the reasons fade.
   have to answer `sent: true` before it knew, which is the exact failure the
   adapter was written to avoid; the timeouts are short instead.
 
-### The phone number is the account
+### Superseded: the phone number is the account
+- **Superseded 2026-12-14** by "One sign-in for every project" above: the
+  account is a Telegram id, the phone an optional profile field. Kept for the
+  reasoning.
 - **Picked**: signing up and signing in are one act — enter a Kazakh mobile,
   receive a six-digit code, prove it. There is no password anywhere, and email
   is an optional field that authenticates nothing.
@@ -448,12 +515,10 @@ don't second-guess them later when the reasons fade.
   day, 20 challenges, 20 new conversations and 20 responses to postings an
   hour, 10 postings, 30 share links. Rack::Attack limits a source; this limits
   an account, which is what stops one person writing to the whole city.
-- **Codes**: each further code to one number waits longer — 30 s, 1 min, 2 min,
-  5 min — and the answer says how long; and a daily ceiling on all codes
-  (`OTP_DAILY_CAP`) pauses sending for everyone and logs it. Twilio's advice
-  against SMS pumping; the per-number ceiling of five an hour stays.
-- **Not yet**: watching the share of sent codes that are entered — a falling
-  ratio is how pumping shows up — needs a real provider's numbers first.
+- **Codes** (until 2026-12-14): a growing wait between codes and a daily fuse
+  (`OTP_DAILY_CAP`) against SMS pumping. Gone with the codes: a Telegram
+  sign-in costs nothing to send, and Rack::Attack limits how many a source may
+  start (`config/initializers/rack_attack.rb`).
 
 ### "Write to the developer" is a chat, not a form
 - **Picked**: a button in the profile (and the web footer) that opens a
@@ -545,13 +610,13 @@ don't second-guess them later when the reasons fade.
 ### Consent is asked at every sign-in, and recorded with its version
 - **Picked**: terms of use and a privacy policy in `api/config/legal.yml`
   (one text for both clients, one `version`); "I am 18 or over and accept…"
-  ticked before a code is sent, and required by `POST /otp/verify` before the
-  code is spent; `users.terms_accepted_at` / `terms_version` as proof; a new
+  ticked before Telegram is opened, and required by `POST /auth/telegram`
+  (until 2026-12-14 by `POST /otp/verify`, before the code was spent); `users.terms_accepted_at` / `terms_version` as proof; a new
   version blocks both clients until it is accepted. The operator's name and
   address come from the environment. Written without a lawyer — what is left
   to check is in `docs/legal.md`.
-- **Rejected**: asking only new numbers. The answer would tell anybody whether
-  a number has an account. And an implied "by continuing you agree" with no
+- **Rejected**: asking only new people. The answer would tell anybody whether
+  a number (now a Telegram) has an account. And an implied "by continuing you agree" with no
   box: the law asks for consent, and a record of it is worth one tap.
 
 ### "My courts": follow a court, not a radius

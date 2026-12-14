@@ -1,15 +1,20 @@
-# Signs in over the real Devise endpoint so request specs exercise the same JWT
-# path clients do, rather than stubbing warden.
+# Signs in over the real endpoints so request specs exercise the same JWT path
+# clients do, rather than stubbing warden: POST /auth/telegram, the bot's
+# confirmation (TelegramLogin#confirm_with!, as the webhook would call it),
+# then POST /auth/telegram/poll, which hands out the token.
 module ApiHelpers
   def auth_headers_for(user)
-    come_back_later(user.phone)
-    post "/otp/request", params: { phone: user.phone }, as: :json
-    raise "code request failed: #{response.status} #{response.body}" unless response.successful?
+    user.update!(telegram_id: next_telegram_id) if user.telegram_id.nil?
+    token = SecureRandom.alphanumeric(32)
+    secret = SecureRandom.alphanumeric(43)
 
-    code = otp_mailbox.last_code_for(user.phone)
-    post "/otp/verify", params: { phone: user.phone, code: code, accept_terms: true }, as: :json
+    post "/auth/telegram", params: { token: token, secret: secret, accept_terms: true }, as: :json
+    raise "sign-in start failed: #{response.status} #{response.body}" unless response.successful?
+
+    TelegramLogin.find_by!(token: token).confirm_with!("id" => user.telegram_id, "username" => user.telegram_username)
+    post "/auth/telegram/poll", params: { token: token, secret: secret }, as: :json
     raise "login failed: #{response.status} #{response.body}" unless response.successful?
-    token = response.headers["Authorization"]
+    authorization = response.headers["Authorization"]
 
     # Devise needs session middleware in this API (see config/application.rb),
     # so a login also leaves a cookie. Integration tests keep the jar between
@@ -17,24 +22,11 @@ module ApiHelpers
     # Authorization header. Drop it and let the JWT be the only credential.
     reset!
 
-    { "Authorization" => token }
-  end
-
-  # A second sign-in for the same number inside an example would otherwise
-  # meet the resend wait (PhoneVerification::RESEND_WAITS); the earlier codes
-  # are moved out of the window, as if the person had come back later.
-  def come_back_later(phone)
-    PhoneVerification.where(phone: phone)
-                     .update_all(created_at: PhoneVerification::PER_PHONE_WINDOW.ago - 1.minute)
+    { "Authorization" => authorization }
   end
 
   def json
     JSON.parse(response.body)
-  end
-
-  # Whatever the app "sent" during this example.
-  def otp_mailbox
-    OtpDelivery.adapter
   end
 
   # Guards the leaderboard and inbox against regressing into a query per row.

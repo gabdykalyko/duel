@@ -22,14 +22,19 @@ npx --yes serve@14.2.4 -l 8091 <scratch>/mobile-dist                        # ba
 `serve` does not know expo-router's dynamic routes (`/players/[id]`): open the
 app at `/` and click through to them instead of loading the URL.
 
-## 2. Sign in without a code
+## 2. Sign in without Telegram
 
 Both clients keep the JWT in `localStorage` under `duel.token`. Mint one for a
-dev user instead of going through the code:
+dev user instead of going through the bot:
 
 ```bash
 cd api && bin/rails runner 'puts Warden::JWTAuth::UserEncoder.new.call(User.find(ID), :user, nil).first' > <scratch>/token.txt
 ```
+
+To look at the sign-in itself: without `TELEGRAM_BOT_TOKEN` the button opens
+`/dev/telegram/<token>` on the API, a page that stands in for the bot (it
+waits a second for the token to arrive, then offers Confirm / Not me). In
+Playwright, catch it with `context.waitForEvent("page")`.
 
 Seed whatever the screen needs the same way (a confirmed match, a season, a
 posting) — real models, real callbacks — and say in the report what was seeded.

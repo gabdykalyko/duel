@@ -12,7 +12,7 @@ paths:
 | Routes | `config/routes.rb` |
 | Glicko-2, +400 cap, once per match | `app/services/rating_recalculator.rb` |
 | Auto-confirm (48h) / lost-job floor | `app/jobs/match_auto_confirm_job.rb`, `app/jobs/overdue_sweep_job.rb` (`bin/rails duel:sweep`) |
-| Phone + one-time code | `app/controllers/otp_controller.rb`, `app/models/phone_verification.rb`, `app/services/otp_delivery.rb` |
+| Telegram sign-in | `app/controllers/telegram_logins_controller.rb`, `app/models/telegram_login.rb` (`confirm_with!`, `claim!`), `app/services/telegram_update.rb` (the bot), `app/services/telegram_bot.rb` (Bot API), `app/controllers/telegram_webhook_controller.rb`, dev stand-in `app/controllers/dev/telegram_logins_controller.rb` |
 | Privacy, phone sharing | `app/serializers/public_user_serializer.rb`, `User#shares_phone_with?` |
 | Signup hook | `User#seed_default_ratings` (after_create) |
 | Conversation gating, blocks | `app/models/conversation.rb` (`can_send_message?`), `app/controllers/players_controller.rb` |
@@ -50,7 +50,7 @@ paths:
 ## Wiring that looks removable and is not
 
 - **`devise_for :users, skip: :all`** keeps the warden mapping and generates
-  no routes; `POST /otp/verify` is the JWT dispatch request.
+  no routes; `POST /auth/telegram/poll` is the JWT dispatch request.
 - **Devise + JWT needs session middleware** in API mode
   (`config/application.rb`); JWT clients ignore the cookie.
 - **The JWT is signed with `Rails.application.secret_key_base`** (or
@@ -83,7 +83,11 @@ paths:
   moving to PS Cloud S3 (`docs/decisions.md` → Hosting): when that lands, the
   same rule holds for `S3_*`; do not "fix" a missing Cloudinary key on the new
   host.
-- **`phone` and `code` are filtered from logs**
+- **The webhook trusts only `X-Telegram-Bot-Api-Secret-Token`** (an HMAC of
+  `secret_key_base`, registered by `bin/rails telegram:set_webhook`, which the
+  entrypoint runs on boot). The poll answers a wrong secret exactly like an
+  unknown token.
+- **`phone`, `secret` and `code` are filtered from logs**
   (`config/initializers/filter_parameter_logging.rb`); keep it that way.
 - **`Message` broadcasts on `after_create_commit`** without `is_mine`; each
   client derives it from `sender_id`.
@@ -106,8 +110,9 @@ paths:
 
 - `bundle exec rubocop && bundle exec rspec`; CI also runs brakeman,
   bundler-audit and `rails zeitwerk:check`.
-- `spec/support/api_helpers.rb` signs in over the real `/otp/request` and
-  `/otp/verify`, then drops the cookie jar, or Devise's session would let the
+- `spec/support/api_helpers.rb` signs in over the real `/auth/telegram` and
+  `/auth/telegram/poll` (the bot's confirmation through
+  `TelegramLogin#confirm_with!`), then drops the cookie jar, or Devise's session would let the
   first user signed in win over later `Authorization` headers.
 - Two request specs assert a *constant* query count (leaderboard, inbox), as
   does the open-postings feed. A list endpoint gets one too.

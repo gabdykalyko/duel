@@ -1,137 +1,73 @@
-import { useEffect, useState } from "react"
-import type { FormEvent } from "react"
+import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { listOtpChannels, unwrapError } from "../api"
-import type { OtpChannel } from "../api"
+import { Loader2, Send } from "lucide-react"
+import type { User } from "../api"
 import { useAuth } from "../auth"
-import { Button, Card, ErrorBanner, Input } from "../components/ui"
+import { useTelegramLogin } from "../lib/telegramLogin"
+import { Button, Card, ErrorBanner } from "../components/ui"
 
-// One screen for signing in and signing up: in Kazakhstan the number is the
-// account, and a number nobody has used yet simply becomes a new one.
+// One screen for signing in and signing up: the Telegram bot confirms who you
+// are, and a Telegram nobody has used yet simply becomes a new account. The
+// same way in as the owner's other projects (docs/decisions.md).
 export default function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { requestCode, verifyCode } = useAuth()
-  const [step, setStep] = useState<"phone" | "code">("phone")
+  const { signedIn } = useAuth()
   const [consent, setConsent] = useState(false)
-  const [phone, setPhone] = useState("+7 ")
-  const [channel, setChannel] = useState<OtpChannel | null>(null)
-  const [channels, setChannels] = useState<OtpChannel[]>([])
-  const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
 
-  // Offering a channel this deployment cannot send over is a promise it cannot
-  // keep, and the API refuses it anyway.
-  useEffect(() => {
-    listOtpChannels()
-      .then((cs) => {
-        setChannels(cs)
-        setChannel((c) => c ?? cs[0] ?? null)
-      })
-      .catch(() => setChannels([]))
-  }, [])
+  const telegram = useTelegramLogin((user: User, isNew: boolean) => {
+    signedIn(user)
+    // A new account has its Telegram name and nothing else yet.
+    navigate(isNew ? "/welcome" : "/leaderboard")
+  })
 
-  const onRequest = async (e: FormEvent) => {
-    e.preventDefault()
+  const onStart = () => {
     setError(null)
     if (!consent) return setError(t("legal.consent_needed"))
-    setBusy(true)
-    try {
-      await requestCode(phone, channel ?? undefined)
-      setStep("code")
-    } catch (err) {
-      setError(unwrapError(err).message)
-    } finally {
-      setBusy(false)
-    }
+    telegram.begin()
   }
 
-  const onVerify = async (e: FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    setBusy(true)
-    try {
-      const isNew = await verifyCode(phone, code)
-      // A new account has nothing on it yet, not even a name.
-      navigate(isNew ? "/welcome" : "/leaderboard")
-    } catch (err) {
-      setError(unwrapError(err).message)
-      setBusy(false)
-    }
-  }
+  const outcome =
+    telegram.state === "rejected" ? t("auth.telegram_rejected")
+    : telegram.state === "expired" ? t("auth.telegram_expired")
+    : telegram.state === "suspended" || telegram.state === "error" ? telegram.error ?? t("auth.telegram_failed")
+    : null
 
-  if (step === "code") {
+  if (telegram.state === "waiting" || telegram.state === "done") {
     return (
-      <Card className="max-w-sm mx-auto">
-        <h1 className="text-2xl font-bold">{t("auth.code_title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("auth.code_sent", { phone })}</p>
-        <form onSubmit={onVerify} className="mt-4 space-y-3">
-          <Input
-            label={t("auth.code")}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            autoFocus
-          />
-          <ErrorBanner message={error} />
-          <Button type="submit" disabled={busy || code.length < 6} className="w-full">
-            {busy ? "…" : t("auth.code_cta")}
-          </Button>
-        </form>
-        <button
-          type="button"
-          className="mt-4 text-sm text-muted-foreground hover:underline"
-          onClick={() => {
-            setStep("phone")
-            setCode("")
-            setError(null)
-          }}
-        >
-          {t("auth.change_phone")}
-        </button>
+      <Card className="max-w-sm mx-auto" >
+        <div role="status" aria-live="polite">
+          <h1 className="text-2xl font-bold flex items-center gap-2">
+            <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
+            {telegram.state === "done" ? t("auth.telegram_done") : t("auth.telegram_waiting")}
+          </h1>
+          {telegram.state === "waiting" && (
+            <p className="mt-2 text-sm text-muted-foreground">{t("auth.telegram_waiting_hint")}</p>
+          )}
+        </div>
+        {telegram.state === "waiting" && (
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            {telegram.link && (
+              <a href={telegram.link} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
+                {t("auth.telegram_open_again")}
+              </a>
+            )}
+            <button type="button" onClick={telegram.cancel} className="text-muted-foreground hover:underline">
+              {t("common.cancel")}
+            </button>
+          </div>
+        )}
       </Card>
     )
   }
 
   return (
     <Card className="max-w-sm mx-auto">
-      <h1 className="text-2xl font-bold">{t("auth.phone_title")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t("auth.phone_hint")}</p>
-      <form onSubmit={onRequest} className="mt-4 space-y-3">
-        <Input
-          label={t("auth.phone")}
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="+7 777 123 45 67"
-          autoFocus
-        />
-        {channels.length > 1 && (
-        <div>
-          <span className="block text-sm font-medium mb-1.5">{t("auth.channel")}</span>
-          <div className="flex gap-2">
-            {channels.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setChannel(c)}
-                className={`px-3 py-2 rounded border text-sm ${
-                  channel === c
-                    ? "border-primary bg-secondary text-primary"
-                    : "border-input"
-                }`}
-              >
-                {t(`auth.channel_${c}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-        )}
+      <h1 className="text-2xl font-bold">{t("auth.telegram_title")}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t("auth.telegram_hint")}</p>
+      <div className="mt-4 space-y-3">
         <label className="flex items-start gap-2 text-sm cursor-pointer">
           <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           <span>
@@ -143,11 +79,17 @@ export default function LoginPage() {
             </span>
           </span>
         </label>
-        <ErrorBanner message={error} />
-        <Button type="submit" disabled={busy} className="w-full">
-          {busy ? "…" : t("auth.phone_cta")}
-        </Button>
-      </form>
+        <ErrorBanner message={error ?? outcome} />
+        {telegram.available === false ? (
+          <ErrorBanner message={t("auth.telegram_unavailable")} />
+        ) : (
+          <Button type="button" onClick={onStart} disabled={!telegram.available} className="w-full h-11 text-base">
+            <Send className="size-4" aria-hidden />
+            {t("auth.telegram_cta")}
+          </Button>
+        )}
+        <p className="text-xs text-muted-foreground">{t("auth.telegram_footnote")}</p>
+      </div>
     </Card>
   )
 }

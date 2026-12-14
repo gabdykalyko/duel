@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 23
+  date: 2026-12-14
+  ru:
+    title: "Вход через Telegram"
+    body: "Номер и код больше не нужны: нажмите «Войти через Telegram» и подтвердите вход у бота Duel. Имя и фото подтянутся из Telegram — их можно поменять в профиле. Номер телефона теперь необязателен: укажите его в профиле, если хотите делиться им с соперниками."
+  kk:
+    title: "Telegram арқылы кіру"
+    body: "Нөмір мен код енді керек емес: «Telegram арқылы кіру» батырмасын басып, Duel ботында кіруді растаңыз. Аты мен фото Telegram-нан алынады — оларды профильде өзгертуге болады. Телефон нөмірі енді міндетті емес: қарсыластарыңызбен бөліскіңіз келсе, профильде көрсетіңіз."
+  en:
+    title: "Sign in with Telegram"
+    body: "No more number and code: press \"Sign in with Telegram\" and confirm in the Duel bot. Your name and photo come from Telegram, and you can change them in your profile. A phone number is now optional: add it to your profile if you want to share it with opponents."
 - id: 22
   date: 2026-10-20
   ru:

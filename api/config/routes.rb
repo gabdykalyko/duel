@@ -4,11 +4,20 @@ Rails.application.routes.draw do
   # generating none of its routes — there is no password to post anywhere.
   devise_for :users, skip: :all
 
-  # Signing up and signing in are the same two steps: ask for a code, prove it.
-  get    "otp/channels", to: "otp#channels_index"
-  post   "otp/request", to: "otp#create"
-  post   "otp/verify",  to: "otp#verify"
-  delete "logout",      to: "otp#destroy"
+  # Signing up and signing in are the same act: "Войти через Telegram", then
+  # a confirmation in the bot (TelegramLoginsController).
+  get    "auth/telegram",      to: "telegram_logins#show"
+  post   "auth/telegram",      to: "telegram_logins#create"
+  post   "auth/telegram/poll", to: "telegram_logins#poll"
+  delete "logout",             to: "telegram_logins#destroy"
+  # The bot's updates, from Telegram (bin/rails telegram:set_webhook).
+  post   "telegram/webhook",   to: "telegram_webhook#create"
+
+  # Development without a bot: a page that stands in for it.
+  if Rails.env.development?
+    get  "dev/telegram/:token", to: "dev/telegram_logins#show"
+    post "dev/telegram/:token", to: "dev/telegram_logins#update"
+  end
 
   get "up" => "rails/health#show", as: :rails_health_check
 

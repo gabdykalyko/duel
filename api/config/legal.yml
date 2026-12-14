@@ -7,7 +7,7 @@
 # asked to accept it again.
 #
 # %{operator} and %{email} come from LEGAL_OPERATOR and LEGAL_EMAIL (Legal).
-version: "2026-10-14"
+version: "2026-12-14"
 documents:
   terms:
     ru:
@@ -20,7 +20,7 @@ documents:
         - h: "2. Кто может пользоваться"
           p:
             - "Duel — для людей от 18 лет."
-            - "Аккаунт привязан к номеру телефона, которым вы пользуетесь сами. Один человек — один аккаунт. Не передавайте вход другим и не создавайте аккаунты на чужие номера."
+            - "Аккаунт привязан к вашему собственному аккаунту Telegram. Один человек — один аккаунт. Не передавайте вход другим и не создавайте аккаунты через чужой Telegram."
         - h: "3. Игры и встречи"
           p:
             - "Duel помогает найти соперника, но не организует игры, не владеет кортами и не проверяет игроков. Время, место, оплату корта и всё остальное вы договариваетесь между собой."
@@ -63,7 +63,7 @@ documents:
         - h: "2. Кім пайдалана алады"
           p:
             - "Duel — 18 жастан асқан адамдарға арналған."
-            - "Аккаунт өзіңіз пайдаланатын телефон нөміріне байланған. Бір адам — бір аккаунт. Кіруді басқаларға бермеңіз және бөгде нөмірлерге аккаунт ашпаңыз."
+            - "Аккаунт өзіңіздің Telegram аккаунтыңызға байланған. Бір адам — бір аккаунт. Кіруді басқаларға бермеңіз және бөгде Telegram арқылы аккаунт ашпаңыз."
         - h: "3. Ойындар мен кездесулер"
           p:
             - "Duel қарсылас табуға көмектеседі, бірақ ойындарды ұйымдастырмайды, корттарға иелік етпейді және ойыншыларды тексермейді. Уақытты, орынды, корт ақысын және басқасын өзара келісесіздер."
@@ -106,7 +106,7 @@ documents:
         - h: "2. Who can use it"
           p:
             - "Duel is for people aged 18 and over."
-            - "Your account is tied to a phone number you use yourself. One person, one account. Do not share your sign-in or create accounts on other people's numbers."
+            - "Your account is tied to your own Telegram account. One person, one account. Do not share your sign-in or create accounts through other people's Telegram."
         - h: "3. Games and meeting people"
           p:
             - "Duel helps you find an opponent, but it does not organise games, own courts or vet players. You agree the time, the place, who pays for the court and everything else between yourselves."
@@ -149,8 +149,8 @@ documents:
             - "Мы обрабатываем персональные данные в соответствии с Законом Республики Казахстан «О персональных данных и их защите». Принимая эту политику при входе, вы даёте согласие на сбор и обработку данных, описанных ниже, для описанных целей."
         - h: "2. Какие данные мы собираем"
           p:
-            - "Номер телефона — это ваш аккаунт: по нему вы входите с одноразовым кодом."
-            - "Профиль — то, что вы заполнили сами: имя и фамилия, фото, город, район, дата рождения, пол, «о себе», язык и уровень игры."
+            - "Ваш Telegram — это ваш аккаунт: вы входите через нашего бота. От Telegram мы получаем ваш числовой идентификатор, имя, @username (если есть) и фото профиля — имя и фото можно поменять или удалить в профиле. Номер телефона Telegram нам не передаёт."
+            - "Профиль — то, что вы заполнили сами: имя и фамилия, фото, город, район, дата рождения, пол, «о себе», язык, уровень игры и, если хотите, номер телефона."
             - "Игровые данные: вызовы, заявки «Кто свободен», матчи и счёт, рейтинг, явка, участие в лигах, лестницах и аренах, ваши корты; ответы «сыграли бы ещё» видите только вы."
             - "Переписка: сообщения в чатах с игроками и с разработчиком."
             - "Безопасность: жалобы и блокировки, которые вы отправили или которые касаются вас."
@@ -168,23 +168,23 @@ documents:
             - "Администратор сервиса технически имеет доступ к данным, включая переписку, и использует его только для разбора жалоб, модерации, ответов на обращения и исправления ошибок."
         - h: "5. Кому мы передаём данные"
           p:
-            - "Тем, кто помогает сервису работать, и только в нужном объёме: хостинг-провайдер в Казахстане (серверы и база данных); сервисы доставки кода входа — SMS, WhatsApp или Telegram, по вашему выбору (номер и код); сервис хранения фотографий профиля, который может находиться за пределами Казахстана. Выбирая доставку через WhatsApp или Telegram и загружая фото, вы соглашаетесь на такую трансграничную передачу."
+            - "Тем, кто помогает сервису работать, и только в нужном объёме: хостинг-провайдер в Казахстане (серверы и база данных); Telegram — для входа через бота (бот видит только то, что вы ему пишете, и ваши нажатия кнопок); сервис хранения фотографий профиля, который может находиться за пределами Казахстана. Входя через Telegram и загружая фото, вы соглашаетесь на такую трансграничную передачу."
             - "Мы не продаём данные и не передаём их для рекламы. Государственным органам — только в случаях и в порядке, установленных законодательством РК."
         - h: "6. Где и сколько хранятся данные"
           p:
             - "Основная база данных находится на серверах в Республике Казахстан."
             - "Данные хранятся, пока существует аккаунт. Журналы сервера хранятся ограниченное время для безопасности и удаляются автоматически."
-            - "Когда вы удаляете аккаунт, номер телефона, имя, фото, профиль и уведомления удаляются сразу, все сессии завершаются. Матчи остаются в истории ваших соперников под именем «Удалённый игрок», без связи с вами."
+            - "Когда вы удаляете аккаунт, привязка к Telegram, номер телефона, имя, фото, профиль и уведомления удаляются сразу, все сессии завершаются. Матчи остаются в истории ваших соперников под именем «Удалённый игрок», без связи с вами."
         - h: "7. Ваши права"
           p:
             - "Вы можете: узнать, какие данные о вас есть, и получить их копию — напишите на %{email}; исправить профиль в приложении; скрыть данные настройками приватности; отозвать согласие, удалив аккаунт; обратиться в уполномоченный орган по защите персональных данных."
         - h: "8. Как удалить аккаунт"
           p:
             - "В приложении: Профиль → «Удалить аккаунт»."
-            - "Если доступа к приложению нет: напишите на %{email}, указав номер телефона. Мы подтвердим, что номер ваш, и удалим аккаунт в течение 10 рабочих дней."
+            - "Если доступа к приложению нет: напишите на %{email}, указав ваш @username в Telegram. Мы подтвердим, что аккаунт ваш, и удалим его в течение 10 рабочих дней."
         - h: "9. Безопасность"
           p:
-            - "Вход только по одноразовому коду, без паролей; соединение шифруется; сессию можно завершить выходом; доступ к базе данных ограничен. Ни одна система не защищена полностью — если заметите что-то подозрительное, напишите нам."
+            - "Вход только через подтверждение в Telegram, без паролей; соединение шифруется; сессию можно завершить выходом; доступ к базе данных ограничен. Ни одна система не защищена полностью — если заметите что-то подозрительное, напишите нам."
         - h: "10. Возраст"
           p:
             - "Duel — для людей от 18 лет. Если мы узнаем, что аккаунт принадлежит ребёнку, мы его удалим."
@@ -200,8 +200,8 @@ documents:
             - "Біз дербес деректерді Қазақстан Республикасының «Дербес деректер және оларды қорғау туралы» Заңына сәйкес өңдейміз. Кіру кезінде осы саясатты қабылдай отырып, төменде сипатталған деректерді сипатталған мақсаттарда жинауға және өңдеуге келісім бересіз."
         - h: "2. Қандай деректерді жинаймыз"
           p:
-            - "Телефон нөмірі — бұл сіздің аккаунтыңыз: ол арқылы бір реттік кодпен кіресіз."
-            - "Профиль — өзіңіз толтырғандар: аты-жөні, фото, қала, аудан, туған күні, жынысы, «өзім туралы», тіл және ойын деңгейі."
+            - "Сіздің Telegram — бұл сіздің аккаунтыңыз: біздің бот арқылы кіресіз. Telegram-нан сандық идентификаторыңызды, атыңызды, @username (бар болса) және профиль фотосын аламыз — аты мен фотоны профильде өзгертуге не жоюға болады. Telegram бізге телефон нөміріңізді бермейді."
+            - "Профиль — өзіңіз толтырғандар: аты-жөні, фото, қала, аудан, туған күні, жынысы, «өзім туралы», тіл, ойын деңгейі және қаласаңыз телефон нөмірі."
             - "Ойын деректері: шақырулар, «Кім бос» өтінімдері, матчтар мен есеп, рейтинг, келу көрсеткіші, лигаларға, сатыларға және аренеларға қатысу, сіздің корттарыңыз; «тағы ойнар ма едіңіз» жауаптарын тек сіз көресіз."
             - "Хат алмасу: ойыншылармен және әзірлеушімен чаттағы хабарламалар."
             - "Қауіпсіздік: сіз жіберген немесе сізге қатысты шағымдар мен бұғаттаулар."
@@ -219,23 +219,23 @@ documents:
             - "Сервис әкімшісінің деректерге, оның ішінде хат алмасуға техникалық қолжетімділігі бар және оны тек шағымдарды қарау, модерация, өтініштерге жауап беру және қателерді түзету үшін пайдаланады."
         - h: "5. Деректерді кімге береміз"
           p:
-            - "Сервистің жұмысына көмектесетіндерге және тек қажетті көлемде: Қазақстандағы хостинг-провайдер (серверлер мен дерекқор); кіру кодын жеткізу сервистері — таңдауыңыз бойынша SMS, WhatsApp немесе Telegram (нөмір мен код); Қазақстаннан тыс жерде болуы мүмкін профиль фотоларын сақтау сервисі. WhatsApp немесе Telegram арқылы жеткізуді таңдап, фото жүктей отырып, мұндай трансшекаралық беруге келісесіз."
+            - "Сервистің жұмысына көмектесетіндерге және тек қажетті көлемде: Қазақстандағы хостинг-провайдер (серверлер мен дерекқор); Telegram — бот арқылы кіру үшін (бот тек сіз жазғанды және батырмаларды басқаныңызды көреді); Қазақстаннан тыс жерде болуы мүмкін профиль фотоларын сақтау сервисі. Telegram арқылы кіріп, фото жүктей отырып, мұндай трансшекаралық беруге келісесіз."
             - "Біз деректерді сатпаймыз және жарнама үшін бермейміз. Мемлекеттік органдарға — тек ҚР заңнамасында белгіленген жағдайларда және тәртіппен."
         - h: "6. Деректер қайда және қанша сақталады"
           p:
             - "Негізгі дерекқор Қазақстан Республикасындағы серверлерде орналасқан."
             - "Деректер аккаунт бар кезде сақталады. Сервер журналдары қауіпсіздік үшін шектеулі уақыт сақталады және автоматты түрде жойылады."
-            - "Аккаунтты жойғанда телефон нөмірі, аты-жөні, фото, профиль және хабарламалар бірден жойылады, барлық сессиялар аяқталады. Матчтар қарсыластарыңыздың тарихында «Жойылған ойыншы» деген атпен, сізбен байланыссыз қалады."
+            - "Аккаунтты жойғанда Telegram байланысы, телефон нөмірі, аты-жөні, фото, профиль және хабарламалар бірден жойылады, барлық сессиялар аяқталады. Матчтар қарсыластарыңыздың тарихында «Жойылған ойыншы» деген атпен, сізбен байланыссыз қалады."
         - h: "7. Сіздің құқықтарыңыз"
           p:
             - "Сіз: өзіңіз туралы қандай деректер бар екенін біліп, олардың көшірмесін ала аласыз — %{email} мекенжайына жазыңыз; профильді қосымшада түзете аласыз; деректерді құпиялылық баптауларымен жасыра аласыз; аккаунтты жою арқылы келісімді кері қайтара аласыз; дербес деректерді қорғау жөніндегі уәкілетті органға жүгіне аласыз."
         - h: "8. Аккаунтты қалай жоюға болады"
           p:
             - "Қосымшада: Профиль → «Аккаунтты жою»."
-            - "Қосымшаға қолжетімділік болмаса: телефон нөміріңізді көрсетіп, %{email} мекенжайына жазыңыз. Нөмірдің сіздікі екенін растап, аккаунтты 10 жұмыс күні ішінде жоямыз."
+            - "Қосымшаға қолжетімділік болмаса: Telegram-дағы @username-іңізді көрсетіп, %{email} мекенжайына жазыңыз. Аккаунттың сіздікі екенін растап, оны 10 жұмыс күні ішінде жоямыз."
         - h: "9. Қауіпсіздік"
           p:
-            - "Кіру тек бір реттік кодпен, құпия сөзсіз; байланыс шифрланады; сессияны шығу арқылы аяқтауға болады; дерекқорға қолжетімділік шектелген. Ешбір жүйе толық қорғалмаған — күдікті нәрсе байқасаңыз, бізге жазыңыз."
+            - "Кіру тек Telegram-дағы растау арқылы, құпия сөзсіз; байланыс шифрланады; сессияны шығу арқылы аяқтауға болады; дерекқорға қолжетімділік шектелген. Ешбір жүйе толық қорғалмаған — күдікті нәрсе байқасаңыз, бізге жазыңыз."
         - h: "10. Жас шегі"
           p:
             - "Duel — 18 жастан асқан адамдарға арналған. Аккаунт балаға тиесілі екенін білсек, оны жоямыз."
@@ -251,8 +251,8 @@ documents:
             - "We process personal data under the Law of the Republic of Kazakhstan \"On personal data and their protection\". By accepting this policy when you sign in, you consent to the collection and processing of the data described below for the purposes described."
         - h: "2. What we collect"
           p:
-            - "Your phone number — it is your account: you sign in with it and a one-time code."
-            - "Your profile — what you fill in yourself: first and last name, photo, city, district, date of birth, gender, \"about me\", language and playing level."
+            - "Your Telegram is your account: you sign in through our bot. From Telegram we receive your numeric id, name, @username (if you have one) and profile photo — you can change or remove the name and photo in your profile. Telegram does not give us your phone number."
+            - "Your profile — what you fill in yourself: first and last name, photo, city, district, date of birth, gender, \"about me\", language, playing level and, if you wish, a phone number."
             - "Game data: challenges, \"Who's free\" posts, matches and scores, rating, turn-up, leagues, ladders and arenas you take part in, your courts; your \"would you play them again\" answers are visible only to you."
             - "Messages: chats with players and with the developer."
             - "Safety: reports and blocks you made or that concern you."
@@ -270,23 +270,23 @@ documents:
             - "The service's administrator has technical access to the data, including messages, and uses it only to review reports, moderate, answer requests and fix errors."
         - h: "5. Who we pass data to"
           p:
-            - "Those who help the service run, and only what they need: a hosting provider in Kazakhstan (servers and database); delivery of the sign-in code by SMS, WhatsApp or Telegram, as you choose (your number and the code); a profile photo storage service that may be located outside Kazakhstan. By choosing WhatsApp or Telegram delivery and by uploading a photo you consent to that cross-border transfer."
+            - "Those who help the service run, and only what they need: a hosting provider in Kazakhstan (servers and database); Telegram, for signing in through the bot (the bot sees only what you write to it and the buttons you press); a profile photo storage service that may be located outside Kazakhstan. By signing in through Telegram and by uploading a photo you consent to that cross-border transfer."
             - "We do not sell data or pass it on for advertising. To state bodies — only in the cases and in the way the law of Kazakhstan requires."
         - h: "6. Where and how long"
           p:
             - "The main database is on servers in the Republic of Kazakhstan."
             - "Data is kept while your account exists. Server logs are kept for a limited time for security and deleted automatically."
-            - "When you delete your account, your phone number, name, photo, profile and notifications are deleted at once and every session ends. Matches stay in your opponents' history as \"Deleted player\", not linked to you."
+            - "When you delete your account, the link to your Telegram, your phone number, name, photo, profile and notifications are deleted at once and every session ends. Matches stay in your opponents' history as \"Deleted player\", not linked to you."
         - h: "7. Your rights"
           p:
             - "You can: find out what data we hold about you and get a copy — write to %{email}; correct your profile in the app; hide data with privacy settings; withdraw consent by deleting your account; complain to the authorised body for personal data protection."
         - h: "8. How to delete your account"
           p:
             - "In the app: Profile → \"Delete account\"."
-            - "If you cannot get into the app: write to %{email} with your phone number. We will confirm the number is yours and delete the account within 10 working days."
+            - "If you cannot get into the app: write to %{email} with your Telegram @username. We will confirm the account is yours and delete it within 10 working days."
         - h: "9. Security"
           p:
-            - "Sign-in is by one-time code only, no passwords; connections are encrypted; you can end a session by signing out; access to the database is restricted. No system is perfectly secure — if you notice anything suspicious, write to us."
+            - "Sign-in is by confirmation in Telegram only, no passwords; connections are encrypted; you can end a session by signing out; access to the database is restricted. No system is perfectly secure — if you notice anything suspicious, write to us."
         - h: "10. Age"
           p:
             - "Duel is for people aged 18 and over. If we learn that an account belongs to a child, we will delete it."
