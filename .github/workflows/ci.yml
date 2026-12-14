@@ -206,7 +206,10 @@ jobs:
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/players/1 | grep -q '<div id="root">'
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/api/sports | grep -q '"sports"'
           # Avo opens, and its precompiled stylesheet is served (not the SPA).
-          css=$(curl -fsS -u ci:ci http://localhost:3000/avo -L | grep -o '/assets/[^"]*\.css' | head -1)
+          # Avo redirects /avo to its first page with an https URL (assume_ssl);
+          # follow it by path, since this container speaks plain http.
+          page=$(curl -fsS -u ci:ci -o /dev/null -w '%{redirect_url}' http://localhost:3000/avo | sed -E 's|^https?://[^/]+||')
+          css=$(curl -fsS -u ci:ci "http://localhost:3000${page:-/avo}" | grep -o '/assets/[^"]*\.css' | head -1)
           test -n "$css"
           curl -fsS -o /dev/null -w '%{content_type}\n' "http://localhost:3000$css" | grep -q text/css
 
