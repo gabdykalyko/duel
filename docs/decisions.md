@@ -901,6 +901,26 @@ don't second-guess them later when the reasons fade.
 - Keep it on a persistent plan too. It turns a lost job from invisible into an
   hour late.
 
+### Errors go to Sentry, without personal data
+- **Decided 2026-12-15** (STANDARDS §5 and §8 in `hokage-ops`; it was the
+  deviation "no Sentry" in the table there).
+- **Picked**: `sentry-ruby` + `sentry-rails` on the API and
+  `@sentry/react-native` in the app, each switched on only by its DSN
+  (`SENTRY_DSN`, `EXPO_PUBLIC_SENTRY_DSN`). Without one nothing is
+  initialised and nothing leaves the machine. `send_default_pii` is off on
+  both; on the API `SentryScrubber` also filters a query string the way the
+  logs are filtered (`token`, `near`, `phone`) and drops a failed job's
+  arguments. The release is the image's `SOURCE_COMMIT`. App source maps are
+  uploaded by EAS builds that carry `SENTRY_ORG` / `SENTRY_PROJECT` /
+  `SENTRY_AUTH_TOKEN` (`mobile/metro.config.js`).
+- **Rejected**: self-hosted Sentry or GlitchTip on our server. Several
+  hundred MB of RAM on a 3.7 GB machine for a beta's error stream; the
+  standard says sentry.io.
+- **Rejected**: sending the user id with each event. It would make a report
+  quicker to follow up, but it ties a person to their stack traces in a
+  service abroad; the request id and the time are enough to find them in our
+  own logs.
+
 ## Privacy / safety
 
 ### The phone is shared on the profile, and nowhere else

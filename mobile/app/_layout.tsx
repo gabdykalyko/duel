@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from "../lib/auth"
 import TermsGate from "../components/TermsGate"
 import Unreachable from "../components/Unreachable"
 import "../lib/i18n"
+import { withSentry } from "../lib/sentry"
 import { fontFiles, fonts, useIsDark, usePalette } from "../lib/theme"
 
 function AuthGate() {
@@ -35,7 +36,7 @@ function AuthGate() {
   return null
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const { t } = useTranslation()
   const colors = usePalette()
   const dark = useIsDark()
@@ -78,3 +79,7 @@ export default function RootLayout() {
     </ThemeProvider>
   )
 }
+
+// Reports crashes to Sentry when EXPO_PUBLIC_SENTRY_DSN is set; otherwise the
+// layout as it is.
+export default withSentry(RootLayout)
