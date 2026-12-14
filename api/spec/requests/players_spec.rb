@@ -185,6 +185,82 @@ RSpec.describe "Players (leaderboard)", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    describe "standing" do
+      let(:ranked_user) { ->(mu) { create(:user).tap { |u| u.rating_for(sport).update!(mu: mu, matches_played: 9) } } }
+
+      it "splits the ranked table from the players still calibrating, and counts the latter" do
+        settled  = ranked_user.(1500.0)
+        newcomer = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1600.0, matches_played: 2) }
+
+        get "/players", params: { standing: "ranked" }, headers: headers, as: :json
+        expect(json["players"].map { |p| p["user"]["id"] }).to eq [ settled.id ]
+        expect(json["meta"]["calibrating"]).to eq 1
+
+        get "/players", params: { standing: "calibrating" }, headers: headers, as: :json
+        expect(json["players"].map { |p| p["user"]["id"] }).to eq [ newcomer.id ]
+        expect(json["players"].first["rank"]).to be_nil
+      end
+
+      it "tells the viewer their place, the gap to the one above and who is right behind" do
+        top    = ranked_user.(1700.0)
+        me     = ranked_user.(1650.0)
+        chaser = ranked_user.(1647.0)
+        ranked_user.(1500.0)
+
+        get "/players", params: { standing: "ranked", per_page: 1 }, headers: auth_headers_for(me), as: :json
+
+        you = json["meta"]["you"]
+        expect(you).to include("rank" => 2, "score" => me.rating_for(sport).public_score)
+        expect(you["ahead"]).to include("rank" => 1, "gap" => Ntrp.scale_delta(50.0))
+        expect(you["ahead"]["user"]["id"]).to eq top.id
+        expect(you["behind"]).to include("rank" => 3, "gap" => 0.01)
+        expect(you["behind"]["user"]["id"]).to eq chaser.id
+        # The neighbours are shown like any other player: no phone.
+        expect(you["behind"]["user"]).not_to have_key("phone")
+      end
+
+      it "agrees with the list on a tie" do
+        first  = ranked_user.(1600.0)
+        second = ranked_user.(1600.0)
+
+        get "/players", params: { standing: "ranked" }, headers: auth_headers_for(second), as: :json
+
+        listed = json["players"].find { |p| p["user"]["id"] == second.id }
+        expect(json["meta"]["you"]["rank"]).to eq listed["rank"]
+        expect(json["meta"]["you"]["ahead"]["user"]["id"]).to eq first.id
+      end
+
+      it "counts places under the filters the list is under" do
+        ranked_user.(1800.0).update!(city: "Astana")
+        me = ranked_user.(1600.0).tap { |u| u.update!(city: "Almaty") }
+
+        get "/players", params: { city: "Almaty" }, headers: auth_headers_for(me), as: :json
+
+        expect(json["meta"]["you"]).to include("rank" => 1, "ahead" => nil)
+      end
+
+      it "has no place for a viewer who is calibrating or opted out" do
+        ranked_user.(1600.0)
+
+        get "/players", headers: auth_headers_for(create(:user)), as: :json
+        expect(json["meta"]["you"]).to be_nil
+
+        hidden = ranked_user.(1700.0).tap { |u| u.update!(show_in_leaderboard: false) }
+        get "/players", headers: auth_headers_for(hidden), as: :json
+        expect(json["meta"]["you"]).to be_nil
+      end
+
+      it "leaves out a neighbour the viewer has blocked" do
+        me = ranked_user.(1600.0)
+        blocked = ranked_user.(1650.0)
+        create(:block, blocker: me, blocked: blocked)
+
+        get "/players", headers: auth_headers_for(me), as: :json
+
+        expect(json["meta"]["you"]).to include("rank" => 1, "ahead" => nil)
+      end
+    end
+
     it "keeps calibrated players above everyone still finding their level" do
       settled = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1400.0, matches_played: 9) }
       newcomer = create(:user).tap { |u| u.rating_for(sport).update!(mu: 1900.0, matches_played: 1) }
