@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { Text, TextInput } from "../../components/Text"
 import { router, Stack } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -17,6 +18,7 @@ import {
 import { useAuth } from "../../lib/auth"
 import WhenField from "../../components/WhenField"
 import RatedToggle from "../../components/RatedToggle"
+import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
 // Matches OpenGame::HORIZON and NOTE_LIMIT on the API.
 const HORIZON_DAYS = 14
@@ -24,6 +26,8 @@ const NOTE_LIMIT = 300
 const LEVELS = NTRP_LEVELS
 
 export default function NewOpenGame() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const { user } = useAuth()
   const [sports, setSports] = useState<Sport[]>([])
@@ -88,7 +92,7 @@ export default function NewOpenGame() {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: "#fff" }} contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: t("games.post") }} />
 
       <Text style={styles.label}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
@@ -162,17 +166,17 @@ export default function NewOpenGame() {
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   label: { fontSize: 14, fontWeight: "600", marginTop: 6 },
-  hint: { fontSize: 12, color: "#71717a" },
+  hint: { fontSize: 12, color: colors.muted },
   chipRow: { gap: 8, paddingVertical: 2, alignItems: "center" },
-  chipLead: { fontSize: 13, color: "#71717a", minWidth: 36 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: "#e4e4e7", backgroundColor: "#fff" },
-  chipActive: { backgroundColor: "#a54a28", borderColor: "#a54a28" },
-  chipText: { fontSize: 13, color: "#3f3f46" },
-  chipTextActive: { color: "#fff", fontWeight: "600" },
-  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 14 },
-  error: { color: "#dc2626" },
-  primaryBtn: { backgroundColor: "#a54a28", padding: 14, borderRadius: 8, alignItems: "center", marginTop: 8 },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
+  chipLead: { fontSize: 13, color: colors.muted, minWidth: 36 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  chipActive: { backgroundColor: colors.hot, borderColor: colors.hot },
+  chipText: { fontSize: 13, color: colors.text },
+  chipTextActive: { color: colors.hotInk, fontWeight: "600" },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 8, padding: 12, fontSize: 14 },
+  error: { color: colors.loss },
+  primaryBtn: { backgroundColor: colors.hot, padding: 14, borderRadius: 8, alignItems: "center", marginTop: 8 },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
 })

@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react"
-import { Text, View } from "react-native"
+import { View } from "react-native"
+import { Text } from "./Text"
 import { useTranslation } from "react-i18next"
 import { getSeasonRecap, type SeasonRecap as Recap, shareSeasonRecap } from "../lib/api"
 import { notify } from "../lib/confirm"
 import ShareButtons from "./ShareButtons"
 import { fmtRating, fmtDelta } from "../lib/ntrp"
+import { usePalette } from "../lib/theme"
 
 // A league season in numbers, on the season's card: where you stand and what
 // you played. Shareable once the season is over and the place is final.
 export default function SeasonRecap({ seasonId }: { seasonId: number }) {
+  const colors = usePalette()
   const { t } = useTranslation()
   const [recap, setRecap] = useState<Recap | null>(null)
 
@@ -30,13 +33,13 @@ export default function SeasonRecap({ seasonId }: { seasonId: number }) {
       : []),
   ]
   return (
-    <View style={{ marginTop: 12, backgroundColor: "#fbf1ed", borderRadius: 8, padding: 12 }}>
+    <View style={{ marginTop: 12, backgroundColor: colors.hotSoft, borderRadius: 8, padding: 12 }}>
       <Text style={{ fontWeight: "700" }}>{t("league.recap_title")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 8, rowGap: 10 }}>
         {stats.map(([value, label]) => (
           <View key={label} style={{ width: "50%" }}>
             <Text style={{ fontSize: 22, fontWeight: "700" }}>{value}</Text>
-            <Text style={{ fontSize: 12, color: "#71717a" }}>{label}</Text>
+            <Text style={{ fontSize: 12, color: colors.muted }}>{label}</Text>
           </View>
         ))}
       </View>

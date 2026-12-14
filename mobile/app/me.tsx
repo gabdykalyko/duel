@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useState } from "react"
-import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Switch, View } from "react-native"
+import { Text, TextInput } from "../components/Text"
 import * as ImagePicker from "expo-image-picker"
 import { router, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { useAuth } from "../../lib/auth"
-import { deletePhoto, getChangelog, getRecap, getSupport, type Recap, shareRecap, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../../lib/api"
-import { confirmDestructive, notify } from "../../lib/confirm"
-import { changelogSeenId } from "../../lib/changelog"
-import ShareButtons from "../../components/ShareButtons"
-import MyCourts from "../../components/MyCourts"
-import CourtRegularBadge from "../../components/CourtRegularBadge"
-import { ntrpText, fmtDelta, fmtRating } from "../../lib/ntrp"
+import Avatar from "../components/Avatar"
+import { useAuth } from "../lib/auth"
+import { deletePhoto, getChangelog, getRecap, getSupport, type Recap, shareRecap, type Locale, openSupportConversation, unwrapError, updateMe, uploadPhotoFromAsset, type User } from "../lib/api"
+import { confirmDestructive, notify } from "../lib/confirm"
+import { changelogSeenId } from "../lib/changelog"
+import ShareButtons from "../components/ShareButtons"
+import MyCourts from "../components/MyCourts"
+import CourtRegularBadge from "../components/CourtRegularBadge"
+import { ntrpText, fmtDelta, fmtRating } from "../lib/ntrp"
+import { fonts, usePalette, useStyles, type Palette } from "../lib/theme"
 
 export default function Me() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const { user, logout, deleteAccount, refresh } = useAuth()
   // Whether somebody is set up to answer "Write to the developer".
@@ -91,16 +96,10 @@ export default function Me() {
   }
 
   return (
-    <ScrollView style={{ backgroundColor: "#fafafa", flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ backgroundColor: colors.bg, flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <View style={styles.card}>
         <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
-          {user.photo_url ? (
-            <Image source={{ uri: user.photo_url }} style={styles.avatar} />
-          ) : (
-            <View style={[styles.avatar, styles.avatarFallback]}>
-              <Text style={styles.avatarText}>{(user.first_name?.[0] || "?").toUpperCase()}</Text>
-            </View>
-          )}
+          <Avatar user={user} size={72} />
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{user.full_name || (user.telegram_username ? `@${user.telegram_username}` : "—")}</Text>
             {user.telegram_username ? <Text style={styles.email}>Telegram: @{user.telegram_username}</Text> : null}
@@ -121,7 +120,7 @@ export default function Me() {
             <Text style={styles.smallBtnText}>{editing ? t("me.cancel") : t("me.edit")}</Text>
           </Pressable>
         </View>
-        {error && <Text style={{ color: "#dc2626", marginTop: 8 }}>{error}</Text>}
+        {error && <Text style={{ color: colors.loss, marginTop: 8 }}>{error}</Text>}
       </View>
 
       {editing && (
@@ -165,7 +164,7 @@ export default function Me() {
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>{t("me.ratings")}</Text>
         {user.turnout.attended + user.turnout.missed > 0 && (
-          <Text style={{ color: "#71717a", fontSize: 12, marginTop: 4 }}>
+          <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>
             {t("players.turnout", { attended: user.turnout.attended, total: user.turnout.attended + user.turnout.missed })}
           </Text>
         )}
@@ -175,23 +174,23 @@ export default function Me() {
           </View>
         )}
         {user.ratings.length === 0 ? (
-          <Text style={{ color: "#71717a", marginTop: 8 }}>{t("me.no_ratings")}</Text>
+          <Text style={{ color: colors.muted, marginTop: 8 }}>{t("me.no_ratings")}</Text>
         ) : (
           user.ratings.map((r) => (
             <View key={r.id} style={styles.ratingRow}>
               <View>
                 <Text style={{ fontWeight: "600" }}>{r.sport_name}</Text>
-                <Text style={{ color: "#71717a", fontSize: 12 }}>{t("leaderboard.matches_count", { count: r.matches_played })}</Text>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>{t("leaderboard.matches_count", { count: r.matches_played })}</Text>
                 {r.matches_played > 0 && (
-                  <Text style={{ color: "#71717a", fontSize: 12 }}>{t("players.reliability", { pct: r.reliability })}</Text>
+                  <Text style={{ color: colors.muted, fontSize: 12 }}>{t("players.reliability", { pct: r.reliability })}</Text>
                 )}
               </View>
               {r.provisional ? (
                 // The hint is a sentence; it wraps under the label instead of
                 // pushing "Calibrating" off the card.
                 <View style={{ alignItems: "flex-end", flexShrink: 1, marginLeft: 12 }}>
-                  <Text style={[ styles.score, { color: "#71717a", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
-                  <Text style={{ fontSize: 11, color: "#71717a", textAlign: "right" }}>
+                  <Text style={[ styles.score, { color: colors.muted, fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
+                  <Text style={{ fontSize: 11, color: colors.muted, textAlign: "right" }}>
                     {t("rating.calibrating_hint_self", { count: r.matches_to_calibrate, defaultValue: `${r.matches_to_calibrate} more matches` })}
                   </Text>
                   {r.ntrp && <Text style={styles.ntrp}>{ntrpText(t, r.ntrp, true)}</Text>}
@@ -218,7 +217,7 @@ export default function Me() {
             ].map(([value, label]) => (
               <View key={label} style={{ width: "50%" }}>
                 <Text style={{ fontSize: 22, fontWeight: "700" }}>{value}</Text>
-                <Text style={{ fontSize: 12, color: "#71717a" }}>{label}</Text>
+                <Text style={{ fontSize: 12, color: colors.muted }}>{label}</Text>
               </View>
             ))}
           </View>
@@ -234,9 +233,9 @@ export default function Me() {
       {support && (
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>{t("support.title")}</Text>
-          <Text style={{ color: "#71717a", fontSize: 13, marginTop: 4, lineHeight: 19 }}>{t("support.lead")}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 4, lineHeight: 19 }}>{t("support.lead")}</Text>
           <Pressable
-            style={{ backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 }}
+            style={{ backgroundColor: colors.hot, padding: 12, borderRadius: 8, alignItems: "center", marginTop: 12 }}
             onPress={async () => {
               try {
                 router.push(`/chat/${await openSupportConversation()}` as Href)
@@ -245,20 +244,20 @@ export default function Me() {
               }
             }}
           >
-            <Text style={{ color: "#fff", fontWeight: "600" }}>{t("support.button")}</Text>
+            <Text style={{ color: colors.hotInk, fontWeight: "600" }}>{t("support.button")}</Text>
           </Pressable>
         </View>
       )}
 
       <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center" }]} onPress={() => router.push("/faq" as Href)}>
         <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("faq.title")}</Text>
-        <Text style={{ color: "#71717a", fontSize: 18 }}>›</Text>
+        <Text style={{ color: colors.muted, fontSize: 18 }}>›</Text>
       </Pressable>
 
       <Pressable style={[styles.card, { flexDirection: "row", alignItems: "center" }]} onPress={() => router.push("/whats-new" as Href)}>
         <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("whats_new.title")}</Text>
-        {changelogUnseen && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#a54a28", marginRight: 8 }} />}
-        <Text style={{ color: "#71717a", fontSize: 18 }}>›</Text>
+        {changelogUnseen && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.hot, marginRight: 8 }} />}
+        <Text style={{ color: colors.muted, fontSize: 18 }}>›</Text>
       </Pressable>
 
       <Pressable style={styles.logoutBtn} onPress={logout}>
@@ -291,17 +290,19 @@ export default function Me() {
       </View>
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, justifyContent: "center", paddingVertical: 8 }}>
-        <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#71717a", fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
-        <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#71717a", fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
+        <Pressable onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: colors.muted, fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
+        <Pressable onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: colors.muted, fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
       </View>
     </ScrollView>
   )
 }
 
 function Field({ label, multiline, ...rest }: { label: string; value: string; onChangeText: (v: string) => void; multiline?: boolean }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   return (
     <View style={{ marginBottom: 8 }}>
-      <Text style={{ fontSize: 13, fontWeight: "600", color: "#52525b", marginBottom: 4 }}>{label}</Text>
+      <Text style={{ fontSize: 13, fontWeight: "600", color: colors.muted, marginBottom: 4 }}>{label}</Text>
       <TextInput
         style={[styles.input, multiline && { minHeight: 80, textAlignVertical: "top" }]}
         multiline={multiline}
@@ -312,41 +313,40 @@ function Field({ label, multiline, ...rest }: { label: string; value: string; on
 }
 
 function PrivacyRow({ user, field, label, onToggle }: { user: User; field: keyof User; label: string; onToggle: (f: keyof User, v: boolean) => void }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   return (
     <View style={styles.privacyRow}>
       <Text style={{ flex: 1, fontSize: 14 }}>{label}</Text>
-      <Switch value={Boolean(user[field])} onValueChange={(v) => onToggle(field, v)} trackColor={{ true: "#a54a28" }} />
+      <Switch value={Boolean(user[field])} onValueChange={(v) => onToggle(field, v)} trackColor={{ true: colors.hot, false: colors.line }} thumbColor={colors.surface} />
     </View>
   )
 }
 
-const styles = StyleSheet.create({
-  ntrp: { fontSize: 12, fontWeight: "700", color: "#a54a28", textAlign: "right" },
-  card: { backgroundColor: "#fff", borderRadius: 12, padding: 16, borderWidth: 1, borderColor: "#e5e5e5" },
-  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#e4e4e7" },
-  avatarFallback: { justifyContent: "center", alignItems: "center" },
-  avatarText: { fontSize: 24, fontWeight: "700", color: "#52525b" },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  ntrp: { fontSize: 12, fontWeight: "700", color: colors.hotText, textAlign: "right" },
+  card: { backgroundColor: colors.surface, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: colors.line },
   name: { fontSize: 20, fontWeight: "700" },
-  email: { fontSize: 14, color: "#71717a" },
-  city: { fontSize: 13, color: "#71717a", marginTop: 2 },
+  email: { fontSize: 14, color: colors.muted },
+  city: { fontSize: 13, color: colors.muted, marginTop: 2 },
   sectionTitle: { fontSize: 16, fontWeight: "700" },
-  ratingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", marginTop: 8 },
-  score: { fontSize: 22, fontWeight: "700" },
-  logoutBtn: { backgroundColor: "#fff", padding: 14, borderRadius: 8, alignItems: "center", borderWidth: 1, borderColor: "#e5e5e5" },
-  logoutText: { color: "#dc2626", fontWeight: "600" },
+  ratingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, marginTop: 8 },
+  score: { fontSize: 22, fontFamily: fonts.displayHeavy },
+  logoutBtn: { backgroundColor: colors.surface, padding: 14, borderRadius: 8, alignItems: "center", borderWidth: 1, borderColor: colors.line },
+  logoutText: { color: colors.loss, fontWeight: "600" },
   dangerZone: { marginTop: 24, gap: 6 },
-  recapLine: { fontSize: 13, color: "#3f3f46", marginTop: 8 },
-  dangerTitle: { fontSize: 14, fontWeight: "600", color: "#3f3f46" },
-  dangerLead: { fontSize: 12, color: "#71717a", lineHeight: 17 },
-  dangerLink: { color: "#dc2626", fontSize: 13, fontWeight: "600", paddingVertical: 6 },
-  smallBtn: { backgroundColor: "#f4f4f5", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
-  smallBtnText: { color: "#18181b", fontSize: 13, fontWeight: "600" },
-  saveBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center" },
-  saveBtnText: { color: "#fff", fontWeight: "600" },
-  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 10, fontSize: 14 },
-  privacyRow: { flexDirection: "row", alignItems: "center", paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", marginTop: 4 },
-  langBtn: { flex: 1, padding: 10, borderRadius: 6, backgroundColor: "#f4f4f5", alignItems: "center" },
-  langBtnActive: { backgroundColor: "#a54a28" },
-  langBtnText: { color: "#52525b", fontWeight: "700" },
-  langBtnActiveText: { color: "#fff", fontWeight: "700" },
+  recapLine: { fontSize: 13, color: colors.text, marginTop: 8 },
+  dangerTitle: { fontSize: 14, fontWeight: "600", color: colors.text },
+  dangerLead: { fontSize: 12, color: colors.muted, lineHeight: 17 },
+  dangerLink: { color: colors.loss, fontSize: 13, fontWeight: "600", paddingVertical: 6 },
+  smallBtn: { backgroundColor: colors.surface2, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
+  smallBtnText: { color: colors.text, fontSize: 13, fontWeight: "600" },
+  saveBtn: { backgroundColor: colors.hot, padding: 12, borderRadius: 8, alignItems: "center" },
+  saveBtnText: { color: colors.hotInk, fontWeight: "600" },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 8, padding: 10, fontSize: 14 },
+  privacyRow: { flexDirection: "row", alignItems: "center", paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, marginTop: 4 },
+  langBtn: { flex: 1, padding: 10, borderRadius: 6, backgroundColor: colors.surface2, alignItems: "center" },
+  langBtnActive: { backgroundColor: colors.hot },
+  langBtnText: { color: colors.muted, fontWeight: "700" },
+  langBtnActiveText: { color: colors.hotInk, fontWeight: "700" },
 })

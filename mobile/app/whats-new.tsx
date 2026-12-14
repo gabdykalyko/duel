@@ -1,11 +1,15 @@
 import { useCallback, useState } from "react"
-import { ScrollView, StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
+import { Text } from "../components/Text"
 import { Stack, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { getChangelog, type ChangelogEntry } from "../lib/api"
 import { markChangelogSeen } from "../lib/changelog"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 export default function WhatsNew() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const [entries, setEntries] = useState<ChangelogEntry[] | null>(null)
 
@@ -19,7 +23,7 @@ export default function WhatsNew() {
   }, [i18n.resolvedLanguage]))
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: "#fafafa" }} contentContainerStyle={{ padding: 12, gap: 10 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 10 }}>
       <Stack.Screen options={{ title: t("whats_new.title") }} />
       <Text style={styles.lead}>{t("whats_new.lead")}</Text>
       {entries === null ? (
@@ -39,11 +43,11 @@ export default function WhatsNew() {
   )
 }
 
-const styles = StyleSheet.create({
-  lead: { fontSize: 13, color: "#52525b", lineHeight: 19 },
-  muted: { color: "#71717a" },
-  card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
-  date: { fontSize: 11, color: "#71717a" },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  lead: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  muted: { color: colors.muted },
+  card: { backgroundColor: colors.surface, borderRadius: 10, padding: 14, borderWidth: 1, borderColor: colors.line },
+  date: { fontSize: 11, color: colors.muted },
   title: { fontSize: 15, fontWeight: "700", marginTop: 2 },
-  body: { fontSize: 13, color: "#52525b", marginTop: 4, lineHeight: 19 },
+  body: { fontSize: 13, color: colors.muted, marginTop: 4, lineHeight: 19 },
 })

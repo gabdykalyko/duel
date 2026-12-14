@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { Text, TextInput } from "../components/Text"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { listCities, NTRP_LEVELS, setLevel, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption, type Level, type SelfAssessment } from "../lib/api"
 import { useAuth } from "../lib/auth"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 // Mirrors SelfAssessment on the API, which owns the mapping to a starting band.
 const QUESTIONS = [
@@ -13,6 +15,8 @@ const QUESTIONS = [
 ] as const
 
 export default function OnboardingScreen() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const { user, refresh } = useAuth()
   const [step, setStep] = useState(0)
@@ -103,7 +107,7 @@ export default function OnboardingScreen() {
 
   if (!named && (!user?.first_name || !user?.city)) {
     return (
-      <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
         <Text style={styles.heading}>{t("onboarding.name_title", { defaultValue: "What should we call you?" })}</Text>
         <Text style={styles.sub}>{t("onboarding.name_hint", { defaultValue: "" })}</Text>
         <TextInput
@@ -156,14 +160,14 @@ export default function OnboardingScreen() {
 
   if (knowsNtrp) {
     return (
-      <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 8 }}>
+      <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, gap: 8 }}>
         <Text style={styles.heading}>{t("onboarding.ntrp_title")}</Text>
         <Text style={styles.sub}>{t("onboarding.ntrp_hint")}</Text>
         <View style={{ gap: 10, marginTop: 12 }}>
           {NTRP_LEVELS.map((level) => (
             <Pressable key={level} style={styles.option} onPress={() => chooseNtrp(level)} disabled={busy}>
               <Text style={[ styles.optionText, { fontWeight: "700" } ]}>{t("levels.ntrp", { level })}</Text>
-              <Text style={{ fontSize: 13, color: "#71717a", marginTop: 2, lineHeight: 18 }}>{t(`levels.desc_${level.replace(".", "")}`)}</Text>
+              <Text style={{ fontSize: 13, color: colors.muted, marginTop: 2, lineHeight: 18 }}>{t(`levels.desc_${level.replace(".", "")}`)}</Text>
             </Pressable>
           ))}
         </View>
@@ -171,7 +175,7 @@ export default function OnboardingScreen() {
         <Text style={[ styles.sub, { fontSize: 12, marginTop: 8 } ]}>{t("onboarding.ntrp_note")}</Text>
         <View style={styles.footer}>
           <Pressable onPress={() => setKnowsNtrp(false)} disabled={busy} hitSlop={8}>
-            <Text style={[ styles.link, { color: "#a54a28", fontWeight: "600" } ]}>{t("onboarding.ntrp_unknown")}</Text>
+            <Text style={[ styles.link, { color: colors.hotText, fontWeight: "600" } ]}>{t("onboarding.ntrp_unknown")}</Text>
           </Pressable>
           <Pressable onPress={skip} disabled={busy} hitSlop={8}>
             <Text style={styles.link}>{t("onboarding.skip")}</Text>
@@ -184,7 +188,7 @@ export default function OnboardingScreen() {
   const question = QUESTIONS[step]
 
   return (
-    <ScrollView style={{ backgroundColor: "#fff" }} contentContainerStyle={{ padding: 24, gap: 8 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, gap: 8 }} keyboardShouldPersistTaps="handled">
       <Text style={styles.step}>{t("onboarding.step", { current: step + 1, total: QUESTIONS.length })}</Text>
       <Text style={styles.heading}>{t("onboarding.title")}</Text>
       <Text style={styles.sub}>{t("onboarding.subtitle")}</Text>
@@ -210,34 +214,34 @@ export default function OnboardingScreen() {
           </Pressable>
         </View>
         <Pressable onPress={() => router.push("/rating")}>
-          <Text style={[ styles.link, { color: "#a54a28" } ]}>{t("onboarding.why_link")}</Text>
+          <Text style={[ styles.link, { color: colors.hotText } ]}>{t("onboarding.why_link")}</Text>
         </Pressable>
       </View>
     </ScrollView>
   )
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fff", justifyContent: "center", padding: 24, gap: 12 },
-  step: { fontSize: 12, color: "#71717a" },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg, justifyContent: "center", padding: 24, gap: 12 },
+  step: { fontSize: 12, color: colors.muted },
   heading: { fontSize: 24, fontWeight: "700" },
-  sub: { fontSize: 14, color: "#71717a", lineHeight: 20 },
+  sub: { fontSize: 14, color: colors.muted, lineHeight: 20 },
   question: { fontSize: 16, fontWeight: "600", marginTop: 20 },
   fieldLabel: { fontSize: 13, fontWeight: "600", marginTop: 4 },
   chipRow: { gap: 8, paddingVertical: 2 },
   chip: {
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
-    borderWidth: 1, borderColor: "#e4e4e7", backgroundColor: "#fff",
+    borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface,
   },
-  chipActive: { backgroundColor: "#a54a28", borderColor: "#a54a28" },
-  chipText: { fontSize: 13, color: "#3f3f46" },
-  chipTextActive: { color: "#fff", fontWeight: "600" },
-  field: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, padding: 14, fontSize: 15 },
-  option: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, paddingVertical: 14, paddingHorizontal: 16 },
+  chipActive: { backgroundColor: colors.hot, borderColor: colors.hot },
+  chipText: { fontSize: 13, color: colors.text },
+  chipTextActive: { color: colors.hotInk, fontWeight: "600" },
+  field: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 14, fontSize: 15 },
+  option: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingVertical: 14, paddingHorizontal: 16 },
   optionText: { fontSize: 15 },
-  error: { color: "#dc2626", marginTop: 12 },
+  error: { color: colors.loss, marginTop: 12 },
   footer: { marginTop: 28, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  link: { fontSize: 13, color: "#71717a" },
-  primaryBtn: { backgroundColor: "#a54a28", paddingVertical: 14, borderRadius: 10, alignItems: "center", marginTop: 12 },
-  primaryBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+  link: { fontSize: 13, color: colors.muted },
+  primaryBtn: { backgroundColor: colors.hot, paddingVertical: 14, borderRadius: 10, alignItems: "center", marginTop: 12 },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "700", fontSize: 15 },
 })

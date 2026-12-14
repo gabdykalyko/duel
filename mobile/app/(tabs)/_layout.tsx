@@ -1,60 +1,105 @@
-import { Tabs } from "expo-router"
+import { useState } from "react"
+import { Pressable, View } from "react-native"
+import { router, Tabs } from "expo-router"
 import { useTranslation } from "react-i18next"
 import Ionicons from "@expo/vector-icons/Ionicons"
 import NotificationBell from "../../components/NotificationBell"
+import ChallengeSheet from "../../components/ChallengeSheet"
+import Avatar from "../../components/Avatar"
+import { Text } from "../../components/Text"
+import { useAuth } from "../../lib/auth"
+import { fonts, usePalette } from "../../lib/theme"
 
+// The same sections, under the same names, as the web (sections.* in i18n):
+// Рейтинг · Кто свободен · [+ Вызов] · Игры · Чаты, and the profile behind the
+// avatar in the header, beside the bell.
 export default function TabsLayout() {
+  const colors = usePalette()
   const { t } = useTranslation()
+  const { user } = useAuth()
+  const [sheet, setSheet] = useState(false)
+
+  const headerRight = () => (
+    <View style={{ flexDirection: "row", alignItems: "center", marginRight: 12, gap: 4 }}>
+      <NotificationBell />
+      {user && (
+        <Pressable onPress={() => router.push("/me")} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("sections.profile")}>
+          <Avatar user={user} size={32} />
+        </Pressable>
+      )}
+    </View>
+  )
+
   return (
-    <Tabs
-      screenOptions={{
-        headerStyle: { backgroundColor: "#fff" },
-        headerTitleStyle: { fontWeight: "700" },
-        tabBarActiveTintColor: "#a54a28",
-        tabBarInactiveTintColor: "#71717a",
-        headerRight: () => <NotificationBell />,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: t("leaderboard.title"),
-          tabBarLabel: t("tabs.leaderboard"),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "trophy" : "trophy-outline"} size={24} color={color as string} />,
+    <>
+      <Tabs
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.bg },
+          headerShadowVisible: false,
+          headerTitleStyle: { fontFamily: fonts.displayHeavy, fontSize: 20, color: colors.text },
+          tabBarStyle: { backgroundColor: colors.tabbar, borderTopColor: colors.line },
+          tabBarActiveTintColor: colors.win,
+          tabBarInactiveTintColor: colors.muted,
+          // «Кто свободен» is the longest label; one line, shrunk to fit
+          // rather than cut, at the same size as the «+ Вызов» under the button.
+          tabBarLabel: ({ children, color }) => (
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ fontSize: 10.5, lineHeight: 14, fontWeight: "600", color, letterSpacing: -0.3 }}>
+              {children}
+            </Text>
+          ),
+          headerRight,
         }}
-      />
-      <Tabs.Screen
-        name="games"
-        options={{
-          title: t("games.title"),
-          tabBarLabel: t("tabs.games"),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "tennisball" : "tennisball-outline"} size={24} color={color as string} />,
-        }}
-      />
-      <Tabs.Screen
-        name="challenges"
-        options={{
-          title: t("challenges.title", { defaultValue: "Challenges" }),
-          tabBarLabel: t("challenges.title", { defaultValue: "Challenges" }),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "calendar" : "calendar-outline"} size={24} color={color as string} />,
-        }}
-      />
-      <Tabs.Screen
-        name="chat"
-        options={{
-          title: t("tabs.chat"),
-          tabBarLabel: t("tabs.chat"),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "chatbubbles" : "chatbubbles-outline"} size={24} color={color as string} />,
-        }}
-      />
-      <Tabs.Screen
-        name="me"
-        options={{
-          title: t("tabs.me"),
-          tabBarLabel: t("tabs.me"),
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "person-circle" : "person-circle-outline"} size={24} color={color as string} />,
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: t("sections.rating"),
+            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "trophy" : "trophy-outline"} size={24} color={color as string} />,
+          }}
+        />
+        <Tabs.Screen
+          name="games"
+          options={{
+            title: t("sections.free"),
+            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "tennisball" : "tennisball-outline"} size={24} color={color as string} />,
+          }}
+        />
+        <Tabs.Screen
+          name="new"
+          options={{
+            title: t("sections.challenge"),
+            // Not a screen: the button opens the sheet and goes nowhere.
+            tabBarButton: () => (
+              <Pressable
+                onPress={() => setSheet(true)}
+                style={{ flex: 1, alignItems: "center" }}
+                accessibilityRole="button"
+                accessibilityLabel={t("sections.challenge")}
+              >
+                <View style={{ marginTop: -18, width: 52, height: 52, borderRadius: 16, backgroundColor: colors.hot, alignItems: "center", justifyContent: "center", borderWidth: 4, borderColor: colors.tabbar }}>
+                  <Ionicons name="add" size={28} color={colors.hotInk} />
+                </View>
+                <Text numberOfLines={1} style={{ fontSize: 10.5, lineHeight: 14, fontWeight: "600", marginTop: 2 }}>{t("sections.challenge")}</Text>
+              </Pressable>
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="challenges"
+          options={{
+            title: t("sections.games"),
+            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "calendar" : "calendar-outline"} size={24} color={color as string} />,
+          }}
+        />
+        <Tabs.Screen
+          name="chat"
+          options={{
+            title: t("sections.chats"),
+            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "chatbubbles" : "chatbubbles-outline"} size={24} color={color as string} />,
+          }}
+        />
+      </Tabs>
+      <ChallengeSheet visible={sheet} onClose={() => setSheet(false)} />
+    </>
   )
 }

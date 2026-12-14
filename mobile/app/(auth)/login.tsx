@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { Text } from "../../components/Text"
 import { useTranslation } from "react-i18next"
 import { router, type Href } from "expo-router"
 import Glyph from "../../components/Glyph"
 import { useAuth } from "../../lib/auth"
 import { fmtRating } from "../../lib/ntrp"
+import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
 // Invented players. A preview built out of famous names would imply they are
 // members, which is neither true nor ours to imply.
@@ -18,6 +20,8 @@ const PREVIEW = [
 // are, and a Telegram nobody has used yet becomes a new account — the same way
 // in as on the site and in the owner's other projects.
 export default function Login() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const { signInWithTelegram, cancelTelegram } = useAuth()
   const [consent, setConsent] = useState(false)
@@ -66,7 +70,7 @@ export default function Login() {
       {waiting ? (
         <View style={styles.waiting} accessibilityLiveRegion="polite">
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <ActivityIndicator color="#a54a28" />
+            <ActivityIndicator color={colors.hotText} />
             <Text style={styles.waitingTitle}>{t("auth.telegram_waiting")}</Text>
           </View>
           <Text style={styles.hint}>{t("auth.telegram_waiting_hint")}</Text>
@@ -82,17 +86,17 @@ export default function Login() {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: consent }}
           >
-            <Glyph name={consent ? "checkbox" : "square-outline"} size={20} color={consent ? "#a54a28" : "#71717a"} />
-            <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: "#3f3f46" }}>{t("legal.consent")}</Text>
+            <Glyph name={consent ? "checkbox" : "square-outline"} size={20} color={consent ? colors.hotText : colors.muted} />
+            <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: colors.text }}>{t("legal.consent")}</Text>
           </Pressable>
           <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 6, marginLeft: 30 }}>
-            <Pressable hitSlop={8} onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: "#a54a28", fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
-            <Pressable hitSlop={8} onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: "#a54a28", fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
+            <Pressable hitSlop={8} onPress={() => router.push("/legal/terms" as Href)}><Text style={{ color: colors.hotText, fontSize: 13 }}>{t("legal.terms")}</Text></Pressable>
+            <Pressable hitSlop={8} onPress={() => router.push("/legal/privacy" as Href)}><Text style={{ color: colors.hotText, fontSize: 13 }}>{t("legal.privacy")}</Text></Pressable>
           </View>
 
           {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
           <Pressable style={styles.button} onPress={start} accessibilityRole="button" testID="login-telegram">
-            <Glyph name="paper-plane" size={18} color="#fff" />
+            <Glyph name="paper-plane" size={18} color={colors.hotInk} />
             <Text style={styles.buttonText}>{t("auth.telegram_cta")}</Text>
           </Pressable>
           <Text style={styles.footnote}>{t("auth.telegram_footnote")}</Text>
@@ -102,25 +106,25 @@ export default function Login() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bg },
   form: { padding: 24, gap: 10, justifyContent: "center", flexGrow: 1 },
-  brand: { fontSize: 28, fontWeight: "800", textAlign: "center", color: "#a54a28" },
+  brand: { fontSize: 28, fontWeight: "800", textAlign: "center", color: colors.hotText },
   pitch: { fontSize: 20, fontWeight: "700", textAlign: "center", marginTop: 4 },
-  pitchSub: { fontSize: 13, color: "#71717a", textAlign: "center" },
-  preview: { backgroundColor: "#fafafa", borderRadius: 12, padding: 12, marginVertical: 8 },
-  previewLabel: { fontSize: 10, textTransform: "uppercase", color: "#71717a", marginBottom: 6 },
+  pitchSub: { fontSize: 13, color: colors.muted, textAlign: "center" },
+  preview: { backgroundColor: colors.bg, borderRadius: 12, padding: 12, marginVertical: 8 },
+  previewLabel: { fontSize: 10, textTransform: "uppercase", color: colors.muted, marginBottom: 6 },
   previewRow: { flexDirection: "row", alignItems: "center", paddingVertical: 5 },
-  previewRank: { width: 20, color: "#71717a", fontSize: 12 },
+  previewRank: { width: 20, color: colors.muted, fontSize: 12 },
   previewName: { flex: 1, fontSize: 13, fontWeight: "600" },
-  previewScore: { fontSize: 13, fontWeight: "700", color: "#3f3f46" },
+  previewScore: { fontSize: 13, fontWeight: "700", color: colors.text },
   title: { fontSize: 20, fontWeight: "700", marginTop: 8 },
-  hint: { fontSize: 13, color: "#71717a" },
-  waiting: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 12, padding: 16, gap: 10, marginTop: 8 },
-  waitingTitle: { fontSize: 15, fontWeight: "700", color: "#3f3f46" },
-  button: { backgroundColor: "#a54a28", padding: 15, borderRadius: 10, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 8 },
-  footnote: { fontSize: 12, color: "#71717a", textAlign: "center" },
-  buttonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-  link: { color: "#71717a", textAlign: "center", marginTop: 12, fontSize: 13 },
-  error: { color: "#dc2626", fontSize: 13 },
+  hint: { fontSize: 13, color: colors.muted },
+  waiting: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 16, gap: 10, marginTop: 8 },
+  waitingTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
+  button: { backgroundColor: colors.hot, padding: 15, borderRadius: 10, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 8 },
+  footnote: { fontSize: 12, color: colors.muted, textAlign: "center" },
+  buttonText: { color: colors.hotInk, fontWeight: "700", fontSize: 15 },
+  link: { color: colors.muted, textAlign: "center", marginTop: 12, fontSize: 13 },
+  error: { color: colors.loss, fontSize: 13 },
 })

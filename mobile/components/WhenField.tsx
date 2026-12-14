@@ -1,7 +1,9 @@
 import { useState } from "react"
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native"
+import { Modal, Platform, Pressable, StyleSheet, View } from "react-native"
+import { Text } from "./Text"
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { useTranslation } from "react-i18next"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 // A sensible first offer when the picker opens on nothing: tomorrow evening,
 // which is when courts in Almaty actually get booked.
@@ -26,6 +28,8 @@ export default function WhenField({
   clearable?: boolean
   maxDate?: Date
 }) {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
   const [picking, setPicking] = useState<"date" | "time" | null>(null)
@@ -57,7 +61,7 @@ export default function WhenField({
         </Pressable>
         {clearable && value && (
           <Pressable onPress={() => onChange(null)} hitSlop={8}>
-            <Text style={{ color: "#71717a", fontSize: 13 }}>{t("challenges.clear_when", { defaultValue: "Clear" })}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{t("challenges.clear_when", { defaultValue: "Clear" })}</Text>
           </Pressable>
         )}
       </View>
@@ -93,12 +97,12 @@ export default function WhenField({
   )
 }
 
-const styles = StyleSheet.create({
-  field: { flex: 1, borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "#fff" },
-  fieldValue: { fontSize: 14, color: "#18181b" },
-  fieldPlaceholder: { fontSize: 14, color: "#71717a" },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  field: { flex: 1, borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.surface },
+  fieldValue: { fontSize: 14, color: colors.text },
+  fieldPlaceholder: { fontSize: 14, color: colors.muted },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
-  sheet: { backgroundColor: "#fff", padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "85%" },
-  primaryBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center" },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
+  sheet: { backgroundColor: colors.surface, padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "85%" },
+  primaryBtn: { backgroundColor: colors.hot, padding: 12, borderRadius: 8, alignItems: "center" },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
 })

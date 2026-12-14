@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native"
+import { Text, TextInput } from "../../components/Text"
 import { Stack, useLocalSearchParams } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useTranslation } from "react-i18next"
@@ -14,6 +15,7 @@ import {
 } from "../../lib/api"
 import { subscribeToConversation } from "../../lib/cable"
 import { useAuth } from "../../lib/auth"
+import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
 // A message can reach this screen three ways — the POST response, the socket
 // and the fallback poll — in any order: the socket's copy often lands before
@@ -26,6 +28,8 @@ function mergeMessages(prev: ChatMessage[], incoming: ChatMessage[]): ChatMessag
 }
 
 export default function ChatThread() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { id } = useLocalSearchParams<{ id: string }>()
   const conversationId = Number(id)
   const { t } = useTranslation()
@@ -123,7 +127,7 @@ export default function ChatThread() {
         ref={listRef}
         inverted
         keyboardShouldPersistTaps="handled"
-        style={{ flex: 1, backgroundColor: "#fff" }}
+        style={{ flex: 1, backgroundColor: colors.bg }}
         data={ordered}
         keyExtractor={(m) => String(m.id)}
         contentContainerStyle={{ padding: 12, paddingTop: 20 }}
@@ -166,26 +170,26 @@ export default function ChatThread() {
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   bubbleRow: { marginBottom: 8 },
   bubbleLeft: { alignItems: "flex-start" },
   bubbleRight: { alignItems: "flex-end" },
   bubble: { maxWidth: "75%", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18 },
-  bubbleMine: { backgroundColor: "#a54a28", borderBottomRightRadius: 4 },
-  bubbleTheirs: { backgroundColor: "#f4f4f5", borderBottomLeftRadius: 4 },
-  bubbleTextMine: { color: "#fff", fontSize: 15 },
-  bubbleTextTheirs: { color: "#18181b", fontSize: 15 },
-  inputBar: { flexDirection: "row", padding: 8, gap: 8, backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: "#e5e5e5", alignItems: "center" },
-  input: { flex: 1, borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, fontSize: 15, backgroundColor: "#fafafa" },
-  sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#a54a28", justifyContent: "center", alignItems: "center" },
-  sendBtnText: { color: "#fff", fontSize: 20, fontWeight: "700" },
-  requestBox: { padding: 16, backgroundColor: "#fbf1ed", borderTopWidth: 1, borderTopColor: "#f0d5ca" },
-  pendingBar: { padding: 12, backgroundColor: "#fafafa", borderTopWidth: 1, borderTopColor: "#e5e5e5" },
-  pendingText: { color: "#71717a", fontStyle: "italic", textAlign: "center", fontSize: 13 },
-  primaryBtn: { backgroundColor: "#a54a28", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8 },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
-  secondaryBtn: { backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8, borderWidth: 1, borderColor: "#e5e5e5" },
-  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
-  error: { color: "#dc2626", fontSize: 13 },
+  bubbleMine: { backgroundColor: colors.hot, borderBottomRightRadius: 4 },
+  bubbleTheirs: { backgroundColor: colors.surface2, borderBottomLeftRadius: 4 },
+  bubbleTextMine: { color: colors.hotInk, fontSize: 15 },
+  bubbleTextTheirs: { color: colors.text, fontSize: 15 },
+  inputBar: { flexDirection: "row", padding: 8, gap: 8, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, alignItems: "center" },
+  input: { flex: 1, borderWidth: 1, borderColor: colors.line, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, fontSize: 15, backgroundColor: colors.bg },
+  sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.hot, justifyContent: "center", alignItems: "center" },
+  sendBtnText: { color: colors.hotInk, fontSize: 20, fontWeight: "700" },
+  requestBox: { padding: 16, backgroundColor: colors.hotSoft, borderTopWidth: 1, borderTopColor: colors.hot },
+  pendingBar: { padding: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line },
+  pendingText: { color: colors.muted, fontStyle: "italic", textAlign: "center", fontSize: 13 },
+  primaryBtn: { backgroundColor: colors.hot, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8 },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
+  secondaryBtn: { backgroundColor: colors.surface, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8, borderWidth: 1, borderColor: colors.line },
+  secondaryBtnText: { color: colors.text, fontWeight: "600" },
+  error: { color: colors.loss, fontSize: 13 },
 })

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { Text, TextInput } from "../../components/Text"
 import { router, Stack, useFocusEffect, useLocalSearchParams, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -20,12 +21,15 @@ import {
 import { arenaWhen } from "../../lib/arena"
 import { confirmDestructive } from "../../lib/confirm"
 import { useAuth } from "../../lib/auth"
+import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
 // While an arena is on, courts change hands every few minutes; nobody should
 // have to pull to refresh to learn they are on court 3.
 const POLL_MS = 10_000
 
 export default function ArenaScreen() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { id } = useLocalSearchParams<{ id: string }>()
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
@@ -61,7 +65,7 @@ export default function ArenaScreen() {
   const open = arena.status !== "finished"
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: "#fafafa" }} contentContainerStyle={{ padding: 12, gap: 12 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 12 }}>
       <Stack.Screen options={{ title: arena.name }} />
       <View>
         <Text style={styles.muted}>{arenaWhen(arena, i18n.resolvedLanguage)} · {arena.location}</Text>
@@ -91,14 +95,14 @@ export default function ArenaScreen() {
             {me.final_place ? (
               <Text style={{ fontSize: 18, fontWeight: "700" }}>🏆 {t("arena.final_place", { place: me.final_place, players: arena.players_count })}</Text>
             ) : me.state === "playing" && me.court ? (
-              <Text style={{ fontSize: 18, fontWeight: "700", color: "#a54a28" }}>{t("arena.playing", { court: me.court, name: me.opponent?.full_name || "—" })}</Text>
+              <Text style={{ fontSize: 18, fontWeight: "700", color: colors.hotText }}>{t("arena.playing", { court: me.court, name: me.opponent?.full_name || "—" })}</Text>
             ) : me.state === "paused" ? (
               <Text>{t("arena.paused")}</Text>
             ) : open ? (
               <Text>{t("arena.waiting")}</Text>
             ) : null}
             <Text style={{ fontWeight: "600" }}>{t("arena.you", { points: me.points, wins: me.wins, losses: me.losses })}</Text>
-            {me.on_fire && open && <Text style={{ color: "#b45309" }}>{t("arena.on_fire")}</Text>}
+            {me.on_fire && open && <Text style={{ color: colors.hotText }}>{t("arena.on_fire")}</Text>}
             {open && (
               me.state === "paused" ? (
                 <Pressable style={styles.primaryBtn} disabled={busy} onPress={() => act(() => arenaPause(arena.id, false))}>
@@ -115,7 +119,7 @@ export default function ArenaScreen() {
       </View>
 
       {arena.is_host && open && (
-        <View style={[ styles.card, { borderColor: "#e2b6a3" } ]}>
+        <View style={[ styles.card, { borderColor: colors.hot } ]}>
           <Text>{t("arena.host_panel")}</Text>
           {arena.status === "scheduled" && (
             <>
@@ -133,7 +137,7 @@ export default function ArenaScreen() {
           )}
           {arena.status === "running" && (
             <Pressable
-              style={[ styles.primaryBtn, { marginTop: 10, backgroundColor: "#dc2626" } ]}
+              style={[ styles.primaryBtn, { marginTop: 10, backgroundColor: colors.loss } ]}
               disabled={busy}
               onPress={async () => { if (await ask(t("arena.finish_confirm"), t("arena.finish"))) act(() => arenaFinish(arena.id)) }}
             >
@@ -190,7 +194,7 @@ export default function ArenaScreen() {
                 </Pressable>
                 {arena.is_host && open && (
                   <Pressable disabled={busy} onPress={() => act(() => arenaPausePlayer(arena.id, r.user.id, r.state !== "paused"))}>
-                    <Text style={{ fontSize: 12, color: "#a54a28" }}>{r.state === "paused" ? t("arena.resume") : t("arena.pause_player")}</Text>
+                    <Text style={{ fontSize: 12, color: colors.hotText }}>{r.state === "paused" ? t("arena.resume") : t("arena.pause_player")}</Text>
                   </Pressable>
                 )}
                 <Text style={{ width: 32, textAlign: "right", fontWeight: "700" }}>{r.points}</Text>
@@ -229,6 +233,7 @@ function ScoreForm({ game, busy, onRecord, onAbsent, setError }: {
   onAbsent: (player: PublicUser) => void
   setError: (e: string | null) => void
 }) {
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const [text, setText] = useState("")
   return (
@@ -265,18 +270,18 @@ function ScoreForm({ game, busy, onRecord, onAbsent, setError }: {
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   heading: { fontSize: 18, fontWeight: "700" },
-  card: { backgroundColor: "#fff", borderRadius: 10, padding: 14, borderWidth: 1, borderColor: "#e5e5e5" },
-  muted: { color: "#71717a", fontSize: 13 },
-  small: { color: "#71717a", fontSize: 12 },
-  error: { color: "#dc2626" },
-  badge: { backgroundColor: "#f4f4f5", color: "#3f3f46", fontSize: 11, fontWeight: "600", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden" },
-  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5" },
-  place: { width: 22, textAlign: "right", color: "#71717a" },
-  input: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6, width: 110, backgroundColor: "#fff" },
-  primaryBtn: { backgroundColor: "#a54a28", paddingHorizontal: 14, paddingVertical: 9, borderRadius: 6, alignItems: "center" },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
-  secondaryBtn: { alignSelf: "flex-start", backgroundColor: "#f4f4f5", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
-  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
+  card: { backgroundColor: colors.surface, borderRadius: 10, padding: 14, borderWidth: 1, borderColor: colors.line },
+  muted: { color: colors.muted, fontSize: 13 },
+  small: { color: colors.muted, fontSize: 12 },
+  error: { color: colors.loss },
+  badge: { backgroundColor: colors.surface2, color: colors.text, fontSize: 11, fontWeight: "600", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line },
+  place: { width: 22, textAlign: "right", color: colors.muted },
+  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6, width: 110, backgroundColor: colors.surface },
+  primaryBtn: { backgroundColor: colors.hot, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 6, alignItems: "center" },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
+  secondaryBtn: { alignSelf: "flex-start", backgroundColor: colors.surface2, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  secondaryBtnText: { color: colors.text, fontWeight: "600" },
 })

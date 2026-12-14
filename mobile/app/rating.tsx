@@ -1,6 +1,8 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
+import { Text } from "../components/Text"
 import { Stack } from "expo-router"
 import { useTranslation } from "react-i18next"
+import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 interface Section {
   title: string
@@ -8,11 +10,13 @@ interface Section {
 }
 
 export default function RatingScreen() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { t } = useTranslation()
   const sections = t("rating.sections", { returnObjects: true }) as Section[]
 
   return (
-    <ScrollView style={{ backgroundColor: "#fafafa" }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }}>
       <Stack.Screen options={{ title: t("rating.title") }} />
       <Text style={styles.intro}>{t("rating.intro")}</Text>
       {Array.isArray(sections) &&
@@ -26,9 +30,9 @@ export default function RatingScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  intro: { fontSize: 15, color: "#3f3f46", lineHeight: 22 },
-  card: { backgroundColor: "#fff", borderRadius: 12, padding: 16 },
+const makeStyles = (colors: Palette) => StyleSheet.create({
+  intro: { fontSize: 15, color: colors.text, lineHeight: 22 },
+  card: { backgroundColor: colors.surface, borderRadius: 12, padding: 16 },
   title: { fontSize: 15, fontWeight: "700" },
-  body: { fontSize: 14, color: "#52525b", marginTop: 6, lineHeight: 20 },
+  body: { fontSize: 14, color: colors.muted, marginTop: 6, lineHeight: 20 },
 })

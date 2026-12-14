@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
-import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native"
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native"
+import { Text, TextInput } from "../../components/Text"
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
+import Avatar from "../../components/Avatar"
 import {
   blockUser,
   createChallenge,
@@ -27,8 +29,11 @@ import CourtRegularBadge from "../../components/CourtRegularBadge"
 import RatedToggle from "../../components/RatedToggle"
 import Glyph from "../../components/Glyph"
 import { ntrpText, fmtRating } from "../../lib/ntrp"
+import { fonts, usePalette, useStyles, type Palette } from "../../lib/theme"
 
 export default function PlayerScreen() {
+  const colors = usePalette()
+  const styles = useStyles(makeStyles)
   const { id } = useLocalSearchParams<{ id: string }>()
   const playerId = Number(id)
   const { t } = useTranslation()
@@ -81,7 +86,7 @@ export default function PlayerScreen() {
       <View style={styles.center}>
         <Stack.Screen options={{ title: "" }} />
         <Text style={{ fontWeight: "600" }}>{t("players.not_found", { defaultValue: "Player not found" })}</Text>
-        <Text style={{ color: "#71717a", textAlign: "center", marginTop: 6 }}>
+        <Text style={{ color: colors.muted, textAlign: "center", marginTop: 6 }}>
           {t("players.not_found_hint", { defaultValue: "They may have deleted their account, or one of you has blocked the other." })}
         </Text>
       </View>
@@ -176,7 +181,7 @@ export default function PlayerScreen() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: "#fafafa", flex: 1 }}
+      style={{ backgroundColor: colors.bg, flex: 1 }}
       contentContainerStyle={{ padding: 16, gap: 16 }}
       // Same reason as the leaderboard: after typing a message, "Send" has to
       // work on the first tap, not on the one after the keyboard closes.
@@ -186,19 +191,13 @@ export default function PlayerScreen() {
 
       <View style={styles.card}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-          {player.user.photo_url ? (
-            <Image source={{ uri: player.user.photo_url }} style={styles.avatar} />
-          ) : (
-            <View style={[styles.avatar, styles.avatarFallback]}>
-              <Text style={styles.avatarText}>{(player.user.first_name?.[0] || "?").toUpperCase()}</Text>
-            </View>
-          )}
+          <Avatar user={player.user} size={80} />
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{player.user.full_name || "—"}</Text>
             {player.user.city && <Text style={styles.city}>{player.user.city}{player.user.district && `, ${player.user.district}`}</Text>}
             <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 6 }}>
               {player.provisional ? (
-                <Text style={[ styles.score, { color: "#71717a", fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
+                <Text style={[ styles.score, { color: colors.muted, fontSize: 14, fontWeight: "500" } ]}>{t("rating.calibrating", { defaultValue: "Calibrating" })}</Text>
               ) : (
                 <Text style={styles.score}>{fmtRating(player.score)}</Text>
               )}
@@ -206,13 +205,13 @@ export default function PlayerScreen() {
               {player.rank !== null && <Text style={styles.rank}>#{player.rank}</Text>}
             </View>
             {player.provisional && player.level && (
-              <Text style={{ fontSize: 13, fontWeight: "700", color: "#a54a28", marginTop: 2 }}>{ntrpText(t, player.level, player.provisional)}</Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: colors.hotText, marginTop: 2 }}>{ntrpText(t, player.level, player.provisional)}</Text>
             )}
             {player.user.phone ? (
-              <Text style={{ fontSize: 13, color: "#71717a", marginTop: 6 }}>
+              <Text style={{ fontSize: 13, color: colors.muted, marginTop: 6 }}>
                 {t("players.phone")}:{" "}
                 <Text
-                  style={{ color: "#a54a28", fontWeight: "600" }}
+                  style={{ color: colors.hotText, fontWeight: "600" }}
                   onPress={() => Linking.openURL(`tel:${player.user.phone}`)}
                 >
                   {player.user.phone}
@@ -220,10 +219,10 @@ export default function PlayerScreen() {
               </Text>
             ) : null}
             {player.user.bio ? (
-              <Text style={{ fontSize: 13, color: "#52525b", marginTop: 8, lineHeight: 19 }}>{player.user.bio}</Text>
+              <Text style={{ fontSize: 13, color: colors.muted, marginTop: 8, lineHeight: 19 }}>{player.user.bio}</Text>
             ) : null}
             {player.provisional && (
-              <Text style={{ fontSize: 11, color: "#71717a", marginTop: 4 }}>
+              <Text style={{ fontSize: 11, color: colors.muted, marginTop: 4 }}>
                 {t("rating.calibrating_hint", { count: player.matches_to_calibrate, defaultValue: `${player.matches_to_calibrate} more matches` })}
               </Text>
             )}
@@ -240,7 +239,7 @@ export default function PlayerScreen() {
                 </Text>
               )}
               {player.regular_at?.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
-              {!isMe && player.even_match && <Text style={[ styles.fact, styles.even ]}><Glyph name="balance" size={12} color="#15803d" /> {t("players.even_match")}</Text>}
+              {!isMe && player.even_match && <Text style={[ styles.fact, styles.even ]}><Glyph name="balance" size={12} color={colors.win} /> {t("players.even_match")}</Text>}
               {!isMe && player.win_chance != null && (
                 <Text style={styles.fact}>{t("players.win_chance", { pct: player.win_chance })}</Text>
               )}
@@ -329,7 +328,7 @@ export default function PlayerScreen() {
                     <Text style={styles.reasonText}>{t("report.also_block")}</Text>
                     <Text style={styles.switchHint}>{t("report.also_block_hint")}</Text>
                   </View>
-                  <Switch value={reportAndBlock} onValueChange={setReportAndBlock} />
+                  <Switch value={reportAndBlock} onValueChange={setReportAndBlock} trackColor={{ true: colors.hot, false: colors.line }} thumbColor={colors.surface} />
                 </View>
               )}
 
@@ -352,7 +351,7 @@ export default function PlayerScreen() {
         </Modal>
 
         {showChallenge && user && !isMe && (
-          <View style={{ marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: "#f4f4f5", paddingTop: 16 }}>
+          <View style={{ marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 16 }}>
             <Text style={styles.fieldLabel}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
             <WhenField value={when} onChange={setWhen} clearable />
 
@@ -403,49 +402,46 @@ export default function PlayerScreen() {
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   fieldLabel: { fontSize: 14, fontWeight: "600" },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
-  sheet: { backgroundColor: "#fff", padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "85%" },
+  sheet: { backgroundColor: colors.surface, padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "85%" },
   sheetTitle: { fontSize: 18, fontWeight: "700" },
-  sheetLead: { fontSize: 13, color: "#71717a", lineHeight: 18 },
-  reportLink: { fontSize: 13, color: "#71717a", textDecorationLine: "underline" },
-  reportedNote: { fontSize: 12, color: "#71717a", textAlign: "center" },
+  sheetLead: { fontSize: 13, color: colors.muted, lineHeight: 18 },
+  reportLink: { fontSize: 13, color: colors.muted, textDecorationLine: "underline" },
+  reportedNote: { fontSize: 12, color: colors.muted, textAlign: "center" },
   reasonRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
-  reasonText: { fontSize: 14, color: "#18181b", flexShrink: 1 },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: "#d4d4d8", alignItems: "center", justifyContent: "center" },
-  radioOn: { borderColor: "#a54a28" },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#a54a28" },
+  reasonText: { fontSize: 14, color: colors.text, flexShrink: 1 },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  radioOn: { borderColor: colors.hot },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.hot },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
-  switchHint: { fontSize: 12, color: "#71717a", marginTop: 2 },
+  switchHint: { fontSize: 12, color: colors.muted, marginTop: 2 },
   chipRow: { gap: 8, paddingVertical: 2 },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#e4e4e7",
-    backgroundColor: "#fff",
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
   },
-  chipActive: { backgroundColor: "#a54a28", borderColor: "#a54a28" },
-  chipText: { fontSize: 13, color: "#3f3f46" },
-  chipTextActive: { color: "#fff", fontWeight: "600" },
+  chipActive: { backgroundColor: colors.hot, borderColor: colors.hot },
+  chipText: { fontSize: 13, color: colors.text },
+  chipTextActive: { color: colors.hotInk, fontWeight: "600" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  card: { backgroundColor: "#fff", borderRadius: 12, padding: 16, borderWidth: 1, borderColor: "#e5e5e5" },
-  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: "#e4e4e7" },
-  avatarFallback: { justifyContent: "center", alignItems: "center" },
-  avatarText: { fontSize: 28, fontWeight: "700", color: "#52525b" },
+  card: { backgroundColor: colors.surface, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: colors.line },
   name: { fontSize: 22, fontWeight: "700" },
-  city: { fontSize: 13, color: "#71717a", marginTop: 2 },
-  score: { fontSize: 28, fontWeight: "700" },
-  fact: { fontSize: 12, color: "#71717a" },
-  even: { color: "#15803d", fontWeight: "600" },
-  matches: { fontSize: 12, color: "#71717a" },
-  rank: { fontSize: 12, color: "#71717a" },
-  primaryBtn: { backgroundColor: "#a54a28", padding: 12, borderRadius: 8, alignItems: "center" },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
-  secondaryBtn: { backgroundColor: "#f4f4f5", padding: 12, borderRadius: 8, alignItems: "center" },
-  secondaryBtnText: { color: "#18181b", fontWeight: "600" },
-  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#e5e5e5", borderRadius: 8, padding: 12, fontSize: 14 },
-  error: { color: "#dc2626", marginTop: 8 },
+  city: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  score: { fontSize: 28, fontFamily: fonts.displayHeavy },
+  fact: { fontSize: 12, color: colors.muted },
+  even: { color: colors.win, fontWeight: "600" },
+  matches: { fontSize: 12, color: colors.muted },
+  rank: { fontSize: 12, color: colors.muted },
+  primaryBtn: { backgroundColor: colors.hot, padding: 12, borderRadius: 8, alignItems: "center" },
+  primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
+  secondaryBtn: { backgroundColor: colors.surface2, padding: 12, borderRadius: 8, alignItems: "center" },
+  secondaryBtnText: { color: colors.text, fontWeight: "600" },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 8, padding: 12, fontSize: 14 },
+  error: { color: colors.loss, marginTop: 8 },
 })
