@@ -9,7 +9,7 @@ Compose** build pack. `docker-compose.yaml` brings up two containers:
 | `web` | Rails API, the public pages and the app's web build, port 3000. Migrates the database on boot. Runs the jobs too (Solid Queue inside Puma): auto-confirm after 48 h, expiring challenges, reminders, rating recalculation, and the hourly sweep from `config/recurring.yml`. Answers `/api/*` (the API), `/cable` (chat WebSocket), `/avo` (admin), `/s/*` (shared match pages), `/up` (health), `/app/*` (the Expo app's web build) and the public pages (`/`, `/kk`, `/i/:token`, `/terms`, `/privacy`); the old web client's addresses redirect into `/app` |
 | `db` | Postgres 16, volume `duel-pg-data`. Dumped nightly by `hokage-backup` with the other app databases. Also holds the job queue, the chat socket's pub/sub and the throttling counters (Solid Queue, Solid Cable, Solid Cache): no Redis |
 
-Photos are on the `duel-storage` volume (`ALLOW_LOCAL_STORAGE=1`).
+Photos are on the `duel-storage` volume (`ACTIVE_STORAGE_SERVICE=local`).
 
 There is no separate Coolify "PostgreSQL resource": like the siblings, the
 database is the `db` service inside the compose file, and its password is a
@@ -64,7 +64,7 @@ Coolify magic variable.
 
    Everything else has the right default for `duel.hokage.dev` in
    `docker-compose.yaml`; `.env.example` explains every variable if you want
-   to change one (`AVO_USERNAME`, `APP_HOST`, `CLOUDINARY_*`, …).
+   to change one (`AVO_USERNAME`, `APP_HOST`, `ACTIVE_STORAGE_SERVICE` and `S3_*`, …).
    **Save**.
 6. **Deploy**. The first build takes 5–10 minutes (Ruby gems plus the web
    client). Watch the log: the `web` container runs `db:prepare`, which
@@ -98,7 +98,7 @@ redeploys.
 `mobile/eas.json` points the `preview` and `production` builds at
 `https://duel.hokage.dev/api`. Build with EAS as described in
 `docs/deployment.md` → "Mobile — EAS". The phone app sends no `Origin`, which
-the API allows as long as `DUEL_CORS_ORIGINS` is set (it is, by default).
+the API allows as long as `CORS_ORIGINS` is set (it is, by default).
 
 Signing in in the app is the same bot: the app opens the `t.me` link, Telegram
 opens the bot, the player confirms and switches back to Duel, which has been
@@ -113,8 +113,9 @@ waiting and signs in by itself. Nothing to set up in BotFather for the app.
   caught. Failed jobs are rows in `solid_queue_failed_executions`
   (`bin/rails runner 'p SolidQueue::FailedExecution.last(5)'`).
 - **Backups**: the `db` container is dumped nightly with the other app
-  databases (`hokage-ops/hokage-backup`, matched by the `postgres` image).
-  The `duel-storage` volume (photos) is **not** in that backup yet.
+  databases (`hokage-ops/hokage-backup`, matched by the `postgres` image), and
+  the `duel-storage` volume (photos) is archived with the other `*-storage`
+  volumes: a full archive on Sundays, a diff every day (STANDARDS §4).
 - **Rolling back**: Deployments tab → an earlier deployment → Redeploy. A
   migration is not undone by that; check `api/db/migrate` first.
 - **Never rotate** `SERVICE_BASE64_128_JWT`: it signs every player's token,

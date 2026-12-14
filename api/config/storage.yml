@@ -6,8 +6,13 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
-cloudinary:
-  service: Cloudinary
-  cloud_name: <%= ENV["CLOUDINARY_CLOUD_NAME"] %>
-  api_key: <%= ENV["CLOUDINARY_API_KEY"] %>
-  api_secret: <%= ENV["CLOUDINARY_API_SECRET"] %>
+# PS Cloud's object storage (or any S3-compatible one), when
+# ACTIVE_STORAGE_SERVICE=s3. Photos never go to a CDN abroad (STANDARDS §4).
+s3:
+  service: S3
+  endpoint: <%= ENV["S3_ENDPOINT"] %>
+  bucket: <%= ENV["S3_BUCKET"] %>
+  region: <%= ENV["S3_REGION"].presence || "us-east-1" %>
+  access_key_id: <%= ENV["S3_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["S3_SECRET_ACCESS_KEY"] %>
+  force_path_style: true

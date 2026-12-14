@@ -54,8 +54,9 @@ gem "sentry-rails"
 # Admin (/avo). Avo 4 brings its own pagy (>= 43); nothing else here paginates.
 gem "avo", "~> 4.5"
 
-# Cloudinary for production photo storage
-gem "cloudinary"
+# Photos on S3-compatible storage (PS Cloud) when ACTIVE_STORAGE_SERVICE=s3;
+# Active Storage requires it itself when that service is chosen.
+gem "aws-sdk-s3", require: false
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

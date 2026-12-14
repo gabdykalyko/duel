@@ -18,30 +18,29 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Store uploaded files on Cloudinary in production (see config/storage.yml).
-  #
-  # It used to fall back to :local so a deploy worked before the Cloudinary
-  # keys were added. On Render — or any host that rebuilds the filesystem — the
-  # disk goes away with the container, so that fallback quietly threw away
-  # every profile photo at the next release and nothing said so. Fail closed,
-  # the way Avo does: set ALLOW_LOCAL_STORAGE=1 only where the disk survives.
-  config.active_storage.service =
-    if ENV["CLOUDINARY_CLOUD_NAME"].present?
-      :cloudinary
-    elsif ENV["ALLOW_LOCAL_STORAGE"].present?
-      :local
-    else
-      raise "No file storage configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and " \
-            "CLOUDINARY_API_SECRET, or ALLOW_LOCAL_STORAGE=1 if this host keeps its disk."
-    end
+  # Where uploaded photos live (config/storage.yml), named the same way in
+  # every project (STANDARDS §4): ACTIVE_STORAGE_SERVICE=local on the
+  # duel-storage volume, or s3 with the S3_* variables (PS Cloud's object
+  # storage). No silent fallback: a host that rebuilds its filesystem threw
+  # away every photo at the next release once, and nothing said so. The old
+  # ALLOW_LOCAL_STORAGE=1 still means local, so a deploy that set it keeps
+  # working.
+  storage = ENV["ACTIVE_STORAGE_SERVICE"].presence || ("local" if ENV["ALLOW_LOCAL_STORAGE"].present?)
+  unless %w[local s3].include?(storage)
+    raise "No file storage configured. Set ACTIVE_STORAGE_SERVICE=local (a disk that persists) " \
+          "or ACTIVE_STORAGE_SERVICE=s3 with S3_ENDPOINT, S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY."
+  end
+  config.active_storage.service = storage.to_sym
 
   # Where a WebSocket may be opened from. Unset, Action Cable allows only the
   # app's own host, which is right for the web build (same origin); the phone
-  # is not that, so they come from DUEL_CORS_ORIGINS. A native
-  # client sends no Origin at all — see the note in development.rb.
-  if ENV["DUEL_CORS_ORIGINS"].present?
+  # is not that, so they come from CORS_ORIGINS (DUEL_CORS_ORIGINS before
+  # STANDARDS §3 named it; still read). A native client sends no Origin at
+  # all — see the note in development.rb.
+  cors_origins = ENV["CORS_ORIGINS"].presence || ENV["DUEL_CORS_ORIGINS"].presence
+  if cors_origins
     config.action_cable.allowed_request_origins =
-      [ ->(origin) { origin.blank? } ] + ENV["DUEL_CORS_ORIGINS"].split(",").map(&:strip)
+      [ ->(origin) { origin.blank? } ] + cors_origins.split(",").map(&:strip)
   end
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.

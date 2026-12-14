@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - **Ruby 3.3** (via [mise](https://mise.jdx.dev/))
-- **Node 22** (`.nvmrc`; 22.13 or newer, which the next Expo SDK needs) + npm 10
+- **Node 24 LTS** (`.nvmrc`, the same in the image; STANDARDS §1) + npm 11
 - **Postgres 16**
 - **git**, **gh** CLI authenticated
 
