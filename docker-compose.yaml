@@ -1,7 +1,9 @@
 # Coolify (Docker Compose build pack) for https://duel.hokage.dev — see DEPLOY.md.
-# Same shape as dentistry and mybudget on the same server: the app and its own
-# Postgres, plus Redis and a Sidekiq worker, which Duel cannot run without
-# (every deadline in the product is a scheduled job).
+# Same shape as dentistry and mybudget on the same server (STANDARDS §3): the
+# app and its own Postgres. Jobs (every deadline in the product is one), the
+# chat socket's pub/sub and the throttling counters live in that Postgres too
+# (Solid Queue, Solid Cable, Solid Cache), and the jobs run inside Puma: no
+# Redis, no worker container.
 #
 # SERVICE_PASSWORD_* / SERVICE_BASE64_* are Coolify magic variables: generated
 # on the first deploy and kept across deploys. Everything else is set in
@@ -11,11 +13,11 @@
 #
 # The app image is built by GitHub Actions and pushed to GHCR (.github/workflows/image.yml);
 # there is no build: section, so Coolify only pulls it and nothing is built on the server.
-# Memory limits: hokage-ops STANDARDS.md §3 (peaks on 14.12.2026: web 203 MB, worker 146 MB,
+# Memory limits: hokage-ops STANDARDS.md §3 — web with the jobs inside 512m, db 256m
+# (peaks on 14.12.2026, before the jobs moved into Puma: web 203 MB, worker 146 MB,
 # db 103 MB, redis 13 MB).
 x-env: &env
   DATABASE_URL: postgres://duel:${SERVICE_PASSWORD_POSTGRES}@db:5432/duel_production
-  REDIS_URL: redis://:${SERVICE_PASSWORD_REDIS}@redis:6379/0
   SECRET_KEY_BASE: ${SERVICE_BASE64_128_RAILS}
   # Signs the players' tokens. Rotating it signs everybody out.
   DEVISE_JWT_SECRET: ${SERVICE_BASE64_128_JWT}
@@ -39,6 +41,10 @@ x-env: &env
   LEGAL_EMAIL: ${LEGAL_EMAIL:-}
   RAILS_MAX_THREADS: 3
   RAILS_LOG_LEVEL: info
+  # Solid Queue's supervisor, dispatcher, worker and scheduler as threads of
+  # the web process (config/puma.rb). The hourly sweep is in
+  # config/recurring.yml, not a Coolify Scheduled Task.
+  SOLID_QUEUE_IN_PUMA: "true"
 
 x-app: &app
   image: ghcr.io/gabdykalyko/duel:main
@@ -48,13 +54,12 @@ x-app: &app
   depends_on:
     db:
       condition: service_healthy
-    redis:
-      condition: service_healthy
   restart: unless-stopped
 
 services:
   # Migrates on boot (bin/docker-entrypoint), then serves the API under /api,
-  # the WebSocket at /cable, Avo at /avo and the web client everywhere else.
+  # the WebSocket at /cable, Avo at /avo and the web client everywhere else,
+  # and runs the jobs.
   web:
     <<: *app
     healthcheck:
@@ -67,17 +72,6 @@ services:
       start_interval: 2s
     mem_limit: 512m
     mem_reservation: 256m
-
-  # Auto-confirm after 48h, expiring challenges, reminders, rating recalcs.
-  # Does not migrate. Concurrency matches the database pool (RAILS_MAX_THREADS).
-  worker:
-    <<: *app
-    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
-    environment:
-      <<: *env
-      SIDEKIQ_CONCURRENCY: 3
-    mem_limit: 384m
-    mem_reservation: 192m
 
   db:
     image: postgres:16-alpine
@@ -96,26 +90,6 @@ services:
     mem_limit: 256m
     mem_reservation: 128m
 
-  # Sidekiq's queue (including the 48h and two-week timers) and Action Cable's
-  # pub/sub. Append-only file on a volume, so the timers survive a restart;
-  # the hourly sweep (DEPLOY.md, scheduled task) is the floor under them anyway.
-  redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${SERVICE_PASSWORD_REDIS}"]
-    volumes:
-      - duel-redis-data:/data
-    healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep -q PONG"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    environment:
-      REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
-    restart: unless-stopped
-    mem_limit: 64m
-    mem_reservation: 32m
-
 volumes:
   duel-pg-data:
   duel-storage:
-  duel-redis-data:

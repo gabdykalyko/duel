@@ -101,8 +101,11 @@ paths:
 
 - ActiveJob and Action Cable are `:async` in development, i.e. in-process:
   auto-confirm fires only while the server runs, and a broadcast from
-  `rails runner` never reaches a connected client. Production uses Sidekiq
-  (`config/sidekiq.yml`, `REDIS_URL`) and the redis cable adapter.
+  `rails runner` never reaches a connected client. Production uses Solid
+  Queue inside Puma (`config/queue.yml`, `SOLID_QUEUE_IN_PUMA`), recurring
+  tasks in `config/recurring.yml` (the hourly sweep is one), Solid Cable for
+  the socket and Solid Cache for Rack::Attack — all in the main database, no
+  Redis.
 - Tunnel hostnames for a phone on WSL2 are allowed in
   `config/environments/development.rb`.
 

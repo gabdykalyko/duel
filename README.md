@@ -16,7 +16,7 @@ docs/     Setup, design decisions, roadmap
 
 | Layer    | Tech                                                  |
 | -------- | ----------------------------------------------------- |
-| API      | Rails 8.1, Postgres 16, Redis, Devise + JWT, Avo      |
+| API      | Rails 8.1, Postgres 16 (Solid Queue/Cable/Cache), Devise + JWT, Avo |
 | Web      | React 19, Vite, TypeScript, Tailwind v4               |
 | Mobile   | Expo SDK 58, React Native 0.88, expo-router           |
 | Ratings  | Glicko-2 via the `glicko2` gem + custom +400 gap cap  |
@@ -25,7 +25,7 @@ docs/     Setup, design decisions, roadmap
 ## Quick start
 
 ```bash
-# 1. Install Ruby 3.3, Node 22, Postgres 16, Redis (see docs/development.md)
+# 1. Install Ruby 3.3, Node 22, Postgres 16 (see docs/development.md)
 
 # 2. API → http://localhost:3030
 cd api

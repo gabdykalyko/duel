@@ -1,10 +1,10 @@
 # The floor under every scheduled job.
 #
 # A match waits 48 hours to auto-confirm, a dispute a week, a challenge up to
-# two weeks — and until then the job that will do it sits in Redis. Anything
-# that loses Redis loses them all, silently: a hosting plan whose key-value
-# store does not persist across a restart, a flush, a worker that was down when
-# the moment came. Nothing errors. The loop simply stops — a reported match
+# two weeks — and until then the job that will do it sits in the queue
+# (Solid Queue's tables; Redis until December 2026). Anything that loses the
+# queue loses them all, silently: a restore from an older backup, a job that
+# failed for good, the jobs that were in Redis on the day it was removed. Nothing errors. The loop simply stops — a reported match
 # never confirms, so the rating never moves; a pending challenge never expires,
 # so it sits in the inbox forever; a disputed match never voids, so the
 # challenge stays blocked.
@@ -13,8 +13,8 @@
 # idempotent, take a row lock and re-check their own deadline, so a sweep when
 # nothing is overdue does nothing, and two sweeps at once are one sweep.
 #
-# Run it on a schedule — `bin/rails duel:sweep`. Frequency does not matter much;
-# hourly is far more often than any of these deadlines needs.
+# Runs every hour (config/recurring.yml); `bin/rails duel:sweep` runs it by
+# hand. Hourly is far more often than any of these deadlines needs.
 class OverdueSweepJob < ApplicationJob
   queue_as :default
 

@@ -1,0 +1,17 @@
+# Solid Cache, in the main database (no second one, STANDARDS §1). Today it
+# holds Rack::Attack's counters and the per-player limits (PerPlayerLimits),
+# which used to live in Redis.
+default: &default
+  store_options:
+    max_age: <%= 7.days.to_i %>
+    max_size: <%= 64.megabytes %>
+    namespace: <%= Rails.env %>
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+production:
+  <<: *default

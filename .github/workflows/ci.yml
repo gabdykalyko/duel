@@ -197,17 +197,18 @@ jobs:
         run: |
           docker network create duel
           docker run -d --name db --network duel -e POSTGRES_USER=duel -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=duel_production postgres:16-alpine
-          docker run -d --name redis --network duel redis:7-alpine
           sleep 5
           docker run -d --name web --network duel -p 3000:3000 \
             -e DATABASE_URL=postgres://duel:ci@db:5432/duel_production \
-            -e REDIS_URL=redis://redis:6379/0 \
+            -e SOLID_QUEUE_IN_PUMA=true \
             -e SECRET_KEY_BASE=ci-only-not-a-secret \
             -e ALLOW_LOCAL_STORAGE=1 \
             -e AVO_USERNAME=ci -e AVO_PASSWORD=ci \
             duel
           for i in $(seq 1 60); do curl -fs http://localhost:3000/up >/dev/null && break; sleep 2; done
           curl -fsS http://localhost:3000/up >/dev/null
+          # The jobs run inside Puma: its scheduler (config/recurring.yml) is up.
+          docker logs web 2>&1 | grep -q "Started Scheduler"
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/players/1 | grep -q '<div id="root">'
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/api/sports | grep -q '"sports"'
           # Avo opens, and its precompiled stylesheet is served (not the SPA).

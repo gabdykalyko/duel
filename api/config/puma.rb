@@ -34,6 +34,17 @@ port ENV.fetch("PORT", 3000)
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
+# Solid Queue runs inside Puma in production (docker-compose.yaml sets
+# SOLID_QUEUE_IN_PUMA), as threads of this process rather than a separate
+# worker container: the jobs are a few Telegram messages and deadlines, and a
+# worker cost ~330 MB on a 3.7 GB server (STANDARDS §1). Puma stops if Solid
+# Queue's supervisor dies, and the container restarts. Development runs jobs
+# on :async and leaves this off.
+if ENV["SOLID_QUEUE_IN_PUMA"].present?
+  plugin :solid_queue
+  solid_queue_mode :async
+end
+
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]

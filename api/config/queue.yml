@@ -1,0 +1,23 @@
+# Solid Queue: one worker on every queue. The jobs are small — a Telegram
+# message, a rating recalculation, a deadline that came — and none is slow
+# enough to hold another up. In production they run inside Puma
+# (config/puma.rb, SOLID_QUEUE_IN_PUMA), so these threads share its process
+# and its connection pool (config/database.yml).
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+  workers:
+    - queues: "*"
+      threads: <%= ENV.fetch("JOB_THREADS", 2) %>
+      processes: 1
+      polling_interval: 1
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+production:
+  <<: *default

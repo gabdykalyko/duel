@@ -20,7 +20,38 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: three separate repos (more friction), Turborepo /
   Nx (premature for one person).
 
-### `--skip-solid` and `--skip-kamal` on `rails new`
+### Jobs, the socket and the counters in Postgres: Solid Queue, Cable, Cache
+- **Decided 2026-12-15** (STANDARDS §1 in `hokage-ops`, the owner's standard
+  for every Rails app on the server). Replaces Sidekiq + Redis below.
+- **Picked**: Solid Queue for jobs, Solid Cable for the chat socket's
+  pub/sub, Solid Cache for Rack::Attack and the per-player limits, all in the
+  main database (one migration, tables in `schema.rb`, no second database).
+  The jobs run **inside Puma** (`SOLID_QUEUE_IN_PUMA=true`, `plugin
+  :solid_queue` in `config/puma.rb`); the hourly sweep is a recurring task in
+  `config/recurring.yml`, not a Coolify Scheduled Task. Compose loses the
+  `worker` and `redis` containers and gets the memory limits from STANDARDS
+  §3 (`web` 512m with jobs inside, `db` 256m).
+- **Why**: a server with 3.7 GB runs three products. The worker cost about
+  330 MB and Redis one more container, for a handful of Telegram messages,
+  rating recalculations and deadlines. The queue in Postgres is in the
+  nightly backup with everything else, so a restore brings the timers back.
+- **The switch loses the jobs that were in Redis.** That is what the sweep is
+  for: within an hour of the deploy it finds every deadline that passed and
+  hands it to the same jobs. Deadlines still in the future are picked up by
+  the sweep once they pass.
+- **Solid Cable caveat**: a broadcast made from a short-lived process
+  (`bin/rails runner`) may not be written before the process exits. Messages
+  are broadcast by the web process, which lives; the chat poll is the
+  fallback anyway.
+- **Rejected**: keeping Sidekiq with Redis on our own server. It works, but it
+  is the one app on the server shaped differently, with the two extra
+  containers the standard is there to avoid.
+- **Rejected**: a separate `bin/jobs` container. The standard's exception for
+  heavy or long jobs; none of Duel's is either.
+
+### Superseded: `--skip-solid` and `--skip-kamal` on `rails new`
+- **Superseded 2026-12-15** by "Jobs, the socket and the counters in
+  Postgres" above.
 - **Picked**: classic Sidekiq + Redis queue path, plan to deploy on
   Render / Vercel rather than Kamal. (The hosting half is superseded: see
   "Hosting" below. Sidekiq and Redis stay.)
@@ -850,13 +881,16 @@ don't second-guess them later when the reasons fade.
   itself.
 
 ### A sweep under every scheduled job
-- Three of the product's rules are deadlines held in Redis: a match
+- Three of the product's rules are deadlines held in the job queue (Redis
+  until December 2026, Postgres since): a match
   auto-confirms after 48 hours, a dispute is written off after seven days, an
   unanswered challenge expires after up to two weeks. Whatever loses Redis —
   a restart on a plan that does not persist it, a flush, a worker that was down
-  when the moment came — loses them, and **nothing errors**. The loop just
+  when the moment came, the switch from one queue to another — loses them,
+  and **nothing errors**. The loop just
   stops.
-- **Picked**: `OverdueSweepJob`, run hourly from cron, which finds anything
+- **Picked**: `OverdueSweepJob`, run hourly (a recurring task in
+  `config/recurring.yml` since the move to Solid Queue), which finds anything
   past its deadline and hands it to the same three jobs. They already take a
   row lock and re-check their own deadline, so the sweep needed no new
   transition logic and cannot double-apply one.

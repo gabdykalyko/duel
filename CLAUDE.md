@@ -5,8 +5,8 @@ ratings, peer challenges, and chat. Tennis-first, multi-sport-ready.
 Targeted at the Almaty / Kazakhstan tennis community. UI in ru / kk / en.
 
 ```
-api/      Rails 8.1 API-only — Postgres 16 on 5433, Redis, Devise + devise-jwt,
-          alba, Avo, glicko2; Sidekiq in production
+api/      Rails 8.1 API-only — Postgres 16 on 5433, Devise + devise-jwt, alba,
+          Avo, glicko2; Solid Queue inside Puma, Solid Cable, Solid Cache
 web/      React 19 + Vite + TypeScript + Tailwind v4 (dev: localhost:5180)
 mobile/   Expo SDK 58 + React Native 0.88 + expo-router (dev: localhost:8081)
 docs/     decisions.md (why), roadmap.md (what next), deployment.md, development.md

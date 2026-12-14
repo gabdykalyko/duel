@@ -43,7 +43,7 @@ middleware would otherwise let the first user signed in win over every later
 | Privacy | `app/serializers/public_user_serializer.rb` |
 | Safety | `app/models/block.rb`, `app/models/report.rb` |
 | Admin | `app/avo/resources/`, `app/controllers/avo/` |
-| Background work | `app/jobs/` — `:async` in dev, Sidekiq in production |
+| Background work | `app/jobs/` — `:async` in dev, Solid Queue inside Puma in production (`config/queue.yml`, `config/recurring.yml`) |
 
 Serializers are **alba**, not jsonapi-serializer. Responses wrap entities:
 `{ user: … }`, `{ challenges: […] }`.
@@ -62,7 +62,7 @@ takes `admin` / `admin`.
 | `TELEGRAM_BOT_TOKEN` | The bot everybody signs in through; without it, development uses the stand-in page and production has no way in |
 | `CLOUDINARY_*` | File storage. Production refuses to boot without it |
 | `ALLOW_LOCAL_STORAGE` | Escape hatch for a production host whose disk persists |
-| `REDIS_URL` | Sidekiq, in production |
+| `SOLID_QUEUE_IN_PUMA` | Runs the jobs inside Puma, in production |
 | `APP_HOST` | Host used to build photo URLs |
 
 More in [../docs/development.md](../docs/development.md) and
