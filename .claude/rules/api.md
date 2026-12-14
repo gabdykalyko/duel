@@ -22,6 +22,7 @@ paths:
 | Club ladders | `app/models/ladder.rb` (`refusal`, `settle`), `app/controllers/ladders_controller.rb`; challenging is `POST /challenges` with `ladder_id` |
 | Weekend arena | `app/models/arena.rb` (`pair!`, `record!`, `finish!`), `app/controllers/arenas_controller.rb` (host-only actions) |
 | Shared match card | `app/services/match_card.rb`, `app/controllers/share_controller.rb` (public `/s/:token`) |
+| Public pages (landing, `/i/:token`, documents; ru, kk under `/kk`) | `app/controllers/public_controller.rb`, `pages_controller.rb`, `app/views/pages/`, `app/views/layouts/public.html.erb`, `config/locales/pages.{ru,kk}.yml`, Tailwind in `app/assets/tailwind/` |
 | Live chat | `app/channels/` |
 | Spec helpers, factories | `spec/support/`, `spec/factories/` |
 
@@ -94,6 +95,13 @@ paths:
   `secret_key_base`, registered by `bin/rails telegram:set_webhook`, which the
   entrypoint runs on boot). The poll answers a wrong secret exactly like an
   unknown token.
+- **`GET /i/:token` is a page and an API call.** `Constraints::PageRequest`
+  routes it to `PagesController` unless it came through `/api` or asks for
+  JSON first. A new public page on a path the API also has needs the same
+  constraint, and `WebClient::SERVER_PATHS` must list its first segment.
+- **Public pages use only token colours** (`app/assets/tailwind/application.css`
+  resets Tailwind's palette); `tokens.css` there is generated — edit
+  `design/tokens.json` and run `node scripts/build-tokens.mjs`.
 - **`phone`, `secret` and `code` are filtered from logs**
   (`config/initializers/filter_parameter_logging.rb`); keep it that way.
 - **`Message` broadcasts on `after_create_commit`** without `is_mine`; each

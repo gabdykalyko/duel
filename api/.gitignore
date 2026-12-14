@@ -34,3 +34,7 @@
 
 # The app's web build, copied in by the Docker image (or by hand to try it).
 /public/app
+
+# tailwindcss-rails output (bin/rails tailwindcss:build; assets:precompile builds it)
+/app/assets/builds/*
+!/app/assets/builds/.keep

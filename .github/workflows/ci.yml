@@ -211,6 +211,11 @@ jobs:
           docker logs web 2>&1 | grep -q "Started Scheduler"
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/players/1 | grep -q '<div id="root">'
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/api/sports | grep -q '"sports"'
+          # The public pages are Rails' own, with the Tailwind build in place.
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/kk -o kk.html
+          grep -q '<html lang="kk">' kk.html
+          css=$(grep -oE '/assets/tailwind-[^"]+\.css' kk.html | head -1)
+          curl -fsS -H 'X-Forwarded-Proto: https' -o /dev/null "http://localhost:3000$css"
           # The app's web build under /app: its page on any route, and its bundle.
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/app/players/1 -o app.html
           grep -q '_expo/static/js/web/' app.html

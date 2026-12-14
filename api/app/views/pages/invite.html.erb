@@ -1,0 +1,32 @@
+<% name = @user[:full_name].to_s %>
+<% content_for :title, t("pages.invite.title", name: name) %>
+<% content_for :description, t("pages.invite.description", name: name) %>
+<% content_for :app_path, app_url("/players/#{@player.id}") %>
+<section class="mx-auto max-w-md py-6 text-center">
+  <div class="rounded-xl border border-line bg-surface p-6">
+    <% if @user[:photo_url] %>
+      <img src="<%= @user[:photo_url] %>" alt="" width="112" height="112" class="mx-auto block h-28 w-28 rounded-full object-cover">
+    <% else %>
+      <div class="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-hot-soft font-display text-4xl font-bold text-hot-text" aria-hidden="true"><%= name.first.to_s.upcase %></div>
+    <% end %>
+    <h1 class="mt-4 mb-0 text-2xl font-bold"><%= name %></h1>
+    <% if @user[:city] %><p class="m-0 mt-1 text-sm text-muted"><%= [ @user[:city], @user[:district] ].compact.join(" · ") %></p><% end %>
+
+    <div class="mt-5 rounded-lg bg-surface2 p-4">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-muted"><%= t("pages.invite.rating") %></p>
+      <% if @rating && !@rating.provisional? %>
+        <p class="m-0 mt-1 font-display text-4xl font-bold"><%= format("%.2f", @rating.public_score) %></p>
+      <% else %>
+        <p class="m-0 mt-1 font-display text-2xl font-bold"><%= t("pages.invite.calibrating") %></p>
+        <p class="m-0 mt-1 text-sm text-muted"><%= t("pages.invite.to_calibrate", count: @rating&.matches_to_calibrate || Rating::PROVISIONAL_AFTER) %></p>
+      <% end %>
+      <p class="m-0 mt-2 text-sm text-muted"><%= t("pages.invite.matches", count: @rating&.matches_played || 0) %></p>
+    </div>
+
+    <% if @user[:bio].present? %><p class="mt-4 mb-0 text-left text-sm"><%= @user[:bio] %></p><% end %>
+
+    <p class="mt-5 mb-0 text-sm text-muted"><%= t("pages.invite.lead", name: name) %></p>
+    <a href="<%= app_url("/players/#{@player.id}") %>" class="mt-4 flex min-h-12 items-center justify-center rounded-md bg-hot px-6 text-base font-semibold text-hot-ink no-underline"><%= t("pages.invite.cta") %></a>
+    <p class="m-0 mt-3 text-xs text-muted"><%= t("pages.invite.cta_note") %></p>
+  </div>
+</section>

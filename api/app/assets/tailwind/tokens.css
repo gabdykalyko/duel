@@ -1,0 +1,64 @@
+/* Generated from design/tokens.json by scripts/build-tokens.mjs — do not edit. */
+:root {
+  --duel-bg: #FBF7F1;
+  --duel-surface: #FFFFFF;
+  --duel-surface2: #F3ECE3;
+  --duel-line: #E4D9CC;
+  --duel-text: #17120E;
+  --duel-muted: #62574D;
+  --duel-ball: #D6F33B;
+  --duel-ball-ink: #0B0E13;
+  --duel-win: #3B6E00;
+  --duel-hot: #FF6A2B;
+  --duel-hot-ink: #0B0E13;
+  --duel-hot-text: #B83A08;
+  --duel-loss: #C81E32;
+  --duel-loss-soft: #FCE8EA;
+  --duel-ball-soft: #F1F9C8;
+  --duel-hot-soft: #FFE9DE;
+  --duel-tabbar: #FFFFFF;
+  --duel-radius-sm: 8px;
+  --duel-radius-md: 12px;
+  --duel-radius-lg: 18px;
+  --duel-radius-xl: 24px;
+  --duel-radius-pill: 999px;
+  --duel-space-1: 4px;
+  --duel-space-2: 8px;
+  --duel-space-3: 12px;
+  --duel-space-4: 16px;
+  --duel-space-5: 20px;
+  --duel-space-6: 24px;
+  --duel-space-8: 32px;
+  --duel-text-hero: 56px;
+  --duel-text-h1: 26px;
+  --duel-text-h2: 20px;
+  --duel-text-num-lg: 22px;
+  --duel-text-num: 18px;
+  --duel-text-body: 15px;
+  --duel-text-small: 13px;
+  --duel-text-caption: 11px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --duel-bg: #0B0E13;
+    --duel-surface: #141921;
+    --duel-surface2: #1B222C;
+    --duel-line: #262E3A;
+    --duel-text: #F2F4F7;
+    --duel-muted: #8C95A5;
+    --duel-ball: #D6F33B;
+    --duel-ball-ink: #0B0E13;
+    --duel-win: #D6F33B;
+    --duel-hot: #FF6A2B;
+    --duel-hot-ink: #0B0E13;
+    --duel-hot-text: #FF7A40;
+    --duel-loss: #FF4D5E;
+    --duel-loss-soft: #3A1C22;
+    --duel-ball-soft: #232B12;
+    --duel-hot-soft: #33200F;
+    --duel-tabbar: #0E1218;
+    color-scheme: dark;
+  }
+}

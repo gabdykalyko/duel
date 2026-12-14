@@ -1,0 +1,8 @@
+<% content_for :title, @card.title %>
+<% content_for :description, @card.description %>
+<% content_for :og_image, "#{@share_url}/card.png" %>
+<section class="mx-auto max-w-2xl py-4 text-center">
+  <img src="<%= @share_url %>/card.png" alt="<%= @card.title %>" width="<%= MatchCard::WIDTH %>" height="<%= MatchCard::HEIGHT %>" class="block h-auto w-full rounded-lg border border-line">
+  <p class="mt-4 text-muted"><%= @card.description %></p>
+  <a href="<%= @cta_url %>" class="mt-2 inline-flex min-h-12 items-center rounded-md bg-hot px-6 font-semibold text-hot-ink no-underline"><%= t("share.cta") %></a>
+</section>

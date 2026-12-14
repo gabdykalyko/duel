@@ -15,8 +15,12 @@ gem "image_processing", "~> 2.2"
 # the app boots on a machine without libvips (SvgRaster requires it).
 gem "ruby-vips", "~> 2.3", require: false
 
-# Asset pipeline (required by Avo admin UI)
+# Asset pipeline (Avo, and the public pages' stylesheet)
 gem "propshaft"
+# The public pages (landing, a player's card, a shared match, the documents)
+# are ERB styled with Tailwind v4 on the design tokens (STANDARDS §8). A
+# standalone binary, no Node at build or run time.
+gem "tailwindcss-rails", "~> 4.0"
 
 # CORS for web + mobile clients
 gem "rack-cors"

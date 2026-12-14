@@ -1,12 +1,13 @@
 # The page behind a shared "year in numbers" link, and its picture. Public for
 # the same reason as ShareController; a sharer who is gone, or a year with no
 # matches left in it, takes the card down.
-class YearShareController < ApplicationController
+class YearShareController < PublicController
   include SharePage
+  self.localized = false
   before_action :set_card
 
   def show
-    render_share_page(card: @card, url: @share.url, cta_url: share_join_url(@share.user, @card.locale))
+    render_share_page(card: @card, url: @share.url, user: @share.user)
   end
 
   def image

@@ -1,5 +1,6 @@
-import { Stack, useRouter, useSegments } from "expo-router"
-import { useEffect } from "react"
+import { Stack, usePathname, useRouter, useSegments } from "expo-router"
+import type { Href } from "expo-router"
+import { useEffect, useRef } from "react"
 import { StatusBar } from "expo-status-bar"
 import { useFonts } from "expo-font"
 import { useTranslation } from "react-i18next"
@@ -14,7 +15,12 @@ import { fontFiles, fonts, useIsDark, usePalette } from "../lib/theme"
 function AuthGate() {
   const { user, loading, unreachable } = useAuth()
   const segments = useSegments()
+  const pathname = usePathname()
   const router = useRouter()
+  // Where a signed-out visitor was going when they were sent to sign in — a
+  // public page's "Challenge" button opens /app/players/12 — so signing in
+  // lands them there instead of on the leaderboard.
+  const pendingPath = useRef<string | null>(null)
 
   useEffect(() => {
     // Signed in but offline: stay put; <Unreachable /> offers a retry.
@@ -24,14 +30,21 @@ function AuthGate() {
     const isPublic = segments[0] === "legal"
     const onOnboarding = segments[0] === "onboarding" || segments[0] === "rating" || isPublic
     if (!user && !inAuthGroup && !isPublic) {
+      if (pathname && pathname !== "/") pendingPath.current = pathname
       router.replace("/(auth)/login")
     } else if (user && !user.onboarded_at && !onOnboarding) {
       // Neither answered nor skipped: this player has no starting point at all.
       router.replace("/onboarding")
     } else if (user && inAuthGroup) {
       router.replace("/(tabs)")
+    } else if (user && pendingPath.current && segments[0] === "(tabs)") {
+      // Then the page they were after, on top of the tabs, so "back" from it
+      // lands on the leaderboard rather than on the sign-in.
+      const next = pendingPath.current
+      pendingPath.current = null
+      router.push(next as Href)
     }
-  }, [user, loading, unreachable, segments, router])
+  }, [user, loading, unreachable, segments, pathname, router])
 
   return null
 }

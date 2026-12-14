@@ -24,6 +24,19 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # The public pages (PagesController): the landing, a player's card by link
+  # and the documents, Russian at the bare path and Kazakh under /kk. Ahead of
+  # the API's own GET /i/:token, which answers JSON to the clients
+  # (Constraints::PageRequest tells the two apart).
+  scope "(:locale)", locale: /kk/ do
+    constraints Constraints::PageRequest do
+      root "pages#home", as: :home
+      get "i/:token", to: "pages#invite", as: :public_invite
+      get "terms", to: "pages#document", defaults: { id: "terms" }, as: :terms
+      get "privacy", to: "pages#document", defaults: { id: "privacy" }, as: :privacy
+    end
+  end
+
   # DELETE /me is account deletion — see AccountDeletion.
   resource :me, only: [ :show, :update, :destroy ], controller: :me
   post   "me/photo", to: "me#upload_photo"

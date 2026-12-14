@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // design/tokens.json is the one source of Duel's colours, type, radii and
 // spacing. This writes it out for each client:
-//   web/src/tokens.css   CSS custom properties, light and dark by the system setting
-//   mobile/lib/tokens.ts a typed object for StyleSheet, light and dark
-// The Docker build copies only web/, so the outputs are committed; CI runs
-// `--check` to fail when one is out of date.
+//   web/src/tokens.css                CSS custom properties, light and dark by the system setting
+//   api/app/assets/tailwind/tokens.css the same, for the public pages Rails renders
+//   mobile/lib/tokens.ts              a typed object for StyleSheet, light and dark
+// The Docker build copies each project on its own, so the outputs are
+// committed; CI runs `--check` to fail when one is out of date.
 //
 //   node scripts/build-tokens.mjs [--check]
 import fs from "node:fs"
@@ -63,6 +64,7 @@ export const typeScale = ${JSON.stringify(tokens.type, null, 2)} as const
 
 const outputs = [
   [path.join(root, "web/src/tokens.css"), css],
+  [path.join(root, "api/app/assets/tailwind/tokens.css"), css],
   [path.join(root, "mobile/lib/tokens.ts"), ts],
 ]
 

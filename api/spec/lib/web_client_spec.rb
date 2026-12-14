@@ -48,10 +48,17 @@ RSpec.describe WebClient do
     expect(seen).to be_empty
   end
 
-  it "answers the root with index.html too, so the static server cannot cache it for a year" do
-    _, headers, = get("/")
-    expect(headers["cache-control"]).to eq("no-cache")
-    expect(seen).to be_empty
+  it "leaves the root and the other public pages to Rails" do
+    %w[/ /kk /kk/terms /i/abc /terms /privacy].each { |path| get(path) }
+    expect(seen).to eq(%w[/ /kk /kk/terms /i/abc /terms /privacy])
+  end
+
+  it "marks a request that came in through /api, so a public page never answers it" do
+    marks = []
+    app = described_class.new(->(env) { marks << env[WebClient::API_ENV_KEY]; [ 200, {}, [ "" ] ] }, root: root)
+    app.call(Rack::MockRequest.env_for("/api/i/abc"))
+    app.call(Rack::MockRequest.env_for("/i/abc"))
+    expect(marks).to eq([ true, nil ])
   end
 
   it "leaves the server's own paths at the root" do

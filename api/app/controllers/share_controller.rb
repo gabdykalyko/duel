@@ -2,13 +2,14 @@
 # Telegram fetch both without an account to build the preview. Nothing here
 # answers for a link nobody made, and a voided match or a sharer who is gone
 # takes the card down.
-class ShareController < ApplicationController
+class ShareController < PublicController
   include SharePage
+  self.localized = false
   before_action :set_share
 
   def show
     card = MatchCard.new(@share)
-    render_share_page(card: card, url: @share.url, cta_url: share_join_url(@share.user, card.locale))
+    render_share_page(card: card, url: @share.url, user: @share.user)
   end
 
   def image

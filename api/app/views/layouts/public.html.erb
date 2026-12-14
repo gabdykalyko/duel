@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="<%= I18n.locale %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <% title = content_for?(:title) ? yield(:title) : t("pages.meta.title") %>
+  <% description = content_for?(:description) ? yield(:description) : t("pages.meta.description") %>
+  <title><%= title %></title>
+  <meta name="description" content="<%= description %>">
+  <% unless indexable? %><meta name="robots" content="noindex, nofollow"><% end %>
+  <link rel="canonical" href="<%= page_url %>">
+  <% alternate_locale_urls.each do |locale, url| %>
+    <link rel="alternate" hreflang="<%= locale %>" href="<%= url %>">
+  <% end %>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Duel">
+  <meta property="og:locale" content="<%= I18n.locale == :kk ? "kk_KZ" : "ru_RU" %>">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="<%= description %>">
+  <meta property="og:url" content="<%= page_url %>">
+  <% if content_for?(:og_image) %>
+    <meta property="og:image" content="<%= yield(:og_image) %>">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+  <% else %>
+    <meta property="og:image" content="<%= request.base_url %>/og/duel-<%= I18n.locale %>.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+  <% end %>
+  <meta name="theme-color" content="#0B0E13" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FBF7F1" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/app/favicon.ico">
+  <%= stylesheet_link_tag "tailwind" %>
+</head>
+<body class="min-h-screen bg-bg text-text">
+  <header class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
+    <a href="<%= home_path %>" class="font-display text-xl font-bold text-hot-text no-underline">Duel</a>
+    <nav class="flex items-center gap-2">
+      <% other = I18n.locale == :kk ? :ru : :kk %>
+      <% if (other_url = alternate_locale_urls[other]) %>
+        <a href="<%= other_url %>" hreflang="<%= other %>" lang="<%= other %>" class="inline-flex min-h-11 items-center rounded-pill px-3 text-sm text-muted hover:text-text" title="<%= t("pages.nav.language") %>"><%= t("pages.nav.language_code") %></a>
+      <% end %>
+      <a href="<%= content_for?(:app_path) ? yield(:app_path) : app_url %>" class="inline-flex min-h-11 items-center rounded-md bg-hot px-4 text-sm font-semibold text-hot-ink no-underline"><%= t("pages.nav.open_app") %></a>
+    </nav>
+  </header>
+  <main class="mx-auto max-w-5xl px-4 pb-12">
+    <%= yield %>
+  </main>
+  <footer class="border-t border-line">
+    <div class="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p class="m-0">Duel · <%= t("pages.footer.tagline") %></p>
+      <p class="m-0 flex flex-wrap gap-x-4 gap-y-1">
+        <a href="<%= terms_path %>" class="hover:text-text"><%= t("pages.footer.terms") %></a>
+        <a href="<%= privacy_path %>" class="hover:text-text"><%= t("pages.footer.privacy") %></a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
