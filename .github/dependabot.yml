@@ -21,25 +21,6 @@ updates:
         update-types: [version-update:semver-major]
 
   - package-ecosystem: npm
-    directory: /web
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      web-minor-and-patch:
-        update-types: [minor, patch]
-    ignore:
-      # TypeScript 7 (the native compiler) is a deliberate move, not a bump;
-      # @types/node follows the Node in .nvmrc (22), not the newest Node.
-      - dependency-name: typescript
-        update-types: [version-update:semver-major]
-      - dependency-name: "@types/node"
-        update-types: [version-update:semver-major]
-
-  # Expo pins most of its packages to the SDK, and `npx expo install --fix` is
-  # the way to move them (docs/roadmap.md: upgrade as soon as an SDK is
-  # `latest`). Dependabot is told to leave everything the SDK pins alone.
-  - package-ecosystem: npm
     directory: /mobile
     schedule:
       interval: weekly

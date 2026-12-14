@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Two checks on a client's translation bundle, run by CI for web and mobile:
+// Two checks on a client's translation bundle, run by CI for the app (mobile/):
 //   1. ru, kk and en carry the same keys, so no language falls back silently;
 //   2. every literal key the code asks for exists, because a `defaultValue`
 //      hides a missing one — mobile shipped fifteen buttons in English that way.

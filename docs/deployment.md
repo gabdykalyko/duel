@@ -2,13 +2,13 @@
 
 > **Live deploy: see [DEPLOY.md](../DEPLOY.md)** (2026-12-14). Duel runs on the
 > `hokage` server in Coolify, Docker Compose build pack, next to `dentistry`
-> and `mybudget`: the root `Dockerfile` (API + web client in one image) and
+> and `mybudget`: the root `Dockerfile` (the API, its public pages and the app's web build in one image) and
 > `docker-compose.yaml` (web with the jobs inside, Postgres; no Redis since
 > December 2026). The sweep is a recurring job in `api/config/recurring.yml`. Why one image and `/api`:
 > [decisions.md](decisions.md#one-image-for-the-api-and-the-web-client-the-api-under-api).
 >
 > What follows describes the Render / Vercel blueprints (`render.yaml`,
-> `web/vercel.json`, `api/Dockerfile`). They were never applied and are
+> `web/vercel.json` — gone with `web/` — and `api/Dockerfile`). They were never applied and are
 > superseded. The variables table, the EAS section, the mobile checklist and
 > the reasoning about the sweep still hold; Sidekiq and Redis are gone.
 

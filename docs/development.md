@@ -37,7 +37,6 @@ sudo -u postgres createuser -s "$(whoami)"
 | ----------------------------- | ----- | ---------------------------------------- |
 | Rails API                     | 3030  | bind 127.0.0.1                           |
 | Postgres 16 cluster           | 5433  | port 5432 is assumed taken by Docker     |
-| Web (Vite)                    | 5180  | strictPort: true                         |
 | Mobile (Expo Metro)           | 8081  | falls back to 8082+ if taken             |
 | Avo admin                     | 3030  | `/avo` (HTTP basic auth)                 |
 
@@ -52,15 +51,10 @@ bundle install
 bin/rails db:setup        # only first time / on schema changes
 bin/rails server -p 3030 -b 127.0.0.1
 
-# 2. Web
-cd web
-npm install
-npm run dev               # http://localhost:5180
-
-# 3. Mobile
+# 2. The app (iOS, Android and the web build)
 cd mobile
 npm install
-npx expo start            # press w for web target, scan QR for Expo Go
+npx expo start            # press w for the web build (/app), scan QR for Expo Go
 ```
 
 ## Adding a new sport

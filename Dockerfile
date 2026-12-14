@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-# One image for duel.hokage.dev: the Rails API, with the built web clients in
-# its public/ folder — the old web/ SPA at the root and the Expo app's web
-# build under /app — so they, the API (under /api) and the WebSocket share
-# one origin. See DEPLOY.md and lib/middleware/web_client.rb.
+# One image for duel.hokage.dev: the Rails API and its public pages, with the
+# Expo app's web build in public/app, so the pages, the app (under /app), the
+# API (under /api) and the WebSocket share one origin. See DEPLOY.md and
+# lib/middleware/web_client.rb.
 #
 #   docker build -t duel .
 #   docker run --rm -p 3000:3000 -e SECRET_KEY_BASE=... -e DATABASE_URL=... \
@@ -17,16 +17,6 @@
 
 # Matches api/.ruby-version. Declared before the first FROM so every stage sees it.
 ARG RUBY_VERSION=3.3.11
-
-# --- web client --------------------------------------------------------------
-# Same major as .nvmrc, which CI and the developer machine use.
-FROM node:22-slim AS web
-WORKDIR /web
-COPY web/package.json web/package-lock.json ./
-RUN npm ci
-COPY web/ ./
-# The socket is same-origin here (/cable), so VITE_CABLE_URL stays unset.
-RUN npm run build
 
 # --- the app's web build (ADR 0001 in hokage-ops) -----------------------------
 # The Expo app in mobile/, exported as static files (`web.output: "single"`,
@@ -92,9 +82,6 @@ RUN groupadd --system --gid 1000 rails && \
 
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=build /rails /rails
-# The web client lands next to Avo's assets: Vite's files are content-hashed
-# under assets/ too, and the names do not collide.
-COPY --from=web /web/dist /rails/public
 # The app's web build, served under /app (WebClient).
 COPY --from=app /mobile/dist /rails/public/app
 

@@ -1,7 +1,9 @@
 # api — Duel's Rails backend
 
-Rails 8.1 in API-only mode. Serves every client: the React app in `web/`,
-the Expo app in `mobile/`, and the Avo admin at `/avo`.
+Rails 8.1. Serves the JSON API for the Expo app in `mobile/` (iOS, Android
+and its web build under `/app`), the public pages (`PublicController`: the
+landing, a player's card, shared cards, the documents) and the Avo admin at
+`/avo`.
 
 ## Running it
 

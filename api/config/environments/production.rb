@@ -36,8 +36,8 @@ Rails.application.configure do
     end
 
   # Where a WebSocket may be opened from. Unset, Action Cable allows only the
-  # app's own host, which is right for a same-origin deploy; the web client and
-  # the phone are not that, so they come from DUEL_CORS_ORIGINS. A native
+  # app's own host, which is right for the web build (same origin); the phone
+  # is not that, so they come from DUEL_CORS_ORIGINS. A native
   # client sends no Origin at all — see the note in development.rb.
   if ENV["DUEL_CORS_ORIGINS"].present?
     config.action_cable.allowed_request_origins =
