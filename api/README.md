@@ -59,11 +59,10 @@ takes `admin` / `admin`.
 | Variable | What it does |
 | --- | --- |
 | `DATABASE_HOST` | Set to `127.0.0.1` for the Docker Postgres |
-| `DEVISE_JWT_SECRET` | JWT signing key; falls back to `secret_key_base` |
+| `DEVISE_JWT_SECRET_KEY` | JWT signing key (the old `DEVISE_JWT_SECRET` is still read); falls back to `secret_key_base` |
 | `AVO_USERNAME` / `AVO_PASSWORD` | Avo basic auth. Unset outside dev locks Avo |
 | `TELEGRAM_BOT_TOKEN` | The bot everybody signs in through; without it, development uses the stand-in page and production has no way in |
-| `CLOUDINARY_*` | File storage. Production refuses to boot without it |
-| `ALLOW_LOCAL_STORAGE` | Escape hatch for a production host whose disk persists |
+| `ACTIVE_STORAGE_SERVICE` | `local` (a disk that persists) or `s3` with `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Production refuses to boot without it |
 | `SOLID_QUEUE_IN_PUMA` | Runs the jobs inside Puma, in production |
 | `APP_HOST` | Host used to build photo URLs |
 

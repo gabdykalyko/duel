@@ -63,7 +63,7 @@ paths:
   protection on (`ApplicationController.allow_forgery_protection` is true in
   test): a new anonymous POST that signs someone in has to check it too.
 - **The JWT is signed with `Rails.application.secret_key_base`** (or
-  `DEVISE_JWT_SECRET`), not `credentials.secret_key_base`, which is nil without
+  `DEVISE_JWT_SECRET_KEY`), not `credentials.secret_key_base`, which is nil without
   `master.key` and yields tokens that all fail with a bare 401.
 - **The socket authenticates on the same JWT** (`?token=`), decoded by
   `Warden::JWTAuth::UserDecoder` in `ApplicationCable::Connection`, so the
@@ -88,11 +88,10 @@ paths:
   to count a match twice.
 - **Uploads are checked with Marcel before they become a blob**, and `User`
   re-validates for Avo (`PHOTO_CONTENT_TYPES`, `PHOTO_MAX_BYTES`).
-- **Production storage has no silent fallback.** Today it raises without
-  `CLOUDINARY_*` (`ALLOW_LOCAL_STORAGE=1` is the escape hatch). Photos are
-  moving to PS Cloud S3 (`docs/decisions.md` → Hosting): when that lands, the
-  same rule holds for `S3_*`; do not "fix" a missing Cloudinary key on the new
-  host.
+- **Production storage has no silent fallback.** `ACTIVE_STORAGE_SERVICE`
+  is `local` (the `duel-storage` volume) or `s3` (`S3_*`, PS Cloud); anything
+  else raises at boot. Never a CDN abroad for photos. The old
+  `ALLOW_LOCAL_STORAGE=1` still means local.
 - **The webhook trusts only `X-Telegram-Bot-Api-Secret-Token`** (an HMAC of
   `secret_key_base`, registered by `bin/rails telegram:set_webhook`, which the
   entrypoint runs on boot). The poll answers a wrong secret exactly like an

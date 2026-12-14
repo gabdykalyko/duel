@@ -276,7 +276,10 @@ Devise.setup do |config|
     # with no explanation. secret_key_base resolves from credentials or
     # SECRET_KEY_BASE in production and from tmp/local_secret.txt in dev/test,
     # and raises in production when neither is set.
-    jwt.secret = ENV.fetch("DEVISE_JWT_SECRET") { Rails.application.secret_key_base }
+    # DEVISE_JWT_SECRET_KEY, the name every project uses (STANDARDS §3); the
+    # old DEVISE_JWT_SECRET is still read, so nobody is signed out by the
+    # rename. Never rotated: a new key signs every player out.
+    jwt.secret = ENV["DEVISE_JWT_SECRET_KEY"].presence || ENV["DEVISE_JWT_SECRET"].presence || Rails.application.secret_key_base
     jwt.dispatch_requests = [
       [ "POST", %r{^/auth/telegram/poll$} ]
     ]

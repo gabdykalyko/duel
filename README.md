@@ -24,7 +24,7 @@ docs/     Setup, design decisions, roadmap
 ## Quick start
 
 ```bash
-# 1. Install Ruby 3.3, Node 22, Postgres 16 (see docs/development.md)
+# 1. Install Ruby 3.3, Node 24, Postgres 16 (see docs/development.md)
 
 # 2. API → http://localhost:3030
 cd api

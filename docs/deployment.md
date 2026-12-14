@@ -27,8 +27,8 @@ job being invisible and a lost job being an hour late.
 Active Storage used to fall back to the local disk when the storage keys were
 missing. On a host whose filesystem is rebuilt on every deploy, that threw
 away every profile photo at the next release and said nothing. Production
-raises instead. `ALLOW_LOCAL_STORAGE=1` is the escape hatch, honest only on a
-host whose disk persists (the `duel-storage` volume on `hokage` does).
+raises unless `ACTIVE_STORAGE_SERVICE` says `local` (honest only on a host
+whose disk persists, as the `duel-storage` volume on `hokage` does) or `s3`.
 
 ## Mobile — EAS
 
@@ -73,7 +73,7 @@ list applies to dentistry's app; keep the two in step.
 
 ## Once it is up
 
-- `DUEL_CORS_ORIGINS` must list the site's own origin (the default in
+- `CORS_ORIGINS` must list the site's own origin (the default in
   `docker-compose.yaml` does), or the phone app's socket is refused. Check the
   log for an origin rejection before suspecting anything else.
 - `bin/rails duel:sweep` in the `web` container's terminal is the quickest

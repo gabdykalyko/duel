@@ -6,7 +6,7 @@
 #
 #   docker build -t duel .
 #   docker run --rm -p 3000:3000 -e SECRET_KEY_BASE=... -e DATABASE_URL=... \
-#     -e ALLOW_LOCAL_STORAGE=1 -e SOLID_QUEUE_IN_PUMA=true duel
+#     -e ACTIVE_STORAGE_SERVICE=local -e SOLID_QUEUE_IN_PUMA=true duel
 #
 # The jobs run inside Puma (SOLID_QUEUE_IN_PUMA, config/puma.rb). Should they
 # ever need their own container, it is this image with `./bin/jobs`; only the
@@ -20,7 +20,7 @@ ARG RUBY_VERSION=3.3.11
 # The Expo app in mobile/, exported as static files (`web.output: "single"`,
 # `experiments.baseUrl: "/app"` in app.json): no Node server at run time.
 # Same origin as the API, so "/api" and the session cookie (lib/session.web.ts).
-FROM node:22-slim AS app
+FROM node:24-slim AS app
 WORKDIR /mobile
 ENV CI=1 EXPO_NO_TELEMETRY=1 EXPO_PUBLIC_API_URL=/api
 COPY mobile/package.json mobile/package-lock.json ./
@@ -64,7 +64,7 @@ RUN bundle exec bootsnap precompile -j 1 app/ lib/
 # Propshaft's digested files (public/assets). Avo serves its own CSS and JS
 # from /avo-assets. Production refuses to boot without a storage setting, so
 # the build says local disk; nothing is stored here.
-RUN SECRET_KEY_BASE_DUMMY=1 ALLOW_LOCAL_STORAGE=1 ./bin/rails assets:precompile
+RUN SECRET_KEY_BASE_DUMMY=1 ACTIVE_STORAGE_SERVICE=local ./bin/rails assets:precompile
 
 # --- runtime -----------------------------------------------------------------
 FROM base
@@ -83,7 +83,7 @@ COPY --from=build /rails /rails
 # The app's web build, served under /app (WebClient).
 COPY --from=app /mobile/dist /rails/public/app
 
-# storage/ is a volume in docker-compose.yaml (photos, with ALLOW_LOCAL_STORAGE).
+# storage/ is a volume in docker-compose.yaml (photos, ACTIVE_STORAGE_SERVICE=local).
 RUN mkdir -p log storage tmp && chown -R rails:rails db log storage tmp
 USER 1000:1000
 

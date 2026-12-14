@@ -173,7 +173,7 @@ jobs:
             -e DATABASE_URL=postgres://duel:ci@db:5432/duel_production \
             -e SOLID_QUEUE_IN_PUMA=true \
             -e SECRET_KEY_BASE=ci-only-not-a-secret \
-            -e ALLOW_LOCAL_STORAGE=1 \
+            -e ACTIVE_STORAGE_SERVICE=local \
             -e AVO_USERNAME=ci -e AVO_PASSWORD=ci \
             duel
           for i in $(seq 1 60); do curl -fs http://localhost:3000/up >/dev/null && break; sleep 2; done

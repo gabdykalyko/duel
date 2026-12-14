@@ -154,6 +154,24 @@ don't second-guess them later when the reasons fade.
   today, but the standard says Tailwind on tokens, and dentistry's public
   pages are written that way.
 
+### The names every project uses: storage, secrets, origins, Node
+- **Decided 2026-12-15**, the rest of duel's rows in the STANDARDS
+  deviations table (`hokage-ops`).
+- **Storage**: `ACTIVE_STORAGE_SERVICE=local` (the `duel-storage` volume, now
+  archived nightly by `hokage-backup`) or `s3` with `S3_*` and
+  `force_path_style` (PS Cloud), as in dentistry. The `cloudinary` gem is
+  gone: a photo is personal data and Cloudinary is abroad. `aws-sdk-s3` is
+  there for the day photos move. No silent fallback, as before.
+- **Renamed, value unchanged**: `DEVISE_JWT_SECRET` → `DEVISE_JWT_SECRET_KEY`
+  (same `SERVICE_BASE64_128_JWT`, so no player is signed out),
+  `DUEL_CORS_ORIGINS` → `CORS_ORIGINS`. The old names are still read, so a
+  value set by hand in Coolify keeps working; `ALLOW_LOCAL_STORAGE=1` still
+  means local.
+- **Node 24 LTS** in `.nvmrc` and the image, one version everywhere.
+- **Rejected**: dropping the old names at once. Cleaner, but a deploy where
+  the owner had set one by hand would boot with the wrong secret or no
+  storage; reading both costs one `||`.
+
 ### Links open the app, and the bell reaches the phone
 - **Decided 2026-12-15** with ADR 0001 (`hokage-ops`), step 6 of its plan;
   the shape is dentistry's.
