@@ -2,6 +2,8 @@
 # public, so the secret header — which Telegram echoes on every call since
 # `bin/rails telegram:set_webhook` gave it — proves the sender is Telegram.
 class TelegramWebhookController < ActionController::API
+  # Not ApplicationController: no locale, no session and no CSRF token —
+  # Telegram's servers are not a browser, and the secret header is the proof.
   def create
     given = request.headers["X-Telegram-Bot-Api-Secret-Token"].to_s
     unless TelegramBot.configured? && ActiveSupport::SecurityUtils.secure_compare(given, TelegramBot.webhook_secret)

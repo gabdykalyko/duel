@@ -31,6 +31,7 @@ class MeController < ApplicationController
   # account holds stops working with it.
   def destroy
     AccountDeletion.call(current_user)
+    reset_session unless bearer_request? # the web build's cookie goes with the account
     render json: { message: I18n.t("auth.deleted") }
   end
 

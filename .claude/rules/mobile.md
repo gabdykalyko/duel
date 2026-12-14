@@ -18,8 +18,10 @@ paths:
   opens `components/ChallengeSheet.tsx`) · Игры · Чаты. The profile is
   `app/me.tsx`, behind the header avatar; notifications behind the bell
   (`app/notifications.tsx`) — a sixth tab truncated every label.
-- API client `lib/api.ts`: the token is in `expo-secure-store` on native and
-  `localStorage` only on the web target. Socket `lib/cable.ts`.
+- API client `lib/api.ts`. The credential differs in one place only:
+  `lib/session.ts` (iOS/Android: JWT in `expo-secure-store`, Bearer) and
+  `lib/session.web.ts` (web build: the httpOnly session cookie and its CSRF
+  token). Never a token in `localStorage`. Socket `lib/cable.ts`.
 - Every string goes through `t()` with a key present in ru, kk and en —
   a `defaultValue` hides a missing key, which is how the match buttons shipped
   in English. CI runs
@@ -35,7 +37,7 @@ paths:
   current SDK, so falling behind means the app cannot be opened on a phone.
 - Since SDK 56 app code imports navigation from `expo-router` entry points
   (`expo-router/react-navigation`), never from `@react-navigation/*`.
-- Every request waits for the stored token (`storedTokenRead` in `lib/api.ts`):
+- Every request waits for the stored token (`storedTokenRead` in `lib/session.ts`):
   screens fetch before AuthProvider's effect runs, so do not move the token
   read back into a component.
 - A phone on WSL2 needs a tunnel for both Metro and the API

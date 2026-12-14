@@ -50,15 +50,22 @@ paths:
 ## Wiring that looks removable and is not
 
 - **`devise_for :users, skip: :all`** keeps the warden mapping and generates
-  no routes; `POST /auth/telegram/poll` is the JWT dispatch request.
-- **Devise + JWT needs session middleware** in API mode
-  (`config/application.rb`); JWT clients ignore the cookie.
+  no routes; `POST /auth/telegram/poll` is the JWT dispatch request (the
+  phone app). `POST /auth/telegram/session` is the same poll for the web
+  build and answers with the session cookie, never a JWT.
+- **Two credentials**: a Bearer JWT (phone) or the `_duel_session` cookie
+  (web build, httpOnly, Lax). `ApplicationController` checks CSRF
+  (`X-CSRF-Token`, from `GET /auth/csrf`) on every request signed in by the
+  cookie; Bearer and anonymous requests skip it. Tests keep forgery
+  protection on (`ApplicationController.allow_forgery_protection` is true in
+  test): a new anonymous POST that signs someone in has to check it too.
 - **The JWT is signed with `Rails.application.secret_key_base`** (or
   `DEVISE_JWT_SECRET`), not `credentials.secret_key_base`, which is nil without
   `master.key` and yields tokens that all fail with a bare 401.
 - **The socket authenticates on the same JWT** (`?token=`), decoded by
   `Warden::JWTAuth::UserDecoder` in `ApplicationCable::Connection`, so the
-  logout denylist applies to it.
+  logout denylist applies to it; without a token, on the session cookie
+  (warden runs on the handshake).
 - **Every Avo resource needs a controller** in `app/controllers/avo/`, or its
   page is a NameError; `spec/requests/avo_spec.rb` opens them all.
 - **Avo needs Propshaft + Cookies + Session + Flash + Rack::MethodOverride**

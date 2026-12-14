@@ -24,12 +24,16 @@ app at `/` and click through to them instead of loading the URL.
 
 ## 2. Sign in without Telegram
 
-Both clients keep the JWT in `localStorage` under `duel.token`. Mint one for a
-dev user instead of going through the bot:
+`web/` keeps the JWT in `localStorage` under `duel.token`. Mint one for a dev
+user instead of going through the bot:
 
 ```bash
 cd api && bin/rails runner 'puts Warden::JWTAuth::UserEncoder.new.call(User.find(ID), :user, nil).first' > <scratch>/token.txt
 ```
+
+The Expo web build has no token to set: it signs in with the httpOnly session
+cookie. Go through the sign-in once per browser context (below) — the dev
+stand-in page has a "pick a player" list, so any dev user is two clicks.
 
 To look at the sign-in itself: without `TELEGRAM_BOT_TOKEN` the button opens
 `/dev/telegram/<token>` on the API, a page that stands in for the bot (it

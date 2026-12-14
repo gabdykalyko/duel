@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from "react"
 import { AppState, Linking, Platform } from "react-native"
 import { isAxiosError } from "axios"
-import { deleteAccount as apiDeleteAccount, getMe, loadToken, logout as apiLogout, pollTelegramLogin, setToken, startTelegramLogin } from "./api"
+import { deleteAccount as apiDeleteAccount, getMe, logout as apiLogout, pollTelegramLogin, startTelegramLogin } from "./api"
+import { forgetSession, mayBeSignedIn } from "./session"
 import type { User } from "./api"
 
 /** How a Telegram sign-in ended, for the login screen to say. */
@@ -36,8 +37,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [unreachable, setUnreachable] = useState(false)
 
   const refresh = useCallback(async () => {
-    const token = await loadToken()
-    if (!token) {
+    // The phone knows it is signed out when it holds no token; the web build
+    // cannot read its httpOnly cookie, so it always asks and a 401 answers.
+    if (!(await mayBeSignedIn())) {
       setUser(null)
       setLoading(false)
       return
@@ -50,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // else — no network on the metro, a 429, a deploy — used to wipe the
       // token too, and a player opening the app offline had to sign in again.
       if (isAxiosError(e) && e.response?.status === 401) {
-        await setToken(null)
+        await forgetSession()
         setUser(null)
         setUnreachable(false)
       } else {

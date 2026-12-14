@@ -6,12 +6,24 @@
 #    t.me/<bot>?start=login_<token>.
 # 2. The bot asks the person to confirm and shows the device (TelegramUpdate).
 # 3. The client polls with its secret; the first poll after the confirmation
-#    gets the JWT, once. A new Telegram becomes a new account.
+#    signs in, once. A new Telegram becomes a new account.
 #
-# Signing in and signing up are still the same act. POST /auth/telegram/poll is
-# the JWT dispatch request (config/initializers/devise.rb).
+# Signing in and signing up are still the same act. The phone app polls
+# POST /auth/telegram/poll, the JWT dispatch request (config/initializers/
+# devise.rb), and keeps the token in expo-secure-store. The web build polls
+# POST /auth/telegram/session and gets the httpOnly session cookie instead,
+# so no token is ever handed to a script on the page (docs/decisions.md, "The
+# web build signs in with a cookie, the phone with a token").
 class TelegramLoginsController < ApplicationController
   before_action :authenticate_user!, only: :destroy
+
+  # Starting a sign-in changes nothing anyone is signed in as, and the token
+  # poll answers only the request that asked: the phone app, which has no
+  # cookie and no CSRF token before it has signed in. The cookie poll sets a
+  # session, so it always checks, signed in or not: a page elsewhere must not
+  # be able to sign a visitor in as somebody else (login CSRF).
+  skip_forgery_protection only: %i[create poll]
+  before_action :verify_authenticity_token, only: :session_poll
 
   # GET /auth/telegram — whether the button can work, and where it leads, so
   # the site can open the link inside the click (a popup blocker allows that,
@@ -60,38 +72,72 @@ class TelegramLoginsController < ApplicationController
   # once; rejected / expired / unknown / wrong secret → 410; the account is
   # suspended → 403. A wrong secret looks exactly like an unknown token.
   def poll
+    answer_poll(cookie: false)
+  end
+
+  # POST /auth/telegram/session { token, secret } with X-CSRF-Token
+  #
+  # The same answers as the poll, for the web build: on "confirmed" the
+  # session cookie is set instead of a JWT, and the body carries the new
+  # session's CSRF token (signing in replaces it).
+  def session_poll
+    answer_poll(cookie: true)
+  end
+
+  # GET /auth/csrf — the web build's CSRF token for this session. Starts a
+  # session cookie if there was none; it holds no user until a sign-in.
+  def csrf
+    render json: { csrf_token: form_authenticity_token }
+  end
+
+  # DELETE /logout — for a token, warden-jwt_auth has already denylisted it by
+  # now; a cookie session is ended here.
+  def destroy
+    unless bearer_request?
+      sign_out(:user)
+      reset_session
+    end
+    render json: { message: I18n.t("auth.logged_out", default: "Logged out") }
+  end
+
+  private
+
+  def answer_poll(cookie:)
     login = TelegramLogin.find_by(token: params[:token].to_s)
     return render_status("expired", :gone) unless login&.secret_matches?(params[:secret].to_s)
 
     if login.status_suspended? || (login.status_confirmed? && login.user.gone?)
       return render json: { status: "suspended", error: I18n.t("auth.suspended") }, status: :forbidden
     end
-    return signed_in(login) if login.status_confirmed? && login.claim!
+    return signed_in(login, cookie: cookie) if login.status_confirmed? && login.claim!
     return render_status("rejected", :gone) if login.status_rejected?
     return render_status("expired", :gone) unless login.open?
 
     render_status("pending", :ok)
   end
 
-  # DELETE /logout — warden-jwt_auth has already denylisted the token by now.
-  def destroy
-    render json: { message: I18n.t("auth.logged_out", default: "Logged out") }
-  end
-
-  private
-
-  def signed_in(login)
+  def signed_in(login, cookie:)
     user = login.user
     user.update!(Legal.current?(user) ? {} : { terms_accepted_at: Time.current, terms_version: Legal::VERSION })
 
-    sign_in(user, store: false)
-    render json: {
+    body = {
       status: "confirmed",
       user: UserSerializer.new(user).serializable_hash,
       # A brand new account has nothing on it yet; the client sends them into
       # onboarding, where the level is asked and the name can be corrected.
       new_user: login.created_user
     }
+
+    if cookie
+      # A fresh session, so nothing a visitor carried in before signing in
+      # (session fixation) survives into the signed-in one.
+      reset_session
+      sign_in(user)
+      render json: body.merge(csrf_token: form_authenticity_token)
+    else
+      sign_in(user, store: false)
+      render json: body
+    end
   end
 
   # Where a token goes to become a link: the bot, or in development without a

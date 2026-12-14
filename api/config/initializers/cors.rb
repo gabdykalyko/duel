@@ -8,8 +8,11 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
       "http://localhost:19006", "http://127.0.0.1:19006"   # expo legacy web
     ]
 
+    # credentials: the web build in development (Metro on :8081) calls the API
+    # on :3030 with its session cookie. Production is one origin and needs none.
     resource "*",
       headers: :any,
+      credentials: true,
       expose: [ "Authorization" ],
       methods: [ :get, :post, :put, :patch, :delete, :options, :head ]
   end

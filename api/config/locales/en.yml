@@ -9,6 +9,7 @@ en:
     terms_outdated: "The terms have changed — reload and accept the new version"
     telegram_unavailable: "Signing in with Telegram is not available right now. Try again later."
     bad_login_request: "Could not start signing in. Reload the page and try again."
+    csrf_failed: "Your session has expired. Reload the page and try again."
   telegram:
     bot:
       hello: "🎾 This is the Duel bot — ratings and opponents for amateur tennis.\n\nOpen %{site} and press “Sign in with Telegram”: I will confirm it, no password needed."
