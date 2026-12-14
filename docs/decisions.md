@@ -64,7 +64,7 @@ don't second-guess them later when the reasons fade.
   `public/`. One container answers `https://duel.hokage.dev`: `/api/*` is the
   API with the prefix taken off (the same rewrite the Vite dev proxy does, so
   the web client's `baseURL: "/api"` is unchanged), `/up`, `/cable`, `/avo`,
-  `/s/*`, `/rails/*` and `/assets/*` stay at the root, and any other GET gets
+  `/avo-assets`, `/s/*`, `/rails/*` and `/assets/*` stay at the root, and any other GET gets
   `index.html` with `no-cache` (`api/lib/middleware/web_client.rb`). The phone
   app's base is `https://duel.hokage.dev/api`.
 - **Why the prefix and not the API at the root**: the web client's routes and

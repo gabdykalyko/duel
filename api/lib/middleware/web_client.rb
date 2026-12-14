@@ -7,9 +7,10 @@
 # - /api/... is the API with the prefix taken off, exactly as Vite's proxy
 #   rewrites it. The web client's baseURL is "/api", and the phone app's
 #   EXPO_PUBLIC_API_BASE ends in "/api".
-# - /up, /cable, /avo, /s/..., /rails/... (Active Storage) and /assets/... stay
-#   where they are: health check, WebSocket, admin, shared-link pages that
-#   WhatsApp and Telegram unfurl, photos, and digested files.
+# - /up, /cable, /avo, /avo-assets, /s/..., /rails/... (Active Storage) and
+#   /assets/... stay where they are: health check, WebSocket, admin and the
+#   files Avo serves itself, shared-link pages that WhatsApp and Telegram
+#   unfurl, photos, and digested files.
 # - Any other GET is a route of the single-page app (/players/12, /chat) and
 #   gets index.html, unless it names a file that exists in public/.
 #
@@ -18,7 +19,7 @@
 # API at the root, as they always had it.
 class WebClient
   PREFIX = "/api".freeze
-  SERVER_PATHS = %r{\A/(?:up|cable|avo|s|rails|assets)(?:/|\z)}
+  SERVER_PATHS = %r{\A/(?:up|cable|avo|avo-assets|s|rails|assets)(?:/|\z)}
 
   def initialize(app, root:)
     @app = app

@@ -55,10 +55,10 @@ RSpec.describe WebClient do
   end
 
   it "leaves the server's own paths at the root" do
-    %w[/up /cable /avo /avo/resources/users /s/abc /s/abc/card.png /rails/active_storage/blobs/x /assets/avo.css].each do |path|
+    %w[/up /cable /avo /avo/resources/users /avo-assets/avo.base.css /s/abc /s/abc/card.png /rails/active_storage/blobs/x /assets/avo.css].each do |path|
       get(path)
     end
-    expect(seen).to eq(%w[/up /cable /avo /avo/resources/users /s/abc /s/abc/card.png /rails/active_storage/blobs/x /assets/avo.css])
+    expect(seen).to eq(%w[/up /cable /avo /avo/resources/users /avo-assets/avo.base.css /s/abc /s/abc/card.png /rails/active_storage/blobs/x /assets/avo.css])
   end
 
   it "lets a file that exists in public/ through to the static server" do

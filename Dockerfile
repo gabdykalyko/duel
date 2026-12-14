@@ -60,9 +60,9 @@ RUN bundle install && \
 COPY api/ ./
 RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
-# Avo's stylesheets and scripts come through Propshaft and have to be
-# precompiled, or /avo renders unstyled. Production refuses to boot without a
-# storage setting, so the build says local disk; nothing is stored here.
+# Propshaft's digested files (public/assets). Avo serves its own CSS and JS
+# from /avo-assets. Production refuses to boot without a storage setting, so
+# the build says local disk; nothing is stored here.
 RUN SECRET_KEY_BASE_DUMMY=1 ALLOW_LOCAL_STORAGE=1 ./bin/rails assets:precompile
 
 # --- runtime -----------------------------------------------------------------

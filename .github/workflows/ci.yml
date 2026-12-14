@@ -206,17 +206,13 @@ jobs:
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/players/1 | grep -q '<div id="root">'
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/api/sports | grep -q '"sports"'
           # Avo opens, and its precompiled stylesheet is served (not the SPA).
-          # Avo redirects /avo to its first page with an https URL (assume_ssl);
-          # follow it by path, since this container speaks plain http.
+          # Avo opens, and its stylesheet (served by Avo from /avo-assets) comes
+          # back as CSS rather than as the web client's index.html. /avo
+          # redirects with an https URL (assume_ssl), so follow it by path.
           page=$(curl -sS -u ci:ci -o /dev/null -w '%{redirect_url}' http://localhost:3000/avo | sed -E 's|^https?://[^/]+||')
-          echo "avo page: ${page:-/avo}"
-          curl -sS -u ci:ci -D - -o avo.html "http://localhost:3000${page:-/avo}" | head -1
-          grep -oE '<(link|script)[^>]*>' avo.html | head -10 || true
-          head -c 600 avo.html; echo
-          css=$(grep -oE 'href="[^"]*\.css[^"]*"' avo.html | head -1 | sed -E 's/^href="|"$//g; s|^https?://[^/]+||')
+          css=$(curl -fsS -u ci:ci "http://localhost:3000${page:-/avo}" | grep -oE 'href="[^"]*\.css' | head -1 | sed -E 's/^href="//')
           echo "stylesheet: $css"
-          test -n "$css"
-          curl -fsS -o /dev/null -w '%{http_code} %{content_type}\n' "http://localhost:3000$css" | tee /dev/stderr | grep -q text/css
+          curl -fsS -o /dev/null -w '%{content_type}\n' "http://localhost:3000$css" | grep -q text/css
 
       - name: Logs
         if: failure()
