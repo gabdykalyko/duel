@@ -146,7 +146,7 @@ list applies to dentistry's app; keep the two in step.
 | 6 | **Links that open the app.** `apple-app-site-association` and `assetlinks.json` served from the API host for the paths the app handles (a player card, a challenge); `associatedDomains` in `app.json`. Testable only in a dev build, not Expo Go. | Todo — only the `duel://` scheme |
 | 7 | **Push devices in their own table.** user, token, platform, app version, locale, last seen; unique on token, deleted on logout, pruned on `DeviceNotRegistered`. Sent from a job, like the in-app `Notification`. | Todo — `notifications` is the in-app bell, not push |
 | 8 | **Nothing personal in a push payload.** "New challenge", not the name and the message; the app fetches the rest after the tap. | Rule for when push lands |
-| 9 | **The token in the keychain.** JWT in `expo-secure-store`, never AsyncStorage. | Done on native — `mobile/lib/api.ts`; the web target falls back to `localStorage` |
+| 9 | **The token in the keychain.** JWT in `expo-secure-store`, never AsyncStorage. | Done — `mobile/lib/session.ts`; the web build has no token at all, it signs in with the httpOnly session cookie (`mobile/lib/session.web.ts`) |
 | 10 | **The loop tested end to end on a device.** Maestro flows for sign-in by code and the core loop (challenge → accept → report → confirm). | Todo — no `.maestro/` |
 
 ## Once it is up

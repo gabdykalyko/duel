@@ -12,6 +12,13 @@ class User < ApplicationRecord
     active.find_by(id: sub)
   end
 
+  # The same for a cookie session (the web build): Devise checks this on every
+  # request that resolves a user from the session, and signs a suspended or
+  # deleted player out instead of letting the cookie outlive them.
+  def active_for_authentication?
+    super && !gone?
+  end
+
   enum :gender, { male: 0, female: 1, other: 2, prefer_not_to_say: 3 }, prefix: true
 
   AVAILABLE_LOCALES = %w[ru kk en].freeze

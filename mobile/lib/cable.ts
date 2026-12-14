@@ -1,12 +1,14 @@
-import { API_BASE, getTokenSync } from "./api"
+import { API_BASE } from "./config"
+import { cableUrl } from "./session"
 
 // @rails/actioncable is written for a browser: it reaches for `document` to
 // resolve the socket URL and to watch visibilitychange, and React Native has
 // neither. The wire protocol is small enough to speak directly, so this file
 // depends on nothing but the WebSocket RN already ships.
 //
-// The token rides in the query string — a WebSocket cannot carry an
-// Authorization header — and `token` is filtered out of the API's logs.
+// The phone's token rides in the query string — a WebSocket cannot carry an
+// Authorization header — and `token` is filtered out of the API's logs. The
+// web build's session cookie comes with the handshake (lib/session.web.ts).
 
 /** What ConversationChannel broadcasts. `is_mine` is the reader's business. */
 export interface IncomingMessage {
@@ -29,19 +31,15 @@ interface Handlers {
 // this is a repair, not the path a message normally takes.
 const RETRY_MS = 5000
 
-function socketUrl(token: string): string {
-  return `${API_BASE.replace(/^http/, "ws")}/cable?token=${encodeURIComponent(token)}`
-}
-
 /**
  * Listen to one conversation. Returns the unsubscribe.
  *
- * Returns a no-op and never reports a connection when there is no token, so a
- * caller that polls as a fallback simply keeps polling.
+ * Returns a no-op and never reports a connection when there is nothing to sign
+ * the socket in with, so a caller that polls as a fallback simply keeps polling.
  */
 export function subscribeToConversation(conversationId: number, handlers: Handlers): () => void {
-  const token = getTokenSync()
-  if (!token) return () => {}
+  const url = cableUrl(API_BASE)
+  if (!url) return () => {}
 
   const identifier = JSON.stringify({ channel: "ConversationChannel", id: conversationId })
   let socket: WebSocket | null = null
@@ -50,7 +48,7 @@ export function subscribeToConversation(conversationId: number, handlers: Handle
 
   const open = () => {
     if (stopped) return
-    socket = new WebSocket(socketUrl(token))
+    socket = new WebSocket(url)
 
     socket.onmessage = (event) => {
       let data: {

@@ -19,6 +19,19 @@ RSpec.describe ApplicationCable::Connection, type: :channel do
     expect(connection.current_user).to eq user
   end
 
+  # The web build sends no token: its session cookie comes with the handshake,
+  # and warden has the user by the time the connection asks.
+  it "opens on the web build's session when there is no token" do
+    connect "/cable", env: { "warden" => instance_double(Warden::Proxy, user: user) }
+
+    expect(connection.current_user).to eq user
+  end
+
+  it "refuses a socket with no token and no session" do
+    connect_env = { "warden" => instance_double(Warden::Proxy, user: nil) }
+    expect { connect "/cable", env: connect_env }.to have_rejected_connection
+  end
+
   it "refuses a socket with no token" do
     expect { connect "/cable" }.to have_rejected_connection
   end

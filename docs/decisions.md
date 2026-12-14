@@ -116,7 +116,14 @@ don't second-guess them later when the reasons fade.
   data-residency reason in the hosting decision above is not met by this
   deploy. Fine for a beta; revisit before real users.
 
-### Web and mobile: a separate web client and an Expo app on one API
+### Superseded: Web and mobile: a separate web client and an Expo app on one API
+- **Superseded 2026-12-14 by [ADR 0001](https://github.com/gabdykalyko/hokage-ops/blob/main/docs/decisions/0001-client-architecture.md)
+  in `hokage-ops`** (the owner, variant B): public pages are rendered by
+  Rails, and the product after sign-in is the one Expo app, built for iOS,
+  Android and the web (`/app`, `web.output: "single"`, no Node server). The
+  react-native-web objections below no longer hold: Rails does the SEO, and
+  `single` has no hydration step to fail. `web/` goes away step by step
+  (`docs/research/migration-plan.md` in `hokage-ops`, section "duel").
 - Decided 2026-10-13, when dentistry chose how to become a web and mobile
   product and the same question was put to Duel.
 - **Picked**: what Duel already is. A React SPA in `web/` and an Expo app in
@@ -689,11 +696,37 @@ don't second-guess them later when the reasons fade.
   as soon as the list is paginated or filtered.
 
 ### A session ends only when the API says so
-- **Picked**: both clients drop the stored token only on a 401 from `/me`.
+- **Picked**: both clients drop the stored token (the web build: its
+  session) only on a 401 from `/me`.
   Any other failure (no network, 429, a deploy) keeps it and shows "Can't
   reach Duel — you're still signed in" with a retry.
 - **Rejected**: the old behaviour — any error wiped the token, so opening the
   app on the metro signed you out and cost a new SMS code.
+
+### The web build signs in with a cookie, the phone with a token
+- **Decided 2026-12-14** with ADR 0001 (`hokage-ops`, STANDARDS §2), which
+  approved this change to the sign-in.
+- **Picked**: the web build of the app polls `POST /auth/telegram/session`
+  and gets the Rails session cookie (`_duel_session`: httpOnly, SameSite=Lax,
+  Secure in production, 30 days). No token is ever handed to a script on
+  the page. The phone app polls `POST /auth/telegram/poll` as before and keeps
+  its JWT in `expo-secure-store`. The difference lives in one place on the
+  client: `mobile/lib/session.ts` and `mobile/lib/session.web.ts`.
+- **CSRF**: a request signed in by the cookie carries `X-CSRF-Token` (from
+  `GET /auth/csrf`, renewed by the sign-in). A Bearer request needs none (a
+  browser never attaches the header by itself), nor does an anonymous one
+  (it acts as nobody and gets its 401). The cookie sign-in always checks it,
+  so another page cannot sign a visitor in as somebody else (login CSRF).
+- **The chat socket** opens on the cookie when no token is given; the
+  allowed origins keep other sites from opening one on a visitor's cookie.
+- **A suspended or deleted player's cookie stops working** on the next
+  request (`User#active_for_authentication?`), as their token does.
+- **Rejected**: the JWT in `localStorage` (what `web/` does, and the web
+  branch of `mobile/lib/api.ts` did): any script on the page can read it,
+  and one XSS signs the attacker in for 30 days.
+- **Rejected**: the JWT in a cookie that the API reads instead of the
+  session. Same protection, but a second credential format to revoke and
+  test, and Devise already speaks sessions.
 
 ### Consent is asked at every sign-in, and recorded with its version
 - **Picked**: terms of use and a privacy policy in `api/config/legal.yml`

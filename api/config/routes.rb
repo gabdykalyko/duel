@@ -9,6 +9,9 @@ Rails.application.routes.draw do
   get    "auth/telegram",      to: "telegram_logins#show"
   post   "auth/telegram",      to: "telegram_logins#create"
   post   "auth/telegram/poll", to: "telegram_logins#poll"
+  # The web build: the same poll, answered with the session cookie, not a JWT.
+  post   "auth/telegram/session", to: "telegram_logins#session_poll"
+  get    "auth/csrf",          to: "telegram_logins#csrf"
   delete "logout",             to: "telegram_logins#destroy"
   # The bot's updates, from Telegram (bin/rails telegram:set_webhook).
   post   "telegram/webhook",   to: "telegram_webhook#create"

@@ -1,7 +1,30 @@
 class ApplicationController < ActionController::API
+  # Two ways to be signed in (docs/decisions.md, "The web build signs in with
+  # a cookie, the phone with a token"): the phone app sends a Bearer JWT, the
+  # web build carries the session cookie. A cookie rides along on its own, so
+  # a request signed in by it proves it came from our page with the session's
+  # CSRF token (X-CSRF-Token, from GET /auth/csrf). A Bearer token is never
+  # sent by a browser on its own, and a request with no session acts as
+  # nobody (it gets its 401), so neither needs one. The one anonymous request
+  # that creates a session, the web build's sign-in, checks it itself.
+  include ActionController::RequestForgeryProtection
+  protect_from_forgery with: :exception, unless: :forgery_harmless?
+
   around_action :switch_locale
 
+  rescue_from ActionController::InvalidAuthenticityToken do
+    render json: { error: I18n.t("auth.csrf_failed"), code: "invalid_csrf" }, status: :unprocessable_entity
+  end
+
   private
+
+  def bearer_request?
+    request.authorization.to_s.match?(/\ABearer\s+\S/i)
+  end
+
+  def forgery_harmless?
+    bearer_request? || !warden.authenticated?(:user)
+  end
 
   def switch_locale(&action)
     I18n.with_locale(resolved_locale, &action)

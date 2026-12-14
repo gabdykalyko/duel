@@ -1,10 +1,9 @@
 import axios, { AxiosError } from "axios"
-import * as SecureStore from "expo-secure-store"
-import { Platform } from "react-native"
 
-// Where the Rails API lives. EXPO_PUBLIC_API_BASE wins (for prod builds).
-// Default to localhost:3030 (works for web target + same-machine simulator).
-export const API_BASE = process.env.EXPO_PUBLIC_API_BASE || "http://localhost:3030"
+import { API_BASE } from "./config"
+import { authorize, forgetSession, keepSignIn, SIGN_IN_POLL_PATH, staleCsrf } from "./session"
+
+export { API_BASE }
 
 export type Locale = "ru" | "kk" | "en"
 export type Gender = "male" | "female" | "other" | "prefer_not_to_say"
@@ -183,58 +182,23 @@ export interface PlayerListItem {
   user: PublicUser
 }
 
-const TOKEN_KEY = "duel.token"
-
-// Cross-platform token storage: SecureStore on native, localStorage on web.
-async function getStoredToken(): Promise<string | null> {
-  if (Platform.OS === "web") return localStorage.getItem(TOKEN_KEY)
-  return SecureStore.getItemAsync(TOKEN_KEY)
-}
-async function setStoredToken(token: string | null) {
-  if (Platform.OS === "web") {
-    if (token) localStorage.setItem(TOKEN_KEY, token)
-    else localStorage.removeItem(TOKEN_KEY)
-    return
-  }
-  if (token) await SecureStore.setItemAsync(TOKEN_KEY, token)
-  else await SecureStore.deleteItemAsync(TOKEN_KEY)
-}
-
-let memoToken: string | null = null
-
-// Read once, as soon as this module loads, and every request waits for it.
-// Screens mount and fetch before AuthProvider's effect runs (children's
-// effects run first), so a token read from there arrived after the first
-// requests and they went out anonymous: 401, and an empty inbox on launch.
-const storedTokenRead: Promise<void> = getStoredToken()
-  .then((token) => { memoToken = memoToken ?? token })
-  .catch(() => {})
-
-export async function loadToken(): Promise<string | null> {
-  await storedTokenRead
-  return memoToken
-}
-export function getTokenSync(): string | null {
-  return memoToken
-}
-export async function setToken(token: string | null) {
-  memoToken = token
-  await setStoredToken(token)
-}
-
 export const api = axios.create({ baseURL: API_BASE })
 
-api.interceptors.request.use(async (config) => {
-  await storedTokenRead
-  if (memoToken) config.headers.Authorization = `Bearer ${memoToken}`
-  return config
-})
+// The credential is the one difference between the phone app (a Bearer JWT
+// from expo-secure-store) and the web build (the session cookie and its CSRF
+// token): lib/session.ts and lib/session.web.ts.
+api.interceptors.request.use(authorize)
 
-function tokenFromHeaders(headers: any): string | null {
-  const auth = headers?.authorization || headers?.Authorization
-  if (!auth) return null
-  return auth.toString().replace(/^Bearer\s+/i, "")
-}
+// A web change refused for a stale CSRF token is tried once more with a
+// fresh one. Never on the phone, which sends none.
+api.interceptors.response.use(undefined, async (error) => {
+  const config = error?.config
+  if (config && !config._csrfRetried && staleCsrf(error)) {
+    config._csrfRetried = true
+    return api.request(config)
+  }
+  throw error
+})
 
 export interface ApiError {
   message: string
@@ -268,22 +232,19 @@ export async function startTelegramLogin(device: string): Promise<{ url: string;
 
 /** Step two, every couple of seconds until the bot has an answer. A 410 or a
  *  403 carries the final status; a 429 means "keep waiting". On "confirmed"
- *  the token is stored before this returns. */
+ *  the session is kept before this returns: the phone stores its token, the
+ *  web build already has its cookie. */
 export async function pollTelegramLogin(
   token: string,
   secret: string,
 ): Promise<{ status: TelegramLoginStatus; user?: User; new_user?: boolean; error?: string }> {
   const res = await api.post(
-    "/auth/telegram/poll",
+    SIGN_IN_POLL_PATH,
     { token, secret },
     { validateStatus: (s) => s === 200 || s === 403 || s === 410 || s === 429 },
   )
   if (res.status === 429) return { status: "pending" }
-  if (res.data.status === "confirmed") {
-    const jwt = tokenFromHeaders(res.headers)
-    if (!jwt) throw new Error("No token in the sign-in response")
-    await setToken(jwt)
-  }
+  if (res.data.status === "confirmed") await keepSignIn(res)
   return res.data
 }
 
@@ -291,14 +252,14 @@ export async function logout(): Promise<void> {
   try {
     await api.delete("/logout")
   } finally {
-    await setToken(null)
+    await forgetSession()
   }
 }
 
 /** Closes the account for good. Every token it held stops working. */
 export async function deleteAccount(): Promise<void> {
   await api.delete("/me")
-  await setToken(null)
+  await forgetSession()
 }
 
 // --- Profile ---

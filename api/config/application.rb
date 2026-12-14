@@ -50,11 +50,16 @@ module Api
     config.i18n.default_locale = :ru
     config.i18n.fallbacks = [ :en ]
 
-    # Session middleware re-enabled for Devise compatibility.
-    # JWT clients ignore the session cookie; only kept so Devise's
-    # controllers don't blow up on session writes.
+    # The web build of the app (/app) signs in with this cookie session
+    # (docs/decisions.md, "The web build signs in with a cookie, the phone
+    # with a token"): httpOnly, so no script on the page can read it, Lax, so
+    # a cross-site POST does not carry it, and Secure where the site is https.
+    # The phone app sends a Bearer JWT and never gets a session. Avo uses the
+    # same cookie for its own CSRF token.
     config.middleware.use ActionDispatch::Cookies
-    config.middleware.use ActionDispatch::Session::CookieStore, key: "_duel_session"
+    config.middleware.use ActionDispatch::Session::CookieStore,
+      key: "_duel_session", httponly: true, same_site: :lax,
+      secure: Rails.env.production?, expire_after: 30.days
     config.middleware.use ActionDispatch::Flash
     # Avo's edit and delete forms are POSTs carrying `_method`; without this an
     # operator could open a record but never save or delete it ("No route
