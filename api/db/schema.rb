@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -369,6 +369,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_090000) do
     t.index ["user_id"], name: "index_open_games_on_user_id"
   end
 
+  create_table "push_devices", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token", null: false
+    t.string "platform", null: false
+    t.string "locale", default: "ru", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_push_devices_on_token", unique: true
+    t.index ["user_id"], name: "index_push_devices_on_user_id"
+  end
+
   create_table "ratings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "last_rated_at"
@@ -697,6 +709,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_090000) do
   add_foreign_key "open_games", "courts"
   add_foreign_key "open_games", "sports"
   add_foreign_key "open_games", "users"
+  add_foreign_key "push_devices", "users"
   add_foreign_key "ratings", "sports"
   add_foreign_key "ratings", "users"
   add_foreign_key "recap_shares", "league_seasons"

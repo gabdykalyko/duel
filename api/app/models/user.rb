@@ -72,6 +72,8 @@ class User < ApplicationRecord
   has_many :reports_received,    class_name: "Report", foreign_key: :reported_id, dependent: :destroy
 
   has_many :notifications, dependent: :destroy
+  # Phones that get push for this player (lib/push.ts in the app).
+  has_many :push_devices, dependent: :delete_all
   has_many :telegram_logins, dependent: :delete_all
   has_many :open_games, dependent: :destroy
 
@@ -149,6 +151,7 @@ class User < ApplicationRecord
       return false if suspended?
 
       update!(suspended_at: Time.current, suspension_reason: reason.presence)
+      push_devices.delete_all # a suspended player's phone hears nothing more
       OpenCommitments.release(self)
     end
     true

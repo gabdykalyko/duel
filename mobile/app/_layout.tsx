@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from "../lib/auth"
 import TermsGate from "../components/TermsGate"
 import Unreachable from "../components/Unreachable"
 import WebFrame from "../components/WebFrame"
+import { onPushTapped } from "../lib/push"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { queryClient } from "../lib/client"
 import "../lib/i18n"
@@ -24,6 +25,9 @@ function AuthGate() {
   // public page's "Challenge" button opens /app/players/12 — so signing in
   // lands them there instead of on the leaderboard.
   const pendingPath = useRef<string | null>(null)
+
+  // A tap on a push opens what it is about.
+  useEffect(() => onPushTapped((url) => router.push(url as Href)), [router])
 
   useEffect(() => {
     // Signed in but offline: stay put; <Unreachable /> offers a retry.

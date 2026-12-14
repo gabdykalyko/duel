@@ -32,6 +32,7 @@ class AccountDeletion
       # The old card link stops resolving to anybody.
       @user.regenerate_invite_token
       @user.notifications.delete_all
+      @user.push_devices.delete_all
       @user.court_follows.delete_all
       @user.telegram_logins.delete_all
     end

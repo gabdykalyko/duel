@@ -695,3 +695,59 @@ paths:
                       "$ref": "#/components/schemas/Sport"
                 required:
                 - sports
+  "/push_devices":
+    post:
+      summary: Register this phone for push (after sign-in, on every launch)
+      tags:
+      - Push
+      operationId: registerPushDevice
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '204':
+          description: registered
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: Expo push token, ExponentPushToken[…]
+                platform:
+                  type: string
+                  enum:
+                  - ios
+                  - android
+                locale:
+                  type: string
+                  enum:
+                  - ru
+                  - kk
+                  - en
+              required:
+              - token
+              - platform
+    delete:
+      summary: Stop pushing to this phone (before sign-out)
+      tags:
+      - Push
+      operationId: unregisterPushDevice
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '204':
+          description: forgotten
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+              required:
+              - token

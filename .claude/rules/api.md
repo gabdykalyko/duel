@@ -24,6 +24,8 @@ paths:
 | Shared match card | `app/services/match_card.rb`, `app/controllers/share_controller.rb` (public `/s/:token`) |
 | Public pages (landing, `/i/:token`, documents; ru, kk under `/kk`) | `app/controllers/public_controller.rb`, `pages_controller.rb`, `app/views/pages/`, `app/views/layouts/public.html.erb`, `config/locales/pages.{ru,kk}.yml`, Tailwind in `app/assets/tailwind/` |
 | Live chat | `app/channels/` |
+| Push to phones | `app/models/push_device.rb`, `app/services/push_sender.rb`, `app/jobs/push_notification_job.rb` (after every `Notification`), `config/locales/push.*.yml` — kind and id only, never a name or a message |
+| Universal links | `app/controllers/app_links_controller.rb` (`/.well-known/*`, from `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) |
 | Spec helpers, factories | `spec/support/`, `spec/factories/` |
 
 ## Conventions

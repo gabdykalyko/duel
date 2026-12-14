@@ -24,6 +24,10 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Universal links (iOS) and app links (Android): AppLinksController.
+  get ".well-known/apple-app-site-association", to: "app_links#apple", format: false
+  get ".well-known/assetlinks.json", to: "app_links#android", format: false
+
   # The public pages (PagesController): the landing, a player's card by link
   # and the documents, Russian at the bare path and Kazakh under /kk. Ahead of
   # the API's own GET /i/:token, which answers JSON to the clients
@@ -147,6 +151,10 @@ Rails.application.routes.draw do
 
   # Blocking is silent by design; this is how the operator finds out.
   resources :reports, only: [ :index, :create ]
+
+  # The app's phone, for push (PushDevicesController).
+  post   "push_devices", to: "push_devices#create"
+  delete "push_devices", to: "push_devices#destroy"
 
   resources :notifications, only: [ :index ] do
     member { post :read }

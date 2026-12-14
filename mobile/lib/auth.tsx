@@ -7,6 +7,7 @@ import { deleteAccount as apiDeleteAccount, getMe, logout as apiLogout, pollTele
 import { forgetSession, mayBeSignedIn } from "./session"
 import { reserveTelegramWindow } from "./telegramWindow"
 import { queryClient } from "./client"
+import { registerThisDevice, unregisterThisDevice } from "./push"
 import type { User } from "./api"
 
 /** How a Telegram sign-in ended, for the login screen to say. */
@@ -47,6 +48,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (user?.locale && user.locale !== i18n.resolvedLanguage) i18n.changeLanguage(user.locale)
   }, [user?.locale])
+
+  // Signed in on a phone: register it for push (asks permission once; nothing
+  // happens on the web build, in a simulator or without an EAS project yet).
+  const userId = user?.id
+  useEffect(() => {
+    if (!userId) return
+    registerThisDevice(i18n.t("notifications.title"), i18n.resolvedLanguage || "ru").catch(() => {})
+  }, [userId])
 
   const refresh = useCallback(async () => {
     // The phone knows it is signed out when it holds no token; the web build
@@ -143,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(async () => {
+    await unregisterThisDevice()
     await apiLogout()
     // Nothing one player saw stays cached for the next one on this device.
     queryClient.clear()

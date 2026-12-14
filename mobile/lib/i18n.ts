@@ -355,7 +355,7 @@ const resources = {
         preview_label: "What the leaderboard looks like",
         why_account: "The player list is only visible to members — it carries real names and districts.",
       },
-      invite: { copy: "Copy my invite link", copied: "Link copied" },
+      invite: { copy: "Copy my invite link", copied: "Link copied", not_found: "This link is no longer valid." },
       onboarding: {
         ntrp_title: "Do you know your NTRP?",
         ntrp_hint: "Amateur tournaments are split by it — \"up to 3.0\", \"up to 3.5\". Pick yours, or answer three questions instead.",
@@ -827,7 +827,7 @@ const resources = {
         preview_label: "Так выглядит таблица",
         why_account: "Список игроков виден только участникам — в нём настоящие имена и районы.",
       },
-      invite: { copy: "Скопировать ссылку-приглашение", copied: "Ссылка скопирована" },
+      invite: { copy: "Скопировать ссылку-приглашение", copied: "Ссылка скопирована", not_found: "Ссылка больше не действует." },
       onboarding: {
         ntrp_title: "Знаете свой NTRP?",
         ntrp_hint: "По нему делят любительские турниры: «до 3,0», «до 3,5». Выберите свой — или ответьте на три вопроса.",
@@ -1297,7 +1297,7 @@ const resources = {
         preview_label: "Кесте осылай көрінеді",
         why_account: "Ойыншылар тізімі тек қатысушыларға көрінеді — онда нақты аттар мен аудандар бар.",
       },
-      invite: { copy: "Шақыру сілтемесін көшіру", copied: "Сілтеме көшірілді" },
+      invite: { copy: "Шақыру сілтемесін көшіру", copied: "Сілтеме көшірілді", not_found: "Сілтеме енді жарамсыз." },
       onboarding: {
         ntrp_title: "Өз NTRP-іңізді білесіз бе?",
         ntrp_hint: "Әуесқой турнирлер осы бойынша бөлінеді: «3,0-ге дейін», «3,5-ке дейін». Өзіңізді таңдаңыз — немесе үш сұраққа жауап беріңіз.",

@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "kz.duel.app"
+      "bundleIdentifier": "kz.duel.app",
+      "associatedDomains": [
+        "applinks:duel.hokage.dev"
+      ]
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +22,34 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "kz.duel.app"
+      "package": "kz.duel.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/app"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/i/"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/kk/i/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "web": {
       "output": "single",
@@ -55,6 +85,12 @@
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "events"
         }
       ]
     ],

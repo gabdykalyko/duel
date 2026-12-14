@@ -31,6 +31,10 @@ paths:
   `session`, `language`, `share`, `telegramWindow` in `lib/`, `WhenField`
   and `WebFrame` (the centred column on a wide window) in `components/`.
   Check a screen at 390 and 1280 px in the web build, ru and kk.
+- Links from the site: `app/+native-intent.tsx` drops the site and the `/app`
+  and `/kk` prefixes; `app/i/[token].tsx` opens the player behind a card. Push:
+  `lib/push.ts` (registers after sign-in, unregisters before sign-out, opens
+  `data.url` on a tap); `push.web.ts` does nothing.
 - Every string goes through `t()` with a key present in ru, kk and en —
   a `defaultValue` hides a missing key, which is how the match buttons shipped
   in English. CI runs
