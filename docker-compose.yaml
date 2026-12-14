@@ -8,6 +8,11 @@
 # Coolify's Environment Variables tab; .env.example says what each one is.
 #
 # compose.yaml (no "docker-") is the local development Postgres, not this.
+#
+# The app image is built by GitHub Actions and pushed to GHCR (.github/workflows/image.yml);
+# there is no build: section, so Coolify only pulls it and nothing is built on the server.
+# Memory limits: hokage-ops STANDARDS.md §3 (peaks on 14.12.2026: web 203 MB, worker 146 MB,
+# db 103 MB, redis 13 MB).
 x-env: &env
   DATABASE_URL: postgres://duel:${SERVICE_PASSWORD_POSTGRES}@db:5432/duel_production
   REDIS_URL: redis://:${SERVICE_PASSWORD_REDIS}@redis:6379/0
@@ -36,7 +41,7 @@ x-env: &env
   RAILS_LOG_LEVEL: info
 
 x-app: &app
-  build: .
+  image: ghcr.io/gabdykalyko/duel:main
   environment: *env
   volumes:
     - duel-storage:/rails/storage
@@ -60,6 +65,8 @@ services:
       timeout: 5s
       start_period: 60s
       start_interval: 2s
+    mem_limit: 512m
+    mem_reservation: 256m
 
   # Auto-confirm after 48h, expiring challenges, reminders, rating recalcs.
   # Does not migrate. Concurrency matches the database pool (RAILS_MAX_THREADS).
@@ -69,6 +76,8 @@ services:
     environment:
       <<: *env
       SIDEKIQ_CONCURRENCY: 3
+    mem_limit: 384m
+    mem_reservation: 192m
 
   db:
     image: postgres:16-alpine
@@ -84,6 +93,8 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
+    mem_limit: 256m
+    mem_reservation: 128m
 
   # Sidekiq's queue (including the 48h and two-week timers) and Action Cable's
   # pub/sub. Append-only file on a volume, so the timers survive a restart;
@@ -101,6 +112,8 @@ services:
     environment:
       REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
     restart: unless-stopped
+    mem_limit: 64m
+    mem_reservation: 32m
 
 volumes:
   duel-pg-data:
