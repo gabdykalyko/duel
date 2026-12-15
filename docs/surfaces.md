@@ -50,11 +50,11 @@ Site only:
 | Feature | Site (Rails, `api/`) | App (Expo, `mobile/`) |
 |---|---|---|
 | Sign in, terms, onboarding | `/login` (`/kk/login`), `/terms/accept`, `/onboarding` ✅ | `app/(auth)/login.tsx`, `components/TermsGate.tsx`, `app/onboarding.tsx` |
-| Rating, ladder, league | `/rating`, `/ladders`, `/league` | `app/(tabs)/index.tsx`, `app/rating.tsx`, `components/Ladders.tsx`, `app/league.tsx` |
+| Rating, ladder, league | `/rating` (`/rating/how`), `/ladders`, `/league` ✅ | `app/(tabs)/index.tsx`, `app/rating.tsx`, `components/Ladders.tsx`, `app/league.tsx` |
 | Who's free, courts | `/games`, `/games/new` | `app/(tabs)/challenges.tsx`, `app/games/new.tsx`, `components/MyCourts.tsx` |
 | Challenges, matches | `/challenges`, `/matches/:id` | `app/(tabs)/games.tsx`, `components/ChallengeSheet.tsx` |
 | Arenas | `/arenas/:id` | `app/arenas/[id].tsx` |
-| Player's card | `/players/:id`, `/i/:token` | `app/players/[id].tsx`, `app/i/[token].tsx` |
+| Player's card | `/players/:id` ✅ (challenge, message, block and report still open it in `/app`), `/i/:token` | `app/players/[id].tsx`, `app/i/[token].tsx` |
 | Chats | `/chat`, `/chat/:id` | `app/(tabs)/chat.tsx`, `app/chat/[id].tsx` |
 | Notifications | `/notifications` | `app/notifications.tsx` |
 | Profile, year, support, deletion | `/me` | `app/me.tsx` |

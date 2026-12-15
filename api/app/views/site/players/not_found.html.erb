@@ -1,0 +1,6 @@
+<% content_for :title, t("app.players.not_found") %>
+<div class="mx-auto mt-10 max-w-md rounded-lg border border-line bg-surface p-6 text-center">
+  <h1 class="m-0 text-lg font-semibold"><%= t("app.players.not_found") %></h1>
+  <p class="mb-4 mt-1.5 text-sm leading-5 text-muted"><%= t("app.players.not_found_hint") %></p>
+  <a href="<%= site_rating_path %>" class="<%= button_classes(:secondary) %>"><%= t("app.sections.rating") %></a>
+</div>

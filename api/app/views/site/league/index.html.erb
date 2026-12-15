@@ -1,0 +1,105 @@
+<% content_for :title, t("app.league.title") %>
+<div class="max-w-4xl">
+  <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.league.title") %></h1>
+  <%= render "site/rating/tabs", current: :league %>
+  <p class="mb-0 mt-3 max-w-2xl text-[13px] leading-5 text-muted"><%= t("app.league.lead") %></p>
+
+  <% if @seasons.empty? %>
+    <div class="mt-4 rounded-lg border border-line bg-surface p-5 text-sm text-muted"><%= t("app.league.empty") %></div>
+  <% end %>
+
+  <div class="mt-4 grid gap-4">
+    <% @seasons.each do |season| %>
+      <% season = season.with_indifferent_access %>
+      <% entry = season[:my_entry] %>
+      <% mine = season[:divisions].find { |d| entry && d[:id] == entry[:division_id] } %>
+      <% others = season[:divisions].reject { |d| d.equal?(mine) } %>
+      <% recap = @recaps[season[:id]] %>
+      <section class="scroll-mt-20 rounded-lg border border-line bg-surface p-4 lg:p-5" id="season-<%= season[:id] %>">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="m-0 text-[17px] font-bold"><%= season[:name] %></h2>
+            <p class="m-0 text-[13px] text-muted"><%= season[:city] %> · <%= site_date(season[:starts_at], year: false) %> — <%= site_date(season[:ends_at], year: false) %></p>
+          </div>
+          <span class="rounded-pill px-2 py-0.5 text-[11px] font-semibold <%= season[:status] == "active" ? "bg-hot text-hot-ink" : "bg-surface2" %>"><%= t("app.league.status_#{season[:status]}") %></span>
+        </div>
+
+        <% if season[:status] == "registration" %>
+          <p class="mb-0 mt-3"><%= t("app.league.signed_up", count: season[:entries_count]) %></p>
+          <% if entry %><p class="mb-0 mt-1 text-[13px] text-muted"><%= t("app.league.you_are_in", size: season[:division_size]) %></p><% end %>
+          <% if entry %>
+            <%= button_to t("app.league.leave"), site_league_leave_path(season[:id]), method: :delete, class: button_classes(:secondary, css: "mt-3 w-full lg:w-auto") %>
+          <% else %>
+            <%= button_to t("app.league.join"), site_league_join_path(season[:id]), class: button_classes(:primary, css: "mt-3 w-full lg:w-auto") %>
+          <% end %>
+        <% end %>
+
+        <% if season[:status] == "finished" && entry && entry[:final_place] && mine %>
+          <p class="mb-0 mt-3 flex items-center gap-2 font-semibold"><span class="text-win"><%= icon(:trophy, size: 18) %></span><%= t("app.league.place_final", place: entry[:final_place], players: mine[:standings].size, division: mine[:name]) %></p>
+        <% end %>
+
+        <% if season[:status] == "active" && mine %>
+          <p class="mb-0 mt-3"><%= t("app.league.deadline", date: site_date(season[:ends_at], year: false)) %> <a href="<%= SiteNav.path(:games) %>" class="font-semibold text-hot-text"><%= t("app.league.my_games") %></a></p>
+        <% end %>
+
+        <% if recap %>
+          <% finished = recap.dig(:season, :status) == "finished" %>
+          <div class="mt-3 rounded-md bg-hot-soft p-3 lg:p-4">
+            <p class="m-0 font-bold"><%= t("app.league.recap_title") %></p>
+            <dl class="m-0 mt-2 grid grid-cols-2 gap-y-2.5 lg:grid-cols-4">
+              <% if recap.dig(:season, :place) %>
+                <div><dt class="font-display text-[22px] font-bold"><%= recap.dig(:season, :place) %></dt><dd class="m-0 text-xs text-muted"><%= t(finished ? "app.league.recap_place" : "app.league.recap_place_now", players: recap.dig(:season, :players)) %></dd></div>
+              <% end %>
+              <div><dt class="font-display text-[22px] font-bold"><%= recap[:matches] %></dt><dd class="m-0 text-xs text-muted"><%= t("app.recap.matches") %></dd></div>
+              <div><dt class="font-display text-[22px] font-bold"><%= recap[:wins] %>–<%= recap[:losses] %></dt><dd class="m-0 text-xs text-muted"><%= t("app.recap.wins_losses") %></dd></div>
+              <% if recap[:rating] %>
+                <div><dt class="font-display text-[22px] font-bold"><%= fmt_delta(recap[:rating][:delta]) %></dt><dd class="m-0 text-xs text-muted"><%= t("app.recap.rating", from: fmt_rating(recap[:rating][:from]), to: fmt_rating(recap[:rating][:to])) %></dd></div>
+              <% end %>
+            </dl>
+            <% if recap[:longest] %><p class="mb-0 mt-2 text-[13px]"><%= t("app.recap.longest", score: recap[:longest][:score], name: player_name(recap[:longest][:opponent])) %></p><% end %>
+            <% if recap[:best_win] %><p class="mb-0 mt-1 text-[13px]"><%= t("app.recap.best_win", gap: recap[:best_win][:gap], name: player_name(recap[:best_win][:opponent])) %></p><% end %>
+            <% if finished %>
+              <% shared = @shared if @shared && @shared["season_id"] == season[:id] %>
+              <% if shared %>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <a href="https://wa.me/?text=<%= ERB::Util.url_encode("#{shared["message"]}\n#{shared["url"]}") %>" target="_blank" rel="noopener" class="<%= button_classes(:secondary, css: "min-h-9") %>">WhatsApp</a>
+                  <a href="https://t.me/share/url?url=<%= ERB::Util.url_encode(shared["url"]) %>&text=<%= ERB::Util.url_encode(shared["message"]) %>" target="_blank" rel="noopener" class="<%= button_classes(:secondary, css: "min-h-9") %>">Telegram</a>
+                  <input type="text" readonly value="<%= shared["url"] %>" aria-label="<%= t("app.matches.share_copy") %>" class="min-h-9 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 text-sm" onfocus="this.select()">
+                </div>
+              <% else %>
+                <%= button_to site_league_share_path(season[:id]), class: button_classes(:secondary, css: "mt-3 min-h-9") do %><%= icon(:share, size: 16) %><%= t("app.matches.share") %><% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% if mine %>
+          <div class="mt-4">
+            <p class="mb-1 mt-0 text-[13px] font-semibold"><%= t("app.league.division", name: mine[:name]) %> · <%= t("app.league.your_division") %></p>
+            <%= render "site/league/standings", rows: mine[:standings] %>
+          </div>
+        <% end %>
+
+        <% if others.any? %>
+          <details class="group mt-4" <%= "open" unless mine %>>
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] text-muted [&::-webkit-details-marker]:hidden">
+              <%= icon(:chevron, size: 14, css: "transition group-open:rotate-90") %><%= t("app.league.other_divisions") %>
+            </summary>
+            <div class="grid gap-4 lg:grid-cols-2">
+              <% others.each do |division| %>
+                <div class="mt-3">
+                  <p class="mb-1 mt-0 text-[13px] font-semibold"><%= t("app.league.division", name: division[:name]) %></p>
+                  <%= render "site/league/standings", rows: division[:standings] %>
+                </div>
+              <% end %>
+            </div>
+          </details>
+        <% end %>
+
+        <% if season[:divisions].any? %>
+          <p class="mb-0 mt-3 text-[11px] text-muted"><%= t("app.league.scoring") %></p>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+</div>

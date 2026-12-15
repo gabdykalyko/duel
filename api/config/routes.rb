@@ -27,6 +27,18 @@ Rails.application.routes.draw do
     get    "onboarding/done", to: "site/onboarding#done", as: :site_onboarding_done
     get    "faq", to: "site/info#faq", as: :site_faq
     get    "whats-new", to: "site/info#whats_new", as: :site_whats_new
+    get    "rating", to: "site/rating#index", as: :site_rating
+    get    "rating/how", to: "site/rating#how", as: :site_rating_how
+    get    "ladders", to: "site/ladders#index", as: :site_ladders
+    post   "ladders/:id/rung", to: "site/ladders#join", as: :site_ladder_join
+    patch  "ladders/:id/rung", to: "site/ladders#away", as: :site_ladder_away
+    delete "ladders/:id/rung", to: "site/ladders#leave", as: :site_ladder_leave
+    post   "ladders/:id/challenges", to: "site/ladders#challenge", as: :site_ladder_challenge
+    get    "league", to: "site/league#index", as: :site_league
+    post   "league/seasons/:id/entry", to: "site/league#join", as: :site_league_join
+    delete "league/seasons/:id/entry", to: "site/league#leave", as: :site_league_leave
+    post   "league/seasons/:id/recap/share", to: "site/league#share", as: :site_league_share
+    get    "players/:id", to: "site/players#show", as: :site_player, constraints: { id: /\d+/ }
   end
 
   # Signing up and signing in are the same act: "Войти через Telegram", then

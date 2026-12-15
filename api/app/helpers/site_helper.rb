@@ -22,6 +22,11 @@ module SiteHelper
     check: "M5 12.5l4.5 4.5L19 7",
     chevron: "M9 6l6 6-6 6",
     back: "M15 6l-6 6 6 6",
+    balance: "M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z",
+    star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
+    phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
+    share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
+    info: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5h.01",
     globe: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"
   }.freeze
 
@@ -80,6 +85,25 @@ module SiteHelper
   end
 
   def current_section?(key) = @section == key
+
+  # The rating as players see it: on the NTRP scale with two decimals
+  # ("3.60"), like the app's fmtRating.
+  def fmt_rating(score) = score.nil? ? "—" : format("%.2f", score)
+
+  # A change on that scale: "+0.04", "−0.08" (a real minus), "±0.00".
+  def fmt_delta(delta)
+    abs = format("%.2f", delta.to_f.abs)
+    delta.to_f.positive? ? "+#{abs}" : (delta.to_f.negative? ? "−#{abs}" : "±#{abs}")
+  end
+
+  # A PublicUserSerializer hash's name, or a dash for somebody who has none.
+  def player_name(user) = user.with_indifferent_access[:full_name].presence || "—"
+
+  # A filter chip, as the app's: dark when on.
+  def chip_classes(on)
+    [ "inline-flex min-h-9 shrink-0 items-center rounded-pill border px-3.5 text-[13px] font-semibold no-underline whitespace-nowrap",
+      on ? "border-text bg-text text-bg" : "border-line text-muted hover:border-muted hover:text-text" ].join(" ")
+  end
 
   # A button-shaped link or submit, in the three kinds the app uses.
   BUTTONS = {

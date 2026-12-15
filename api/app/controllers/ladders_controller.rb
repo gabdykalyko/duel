@@ -21,24 +21,10 @@ class LaddersController < ApplicationController
     render json: { ladder: serialize(fresh) }, status: :created
   end
 
-  # Going away (`away_days`, 1 to Ladder::MAX_AWAY in days) or coming back (0).
-  # Not while a ladder challenge is open: away is not a way to dodge one.
+  # Going away (`away_days`, 1 to Ladder::MAX_AWAY in days) or coming back
+  # (0); the rule is Ladder#set_away, shared with the site.
   def update
-    rung = @ladder.rungs.find_by!(user: current_user)
-    days = params.require(:rung)[:away_days].to_i
-    max  = (Ladder::MAX_AWAY / 1.day).to_i
-
-    error = @ladder.with_lock do
-      if days.zero?
-        rung.update!(away_until: nil) && nil
-      elsif !days.between?(1, max)
-        I18n.t("errors.ladder_away_days", days: max)
-      elsif @ladder.busy_user_ids.include?(current_user.id)
-        I18n.t("errors.ladder_busy")
-      else
-        rung.update!(away_until: days.days.from_now) && nil
-      end
-    end
+    error = @ladder.set_away(current_user, params.require(:rung)[:away_days])
     return render json: { error: error }, status: :unprocessable_entity if error
 
     render json: { ladder: serialize(fresh) }

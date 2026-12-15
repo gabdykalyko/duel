@@ -1,0 +1,74 @@
+<% p = @player.with_indifferent_access %>
+<% u = p[:user] %>
+<% content_for :title, player_name(u) %>
+<div class="max-w-3xl">
+  <a href="<%= site_rating_path %>" class="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted no-underline hover:text-text"><%= icon(:back, size: 16) %><%= t("app.sections.rating") %></a>
+  <section class="rounded-lg border border-line bg-surface p-4 lg:p-6">
+    <div class="flex items-start gap-4 lg:gap-6">
+      <span class="lg:hidden"><%= avatar(u, size: 80) %></span><span class="hidden lg:block"><%= avatar(u, size: 112) %></span>
+      <div class="min-w-0 flex-1">
+        <h1 class="m-0 font-display text-xl font-extrabold leading-tight lg:text-[28px]"><%= player_name(u) %></h1>
+        <% if u[:city].present? %>
+          <p class="m-0 mt-0.5 text-sm text-muted"><%= [ u[:city], u[:district] ].compact_blank.join(", ") %></p>
+        <% end %>
+        <p class="m-0 mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <% if p[:provisional] %>
+            <span class="text-sm font-medium text-muted"><%= t("app.rating.calibrating") %></span>
+          <% else %>
+            <span class="font-display text-[28px] font-extrabold leading-none lg:text-[36px]"><%= fmt_rating(p[:score]) %></span>
+          <% end %>
+          <span class="text-[13px] text-muted"><%= t("app.leaderboard.matches_count", count: p[:matches_played]) %></span>
+          <% if p[:rank] %><span class="font-display text-[15px] font-bold text-win">#<%= p[:rank] %></span><% end %>
+        </p>
+        <% if p[:provisional] && p[:level] %>
+          <p class="m-0 mt-0.5 text-[13px] font-bold text-hot-text"><%= t("app.levels.ntrp", level: p[:level]) %></p>
+        <% end %>
+        <% if p[:provisional] %>
+          <p class="m-0 mt-1 text-[11px] text-muted"><%= t("app.rating.calibrating_hint", count: p[:matches_to_calibrate]) %></p>
+        <% end %>
+      </div>
+    </div>
+
+    <% if u[:phone].present? %>
+      <p class="m-0 mt-4 flex items-center gap-2 text-sm text-muted"><%= icon(:phone, size: 16) %><%= t("app.players.phone") %>: <a href="tel:<%= u[:phone] %>" class="font-semibold text-hot-text"><%= u[:phone] %></a></p>
+    <% end %>
+    <% if u[:bio].present? %>
+      <p class="m-0 mt-3 whitespace-pre-line text-sm leading-5 text-muted"><%= u[:bio] %></p>
+    <% end %>
+
+    <%# What a stranger wants to know before agreeing to meet: how sure the number is, whether this player turns up, and whether it would be a game. %>
+    <% turnout = p[:turnout] %>
+    <% total = turnout ? turnout[:attended].to_i + turnout[:missed].to_i : 0 %>
+    <ul class="m-0 mt-4 grid list-none gap-1.5 p-0 text-[13px] lg:grid-cols-2">
+      <% if p[:matches_played].to_i.positive? %>
+        <li class="text-muted" title="<%= t("app.players.reliability_hint") %>"><%= t("app.players.reliability", pct: p[:reliability]) %></li>
+      <% end %>
+      <% if total.positive? %>
+        <li class="text-muted" title="<%= t("app.players.turnout_hint") %>"><%= t("app.players.turnout", attended: turnout[:attended], total: total) %></li>
+      <% end %>
+      <% Array(p[:regular_at]).each do |regular| %>
+        <li class="font-semibold text-hot-text"><span class="inline-flex items-center gap-1"><%= icon(:star, size: 12) %><%= t("app.players.regular_at", court: regular[:label]) %></span><span class="font-normal text-muted"> · <%= t("app.players.regular_at_hint", count: regular[:matches]) %></span></li>
+      <% end %>
+      <% if !@card.me? && p[:even_match] %>
+        <li class="font-semibold text-win" title="<%= t("app.players.even_match_hint") %>"><span class="inline-flex items-center gap-1"><%= icon(:balance, size: 12) %><%= t("app.players.even_match") %></span></li>
+      <% end %>
+      <% if !@card.me? && p[:win_chance] %>
+        <li class="text-muted"><%= t("app.players.win_chance", pct: p[:win_chance]) %></li>
+      <% end %>
+    </ul>
+
+    <% if @card.me? %>
+      <a href="<%= SiteNav.path(:profile) %>" class="<%= button_classes(:secondary, css: "mt-5 w-full lg:w-auto") %>"><%= t("app.sections.profile") %></a>
+    <% else %>
+      <%# Challenging, writing, blocking and reporting: on the player's card in the app until the site has them. %>
+      <div class="mt-5 grid gap-2 lg:flex lg:flex-wrap lg:items-center">
+        <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="<%= button_classes(:primary) %>"><%= icon(:flash, size: 18) %><%= t("app.challenges.propose_challenge") %></a>
+        <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="<%= button_classes(:secondary) %>"><%= icon(:chat, size: 18) %><%= t("app.chat.message_button") %></a>
+        <span class="flex justify-center gap-5 pt-1 text-sm lg:ml-auto lg:pt-0">
+          <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="text-muted hover:text-text"><%= t("app.block.block") %></a>
+          <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="text-muted hover:text-text"><%= t("app.report.report") %></a>
+        </span>
+      </div>
+    <% end %>
+  </section>
+</div>

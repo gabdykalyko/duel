@@ -1,0 +1,36 @@
+<%# Narrow on a phone (place, name, played, wins–losses, sets, points); games too on a computer. %>
+<table class="w-full table-fixed border-separate border-spacing-0 text-[13px] tabular-nums">
+  <thead>
+    <tr class="text-[11px] text-muted">
+      <th class="w-6 py-1.5 text-left font-medium">#</th>
+      <th class="py-1.5 text-left font-medium"><%= t("app.league.col_player") %></th>
+      <th class="w-8 whitespace-nowrap py-1.5 text-right font-medium" title="<%= t("app.league.col_played_hint") %>"><%= t("app.league.col_played") %></th>
+      <th class="w-11 whitespace-nowrap py-1.5 text-right font-medium"><%= t("app.league.col_wins") %>–<%= t("app.league.col_losses") %></th>
+      <th class="w-14 whitespace-nowrap py-1.5 text-right font-medium"><%= t("app.league.col_sets") %></th>
+      <th class="hidden w-16 whitespace-nowrap py-1.5 text-right font-medium lg:table-cell"><%= t("app.league.col_games") %></th>
+      <th class="w-12 whitespace-nowrap py-1.5 text-right font-medium"><%= t("app.league.col_points") %></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% rows.each do |row| %>
+      <% me = row[:user][:id] == current_player.id %>
+      <tr class="<%= "bg-hot-soft" if me %>">
+        <td class="border-t border-line py-1.5 text-muted"><%= row[:place] %></td>
+        <td class="border-t border-line py-1.5 pr-2">
+          <% if row[:user][:deleted] %>
+            <span class="block truncate text-muted"><%= player_name(row[:user]) %></span>
+          <% else %>
+            <a href="<%= site_player_path(row[:user][:id]) %>" class="flex min-w-0 items-center gap-2 no-underline">
+              <span class="hidden lg:inline-flex"><%= avatar(row[:user], size: 24) %></span><span class="truncate <%= "font-semibold" if me %>"><%= player_name(row[:user]) %></span>
+            </a>
+          <% end %>
+        </td>
+        <td class="border-t border-line py-1.5 text-right whitespace-nowrap"><%= row[:played] %></td>
+        <td class="border-t border-line py-1.5 text-right whitespace-nowrap"><%= row[:wins] %>–<%= row[:losses] %></td>
+        <td class="border-t border-line py-1.5 text-right whitespace-nowrap"><%= row[:sets_won] %>:<%= row[:sets_lost] %></td>
+        <td class="hidden border-t border-line py-1.5 text-right whitespace-nowrap lg:table-cell"><%= row[:games_won] %>:<%= row[:games_lost] %></td>
+        <td class="border-t border-line py-1.5 text-right whitespace-nowrap font-bold"><%= row[:points] %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

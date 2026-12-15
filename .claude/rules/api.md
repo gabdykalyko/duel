@@ -13,7 +13,8 @@ paths:
 | Glicko-2, +400 cap, once per match | `app/services/rating_recalculator.rb` |
 | Auto-confirm (48h) / lost-job floor | `app/jobs/match_auto_confirm_job.rb`, `app/jobs/overdue_sweep_job.rb` (`bin/rails duel:sweep`) |
 | Telegram sign-in | `app/controllers/telegram_logins_controller.rb`, `app/models/telegram_login.rb` (`confirm_with!`, `claim!`), `app/services/telegram_update.rb` (the bot), `app/services/telegram_bot.rb` (Bot API), `app/controllers/telegram_webhook_controller.rb`, dev stand-in `app/controllers/dev/telegram_logins_controller.rb` |
-| Privacy, phone sharing | `app/serializers/public_user_serializer.rb`, `User#shares_phone_with?` |
+| Privacy, phone sharing | `app/serializers/public_user_serializer.rb`, `User#shares_phone_with?`, `app/services/player_card.rb` (the card, API and site) |
+| The rating table | `app/services/leaderboard.rb` (`GET /players` and the site's `/rating`) |
 | Signup hook | `User#seed_default_ratings` (after_create) |
 | Conversation gating, blocks | `app/models/conversation.rb` (`can_send_message?`), `app/controllers/players_controller.rb` |
 | Open postings | `app/models/open_game.rb`, `app/controllers/open_games_controller.rb` |
@@ -114,7 +115,10 @@ paths:
   a Bearer token is not a site session).
 - **A site page calls the same model or service as the API's action**, never
   a copy of its checks: move a rule out of an API controller into the model
-  first (`User#declare_level!`, `Faq`, `Changelog`).
+  first (`User#declare_level!`, `Faq`, `Changelog`, `Leaderboard`,
+  `PlayerCard`, `Challenge.issue`, `Ladder#set_away`). A site form answers
+  with a redirect back (`SiteController#back_with`) and the model's message;
+  a link to a screen still under `/app` is left to the browser, not Turbo.
 - **The old `web/` addresses** (`WebClient::LEGACY`) redirect to the site's
   page once it exists; a path the site answers itself must not be in that
   table, or it redirects to itself.

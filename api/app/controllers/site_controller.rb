@@ -12,6 +12,8 @@
 class SiteController < ActionController::Base
   LOCALES = %w[ru kk en].freeze
 
+  include PerPlayerLimits
+
   layout "site"
   protect_from_forgery with: :exception
 
@@ -70,6 +72,23 @@ class SiteController < ActionController::Base
 
   def keep_out_of_search
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
+  end
+
+  # PerPlayerLimits: the same limits as the API's, counted per player, with
+  # a page to go back to instead of a JSON error.
+  def limited_player_id = current_player.id
+
+  def too_many_requests
+    redirect_back_or_to SiteNav.home, alert: t("errors.slow_down"), status: :see_other
+  end
+
+  def tennis = @tennis ||= Sport.find_by!(slug: "tennis")
+
+  # Back to where the form was, with the model's answer on top.
+  def back_with(alert: nil, notice: nil, fallback: SiteNav.home)
+    flash[:alert] = alert if alert
+    flash[:notice] = notice if notice
+    redirect_back_or_to fallback, status: :see_other
   end
 
   # Where the site's scripts reach the API: /api on the same origin, in every

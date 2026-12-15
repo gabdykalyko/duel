@@ -13,7 +13,7 @@ class YearCard
     @recap = Recap.new(@user, year: share.year, season: @season, sport: Sport.find_by!(slug: "tennis")).to_h
   end
 
-  attr_reader :recap
+  attr_reader :recap, :share
 
   def locale = @locale
   def png = SvgRaster.png(svg)

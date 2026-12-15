@@ -69,6 +69,28 @@ class Ladder < ApplicationRecord
     end
   end
 
+  # Going away for `days` (1 to MAX_AWAY in days) or coming back (0). Not
+  # while a ladder challenge is open: away is not a way to dodge one. Returns
+  # the error to show, or nil. The API's PATCH /ladders/:id/rung and the site
+  # both call it.
+  def set_away(user, days)
+    rung = rungs.find_by!(user: user)
+    days = days.to_i
+    max  = (MAX_AWAY / 1.day).to_i
+
+    with_lock do
+      if days.zero?
+        rung.update!(away_until: nil) && nil
+      elsif !days.between?(1, max)
+        I18n.t("errors.ladder_away_days", days: max)
+      elsif busy_user_ids.include?(user.id)
+        I18n.t("errors.ladder_busy")
+      else
+        rung.update!(away_until: days.days.from_now) && nil
+      end
+    end
+  end
+
   # Challenges that still hold their two players: unanswered, agreed and not
   # yet stale, or played with the result not yet settled.
   def open_challenges

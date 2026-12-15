@@ -58,6 +58,29 @@ don't second-guess them later when the reasons fade.
     places to edit, and they drift the way the hand-written API types did.
   - **Rejected**: Vite for the site's scripts. Nothing on Duel's site needs
     a React island yet; Stimulus through an import map needs no build step.
+- **The rating, ladders, league and a player's card** (PR 3, 2026-12-15):
+  - What `PlayersController` computed inline is now `Leaderboard` (the
+    table, the filters, "where you stand") and `PlayerCard` (the card and the
+    one door for the phone); the ladder's "away" rule is `Ladder#set_away`,
+    the league's list and withdrawal `League::Season.shown_to` / `#withdraw`
+    / `#recap_card_for`, and sending a challenge `Challenge.issue`. The API's
+    actions and the site's pages call the same methods; the JSON did not
+    change (the request and OpenAPI specs are untouched).
+  - The site's forms are plain `button_to` forms through Turbo; a confirm is
+    `data-turbo-confirm`, as the app's `confirmDestructive`. A form answers
+    with a redirect back and the model's message in the flash.
+  - A link to a screen still in the web build (`/app/...`) is loaded by the
+    browser, not by Turbo (`turbo:click` in `application.js`): Turbo would
+    swap the Expo page into the site's.
+  - The site's `limit_per_player` counts on its own key (Rails puts the
+    controller in it), so a player has 20 ladder challenges an hour on the
+    site besides the API's 20. **Rejected**: a hand-rolled shared counter —
+    both numbers are far above a real player's, and Rack::Attack still limits
+    the source.
+  - **Rejected** for now: challenging, writing to, blocking and reporting
+    from the site's player card. Those are the challenge sheet (PR 4) and the
+    chat and safety work (PR 5); until then the card's buttons open the
+    player in `/app`.
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns
