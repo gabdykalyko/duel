@@ -82,6 +82,9 @@ module SiteHelper
   # "Завтра, 19:00".
   def site_when(time) = "#{site_day(time)}, #{site_clock(time)}"
 
+  # "Суббота, 19 декабря, 10:00–14:00": when an arena is on.
+  def arena_when(arena) = "#{site_day(arena[:starts_at])}, #{site_clock(arena[:starts_at])}–#{site_clock(arena[:ends_at])}"
+
   # A datetime-local value: Almaty's wall clock, to the minute.
   def local_input(time) = time && local_time(time).strftime("%Y-%m-%dT%H:%M")
 

@@ -60,6 +60,16 @@ Rails.application.routes.draw do
     patch  "matches/:id/correct", to: "site/matches#correct", as: :site_match_correct
     post   "matches/:id/feedback", to: "site/matches#feedback", as: :site_match_feedback
     post   "matches/:id/share", to: "site/matches#share", as: :site_match_share
+    # Weekend arenas: the list is on /league; the host's actions are the API's paths.
+    get    "arenas", to: redirect("/league#arenas")
+    get    "arenas/:id", to: "site/arenas#show", as: :site_arena, constraints: { id: /\d+/ }
+    post   "arenas/:id/check_in", to: "site/arenas#check_in", as: :site_arena_check_in
+    patch  "arenas/:id/pause", to: "site/arenas#pause", as: :site_arena_pause
+    post   "arenas/:id/start", to: "site/arenas#start", as: :site_arena_start
+    post   "arenas/:id/finish", to: "site/arenas#finish", as: :site_arena_finish
+    post   "arenas/:id/games/:game_id/result", to: "site/arenas#result", as: :site_arena_result
+    post   "arenas/:id/games/:game_id/cancel", to: "site/arenas#cancel_game", as: :site_arena_cancel_game
+    patch  "arenas/:id/players/:user_id", to: "site/arenas#pause_player", as: :site_arena_player
   end
 
   # Signing up and signing in are the same act: "Войти через Telegram", then

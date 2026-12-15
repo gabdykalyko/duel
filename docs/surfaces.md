@@ -53,7 +53,7 @@ Site only:
 | Rating, ladder, league | `/rating` (`/rating/how`), `/ladders`, `/league` ✅ | `app/(tabs)/index.tsx`, `app/rating.tsx`, `components/Ladders.tsx`, `app/league.tsx` |
 | Who's free, courts | `/games`, `/games/new` ✅ (following courts: `/me`, PR 6) | `app/(tabs)/games.tsx`, `app/games/new.tsx`, `components/MyCourts.tsx` |
 | Challenges, matches | `/challenges` ✅ (a result is on its game's card; `/challenges/:id` opens that card) | `app/(tabs)/challenges.tsx`, `components/ChallengeSheet.tsx` |
-| Arenas | `/arenas/:id` | `app/arenas/[id].tsx` |
+| Arenas | `/arenas/:id` ✅ (the list on `/league`, as in the app) | `app/arenas/[id].tsx`, `components/Arenas.tsx` |
 | Player's card | `/players/:id` ✅ (challenge on the card; message, block and report still open it in `/app`), `/i/:token` | `app/players/[id].tsx`, `app/i/[token].tsx` |
 | Chats | `/chat`, `/chat/:id` | `app/(tabs)/chat.tsx`, `app/chat/[id].tsx` |
 | Notifications | `/notifications` | `app/notifications.tsx` |

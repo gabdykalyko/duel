@@ -1,0 +1,12 @@
+<%# The last results, the winner first and the score from their side. %>
+<h2 class="mb-2 mt-0 text-[15px] font-bold"><%= t("app.arena.recent") %></h2>
+<ul class="m-0 list-none rounded-lg border border-line bg-surface p-0 text-sm">
+  <% games.each do |g| %>
+    <% p1won = g[:winner_id] == g[:player1][:id] %>
+    <% w, l = p1won ? [ g[:player1], g[:player2] ] : [ g[:player2], g[:player1] ] %>
+    <li class="flex items-baseline justify-between gap-3 border-t border-line px-3 py-2 first:border-t-0">
+      <span class="min-w-0"><span class="font-semibold"><%= player_name(w) %></span> — <%= player_name(l) %></span>
+      <span class="shrink-0 font-mono text-xs text-muted"><%= Array(g[:sets]).map { |a, b| p1won ? "#{a}:#{b}" : "#{b}:#{a}" }.join(" ") %></span>
+    </li>
+  <% end %>
+</ul>

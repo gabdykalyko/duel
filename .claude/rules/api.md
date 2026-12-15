@@ -22,7 +22,7 @@ paths:
 | Reports | `app/models/report.rb`, `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
 | League | `app/models/league/` (`Season`, `Standings`), `app/controllers/league_controller.rb`, `app/avo/actions/*_league_season.rb` |
 | Club ladders | `app/models/ladder.rb` (`refusal`, `settle`), `app/controllers/ladders_controller.rb`; challenging is `POST /challenges` with `ladder_id` |
-| Weekend arena | `app/models/arena.rb` (`pair!`, `record!`, `finish!`), `app/controllers/arenas_controller.rb` (host-only actions) |
+| Weekend arena | `app/models/arena.rb` (`pair!`, `record!`, `finish!`), `app/controllers/arenas_controller.rb` and the site's `site/arenas_controller.rb` (host-only actions) |
 | Shared match card | `app/services/match_card.rb`, `app/controllers/share_controller.rb` (public `/s/:token`) |
 | The site after sign-in (ADR 0002): layout, menu, sign-in page, gates | `app/controllers/site_controller.rb`, `app/controllers/site/`, `app/views/layouts/site.html.erb`, `app/views/site/`, `app/helpers/site_helper.rb`, `app/models/site_nav.rb` (where the menu goes), `lib/constraints/site_page.rb`, Stimulus in `app/javascript/controllers/` (import map, `config/importmap.rb`) |
 | The site's words | `config/locales/app.*.yml` (generated from `mobile/lib/i18n.ts` by `scripts/build-i18n.mjs`, `t("app.…")`), `config/locales/site.*.yml` (what only the site says) |

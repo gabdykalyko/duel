@@ -1,7 +1,7 @@
 module Site
   # The league (the app's league.tsx): seasons on and the viewer's last one,
   # signing up and withdrawing, the tables, the viewer's season in numbers and
-  # its share link. League::Season (.shown_to, #withdraw, #recap_card_for)
+  # its share link, and the weekend arenas. League::Season (.shown_to, #withdraw, #recap_card_for)
   # and the entry's validations, as for the API's /league.
   class LeagueController < SiteController
     limit_per_player :share, to: 30, within: 1.hour
@@ -21,6 +21,7 @@ module Site
         recaps[season.id] = recap.with_indifferent_access if recap[:matches].positive?
       end
       @shared = flash[:shared]
+      @arenas = arenas
     end
 
     def join
@@ -44,6 +45,14 @@ module Site
     end
 
     private
+
+    # Weekend arenas on, soon or just finished, the player's city first (the
+    # app's Arenas on its league screen).
+    def arenas
+      Arena.current.where(sport: tennis).includes(:players, host: { photo_attachment: :blob }).order(:starts_at).to_a
+           .sort_by { |a| [ a.city == current_player.city ? 0 : 1, a.starts_at ] }
+           .map { |a| ArenaSerializer.new(a, params: { viewer: current_player }).serializable_hash.with_indifferent_access }
+    end
 
     def set_season
       @season = League::Season.find(params[:id])
