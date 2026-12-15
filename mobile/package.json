@@ -14,9 +14,9 @@
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
     "@react-native-community/datetimepicker": "9.2.1",
-    "@sentry/react-native": "~8.28.1",
+    "@sentry/react-native": "~8.39.0",
     "@tanstack/react-query": "^5.108.7",
-    "axios": "^1.15.2",
+    "axios": "^1.22.0",
     "expo": "~58.0.21",
     "expo-constants": "~58.0.14",
     "expo-device": "~58.0.5",
