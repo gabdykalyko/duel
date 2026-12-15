@@ -19,7 +19,6 @@ require "action_cable/engine"
 Bundler.require(*Rails.groups)
 
 require_relative "../lib/middleware/api_prefix"
-require_relative "../lib/middleware/web_client"
 
 module Api
   class Application < Rails::Application
@@ -71,15 +70,5 @@ module Api
     # /api/... is the API in every environment (lib/middleware/api_prefix.rb),
     # ahead of everything, so the rest of the stack sees the API's own path.
     config.middleware.insert_before 0, ApiPrefix
-
-    # The Docker image puts the built clients in public/ (the app's web build
-    # in public/app) and serves them from this process
-    # (lib/middleware/web_client.rb). Ahead of the static server, so an
-    # index.html is answered with no-cache rather than a year-long cache.
-    # Never in tests: a web build left in public/app on a developer's machine
-    # would redirect the old web-client paths the request specs call.
-    if !Rails.env.test? && WebClient.installable?(Rails.root.join("public"))
-      config.middleware.insert_after ApiPrefix, WebClient, root: Rails.root.join("public")
-    end
   end
 end

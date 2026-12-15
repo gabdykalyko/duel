@@ -1,7 +1,7 @@
 import axios, { AxiosError } from "axios"
 
 import { API_BASE } from "./config"
-import { authorize, forgetSession, keepSignIn, SIGN_IN_POLL_PATH, staleCsrf } from "./session"
+import { authorize, forgetSession, keepSignIn, SIGN_IN_POLL_PATH } from "./session"
 
 export { API_BASE }
 
@@ -162,21 +162,8 @@ export interface ChatMessage {
 
 export const api = axios.create({ baseURL: API_BASE })
 
-// The credential is the one difference between the phone app (a Bearer JWT
-// from expo-secure-store) and the web build (the session cookie and its CSRF
-// token): lib/session.ts and lib/session.web.ts.
+// The credential, a Bearer JWT from expo-secure-store: lib/session.ts.
 api.interceptors.request.use(authorize)
-
-// A web change refused for a stale CSRF token is tried once more with a
-// fresh one. Never on the phone, which sends none.
-api.interceptors.response.use(undefined, async (error) => {
-  const config = error?.config
-  if (config && !config._csrfRetried && staleCsrf(error)) {
-    config._csrfRetried = true
-    return api.request(config)
-  }
-  throw error
-})
 
 export interface ApiError {
   message: string
@@ -215,8 +202,7 @@ export async function startTelegramLogin(device: string): Promise<{ url: string;
 
 /** Step two, every couple of seconds until the bot has an answer. A 410 or a
  *  403 carries the final status; a 429 means "keep waiting". On "confirmed"
- *  the session is kept before this returns: the phone stores its token, the
- *  web build already has its cookie. */
+ *  the session is kept before this returns: the token is stored. */
 export async function pollTelegramLogin(
   token: string,
   secret: string,

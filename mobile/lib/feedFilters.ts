@@ -1,4 +1,3 @@
-import { Platform } from "react-native"
 import * as SecureStore from "expo-secure-store"
 import * as Location from "expo-location"
 import type { FeedFilters, FeedWhen } from "./api"
@@ -14,7 +13,7 @@ export const NO_FILTERS: FeedFilters = { when: "", courtIds: [], levelMine: fals
 
 export async function loadFilters(): Promise<SavedFilters> {
   try {
-    const text = Platform.OS === "web" ? localStorage.getItem(KEY) : await SecureStore.getItemAsync(KEY)
+    const text = await SecureStore.getItemAsync(KEY)
     const raw = JSON.parse(text || "null")
     if (raw && typeof raw === "object") {
       return {
@@ -31,8 +30,7 @@ export async function loadFilters(): Promise<SavedFilters> {
 export async function saveFilters(f: FeedFilters): Promise<void> {
   const text = JSON.stringify({ when: f.when, courtIds: f.courtIds, levelMine: f.levelMine, near: f.near !== null })
   try {
-    if (Platform.OS === "web") localStorage.setItem(KEY, text)
-    else await SecureStore.setItemAsync(KEY, text)
+    await SecureStore.setItemAsync(KEY, text)
   } catch { /* nothing to do */ }
 }
 

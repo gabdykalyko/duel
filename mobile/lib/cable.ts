@@ -7,8 +7,7 @@ import { cableUrl } from "./session"
 // depends on nothing but the WebSocket RN already ships.
 //
 // The phone's token rides in the query string — a WebSocket cannot carry an
-// Authorization header — and `token` is filtered out of the API's logs. The
-// web build's session cookie comes with the handshake (lib/session.web.ts).
+// Authorization header — and `token` is filtered out of the API's logs.
 
 /** What ConversationChannel broadcasts. `is_mine` is the reader's business. */
 export interface IncomingMessage {

@@ -49,8 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user?.locale && user.locale !== i18n.resolvedLanguage) i18n.changeLanguage(user.locale)
   }, [user?.locale])
 
-  // Signed in on a phone: register it for push (asks permission once; nothing
-  // happens on the web build, in a simulator or without an EAS project yet).
+  // Signed in: register this phone for push (asks permission once; nothing
+  // happens in a simulator or without an EAS project yet).
   const userId = user?.id
   useEffect(() => {
     if (!userId) return
@@ -58,8 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId])
 
   const refresh = useCallback(async () => {
-    // The phone knows it is signed out when it holds no token; the web build
-    // cannot read its httpOnly cookie, so it always asks and a 401 answers.
+    // Signed out is holding no token: nothing to ask the API.
     if (!(await mayBeSignedIn())) {
       setUser(null)
       setLoading(false)
@@ -111,7 +110,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithTelegram = useCallback(async (): Promise<{ outcome: TelegramOutcome; error?: string }> => {
     const mine = ++attempt.current
-    // Before any await: the web build may open a tab only inside the click.
     const tab = reserveTelegramWindow()
     const pause = () => new Promise<void>((resolve) => {
       const timer = setTimeout(done, POLL_MS)
@@ -119,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       wake.current = done
     })
     try {
-      const device = `Duel, ${Platform.OS === "ios" ? "iPhone" : Platform.OS === "android" ? "Android" : "web"}`
+      const device = `Duel, ${Platform.OS === "ios" ? "iPhone" : "Android"}`
       const started = await startTelegramLogin(device)
       telegramUrl.current = started.url
       await tab.open(started.url)

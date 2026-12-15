@@ -1,14 +1,14 @@
 # Duel — project context for coding agents
 
-A monorepo Rails API (with the public pages) + one Expo app for sports
+A monorepo: Rails (the API and the whole website) + one Expo app for sports
 ratings, peer challenges, and chat. Tennis-first, multi-sport-ready.
 Targeted at the Almaty / Kazakhstan tennis community. UI in ru / kk / en.
 
 ```
-api/      Rails 8.1 API-only — Postgres 16 on 5433, Devise + devise-jwt, alba,
+api/      Rails 8.1 — the API and the site (Turbo, Tailwind); Postgres 16 on 5433, Devise + devise-jwt, alba,
           Avo, glicko2; Solid Queue inside Puma, Solid Cable, Solid Cache
 mobile/   Expo SDK 58 + React Native 0.88 + expo-router (dev: localhost:8081);
-          iOS, Android and the web build under /app (ADR 0001 in hokage-ops)
+          iOS and Android only; the website is Rails (ADR 0002 in hokage-ops)
 docs/     decisions.md (why), surfaces.md (what is on the site, what in the app),
           roadmap.md (what next), deployment.md, development.md
 ```
@@ -68,9 +68,9 @@ Done means the checks CI runs pass locally for every project you touched:
 - `cd mobile && npx tsc --noEmit && npm run lint`
 - `node scripts/check-i18n.mjs` for a bundle you changed (see the rules files)
 
-A screen change is run, not just compiled: the app's web build in the browser
-at 390 and 1280 px (ru and kk), the app in Expo (simulator or Expo Go), a
-public page in the browser, and the report says what was looked at. If a
+A screen change is run, not just compiled: a page of the site in the browser
+at 390 and 1280 px (ru and kk), the app in Expo (simulator or Expo Go), and
+the report says what was looked at. If a
 platform could not be checked, say which and why, rather than implying it
 was.
 
@@ -86,7 +86,7 @@ committed migration, keys and `.env`. Two skills carry the routine:
 Full setup in `docs/development.md`. Port 5432 and 3000 are taken on the dev
 machine, hence Postgres on 5433. The loop: API and public pages `cd api &&
 bin/rails server -p 3030 -b 127.0.0.1`, the app `cd mobile && npx expo start`
-(press `w` for the web build). Avo is at `localhost:3030/avo`, `admin` /
+(Expo Go or a simulator). Avo is at `localhost:3030/avo`, `admin` /
 `admin` in dev.
 
 Deploy: `DEPLOY.md` (Coolify on the `hokage` server, next to `dentistry`).

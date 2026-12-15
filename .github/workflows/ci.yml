@@ -156,6 +156,15 @@ jobs:
       - name: The site's copy of the app's strings
         run: node ../scripts/build-i18n.mjs --check
 
+      # Metro bundles the app the way an EAS build does, for both phones: the
+      # image's web export used to be the only place a bundling error showed
+      # before a store build (ADR 0002 removed it).
+      - name: The app bundles for iOS and Android
+        run: npx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/export"
+        env:
+          CI: 1
+          EXPO_NO_TELEMETRY: 1
+
   # The image Coolify builds for duel.hokage.dev (Dockerfile, DEPLOY.md). Built,
   # not pushed: a broken Dockerfile shows up here instead of in a failed deploy.
   # Also boots it once, so a production config that refuses to start (storage,
@@ -166,10 +175,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # How long a clean build takes and how big the image is, in the job's
+      # summary: what a change to the Dockerfile costs is visible on its PR.
       - name: Build
-        run: docker build -t duel .
+        run: |
+          start=$(date +%s)
+          docker build -t duel .
+          echo "Build: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker image inspect duel --format 'Image: {{.Size}} bytes' | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Boot and answer /up, the pages and the app
+      - name: Boot and answer /up, the pages and the redirects
         run: |
           docker network create duel
           docker run -d --name db --network duel -e POSTGRES_USER=duel -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=duel_production postgres:16-alpine
@@ -187,7 +202,7 @@ jobs:
           # It starts a moment after /up answers, so wait for the line.
           for i in $(seq 1 30); do docker logs web 2>&1 | grep -q "Started Scheduler" && break; sleep 1; done
           docker logs web 2>&1 | grep -q "Started Scheduler"
-          # An old web-client address goes to the same screen, on the site or in the app.
+          # An old web-client address goes to the same page of the site.
           curl -sS -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' http://localhost:3000/leaderboard | grep -q '/rating$'
           # A page the site has (ADR 0002) is the site's: signed out, it asks to sign in.
           curl -sS -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' http://localhost:3000/players/1 | grep -q '/login?next=%2Fplayers%2F1$'

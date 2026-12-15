@@ -31,7 +31,7 @@ paths:
 | Live chat | `app/channels/` (the app), `Message#refresh_pages` (a Turbo refresh for the site's pages; the poll stays in both) |
 | Push to phones | `app/models/push_device.rb`, `app/services/push_sender.rb`, `app/jobs/push_notification_job.rb` (after every `Notification`), `config/locales/push.*.yml` — kind and id only, never a name or a message |
 | Universal links | `app/controllers/app_links_controller.rb` (`/.well-known/*`, from `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`; `PATHS` equal to `mobile/app.json`'s Android `intentFilters`, a spec checks) |
-| The old `/app/...` addresses | `app/controllers/app_redirects_controller.rb` (`TABLE`, 301 to the site's page; `WebClient` uses it while the image carries the web build) |
+| The old `/app/...` addresses | `app/controllers/app_redirects_controller.rb` (`TABLE`, 301 to the site's page) |
 | Spec helpers, factories | `spec/support/`, `spec/factories/` |
 
 ## Conventions
@@ -60,10 +60,10 @@ paths:
 
 - **`devise_for :users, skip: :all`** keeps the warden mapping and generates
   no routes; `POST /auth/telegram/poll` is the JWT dispatch request (the
-  phone app). `POST /auth/telegram/session` is the same poll for the web
-  build and answers with the session cookie, never a JWT.
+  phone app). `POST /auth/telegram/session` is the same poll for the site's
+  sign-in page and answers with the session cookie, never a JWT.
 - **Two credentials**: a Bearer JWT (phone) or the `_duel_session` cookie
-  (web build, httpOnly, Lax). `ApplicationController` checks CSRF
+  (the site, httpOnly, Lax). `ApplicationController` checks CSRF
   (`X-CSRF-Token`, from `GET /auth/csrf`) on every request signed in by the
   cookie; Bearer and anonymous requests skip it. Tests keep forgery
   protection on (`ApplicationController.allow_forgery_protection` is true in
@@ -122,11 +122,12 @@ paths:
   `PlayerCard`, `Challenge.issue`, `Ladder#set_away`, `OpenGameFeed`, `OpenGame#answer`, `Challenge#accept_by!` and the rest, `Match.report`
   and the rest, `Conversation.open_by`, `#post_by`, `User#block!`, `Report.file`,
   `Notification#href`, `User#follow_court`, `Conversation.open_support_for`). A refusal the API answers with 403 or 422 is `ActionRefused`. A site form answers
-  with a redirect back (`SiteController#back_with`) and the model's message;
-  a link to a screen still under `/app` is left to the browser, not Turbo.
-- **The old `web/` addresses** (`WebClient::LEGACY`) redirect to the site's
-  page once it exists; a path the site answers itself must not be in that
-  table, or it redirects to itself.
+  with a redirect back (`SiteController#back_with`) and the model's message.
+- **Old addresses**: the app's web build's `/app/...` (`AppRedirectsController::TABLE`)
+  and the old `web/` client's `/leaderboard`, `/signup`, `/welcome` (in
+  `config/routes.rb`) redirect for good (301) to the site's page, the query
+  kept; a path the site answers itself must not be in either, or it
+  redirects to itself.
 - **Public pages use only token colours** (`app/assets/tailwind/application.css`
   resets Tailwind's palette); `tokens.css` there is generated — edit
   `design/tokens.json` and run `node scripts/build-tokens.mjs`.

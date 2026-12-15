@@ -7,6 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "duel",
     "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "kz.duel.app",
@@ -111,10 +112,6 @@
         }
       ]
     },
-    "web": {
-      "output": "single",
-      "favicon": "./assets/images/favicon.png"
-    },
     "plugins": [
       "expo-router",
       [
@@ -156,8 +153,7 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true,
-      "baseUrl": "/app"
+      "reactCompiler": true
     }
   }
 }

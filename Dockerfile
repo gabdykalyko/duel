@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-# One image for duel.hokage.dev: the Rails API and its public pages, with the
-# Expo app's web build in public/app, so the pages, the app (under /app), the
-# API (under /api) and the WebSocket share one origin. See DEPLOY.md and
-# lib/middleware/web_client.rb.
+# One image for duel.hokage.dev: the Rails site (the public pages and the
+# pages after sign-in, ADR 0002), the API (under /api) and the WebSocket, on
+# one origin. The Expo app is built for iOS and Android only, by EAS, not
+# here. See DEPLOY.md.
 #
 #   docker build -t duel .
 #   docker run --rm -p 3000:3000 -e SECRET_KEY_BASE=... -e DATABASE_URL=... \
@@ -15,18 +15,6 @@
 
 # Matches api/.ruby-version. Declared before the first FROM so every stage sees it.
 ARG RUBY_VERSION=3.3.11
-
-# --- the app's web build (ADR 0001 in hokage-ops) -----------------------------
-# The Expo app in mobile/, exported as static files (`web.output: "single"`,
-# `experiments.baseUrl: "/app"` in app.json): no Node server at run time.
-# Same origin as the API, so "/api" and the session cookie (lib/session.web.ts).
-FROM node:24-slim AS app
-WORKDIR /mobile
-ENV CI=1 EXPO_NO_TELEMETRY=1 EXPO_PUBLIC_API_URL=/api
-COPY mobile/package.json mobile/package-lock.json ./
-RUN npm ci
-COPY mobile/ ./
-RUN npx expo export --platform web --output-dir dist
 
 # --- Ruby base ---------------------------------------------------------------
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
@@ -80,8 +68,6 @@ RUN groupadd --system --gid 1000 rails && \
 
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=build /rails /rails
-# The app's web build, served under /app (WebClient).
-COPY --from=app /mobile/dist /rails/public/app
 
 # storage/ is a volume in docker-compose.yaml (photos, ACTIVE_STORAGE_SERVICE=local).
 RUN mkdir -p log storage tmp && chown -R rails:rails db log storage tmp

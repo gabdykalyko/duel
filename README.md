@@ -6,8 +6,8 @@ Tennis-first, multi-sport-ready. UI in Russian / Kazakh / English.
 ## What's in here
 
 ```
-api/      Rails 8.1 API, the public pages (ERB + Tailwind) and the Avo admin
-mobile/   Expo (React Native) app — iOS, Android, and the web build under /app
+api/      Rails 8.1: the API, the whole website (ERB, Turbo, Tailwind) and the Avo admin
+mobile/   Expo (React Native) app — iOS and Android
 docs/     Setup, design decisions, roadmap
 ```
 
@@ -16,7 +16,7 @@ docs/     Setup, design decisions, roadmap
 | Layer    | Tech                                                  |
 | -------- | ----------------------------------------------------- |
 | API      | Rails 8.1, Postgres 16 (Solid Queue/Cable/Cache), Devise + JWT, Avo |
-| Public pages | Rails ERB + Tailwind v4 on the design tokens       |
+| Website  | Rails ERB + Turbo + Tailwind v4 on the design tokens  |
 | Mobile   | Expo SDK 58, React Native 0.88, expo-router           |
 | Ratings  | Glicko-2 via the `glicko2` gem + custom +400 gap cap  |
 | i18n     | ru (default) · kk · en                                |
@@ -32,7 +32,7 @@ bundle install
 bin/rails db:setup
 bin/rails server -p 3030 -b 127.0.0.1
 
-# 3. The app → http://localhost:8081/app (web build) or scan QR with Expo Go
+# 3. The app → scan the QR with Expo Go, or a simulator
 cd mobile
 npm install
 npx expo start

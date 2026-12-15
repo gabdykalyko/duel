@@ -8,7 +8,7 @@ import { fetchClient } from "./client"
 
 // Push on the phone (STANDARDS §8): the same events as the bell, through Expo's
 // Push Service. A push carries the kind and where the tap leads, never a name
-// or a message (PushNotificationJob). The web build has none (push.web.ts).
+// or a message (PushNotificationJob).
 
 // Shown while the app is open too: a challenge is worth interrupting for.
 Notifications.setNotificationHandler({

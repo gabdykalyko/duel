@@ -1,8 +1,6 @@
-import { Alert, Platform } from "react-native"
+import { Alert } from "react-native"
 
-// Alert.alert with buttons is a no-op on react-native-web, so a destructive
-// action behind it silently never happened on the web build. The browser's own
-// confirm is the web equivalent; native keeps the system dialog.
+// The system dialog for a destructive action: resolves true only on confirm.
 export function confirmDestructive({
   title,
   message,
@@ -14,9 +12,6 @@ export function confirmDestructive({
   confirmLabel: string
   cancelLabel: string
 }): Promise<boolean> {
-  if (Platform.OS === "web") {
-    return Promise.resolve(window.confirm(title ? `${title}\n\n${message}` : message))
-  }
   return new Promise((resolve) => {
     Alert.alert(title, message, [
       { text: cancelLabel, style: "cancel", onPress: () => resolve(false) },
@@ -25,8 +20,7 @@ export function confirmDestructive({
   })
 }
 
-/** A message with no choice in it — works on every platform. */
+/** A message with no choice in it. */
 export function notify(message: string) {
-  if (Platform.OS === "web") window.alert(message)
-  else Alert.alert(message)
+  Alert.alert(message)
 }

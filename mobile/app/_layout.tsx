@@ -8,7 +8,6 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router/react-naviga
 import { AuthProvider, useAuth } from "../lib/auth"
 import TermsGate from "../components/TermsGate"
 import Unreachable from "../components/Unreachable"
-import WebFrame from "../components/WebFrame"
 import { onPushTapped } from "../lib/push"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { queryClient } from "../lib/client"
@@ -22,8 +21,8 @@ function AuthGate() {
   const pathname = usePathname()
   const router = useRouter()
   // Where a signed-out visitor was going when they were sent to sign in — a
-  // public page's "Challenge" button opens /app/players/12 — so signing in
-  // lands them there instead of on the leaderboard.
+  // link to a player's page opens /players/12 — so signing in lands them
+  // there instead of on the leaderboard.
   const pendingPath = useRef<string | null>(null)
 
   // A tap on a push opens what it is about.
@@ -88,7 +87,6 @@ function RootLayout() {
         <TermsGate />
         <Unreachable />
         <StatusBar style="auto" />
-        <WebFrame>
         <Stack>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -97,7 +95,6 @@ function RootLayout() {
           <Stack.Screen name="legal/[id]" />
           <Stack.Screen name="me" options={{ title: t("sections.profile") }} />
         </Stack>
-        </WebFrame>
       </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>

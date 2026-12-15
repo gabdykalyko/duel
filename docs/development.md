@@ -51,10 +51,10 @@ bundle install
 bin/rails db:setup        # only first time / on schema changes
 bin/rails server -p 3030 -b 127.0.0.1
 
-# 2. The app (iOS, Android and the web build)
+# 2. The app (iOS and Android; the website is the Rails site above)
 cd mobile
 npm install
-npx expo start            # press w for the web build (/app), scan QR for Expo Go
+npx expo start            # scan the QR with Expo Go, or i / a for a simulator
 ```
 
 ## Adding a new sport
