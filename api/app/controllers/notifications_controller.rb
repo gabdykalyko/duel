@@ -13,7 +13,7 @@ class NotificationsController < ApplicationController
 
   def read
     notif = current_user.notifications.find(params[:id])
-    notif.update!(read_at: Time.current) if notif.read_at.nil?
+    notif.read!
     render json: { notification: NotificationSerializer.new(notif).serializable_hash }
   end
 

@@ -50,7 +50,6 @@ en:
     months: [~, "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
   support:
     greeting: "Hi! I make Duel. Write about anything: what is awkward, what is missing, what broke, what you wish it did. I answer myself, usually within a day."
-    unavailable: "Writing to the developer is not available right now — try later"
   users:
     deleted_name: "Deleted player"
   errors:
@@ -60,6 +59,7 @@ en:
     chat_blocked: "You can't write to this player"
     cant_send_message: "You can't write in this chat right now"
     cant_block_self: "You can't block yourself"
+    support_unavailable: "Writing to the developer is not available right now — try later"
     league_started: "The season has started — you cannot leave it now"
     arena_closed: "The arena is closed for check-in"
     arena_no_winner: "A score like 6:4 or 6:4 3:6 10:8, and it has to name a winner"

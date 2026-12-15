@@ -1,0 +1,219 @@
+<% me = current_player %>
+<% field = "min-h-12 rounded-md border border-line bg-bg px-3.5 text-[15px] font-normal" %>
+<% card = "rounded-lg border border-line bg-surface p-4 lg:p-5" %>
+<% content_for :title, t("app.sections.profile") %>
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+  <div class="flex min-w-0 flex-col gap-4">
+    <%# Who: the face, the name, Telegram, the city; the photo and the edit form. %>
+    <section class="<%= card %>">
+      <div class="flex items-center gap-4">
+        <%= avatar(me, size: 72) %>
+        <div class="min-w-0 flex-1">
+          <h1 class="m-0 font-display text-xl font-extrabold leading-tight lg:text-2xl"><%= me.full_name.presence || (me.telegram_username ? "@#{me.telegram_username}" : "—") %></h1>
+          <% if me.telegram_username %><p class="m-0 mt-0.5 text-sm text-muted">Telegram: @<%= me.telegram_username %></p><% end %>
+          <% if me.city.present? %><p class="m-0 mt-0.5 text-sm text-muted"><%= [ me.city, me.district ].compact_blank.join(", ") %></p><% end %>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <%= form_with url: site_me_photo_path, multipart: true, data: { controller: "autosubmit" }, class: "contents" do %>
+          <label class="<%= button_classes(:secondary, css: "min-h-10 cursor-pointer") %>">
+            <%= icon(:camera, size: 16) %><%= t("app.me.upload_photo") %>
+            <input type="file" name="photo" accept="<%= User::PHOTO_CONTENT_TYPES.join(",") %>" class="sr-only" data-action="change->autosubmit#submit">
+          </label>
+        <% end %>
+        <% if me.photo.attached? %>
+          <%= button_to t("app.me.remove_photo"), site_me_photo_path, method: :delete, class: button_classes(:secondary, css: "min-h-10") %>
+        <% end %>
+        <a href="<%= site_player_path(me) %>" class="<%= button_classes(:secondary, css: "min-h-10") %>"><%= t("site.me.my_card") %></a>
+      </div>
+
+      <details class="group mt-3" <%= "open" if @editing %>>
+        <summary class="inline-flex cursor-pointer list-none items-center gap-1 text-sm font-semibold text-hot-text [&::-webkit-details-marker]:hidden">
+          <%= icon(:edit, size: 16) %><%= t("app.me.edit") %>
+        </summary>
+        <%= form_with model: me, url: site_me_path, method: :patch, scope: :user, class: "mt-3 grid gap-3 sm:grid-cols-2" do |f| %>
+          <% if me.errors.any? %>
+            <p role="alert" class="m-0 text-sm text-loss sm:col-span-2"><%= me.errors.full_messages.to_sentence %></p>
+          <% end %>
+          <label class="flex flex-col gap-1 text-sm font-semibold"><%= t("app.auth.first_name") %>
+            <%= f.text_field :first_name, required: true, autocomplete: "given-name", class: field %>
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-semibold"><%= t("app.auth.last_name") %>
+            <%= f.text_field :last_name, autocomplete: "family-name", class: field %>
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-semibold"><%= t("app.auth.city") %>
+            <%= f.select :city, @cities.map { |c| [ c[:label], c[:value] ] }, { selected: me.city.presence || Cities::DEFAULT }, class: "#{field} px-3" %>
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-semibold"><%= t("app.me.district") %>
+            <%= f.text_field :district, class: field %>
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-semibold sm:col-span-2"><%= t("app.me.phone") %>
+            <%= f.telephone_field :phone, autocomplete: "tel", placeholder: "+7 7XX XXX XX XX", class: field %>
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-semibold sm:col-span-2"><%= t("app.me.bio") %>
+            <%= f.text_area :bio, rows: 3, class: "#{field} py-2.5" %>
+          </label>
+          <div class="flex gap-2 sm:col-span-2">
+            <button type="submit" class="<%= button_classes(:primary) %>"><%= t("app.me.save") %></button>
+          </div>
+        <% end %>
+      </details>
+    </section>
+
+    <%# What others see: each switch saves at once, as in the app. %>
+    <section id="privacy" class="<%= card %>">
+      <h2 class="m-0 text-base font-bold"><%= t("app.privacy.title") %></h2>
+      <%= form_with model: me, url: site_me_path, method: :patch, scope: :user, data: { controller: "autosubmit" }, class: "mt-2 flex flex-col" do |f| %>
+        <input type="hidden" name="section" value="privacy">
+        <% %i[show_in_leaderboard show_full_name show_city show_district show_phone_to_opponents].each do |flag| %>
+          <label class="flex min-h-12 cursor-pointer items-center justify-between gap-4 border-b border-surface2 py-2 text-[15px] last:border-b-0">
+            <span><%= t("app.privacy.#{flag}") %></span>
+            <span class="relative inline-flex h-6 w-10 shrink-0">
+              <%= f.check_box flag, role: "switch", data: { action: "change->autosubmit#submit" },
+                    class: "peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-pill bg-line checked:bg-hot focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hot" %>
+              <span class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-pill bg-surface shadow transition-all peer-checked:left-[18px]"></span>
+            </span>
+          </label>
+        <% end %>
+      <% end %>
+    </section>
+
+    <section id="language" class="<%= card %>">
+      <h2 class="m-0 text-base font-bold"><%= t("app.me.language") %></h2>
+      <div class="mt-3 flex gap-2">
+        <% SiteController::LOCALES.each do |lng| %>
+          <%= button_to lng.upcase, site_me_path, method: :patch, params: { user: { locale: lng }, section: "language" },
+                class: "#{chip_classes(me.locale == lng)} min-w-14 cursor-pointer justify-center", form: { "aria-label": lng } %>
+        <% end %>
+      </div>
+    </section>
+
+    <%# The player's public card (/i/<token>): the one page about them anybody can open, and only with this link. %>
+    <section class="<%= card %>">
+      <h2 class="m-0 text-base font-bold"><%= t("app.invite.copy") %></h2>
+      <%= render "site/shared/share_links", shared: { "url" => @invite, "message" => "" } %>
+    </section>
+
+    <section class="<%= card %>">
+      <h2 class="m-0 text-base font-bold"><%= t("app.me.ratings") %></h2>
+      <% if @ratings.none? { |r| r.matches_played.positive? } %>
+        <p class="m-0 mt-2 text-sm text-muted"><%= t("app.me.no_ratings") %></p>
+      <% end %>
+      <% @ratings.each do |rating| %>
+        <% r = RatingSerializer.new(rating).serializable_hash.with_indifferent_access %>
+        <div class="mt-3 flex items-center justify-between gap-3 border-t border-surface2 pt-3">
+          <div>
+            <p class="m-0 font-semibold"><%= r[:sport_name] %></p>
+            <p class="m-0 text-xs text-muted"><%= t("app.leaderboard.matches_count", count: r[:matches_played]) %></p>
+          </div>
+          <div class="text-right">
+            <% if r[:provisional] %>
+              <p class="m-0 text-sm font-medium text-muted"><%= t("app.rating.calibrating") %></p>
+              <p class="m-0 text-[11px] text-muted"><%= t("app.rating.calibrating_hint_self", count: r[:matches_to_calibrate]) %></p>
+              <% if r[:ntrp] %><p class="m-0 text-xs font-bold text-hot-text"><%= t("app.levels.ntrp", level: r[:ntrp]) %></p><% end %>
+            <% else %>
+              <p class="m-0 font-display text-2xl font-extrabold"><%= fmt_rating(r[:score]) %></p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </section>
+
+    <%# The year in numbers; nothing before the first match. %>
+    <% if @recap[:matches].to_i.positive? %>
+      <section id="recap" class="<%= card %>">
+        <h2 class="m-0 text-base font-bold"><%= t("app.recap.title", year: @recap[:year]) %></h2>
+        <% cells = [ [ @recap[:matches], t("app.recap.matches") ], [ "#{@recap[:wins]}–#{@recap[:losses]}", t("app.recap.wins_losses") ] ] %>
+        <% cells << [ fmt_delta(@recap[:rating][:delta]), t("app.recap.rating", from: fmt_rating(@recap[:rating][:from]), to: fmt_rating(@recap[:rating][:to])) ] if @recap[:rating] %>
+        <% cells << [ @recap[:courts], t("app.recap.courts") ] if @recap[:courts] %>
+        <dl class="m-0 mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <% cells.each do |value, label| %>
+            <div><dt class="font-display text-[22px] font-extrabold"><%= value %></dt><dd class="m-0 text-xs text-muted"><%= label %></dd></div>
+          <% end %>
+        </dl>
+        <% if (top = @recap[:top_opponent]) %><p class="m-0 mt-3 text-sm"><%= t("app.recap.top_opponent", name: player_name(top[:user]), count: top[:matches]) %></p><% end %>
+        <% if (longest = @recap[:longest]) %><p class="m-0 mt-1 text-sm"><%= t("app.recap.longest", score: longest[:score], name: player_name(longest[:opponent])) %></p><% end %>
+        <% if (best = @recap[:best_win]) %><p class="m-0 mt-1 text-sm"><%= t("app.recap.best_win", gap: best[:gap], name: player_name(best[:opponent])) %></p><% end %>
+        <% if @shared %>
+          <%= render "site/shared/share_links", shared: @shared %>
+        <% else %>
+          <%= button_to site_me_recap_share_path, class: button_classes(:secondary, css: "mt-3 min-h-9") do %><%= icon(:share, size: 16) %><%= t("app.matches.share") %><% end %>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+
+  <div class="mt-4 flex min-w-0 flex-col gap-4 lg:mt-0">
+    <%# My courts: hear when somebody posts a game there. %>
+    <section id="courts" class="<%= card %>">
+      <h2 class="m-0 text-base font-bold"><%= t("app.my_courts.title") %></h2>
+      <p class="m-0 mt-1 text-[13px] text-muted"><%= t("app.my_courts.hint") %></p>
+      <% if @courts.empty? %>
+        <p class="m-0 mt-2 text-sm text-muted"><%= t("app.my_courts.empty") %></p>
+      <% else %>
+        <ul class="m-0 mt-2 list-none p-0">
+          <% @courts.each do |court| %>
+            <% on = @followed.include?(court.id) %>
+            <li class="border-b border-surface2 last:border-b-0">
+              <%= form_with url: site_me_court_path(court), method: (on ? :delete : :post), class: "contents" do %>
+                <button type="submit" role="switch" aria-checked="<%= on %>" class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 bg-transparent py-2 text-left text-[15px] text-text">
+                  <span class="min-w-0 flex-1"><%= court.label %></span>
+                  <span class="relative inline-flex h-6 w-10 shrink-0 items-center rounded-pill <%= on ? "bg-hot" : "bg-line" %>">
+                    <span class="absolute h-5 w-5 rounded-pill bg-surface shadow transition-all <%= on ? "left-[18px]" : "left-0.5" %>"></span>
+                  </span>
+                </button>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+
+    <%# Whom this player blocked: the one place to take it back, their card being gone. %>
+    <% if @blocked.any? %>
+      <section id="blocked" class="<%= card %>">
+        <h2 class="m-0 text-base font-bold"><%= t("site.me.blocked_title") %></h2>
+        <p class="m-0 mt-1 text-[13px] text-muted"><%= t("site.me.blocked_hint") %></p>
+        <ul class="m-0 mt-2 list-none p-0">
+          <% @blocked.each do |user| %>
+            <% u = PublicUserSerializer.new(user).serializable_hash.with_indifferent_access %>
+            <li class="flex items-center gap-3 border-b border-surface2 py-2 last:border-b-0">
+              <%= avatar(u, size: 32) %>
+              <span class="min-w-0 flex-1 truncate"><%= player_name(u) %></span>
+              <%= button_to t("app.block.unblock"), site_me_block_path(user.id), method: :delete,
+                    class: "min-h-9 shrink-0 cursor-pointer bg-transparent px-1 text-sm font-semibold text-hot-text hover:underline" %>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <% if @support %>
+      <section id="support" class="<%= card %>">
+        <h2 class="m-0 text-base font-bold"><%= t("app.support.title") %></h2>
+        <p class="m-0 mt-1 text-[13px] leading-5 text-muted"><%= t("app.support.lead") %></p>
+        <%= button_to site_support_path, class: button_classes(:primary, css: "mt-3") do %><%= icon(:chat, size: 18) %><%= t("app.support.button") %><% end %>
+      </section>
+    <% end %>
+
+    <nav class="flex flex-col rounded-lg border border-line bg-surface" aria-label="<%= t("app.sections.profile") %>">
+      <a href="<%= site_faq_path %>" class="flex min-h-12 items-center justify-between border-b border-surface2 px-4 font-semibold text-text no-underline hover:bg-surface2"><%= t("app.faq.title") %><span class="text-muted">›</span></a>
+      <a href="<%= site_whats_new_path %>" class="flex min-h-12 items-center justify-between px-4 font-semibold text-text no-underline hover:bg-surface2"><%= t("app.whats_new.title") %><span class="text-muted">›</span></a>
+    </nav>
+
+    <%= button_to t("app.me.logout"), site_logout_path, method: :delete, class: button_classes(:secondary, css: "w-full") %>
+
+    <section class="rounded-lg border border-loss/40 p-4">
+      <h2 class="m-0 text-base font-bold text-loss"><%= t("app.me.delete_title") %></h2>
+      <p class="m-0 mt-1 text-[13px] leading-5 text-muted"><%= t("app.me.delete_lead") %></p>
+      <%= button_to t("app.me.delete_button"), site_me_path, method: :delete,
+            class: "mt-2 cursor-pointer bg-transparent p-0 text-sm font-semibold text-loss underline",
+            form: { data: { turbo_confirm: t("app.me.delete_confirm") } } %>
+    </section>
+
+    <p class="m-0 flex flex-wrap justify-center gap-4 text-[13px]">
+      <a href="<%= terms_path %>" class="text-muted"><%= t("app.legal.terms") %></a>
+      <a href="<%= privacy_path %>" class="text-muted"><%= t("app.legal.privacy") %></a>
+    </p>
+  </div>
+</div>

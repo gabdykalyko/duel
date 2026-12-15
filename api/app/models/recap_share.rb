@@ -6,6 +6,16 @@ class RecapShare < ApplicationRecord
 
   has_secure_token :token, length: 24
 
+  # The card for a player's year (GET /me/recap's numbers as a link), made
+  # once and the same link after; nil for a year without a match to show.
+  def self.year_card_for(user, year)
+    share = find_or_create_by!(user: user, year: year, league_season_id: nil)
+    card = YearCard.new(share)
+    card.recap[:matches].zero? ? nil : card
+  rescue ActiveRecord::RecordNotUnique
+    retry
+  end
+
   def visible? = !user.gone?
 
   def url

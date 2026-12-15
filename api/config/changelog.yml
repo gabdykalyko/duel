@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 24
+  date: 2026-12-15
+  ru:
+    title: "Сайт для компьютера"
+    body: "На duel.hokage.dev теперь настоящий сайт, а не телефонный экран посреди монитора: меню слева, широкая таблица рейтинга, игры, чаты, которые обновляются сами, уведомления и профиль. На телефоне всё как раньше, а приложение для iPhone и Android остаётся."
+  kk:
+    title: "Компьютерге арналған сайт"
+    body: "duel.hokage.dev енді монитор ортасындағы телефон экраны емес, нағыз сайт: сол жақта мәзір, кең рейтинг кестесі, ойындар, өздігінен жаңаратын чаттар, хабарламалар мен профиль. Телефонда бәрі бұрынғыдай, ал iPhone мен Android қосымшасы қалады."
+  en:
+    title: "A site made for a computer"
+    body: "duel.hokage.dev is now a proper website rather than a phone screen in the middle of your monitor: a menu on the left, a wide rating table, games, chats that update on their own, notifications and your profile. On a phone it works as before, and the iPhone and Android app stays."
 - id: 23
   date: 2026-12-14
   ru:

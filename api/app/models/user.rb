@@ -120,6 +120,21 @@ class User < ApplicationRecord
     blocks_made.find_by(blocked_id: other_id)&.destroy
   end
 
+  # "My courts": hear when somebody posts a game there (CourtFollowersJob).
+  # The API's follow and unfollow, and the site's /me. Returns the follow,
+  # unsaved with its errors past CourtFollow::MAX_PER_USER.
+  def follow_court(court)
+    follow = court_follows.find_or_initialize_by(court: court)
+    follow.save
+    follow
+  rescue ActiveRecord::RecordNotUnique
+    court_follows.find_by!(court: court)
+  end
+
+  def unfollow_court!(court_id)
+    court_follows.where(court_id: court_id).delete_all
+  end
+
   def blocked?(other)
     blocks_made.exists?(blocked_id: other.id)
   end
@@ -190,6 +205,24 @@ class User < ApplicationRecord
   # The person who makes Duel, on the other end of "Write to the developer":
   # SUPPORT_USER_ID if set, otherwise the first active admin. Nil when there is
   # nobody, and the button is not offered.
+  # Checked before attaching (PATCH /me/photo, the site's /me), so a rejected
+  # upload never becomes a blob in storage; nil when it may go on. The
+  # validation below checks the same rules again for every other way in.
+  def self.photo_upload_error(upload)
+    return I18n.t("errors.photo_required") if upload.blank? || !upload.respond_to?(:tempfile)
+
+    if upload.size.to_i > PHOTO_MAX_BYTES
+      return I18n.t("errors.photo_too_large", max: PHOTO_MAX_BYTES / 1.megabyte)
+    end
+
+    # What the file is, not what the request claimed — the browser-declared
+    # content type is a header anyone can write by hand.
+    type = Marcel::MimeType.for(upload.tempfile, name: upload.original_filename)
+    return I18n.t("errors.photo_unsupported_type") unless PHOTO_CONTENT_TYPES.include?(type)
+
+    nil
+  end
+
   def self.support_contact
     (ENV["SUPPORT_USER_ID"].presence && active.find_by(id: ENV["SUPPORT_USER_ID"])) ||
       admins.active.order(:id).first

@@ -46,6 +46,44 @@ class Notification < ApplicationRecord
     nil
   end
 
+  # Where reading it leads: a path the site and the app both have (the
+  # app drops the site's prefix, +native-intent.tsx), or an announcement's
+  # own link; nil when it leads nowhere.
+  def href
+    case kind
+    when "conversation_requested", "conversation_accepted"
+      cid = data["conversation_id"]
+      cid ? "/chat/#{cid}" : "/chat"
+    when "match_reported", "match_confirmed", "match_disputed"
+      "/challenges"
+    when "challenge_received", "challenge_accepted", "challenge_declined", "challenge_cancelled"
+      "/challenges"
+    when "open_game_responded", "game_reminder", "game_attending", "no_show_reported", "match_corrected", "match_voided",
+         "game_scheduled"
+      "/challenges"
+    when "league_started", "league_finished"
+      "/league"
+    when "milestone"
+      "/me"
+    when "ladder_moved"
+      "/league"
+    when "arena_paired", "arena_finished"
+      "/arenas/#{data['arena_id']}"
+    when "announcement"
+      data["link"].presence
+    when "open_game_closed", "open_game_reopened", "open_game_nearby"
+      "/games"
+    when "report_filed"
+      # Only an operator ever gets this one; their own profile view is the
+      # fastest way to the person and to the rest of what they have done.
+      data["reported_id"] ? "/players/#{data["reported_id"]}" : nil
+    end
+  end
+
+  def unread? = read_at.nil?
+
+  def read! = read_at || update!(read_at: Time.current)
+
   private
 
   def push_to_phones

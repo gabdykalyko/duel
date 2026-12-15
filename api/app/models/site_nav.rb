@@ -14,9 +14,9 @@ module SiteNav
     new_game: "/games/new",
     games: "/challenges",
     chats: "/chat",
-    notifications: "/app/notifications",
-    profile: "/app/me",
-    support: "/app/me",
+    notifications: "/notifications",
+    profile: "/me",
+    support: "/me#support",
     faq: "/faq",
     whats_new: "/whats-new"
   }.freeze

@@ -50,6 +50,28 @@ class Conversation < ApplicationRecord
     convo
   end
 
+  # "Write to the developer" (SupportController, the site's /me): a
+  # conversation with the support contact, opened at once and without the
+  # one-message limit a stranger gets, greeted in the player's language from
+  # the developer's account. A block works here as everywhere.
+  def self.open_support_for(user)
+    contact = User.support_contact
+    raise ActionRefused, :support_unavailable if contact.nil? || contact.id == user.id
+    raise ActionRefused.new(:chat_blocked, status: :forbidden) unless allowed_between?(user, contact)
+
+    convo = between(user, contact)
+    transaction do
+      if convo.new_record?
+        convo.update!(requester_id: user.id, status: :accepted)
+        Message.create!(conversation: convo, sender: contact,
+                        body: I18n.t("support.greeting", locale: user.locale))
+      elsif !convo.status_accepted?
+        convo.update!(status: :accepted)
+      end
+    end
+    convo
+  end
+
   # A message from one of the two, returned unsaved with its errors; refused
   # while they may not write (Conversation#can_send_message?).
   def post_by(user, body)

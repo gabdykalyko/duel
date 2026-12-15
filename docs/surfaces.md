@@ -51,13 +51,13 @@ Site only:
 |---|---|---|
 | Sign in, terms, onboarding | `/login` (`/kk/login`), `/terms/accept`, `/onboarding` ✅ | `app/(auth)/login.tsx`, `components/TermsGate.tsx`, `app/onboarding.tsx` |
 | Rating, ladder, league | `/rating` (`/rating/how`), `/ladders`, `/league` ✅ | `app/(tabs)/index.tsx`, `app/rating.tsx`, `components/Ladders.tsx`, `app/league.tsx` |
-| Who's free, courts | `/games`, `/games/new` ✅ (following courts: `/me`, PR 6) | `app/(tabs)/games.tsx`, `app/games/new.tsx`, `components/MyCourts.tsx` |
+| Who's free, courts | `/games`, `/games/new` ✅ (following courts: `/me`) | `app/(tabs)/games.tsx`, `app/games/new.tsx`, `components/MyCourts.tsx` |
 | Challenges, matches | `/challenges` ✅ (a result is on its game's card; `/challenges/:id` opens that card) | `app/(tabs)/challenges.tsx`, `components/ChallengeSheet.tsx` |
 | Arenas | `/arenas/:id` ✅ (the list on `/league`, as in the app) | `app/arenas/[id].tsx`, `components/Arenas.tsx` |
 | Player's card | `/players/:id` ✅ (challenge, message, block, report), `/i/:token` | `app/players/[id].tsx`, `app/i/[token].tsx` |
 | Chats | `/chat`, `/chat/:id` ✅ (live over Turbo Streams, the poll when the socket is down) | `app/(tabs)/chat.tsx`, `app/chat/[id].tsx` |
-| Notifications | `/notifications` | `app/notifications.tsx` |
-| Profile, year, support, deletion | `/me` | `app/me.tsx` |
+| Notifications | `/notifications` ✅ | `app/notifications.tsx` |
+| Profile, year, support, deletion | `/me` ✅ (and the players you blocked, to unblock) | `app/me.tsx` |
 | FAQ, What's new | `/faq`, `/whats-new` ✅ | `app/faq.tsx`, `app/whats-new.tsx` |
 
 ✅ marks a page that is on the site; until then the site's menu opens that
