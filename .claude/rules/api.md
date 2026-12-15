@@ -17,7 +17,7 @@ paths:
 | The rating table | `app/services/leaderboard.rb` (`GET /players` and the site's `/rating`) |
 | Signup hook | `User#seed_default_ratings` (after_create) |
 | Conversation gating, blocks | `app/models/conversation.rb` (`can_send_message?`), `app/controllers/players_controller.rb` |
-| Open postings | `app/models/open_game.rb`, `app/controllers/open_games_controller.rb` |
+| Open postings | `app/models/open_game.rb` (`answer`, `take_down!`), `app/services/open_game_feed.rb` (the feed, API and site), `app/controllers/open_games_controller.rb` |
 | Reports | `app/models/report.rb`, `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
 | League | `app/models/league/` (`Season`, `Standings`), `app/controllers/league_controller.rb`, `app/avo/actions/*_league_season.rb` |
 | Club ladders | `app/models/ladder.rb` (`refusal`, `settle`), `app/controllers/ladders_controller.rb`; challenging is `POST /challenges` with `ladder_id` |
@@ -116,7 +116,7 @@ paths:
 - **A site page calls the same model or service as the API's action**, never
   a copy of its checks: move a rule out of an API controller into the model
   first (`User#declare_level!`, `Faq`, `Changelog`, `Leaderboard`,
-  `PlayerCard`, `Challenge.issue`, `Ladder#set_away`). A site form answers
+  `PlayerCard`, `Challenge.issue`, `Ladder#set_away`, `OpenGameFeed`, `OpenGame#answer`). A site form answers
   with a redirect back (`SiteController#back_with`) and the model's message;
   a link to a screen still under `/app` is left to the browser, not Turbo.
 - **The old `web/` addresses** (`WebClient::LEGACY`) redirect to the site's

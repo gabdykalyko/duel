@@ -38,6 +38,11 @@ Rails.application.routes.draw do
     post   "league/seasons/:id/entry", to: "site/league#join", as: :site_league_join
     delete "league/seasons/:id/entry", to: "site/league#leave", as: :site_league_leave
     post   "league/seasons/:id/recap/share", to: "site/league#share", as: :site_league_share
+    get    "games", to: "site/games#index", as: :site_games
+    get    "games/new", to: "site/games#new", as: :site_new_game
+    post   "games", to: "site/games#create"
+    post   "games/:id/responses", to: "site/games#respond", as: :site_game_respond
+    patch  "games/:id/withdraw", to: "site/games#withdraw", as: :site_game_withdraw
     get    "players/:id", to: "site/players#show", as: :site_player, constraints: { id: /\d+/ }
   end
 

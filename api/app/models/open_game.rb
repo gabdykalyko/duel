@@ -98,6 +98,56 @@ class OpenGame < ApplicationRecord
     end
   end
 
+  # Why a response was not sent, as an errors.* key.
+  class Refused < StandardError
+    attr_reader :key
+
+    def initialize(key)
+      @key = key
+      super(key.to_s)
+    end
+  end
+
+  # Answering a posting sends its author a challenge for that time and place;
+  # returned unsaved with its errors, or refused (Refused) for one's own
+  # posting, a closed one or a second answer. The API's POST
+  # /open_games/:id/respond and the site both call it.
+  def answer(user, message: nil)
+    raise Refused, :cant_respond_to_own_game if user_id == user.id
+    raise Refused, :open_game_closed unless listed?
+
+    challenge = user.challenges_sent.build(
+      opponent: self.user, sport: sport, open_game: self, scheduled_for: starts_at, location: location,
+      rated: rated, message: message.presence, proposed_at: Time.current
+    )
+    begin
+      return challenge unless challenge.save
+    rescue ActiveRecord::RecordNotUnique
+      raise Refused, :already_responded
+    end
+
+    ChallengeExpiryJob.set(wait_until: challenge.expires_at).perform_later(challenge.id)
+    Notification.create_safely(self.user, :open_game_responded, {
+      challenge_id:    challenge.id,
+      open_game_id:    id,
+      actor_full_name: user.full_name,
+      sport_name:      sport.name(:en),
+      starts_at:       starts_at.iso8601,
+      message:         challenge.message
+    })
+    challenge
+  end
+
+  # The author takes it down and those who answered hear it. False when it
+  # was no longer open.
+  def take_down!
+    declined = withdraw!
+    return false if declined.nil?
+
+    OpenGame.tell_closed(declined, user)
+    true
+  end
+
   # The author takes it down. Pending responses are declined, for the same
   # reason as above: they were answers to something that is no longer there.
   def withdraw!

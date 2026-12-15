@@ -1,0 +1,81 @@
+<% content_for :title, t("app.games.title") %>
+<%# The filters live in the address, so a feed can be bookmarked or sent. %>
+<% q = { city: @city.to_s, when: @window, courts: @court_ids.join(",").presence, level: ("mine" if @level_mine), near: @near&.join(",") } %>
+<% feed = ->(changes = {}) { site_games_path(q.merge(changes).compact) } %>
+<% filtered = @window || @court_ids.any? || @level_mine || @near %>
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
+  <div class="min-w-0">
+    <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.games.title") %></h1>
+    <% if @games.empty? && !filtered %><p class="mb-3 mt-0 text-sm leading-5 text-muted lg:hidden"><%= t("app.games.lead") %></p><% end %>
+    <a href="<%= site_new_game_path %>" class="<%= button_classes(:primary, css: "mb-4 w-full lg:hidden") %>"><%= icon(:hand, size: 18) %><%= t("app.games.post") %></a>
+
+    <% if @mine.any? %>
+      <section class="mb-4 lg:hidden">
+        <h2 class="mb-2 mt-0 text-[15px] font-bold"><%= t("app.games.mine") %></h2>
+        <div class="grid gap-2"><%= render partial: "site/games/mine", collection: @mine, as: :game %></div>
+      </section>
+    <% end %>
+
+    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+      <a href="<%= feed.(city: "") %>" class="<%= chip_classes(@city.nil?) %> lg:hidden"><%= t("app.games.all_cities") %></a>
+      <%= render "site/shared/city_filter", cities: @cities, current: @city, all_label: t("app.games.all_cities"),
+                 path: ->(city) { feed.(city: city.to_s, courts: nil) } %>
+    </div>
+    <div class="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+      <% OpenGameFeed::WINDOWS.each do |w| %>
+        <a href="<%= feed.(when: @window == w ? nil : w) %>" class="<%= chip_classes(@window == w) %>"><%= t("app.feed.#{w}") %></a>
+      <% end %>
+    </div>
+    <div class="-mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" data-controller="near-me" data-near-me-url-value="<%= feed.(near: nil) %>" data-near-me-locating-value="<%= t("app.feed.locating") %>">
+      <% if @near %>
+        <a href="<%= feed.(near: nil) %>" class="<%= chip_classes(true) %> gap-1"><%= icon(:pin, size: 14) %><%= t("app.feed.near") %></a>
+      <% else %>
+        <a href="<%= feed.(near: nil) %>" class="<%= chip_classes(false) %> gap-1" data-action="near-me#locate"><%= icon(:pin, size: 14) %><span data-near-me-target="label" data-label="<%= t("app.feed.near") %>"><%= t("app.feed.near") %></span></a>
+      <% end %>
+      <a href="<%= feed.(level: @level_mine ? nil : "mine") %>" class="<%= chip_classes(@level_mine) %> gap-1"><%= icon(:balance, size: 14) %><%= t("app.feed.level_mine") %></a>
+      <% @courts.each do |court| %>
+        <% on = @court_ids.include?(court.id) %>
+        <a href="<%= feed.(courts: (on ? @court_ids - [ court.id ] : @court_ids + [ court.id ]).join(",").presence) %>" class="<%= chip_classes(on) %>"><%= court.name %></a>
+      <% end %>
+      <% if filtered %>
+        <a href="<%= site_games_path(city: @city.to_s) %>" class="shrink-0 px-1 text-[13px] text-muted"><%= t("app.feed.clear") %></a>
+      <% end %>
+      <p class="m-0 w-full text-[13px] text-loss" data-near-me-target="denied" hidden><%= t("app.feed.near_denied") %></p>
+    </div>
+    <% if @near %><p class="mb-0 mt-1 text-xs text-muted"><%= t("app.feed.near_hint") %></p><% end %>
+
+    <% if @games.empty? %>
+      <div class="mt-4 rounded-lg border border-line bg-surface p-6 text-center">
+        <% if filtered %>
+          <p class="m-0 text-sm"><%= t("app.feed.empty") %></p>
+        <% else %>
+          <p class="m-0 font-semibold"><%= t("app.games.empty") %></p>
+          <p class="mb-0 mt-1.5 text-sm text-muted"><%= t("app.games.empty_hint") %></p>
+        <% end %>
+      </div>
+    <% elsif @near %>
+      <h2 class="mb-2 mt-4 text-[15px] font-bold"><%= t("app.feed.near") %></h2>
+      <div class="grid max-w-2xl gap-3"><%= render partial: "site/games/card", collection: @games, as: :game, locals: { near: true } %></div>
+    <% else %>
+      <% @games.group_by { |g| local_time(g[:starts_at]).to_date }.each do |_day, games| %>
+        <h2 class="mb-2 mt-4 text-[15px] font-bold"><%= site_day(games.first[:starts_at]) %></h2>
+        <div class="grid max-w-2xl gap-3"><%= render partial: "site/games/card", collection: games, as: :game, locals: { near: false } %></div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <aside class="hidden lg:block lg:pt-12">
+    <div class="sticky top-6 space-y-3">
+      <div class="rounded-lg border border-line bg-surface p-4">
+        <p class="m-0 text-[13px] leading-5 text-muted"><%= t("app.games.lead") %></p>
+        <a href="<%= site_new_game_path %>" class="<%= button_classes(:primary, css: "mt-3 w-full") %>"><%= icon(:hand, size: 18) %><%= t("app.games.post") %></a>
+      </div>
+      <% if @mine.any? %>
+        <section>
+          <h2 class="mb-2 mt-1 text-[15px] font-bold"><%= t("app.games.mine") %></h2>
+          <div class="grid gap-2"><%= render partial: "site/games/mine", collection: @mine, as: :game %></div>
+        </section>
+      <% end %>
+    </div>
+  </aside>
+</div>

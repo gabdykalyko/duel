@@ -16,23 +16,8 @@
       <% if @mine&.ntrp %>
         <a href="<%= site_rating_path(@my_level ? filters.except(:level) : filters.merge(level: "mine")) %>" class="<%= chip_classes(@my_level) %>"><%= t("app.board.my_level") %></a>
       <% end %>
-      <%# Twenty cities: chips that scroll sideways on a phone, as in the app; a list that opens on a computer. %>
-      <% @cities.each do |city| %>
-        <% on = @city == city[:value] %>
-        <a href="<%= site_rating_path(on ? filters.except(:city) : filters.merge(city: city[:value])) %>" class="<%= chip_classes(on) %> lg:hidden"><%= city[:label] %></a>
-      <% end %>
-      <details class="group relative hidden lg:block">
-        <summary class="<%= chip_classes(@city.present?) %> cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden">
-          <%= t("app.leaderboard.filter_city") %>: <%= @cities.find { |c| c[:value] == @city }&.dig(:label) || t("app.leaderboard.any_city") %>
-          <%= icon(:chevron, size: 14, css: "rotate-90 transition group-open:-rotate-90") %>
-        </summary>
-        <div class="absolute left-0 z-30 mt-2 grid w-[440px] grid-cols-2 gap-0.5 rounded-lg border border-line bg-surface p-2 shadow-lg">
-          <a href="<%= site_rating_path(filters.except(:city)) %>" class="rounded-md px-3 py-2 text-sm no-underline hover:bg-surface2 <%= "font-bold" if @city.nil? %>"><%= t("app.leaderboard.any_city") %></a>
-          <% @cities.each do |city| %>
-            <a href="<%= site_rating_path(filters.merge(city: city[:value])) %>" class="rounded-md px-3 py-2 text-sm no-underline hover:bg-surface2 <%= "font-bold text-win" if @city == city[:value] %>"><%= city[:label] %></a>
-          <% end %>
-        </div>
-      </details>
+      <%= render "site/shared/city_filter", cities: @cities, current: @city, all_label: t("app.leaderboard.any_city"),
+                 path: ->(city) { site_rating_path(city ? filters.merge(city: city) : filters.except(:city)) } %>
     </div>
 
     <% unless ranked %>

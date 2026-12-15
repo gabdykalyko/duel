@@ -81,6 +81,19 @@ don't second-guess them later when the reasons fade.
     from the site's player card. Those are the challenge sheet (PR 4) and the
     chat and safety work (PR 5); until then the card's buttons open the
     player in `/app`.
+- **«Кто свободен»** (PR 4a, 2026-12-15): `/games` and `/games/new` read
+  `OpenGameFeed` (the filters, "near me", the viewer's own postings) and
+  post through `OpenGame#answer` / `#take_down!`, as the API's
+  `/open_games` does.
+  - The filters are in the address (`?when=today&courts=3,5&level=mine`),
+    so a feed can be bookmarked or sent. "Near me" asks the browser where
+    the player is (a Stimulus controller) and opens `?near=lat,lng` for that
+    answer only. **Rejected**: remembering the filters per browser, as the
+    app does on the phone: a cookie would have to be read on every page, and
+    an address that says what it shows is the web's way.
+  - The form's place is free text with the listed courts offered by a
+    `<datalist>` (the model matches the court, `OpenGame#fill_place_from_court`);
+    the time is `datetime-local`, read in Kazakhstan's time.
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns
