@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="<%= I18n.locale %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= content_for?(:title) ? "#{yield(:title)} · Duel" : "Duel" %></title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B0E13" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FBF7F1" media="(prefers-color-scheme: light)">
+  <meta name="turbo-refresh-method" content="morph">
+  <meta name="turbo-refresh-scroll" content="preserve">
+  <%= csrf_meta_tags %>
+  <link rel="icon" href="/favicon.png">
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+  <%= yield :head %>
+</head>
+<body class="min-h-screen bg-bg text-text">
+<% if @bare %>
+  <%# Signing in, the terms and the onboarding: one column, no menu yet. %>
+  <main class="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
+    <%= render "site/flash" %>
+    <%= yield %>
+  </main>
+<% else %>
+  <% me = current_player %>
+  <div class="lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <%# At a computer: the menu down the left, as on a site. %>
+    <aside class="sticky top-0 hidden h-screen flex-col gap-1 border-r border-line px-4 py-5 lg:flex">
+      <a href="<%= SiteNav.home %>" class="mb-4 px-3 font-display text-[26px] font-extrabold text-hot-text no-underline">Duel</a>
+      <% site_sections.each do |item| %>
+        <a href="<%= item[:path] %>" class="flex items-center gap-3.5 rounded-md px-3 py-2.5 text-base no-underline <%= current_section?(item[:key]) ? "bg-surface2 font-bold text-text" : "text-muted hover:bg-surface hover:text-text" %>" <%= "aria-current=page" if current_section?(item[:key]) %>>
+          <%= icon(item[:icon]) %><span class="flex-1"><%= item[:label] %></span><%= count_badge(item[:badge]) %>
+        </a>
+      <% end %>
+      <a href="<%= SiteNav.path(:notifications) %>" class="flex items-center gap-3.5 rounded-md px-3 py-2.5 text-base no-underline <%= current_section?(:notifications) ? "bg-surface2 font-bold text-text" : "text-muted hover:bg-surface hover:text-text" %>">
+        <%= icon(:bell) %><span class="flex-1"><%= t("app.notifications.title") %></span><%= count_badge(unread_counts[:notifications]) %>
+      </a>
+      <a href="<%= SiteNav.path(:profile) %>" class="flex items-center gap-3.5 rounded-md px-3 py-2 text-base no-underline <%= current_section?(:profile) ? "bg-surface2 font-bold text-text" : "text-muted hover:bg-surface hover:text-text" %>">
+        <%= avatar(me, size: 26) %><span class="flex-1 truncate"><%= t("app.sections.profile") %></span>
+      </a>
+      <button type="button" popovertarget="play-sheet" class="<%= button_classes(:primary, css: "mt-3.5 w-full py-3 font-bold") %>">
+        <%= icon(:plus, size: 20) %><%= t("app.sections.challenge") %>
+      </button>
+      <div class="mt-auto flex flex-col gap-0.5 border-t border-line pt-3 text-sm">
+        <a href="<%= SiteNav.path(:faq) %>" class="flex items-center gap-3 rounded-md px-3 py-2 no-underline <%= current_section?(:faq) ? "bg-surface2 font-semibold text-text" : "text-muted hover:text-text" %>"><%= icon(:help, size: 18) %><%= t("app.faq.title") %></a>
+        <a href="<%= SiteNav.path(:whats_new) %>" class="flex items-center gap-3 rounded-md px-3 py-2 no-underline <%= current_section?(:whats_new) ? "bg-surface2 font-semibold text-text" : "text-muted hover:text-text" %>"><%= icon(:sparkles, size: 18) %><%= t("app.whats_new.title") %></a>
+        <%= button_to site_logout_path, method: :delete, form_class: "contents", class: "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-muted hover:text-text" do %>
+          <%= icon(:logout, size: 18) %><%= t("app.me.logout") %>
+        <% end %>
+      </div>
+    </aside>
+
+    <div class="min-w-0">
+      <%# On a phone: the page's name, the bell and the face, as in the app's header. %>
+      <header class="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-line bg-bg/95 px-4 backdrop-blur lg:hidden">
+        <span class="truncate font-display text-xl font-extrabold"><%= content_for?(:title) ? yield(:title) : "Duel" %></span>
+        <span class="flex items-center gap-2">
+          <a href="<%= SiteNav.path(:notifications) %>" class="relative inline-flex h-11 w-11 items-center justify-center rounded-pill text-text" aria-label="<%= t("app.notifications.title") %>">
+            <%= icon(:bell, size: 24) %><%= count_badge(unread_counts[:notifications], css: "absolute right-0.5 top-1") %>
+          </a>
+          <a href="<%= SiteNav.path(:profile) %>" class="inline-flex h-11 items-center" aria-label="<%= t("app.sections.profile") %>"><%= avatar(me, size: 32) %></a>
+        </span>
+      </header>
+      <main class="mx-auto w-full max-w-[1180px] px-4 pb-32 pt-4 lg:px-8 lg:pb-12 lg:pt-6">
+        <%= render "site/flash" %>
+        <%= yield %>
+      </main>
+    </div>
+  </div>
+
+  <%# On a phone: the app's tab bar, with «+ Вызов» in the middle. %>
+  <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-tabbar pb-[env(safe-area-inset-bottom)] text-[10.5px] font-semibold lg:hidden" aria-label="<%= t("site.nav.menu") %>">
+    <% items = site_sections %>
+    <% (items.first(2) + [ :play ] + items.last(2)).each do |item| %>
+      <% if item == :play %>
+        <button type="button" popovertarget="play-sheet" class="flex cursor-pointer flex-col items-center text-text">
+          <span class="-mt-4 flex h-[52px] w-[52px] items-center justify-center rounded-lg border-4 border-tabbar bg-hot text-hot-ink"><%= icon(:plus, size: 26) %></span>
+          <span class="mt-0.5"><%= t("app.sections.challenge") %></span>
+        </button>
+      <% else %>
+        <a href="<%= item[:path] %>" class="relative flex min-w-0 flex-col items-center gap-0.5 px-1 py-1.5 no-underline <%= current_section?(item[:key]) ? "text-win" : "text-muted" %>">
+          <%= icon(item[:icon], size: 24) %>
+          <span class="max-w-full truncate"><%= item[:label] %></span>
+          <%= count_badge(item[:badge], css: "absolute left-1/2 top-0.5 ml-2") %>
+        </a>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <%# «+ Вызов»: which way in — pick a player on the rating, or post «Я свободен». %>
+  <div id="play-sheet" popover class="play-sheet m-0 mt-auto w-full max-w-none rounded-t-xl border border-line bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-text lg:m-auto lg:max-w-md lg:rounded-xl">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="m-0 font-display text-xl font-extrabold"><%= t("app.challenge_sheet.title") %></h2>
+      <button type="button" popovertarget="play-sheet" popovertargetaction="hide" class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-muted hover:bg-surface2" aria-label="<%= t("app.challenge_sheet.close") %>"><%= icon(:close) %></button>
+    </div>
+    <a href="<%= SiteNav.path(:rating) %>" class="flex items-center gap-3 rounded-lg p-3 no-underline hover:bg-surface2">
+      <span class="flex h-10 w-10 items-center justify-center rounded-md bg-hot text-hot-ink"><%= icon(:flash, size: 20) %></span>
+      <span class="flex-1"><span class="block font-semibold"><%= t("app.challenge_sheet.player") %></span><span class="block text-sm text-muted"><%= t("app.challenge_sheet.player_hint") %></span></span>
+    </a>
+    <a href="<%= SiteNav.path(:new_game) %>" class="flex items-center gap-3 rounded-lg p-3 no-underline hover:bg-surface2">
+      <span class="flex h-10 w-10 items-center justify-center rounded-md bg-ball text-ball-ink"><%= icon(:hand, size: 20) %></span>
+      <span class="flex-1"><span class="block font-semibold"><%= t("app.challenge_sheet.free") %></span><span class="block text-sm text-muted"><%= t("app.challenge_sheet.free_hint") %></span></span>
+    </a>
+  </div>
+<% end %>
+</body>
+</html>

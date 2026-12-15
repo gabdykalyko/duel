@@ -69,7 +69,6 @@ class MeController < ApplicationController
   # is refused once real results exist, because by then the results know better.
   def set_level
     sport  = Sport.find_by!(slug: params[:sport] || "tennis")
-    rating = current_user.rating_for(sport)
     level  = assessed_level || Ntrp.normalize(params[:level])
 
     unless level
@@ -77,12 +76,12 @@ class MeController < ApplicationController
                     status: :unprocessable_entity
     end
 
-    unless rating.apply_self_declared_level!(level)
+    rating = current_user.declare_level!(level, sport: sport)
+    unless rating
       return render json: { error: I18n.t("errors.level_locked", default: "Your rating is already based on played matches") },
                     status: :unprocessable_entity
     end
 
-    current_user.update!(onboarded_at: Time.current) if current_user.onboarded_at.nil?
     render json: {
       rating: RatingSerializer.new(rating.reload).serializable_hash,
       user:   UserSerializer.new(current_user.reload).serializable_hash
@@ -94,7 +93,7 @@ class MeController < ApplicationController
   # Skipping is a real answer: the rating stays at the default 1500 with the
   # deviation wide open, and we stop asking.
   def skip_onboarding
-    current_user.update!(onboarded_at: Time.current) if current_user.onboarded_at.nil?
+    current_user.finish_onboarding!
     render json: { user: UserSerializer.new(current_user).serializable_hash }
   end
 

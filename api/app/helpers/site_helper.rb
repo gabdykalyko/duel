@@ -1,0 +1,95 @@
+# What the site's pages share: icons, faces, dates and the menu
+# (layouts/site.html.erb). The same shapes as the app's components (Glyph,
+# Avatar), drawn for the web.
+module SiteHelper
+  # Interface icons as inline SVG in currentColor: no font, no request, and
+  # the colour of whatever they sit in. 24×24, a 1.8 stroke.
+  ICONS = {
+    trophy: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3",
+    ball: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM5.6 5.6c3 2.6 3 10.2 0 12.8M18.4 5.6c-3 2.6-3 10.2 0 12.8",
+    calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+    chat: "M4 5h16v11H10l-6 4z",
+    bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
+    plus: "M12 5v14M5 12h14",
+    user: "M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+    help: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01",
+    sparkles: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z",
+    logout: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
+    flash: "M13 2L4 14h7l-1 8 9-12h-7z",
+    hand: "M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v5M17 10a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L4.2 15.5a1.5 1.5 0 0 1 2.4-1.8L8 15.5",
+    close: "M6 6l12 12M18 6L6 18",
+    send: "M21 3L3 10.5l7 2.5 2.5 7zM10 13l11-10",
+    check: "M5 12.5l4.5 4.5L19 7",
+    chevron: "M9 6l6 6-6 6",
+    back: "M15 6l-6 6 6 6",
+    globe: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"
+  }.freeze
+
+  def icon(name, size: 22, css: nil)
+    content_tag(:svg, tag.path(d: ICONS.fetch(name)),
+                viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor",
+                "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round",
+                "aria-hidden": true, class: [ "shrink-0", css ].compact.join(" "))
+  end
+
+  # The same six colours as the app's Avatar, picked from the id, so a player
+  # keeps one colour on every screen. Light enough for dark ink in both themes.
+  SWATCHES = %w[#9AD1FF #FFB38A #C9B8FF #8EF0C8 #FFD66B #FF9BB5].freeze
+
+  # A face: the photo, or the initials on the player's colour. `who` is a
+  # PublicUserSerializer hash (anyone else) or the signed-in User.
+  def avatar(who, size: 40, ring: false, css: nil)
+    who = who.with_indifferent_access if who.is_a?(Hash)
+    id = who[:id].to_i
+    photo = who.is_a?(User) ? (rails_blob_path(who.photo, only_path: true) if who.photo.attached?) : who[:photo_url]
+    style = "width: #{size}px; height: #{size}px;"
+    classes = [ "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full", ("ring-4 ring-ball" if ring), css ].compact.join(" ")
+    if photo.present?
+      image_tag(photo, alt: "", class: "#{classes} object-cover", style: style, loading: "lazy")
+    else
+      first = who[:first_name].to_s.strip.first || who[:full_name].to_s.strip.first || "?"
+      last = who[:last_name].to_s.strip.first.to_s
+      content_tag(:span, "#{first}#{last}".upcase, class: "#{classes} font-bold", "aria-hidden": true,
+                  style: "#{style} background: #{SWATCHES[id.abs % SWATCHES.size]}; color: #0B0E13; font-size: #{(size * 0.36).round}px;")
+    end
+  end
+
+  # "14 декабря 2026" / "14 желтоқсан 2026": the month names the share cards use.
+  def site_date(date, year: true)
+    date = date.to_date
+    [ date.day, I18n.t("share.months")[date.month], (date.year if year) ].compact.join(" ")
+  end
+
+  # A badge for the menu: nothing at zero, "99+" past 99.
+  def count_badge(count, css: "")
+    return "".html_safe if count.to_i <= 0
+
+    content_tag(:span, count > 99 ? "99+" : count.to_s,
+                class: "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill bg-hot px-1 text-[11px] font-bold leading-none text-hot-ink #{css}")
+  end
+
+  # The site's main sections, in the app's order and under the app's names
+  # (sections.* in its i18n): Рейтинг · Кто свободен · [+ Вызов] · Игры · Чаты.
+  def site_sections
+    [
+      { key: :rating, label: t("app.sections.rating"), path: SiteNav.path(:rating), icon: :trophy },
+      { key: :free, label: t("app.sections.free"), path: SiteNav.path(:free), icon: :ball },
+      { key: :games, label: t("app.sections.games"), path: SiteNav.path(:games), icon: :calendar },
+      { key: :chats, label: t("app.sections.chats"), path: SiteNav.path(:chats), icon: :chat, badge: unread_counts[:chats] }
+    ]
+  end
+
+  def current_section?(key) = @section == key
+
+  # A button-shaped link or submit, in the three kinds the app uses.
+  BUTTONS = {
+    primary: "bg-hot text-hot-ink hover:brightness-95",
+    secondary: "border border-line bg-surface text-text hover:bg-surface2",
+    ghost: "text-muted hover:text-text hover:bg-surface2"
+  }.freeze
+
+  def button_classes(kind = :primary, css: nil)
+    [ "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-[15px] font-semibold no-underline transition disabled:opacity-50 cursor-pointer",
+      BUTTONS.fetch(kind), css ].compact.join(" ")
+  end
+end

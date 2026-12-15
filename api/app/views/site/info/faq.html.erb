@@ -1,0 +1,17 @@
+<% content_for :title, t("app.faq.title") %>
+<div class="max-w-3xl">
+  <h1 class="m-0 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.faq.title") %></h1>
+  <p class="mb-4 mt-0 text-sm leading-5 text-muted lg:mt-2"><%= t("app.faq.lead") %></p>
+  <div class="overflow-hidden rounded-lg border border-line bg-surface">
+    <% @questions.each_with_index do |q, i| %>
+      <details class="group <%= "border-t border-line" if i.positive? %>" id="q-<%= q[:id] %>">
+        <summary class="flex cursor-pointer list-none items-start gap-2 px-4 py-3.5 font-semibold hover:bg-surface2 [&::-webkit-details-marker]:hidden">
+          <span class="flex-1"><%= q[:question] %></span>
+          <%= icon(:chevron, size: 18, css: "mt-0.5 text-muted transition group-open:rotate-90") %>
+        </summary>
+        <p class="m-0 whitespace-pre-line px-4 pb-4 text-sm leading-6 text-muted"><%= q[:answer] %></p>
+      </details>
+    <% end %>
+  </div>
+  <p class="mt-4 text-sm text-muted"><%= t("app.faq.not_found") %> <a href="<%= SiteNav.path(:support) %>" class="font-semibold text-hot-text"><%= t("app.support.title") %></a></p>
+</div>

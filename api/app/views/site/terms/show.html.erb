@@ -1,0 +1,14 @@
+<% content_for :title, t("app.legal.updated_title") %>
+<div class="rounded-xl border border-line bg-surface p-6">
+  <h1 class="m-0 text-xl font-bold"><%= t("app.legal.updated_title") %></h1>
+  <p class="mt-2 leading-6"><%= t("app.legal.updated_body") %></p>
+  <p class="mt-3 flex flex-wrap gap-4 font-semibold">
+    <a href="<%= terms_path %>" target="_blank" class="text-hot-text"><%= t("app.legal.terms") %></a>
+    <a href="<%= privacy_path %>" target="_blank" class="text-hot-text"><%= t("app.legal.privacy") %></a>
+  </p>
+  <%= form_with url: site_terms_path, method: :patch, class: "mt-4" do %>
+    <%= hidden_field_tag :version, Legal::VERSION %>
+    <%= hidden_field_tag :next, @next %>
+    <button type="submit" class="<%= button_classes(:primary, css: "w-full") %>"><%= t("app.legal.accept") %></button>
+  <% end %>
+</div>

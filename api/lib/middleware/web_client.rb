@@ -1,36 +1,34 @@
-# Serves the app's web build and the API from one container, so one origin
-# answers https://duel.hokage.dev for all of it (docs/decisions.md, "One image
-# for the API and the web client" and "The app's web build under /app").
+# Serves the app's web build from the same container as the site and the API
+# (docs/decisions.md, "The app's web build under /app"), until ADR 0002's last
+# step removes it. /api/... is ApiPrefix's, ahead of this.
 #
-# - /api/... is the API with the prefix taken off. The web build's base is
-#   "/api", and the phone app's EXPO_PUBLIC_API_URL ends in "/api". A request
-#   that came this way is marked (API_ENV_KEY), so a public page on the same
-#   path (/i/:token) never answers it.
 # - /app/... is the web build of the Expo app (public/app, `web.output:
 #   "single"`, `experiments.baseUrl: "/app"`). A file that exists there
 #   (_expo/static/..., assets/...) goes to the static server with its long
 #   cache; any other GET is a route of the app (/app/players/12) and gets
 #   public/app/index.html with no-cache.
 # - The old web client's addresses (/leaderboard, /players/12, /chat/3, …)
-#   redirect to the same screen under /app, so links people kept still work.
+#   redirect to the same screen on the site or under /app, so links people
+#   kept still work.
 #   /about and /rules are on the landing now.
 # - Everything else is Rails: the public pages (/, /kk, /i/..., /terms,
 #   /privacy, /s/...), /up, /cable, /avo, /rails/... and /assets/....
 #
 # Only installed when the image put the web build in public/app
-# (config/application.rb): development and tests keep the API at the root.
+# (config/application.rb): development and tests have no web build.
 class WebClient
-  PREFIX = "/api".freeze
   APP_PREFIX = "/app".freeze
-  API_ENV_KEY = "duel.api".freeze
 
   # The old single-page app's routes (web/src/App.tsx until December 2026),
-  # mapped to the app's. A path not here is not an old address.
+  # mapped to where that screen is now: a page of the site once it has one
+  # (ADR 0002), the app's web build until then. A path the site answers itself
+  # (/login, /faq, /whats-new, /onboarding) is not here. A path not here is not
+  # an old address.
   LEGACY = {
-    "leaderboard" => "", "login" => "/login", "signup" => "/login", "welcome" => "/onboarding",
-    "rating" => "/rating", "faq" => "/faq", "whats-new" => "/whats-new", "me" => "/me",
-    "games" => "/games", "league" => "/league", "challenges" => "/challenges", "chat" => "/chat",
-    "players" => "/players", "arenas" => "/arenas"
+    "leaderboard" => "/app/", "signup" => "/login", "welcome" => "/onboarding",
+    "rating" => "/app/rating", "me" => "/app/me",
+    "games" => "/app/games", "league" => "/app/league", "challenges" => "/app/challenges", "chat" => "/app/chat",
+    "players" => "/app/players", "arenas" => "/app/arenas"
   }.freeze
   LEGACY_PATH = %r{\A/(#{LEGACY.keys.map { |key| Regexp.escape(key) }.join('|')})(/[^/]+)?/?\z}
   ON_THE_LANDING = %w[/about /rules].freeze
@@ -48,13 +46,7 @@ class WebClient
   def call(env)
     path = env["PATH_INFO"].to_s
 
-    if under?(path, PREFIX)
-      env["PATH_INFO"] = path.delete_prefix(PREFIX).presence || "/"
-      env[API_ENV_KEY] = true
-      return @app.call(env)
-    end
-
-    if page_request?(env)
+    if page_request?(env) && !env[ApiPrefix::ENV_KEY]
       return index if app_route?(path)
 
       target = legacy_target(path)
@@ -87,8 +79,8 @@ class WebClient
     return "/" if ON_THE_LANDING.include?(path)
 
     match = LEGACY_PATH.match(path) or return nil
-    target = "#{APP_PREFIX}#{LEGACY.fetch(match[1])}#{match[2]}"
-    target == APP_PREFIX ? "#{APP_PREFIX}/" : target
+    target = LEGACY.fetch(match[1])
+    match[2] ? "#{target.chomp('/')}#{match[2]}" : target
   end
 
   # A file the static server will answer: app/_expo/static/js/web/entry-….js.

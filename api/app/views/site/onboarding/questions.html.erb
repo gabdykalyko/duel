@@ -1,0 +1,30 @@
+<% content_for :title, t("app.onboarding.title") %>
+<div class="rounded-xl border border-line bg-surface p-6">
+  <h1 class="m-0 text-2xl font-bold"><%= t("app.onboarding.title") %></h1>
+  <p class="mt-1 text-sm leading-5 text-muted"><%= t("app.onboarding.subtitle") %></p>
+  <%= form_with url: site_onboarding_questions_path, method: :post, class: "mt-2 flex flex-col gap-5" do %>
+    <% SelfAssessment::QUESTIONS.each_with_index do |(question, options), i| %>
+      <fieldset class="m-0 border-0 p-0">
+        <legend class="mb-2 mt-3 p-0 text-xs text-muted"><%= t("app.onboarding.step", current: i + 1, total: SelfAssessment::QUESTIONS.size) %></legend>
+        <p class="mb-2 mt-0 font-semibold"><%= t("app.onboarding.q.#{question}") %></p>
+        <div class="flex flex-col gap-2">
+          <% options.each_key do |option| %>
+            <label class="flex cursor-pointer items-center gap-3 rounded-md border border-line px-4 py-3 hover:bg-surface2 has-[:checked]:border-hot has-[:checked]:bg-hot-soft">
+              <input type="radio" name="answers[<%= question %>]" value="<%= option %>" required class="h-4 w-4 accent-[var(--duel-hot)]" <%= "checked" if params.dig(:answers, question) == option %>>
+              <span><%= t("app.onboarding.a.#{option}") %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+    <% if @error %><p role="alert" class="m-0 text-sm text-loss"><%= @error %></p><% end %>
+    <button type="submit" class="<%= button_classes(:primary, css: "w-full") %>"><%= t("app.onboarding.name_cta") %></button>
+  <% end %>
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-[13px]">
+    <span class="flex gap-4">
+      <a href="<%= site_onboarding_path %>" class="text-muted hover:text-text"><%= t("app.onboarding.back") %></a>
+      <%= button_to t("app.onboarding.skip"), site_onboarding_skip_path, form_class: "contents", class: "cursor-pointer text-muted hover:text-text" %>
+    </span>
+    <a href="<%= SiteNav.path(:rating_how) %>" class="text-hot-text"><%= t("app.onboarding.why_link") %></a>
+  </div>
+</div>

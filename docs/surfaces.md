@@ -49,7 +49,7 @@ Site only:
 
 | Feature | Site (Rails, `api/`) | App (Expo, `mobile/`) |
 |---|---|---|
-| Sign in, terms, onboarding | `/login`, `/onboarding` | `app/(auth)/login.tsx`, `components/TermsGate.tsx`, `app/onboarding.tsx` |
+| Sign in, terms, onboarding | `/login` (`/kk/login`), `/terms/accept`, `/onboarding` ✅ | `app/(auth)/login.tsx`, `components/TermsGate.tsx`, `app/onboarding.tsx` |
 | Rating, ladder, league | `/rating`, `/ladders`, `/league` | `app/(tabs)/index.tsx`, `app/rating.tsx`, `components/Ladders.tsx`, `app/league.tsx` |
 | Who's free, courts | `/games`, `/games/new` | `app/(tabs)/challenges.tsx`, `app/games/new.tsx`, `components/MyCourts.tsx` |
 | Challenges, matches | `/challenges`, `/matches/:id` | `app/(tabs)/games.tsx`, `components/ChallengeSheet.tsx` |
@@ -58,7 +58,9 @@ Site only:
 | Chats | `/chat`, `/chat/:id` | `app/(tabs)/chat.tsx`, `app/chat/[id].tsx` |
 | Notifications | `/notifications` | `app/notifications.tsx` |
 | Profile, year, support, deletion | `/me` | `app/me.tsx` |
-| FAQ, What's new | `/faq`, `/whats-new` | `app/faq.tsx`, `app/whats-new.tsx` |
+| FAQ, What's new | `/faq`, `/whats-new` ✅ | `app/faq.tsx`, `app/whats-new.tsx` |
 
+✅ marks a page that is on the site; until then the site's menu opens that
+screen in the app's web build under `/app` (`api/app/models/site_nav.rb`).
 The site's column fills in as the pages land (`docs/decisions.md`, "The whole
 site is Rails, the app is iOS and Android").

@@ -1,0 +1,64 @@
+<% content_for :title, t("app.auth.telegram_title") %>
+<% preview = [ [ 1, "Данияр К.", "4.54" ], [ 2, "Айгуль С.", "4.30" ], [ nil, "Аружан Б.", nil ] ] %>
+<div class="rounded-xl border border-line bg-surface p-6 sm:p-8">
+  <a href="<%= home_path %>" class="block text-center font-display text-[28px] font-extrabold text-hot-text no-underline"><%= t("app.app_name") %></a>
+  <p class="mb-1 mt-2 text-center text-xl font-bold"><%= t("app.welcome.headline") %></p>
+  <p class="m-0 text-center text-sm text-muted"><%= t("app.welcome.sub") %></p>
+
+  <%# Invented players: a preview built of famous names would imply they are members. %>
+  <div class="my-5 rounded-md bg-bg p-3">
+    <p class="mb-1.5 mt-0 text-[10px] uppercase tracking-wide text-muted"><%= t("app.welcome.preview_label") %></p>
+    <% preview.each do |rank, name, score| %>
+      <div class="flex items-center py-1 text-sm">
+        <span class="w-5 text-xs text-muted"><%= rank || "—" %></span>
+        <span class="flex-1 font-semibold"><%= name %></span>
+        <span class="font-bold"><%= score || t("app.rating.calibrating") %></span>
+      </div>
+    <% end %>
+  </div>
+
+  <h1 class="m-0 text-xl font-bold"><%= t("app.auth.telegram_title") %></h1>
+  <p class="mt-1 text-sm text-muted"><%= t("app.auth.telegram_hint") %></p>
+
+  <div data-controller="telegram-login"
+       data-telegram-login-api-value="<%= api_base %>"
+       data-telegram-login-next-value="<%= @next %>"
+       data-telegram-login-messages-value="<%= {
+         consent: t("app.legal.consent_needed"), failed: t("app.auth.telegram_failed"),
+         rejected: t("app.auth.telegram_rejected"), expired: t("app.auth.telegram_expired")
+       }.to_json %>">
+    <noscript><p class="text-sm text-loss"><%= t("site.login.needs_javascript") %></p></noscript>
+
+    <form data-telegram-login-target="start" data-action="submit->telegram-login#begin" class="mt-4 flex flex-col gap-3">
+      <label class="flex cursor-pointer items-start gap-2.5 text-[13px] leading-[19px]">
+        <input type="checkbox" data-telegram-login-target="consent" class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--duel-hot)]">
+        <span><%= t("app.legal.consent") %></span>
+      </label>
+      <p class="m-0 ml-[30px] flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+        <a href="<%= terms_path %>" target="_blank" class="text-hot-text"><%= t("app.legal.terms") %></a>
+        <a href="<%= privacy_path %>" target="_blank" class="text-hot-text"><%= t("app.legal.privacy") %></a>
+      </p>
+      <p role="alert" hidden data-telegram-login-target="error" class="m-0 text-[13px] text-loss"></p>
+      <% unless @available %>
+        <p role="alert" class="m-0 text-[13px] text-loss"><%= t("app.auth.telegram_unavailable") %></p>
+      <% end %>
+      <button type="submit" class="<%= button_classes(:primary, css: "mt-1 min-h-12 w-full font-bold") %>" <%= "disabled" unless @available %> data-testid="login-telegram">
+        <%= icon(:send, size: 18) %><%= t("app.auth.telegram_cta") %>
+      </button>
+      <p class="m-0 text-center text-xs text-muted"><%= t("app.auth.telegram_footnote") %></p>
+    </form>
+
+    <div hidden data-telegram-login-target="waiting" aria-live="polite" class="mt-4 flex flex-col gap-2.5 rounded-md border border-line p-4">
+      <p class="m-0 flex items-center gap-2 font-bold">
+        <span class="inline-block h-4 w-4 animate-spin rounded-pill border-2 border-hot-text border-t-transparent"></span>
+        <%= t("app.auth.telegram_waiting") %>
+      </p>
+      <p class="m-0 text-sm text-muted"><%= t("site.login.waiting_hint") %></p>
+      <p class="m-0 flex gap-5 text-[13px]">
+        <a href="#" data-action="telegram-login#reopen" class="text-muted hover:text-text"><%= t("app.auth.telegram_open_again") %></a>
+        <a href="#" data-action="telegram-login#cancel" class="text-muted hover:text-text"><%= t("app.common.cancel") %></a>
+      </p>
+    </div>
+  </div>
+</div>
+<p class="mt-4 text-center text-sm"><a href="<%= home_path %>" class="text-muted hover:text-text"><%= t("site.login.to_landing") %></a></p>

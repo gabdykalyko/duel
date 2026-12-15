@@ -209,6 +209,24 @@ class User < ApplicationRecord
 
   def phone_verified? = phone_verified_at.present?
 
+  # The onboarding's answer, from the app (PATCH /me/level) or the site: where
+  # the search for this player's level starts. Not a rating, and refused (nil)
+  # once real results exist, because by then the results know better. Raises
+  # ArgumentError for a level that is not one.
+  def declare_level!(level, sport: Sport.find_by!(slug: "tennis"))
+    rating = rating_for(sport)
+    return nil unless rating.apply_self_declared_level!(level)
+
+    finish_onboarding!
+    rating
+  end
+
+  # Skipping is a real answer too: the rating stays at the default with its
+  # deviation wide open, and nobody asks again.
+  def finish_onboarding!
+    update!(onboarded_at: Time.current) if onboarded_at.nil?
+  end
+
   private
 
   def photo_is_an_image_we_can_serve

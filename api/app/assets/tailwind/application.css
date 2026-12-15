@@ -1,5 +1,5 @@
-/* The public pages Rails renders (landing, a player's card, a shared match,
-   the documents): Tailwind v4 on the design tokens (design/tokens.json →
+/* The pages Rails renders: the public ones (landing, a player's card, a
+   shared match, the documents) and the signed-in site (ADR 0002): Tailwind v4 on the design tokens (design/tokens.json →
    tokens.css, generated). Built by tailwindcss-rails into
    app/assets/builds/tailwind.css; `assets:precompile` runs the build.
    STANDARDS §8: colours only from the tokens, never a Tailwind palette colour. */
@@ -102,6 +102,8 @@
   --color-hot-text: var(--duel-hot-text);
   --color-hot-soft: var(--duel-hot-soft);
   --color-loss: var(--duel-loss);
+  --color-loss-soft: var(--duel-loss-soft);
+  --color-tabbar: var(--duel-tabbar);
   --radius-sm: var(--duel-radius-sm);
   --radius-md: var(--duel-radius-md);
   --radius-lg: var(--duel-radius-lg);
@@ -114,3 +116,14 @@
   body { @apply font-sans antialiased; margin: 0; }
   a { color: inherit; }
 }
+
+/* «+ Вызов» (layouts/site.html.erb): a popover, no script. A sheet from the
+   bottom on a phone, a card in the middle at a computer. */
+.play-sheet::backdrop { background: rgb(0 0 0 / 0.45); }
+.play-sheet:popover-open { display: block; }
+@media (max-width: 1023px) {
+  .play-sheet { inset: auto 0 0 0; }
+}
+
+/* Turbo's progress bar in the brand's orange. */
+.turbo-progress-bar { background-color: var(--duel-hot); height: 3px; }

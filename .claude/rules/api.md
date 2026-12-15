@@ -22,6 +22,8 @@ paths:
 | Club ladders | `app/models/ladder.rb` (`refusal`, `settle`), `app/controllers/ladders_controller.rb`; challenging is `POST /challenges` with `ladder_id` |
 | Weekend arena | `app/models/arena.rb` (`pair!`, `record!`, `finish!`), `app/controllers/arenas_controller.rb` (host-only actions) |
 | Shared match card | `app/services/match_card.rb`, `app/controllers/share_controller.rb` (public `/s/:token`) |
+| The site after sign-in (ADR 0002): layout, menu, sign-in page, gates | `app/controllers/site_controller.rb`, `app/controllers/site/`, `app/views/layouts/site.html.erb`, `app/views/site/`, `app/helpers/site_helper.rb`, `app/models/site_nav.rb` (where the menu goes), `lib/constraints/site_page.rb`, Stimulus in `app/javascript/controllers/` (import map, `config/importmap.rb`) |
+| The site's words | `config/locales/app.*.yml` (generated from `mobile/lib/i18n.ts` by `scripts/build-i18n.mjs`, `t("app.…")`), `config/locales/site.*.yml` (what only the site says) |
 | Public pages (landing, `/i/:token`, documents; ru, kk under `/kk`) | `app/controllers/public_controller.rb`, `pages_controller.rb`, `app/views/pages/`, `app/views/layouts/public.html.erb`, `config/locales/pages.{ru,kk}.yml`, Tailwind in `app/assets/tailwind/` |
 | Live chat | `app/channels/` |
 | Push to phones | `app/models/push_device.rb`, `app/services/push_sender.rb`, `app/jobs/push_notification_job.rb` (after every `Notification`), `config/locales/push.*.yml` — kind and id only, never a name or a message |
@@ -99,7 +101,23 @@ paths:
 - **`GET /i/:token` is a page and an API call.** `Constraints::PageRequest`
   routes it to `PagesController` unless it came through `/api` or asks for
   JSON first. A new public page on a path the API also has needs the same
-  constraint, and `WebClient::SERVER_PATHS` must list its first segment.
+  constraint.
+- **The site's pages share paths with the API** (`/faq`, `/players/12`,
+  `/logout`). `Constraints::SitePage` gives a path to the site only when the
+  raw Accept header leads with `text/html` or Turbo's stream type and the
+  request did not come through `/api` (`ApiPrefix`, every environment). So a
+  site route goes **above** the API's route on the same path in
+  `config/routes.rb`, and a request spec for a page sends
+  `SiteHelpers::HTML` (`open_page`); a spec without an Accept header is an
+  API call. The site signs in only by the session cookie
+  (`SiteController#current_player` reads `warden.user`, never a strategy, so
+  a Bearer token is not a site session).
+- **A site page calls the same model or service as the API's action**, never
+  a copy of its checks: move a rule out of an API controller into the model
+  first (`User#declare_level!`, `Faq`, `Changelog`).
+- **The old `web/` addresses** (`WebClient::LEGACY`) redirect to the site's
+  page once it exists; a path the site answers itself must not be in that
+  table, or it redirects to itself.
 - **Public pages use only token colours** (`app/assets/tailwind/application.css`
   resets Tailwind's palette); `tokens.css` there is generated — edit
   `design/tokens.json` and run `node scripts/build-tokens.mjs`.
@@ -132,6 +150,14 @@ paths:
   shared ones). Then `bin/openapi` rewrites `swagger/openapi.yaml`, and
   `cd mobile && npm run openapi` the app's types; commit both. CI fails when
   either is stale. Behaviour stays in `spec/requests/`.
+
+## The site's words
+
+- What the app says too comes from `mobile/lib/i18n.ts`: run `node
+  scripts/build-i18n.mjs` after changing it and commit `app.*.yml` (CI
+  checks). In a view, `t("app.board.you")` for the app's `t("board.you")`.
+  Plurals are the app's (`config/locales/plurals.rb`). Only words the app has
+  no screen text for go in `site.*.yml`, in ru, kk and en.
 
 ## Tests
 
