@@ -22,6 +22,13 @@ RSpec.describe "The site's shell", type: :request do
       expect(response).to redirect_to("/login?next=%2Ffaq")
     end
 
+    it "keeps a Kazakh visitor in Kazakh on the way to sign in (a public page's link, an old /app address)" do
+      open_page "/players/12", params: { locale: "kk" }
+      expect(response).to redirect_to("/kk/login?next=%2Fplayers%2F12%3Flocale%3Dkk")
+      open_page "/players/12", params: { lng: "kk" }
+      expect(response).to redirect_to("/kk/login?next=%2Fplayers%2F12%3Flng%3Dkk")
+    end
+
     it "keeps only a path on this site as where to go next" do
       sign_in_on_site(player)
       open_page "/login", params: { next: "//evil.example/x" }

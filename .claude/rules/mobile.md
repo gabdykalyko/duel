@@ -32,7 +32,10 @@ paths:
   and `WebFrame` (the centred column on a wide window) in `components/`.
   Check a screen at 390 and 1280 px in the web build, ru and kk.
 - Links from the site: `app/+native-intent.tsx` drops the site and the `/app`
-  and `/kk` prefixes; `app/i/[token].tsx` opens the player behind a card. Push:
+  and `/kk` prefixes and translates the few site paths that are not the
+  app's (`/rating` → `/`); `app/i/[token].tsx` opens the player behind a
+  card. The paths claimed are `AppLinksController::PATHS` on the API and
+  `app.json`'s `intentFilters` — change both (a spec compares them). Push:
   `lib/push.ts` (registers after sign-in, unregisters before sign-out, opens
   `data.url` on a tap); `push.web.ts` does nothing.
 - `lib/i18n.ts` is also the site's source for the same words: after

@@ -30,7 +30,8 @@ paths:
 | Notifications and the profile (API and site) | `Notification#href` / `#read!`, `User.photo_upload_error`, `User#follow_court`, `RecapShare.year_card_for`, `Conversation.open_support_for`, `AccountDeletion`; the site's `site/notifications_controller.rb`, `site/me_controller.rb` |
 | Live chat | `app/channels/` (the app), `Message#refresh_pages` (a Turbo refresh for the site's pages; the poll stays in both) |
 | Push to phones | `app/models/push_device.rb`, `app/services/push_sender.rb`, `app/jobs/push_notification_job.rb` (after every `Notification`), `config/locales/push.*.yml` — kind and id only, never a name or a message |
-| Universal links | `app/controllers/app_links_controller.rb` (`/.well-known/*`, from `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) |
+| Universal links | `app/controllers/app_links_controller.rb` (`/.well-known/*`, from `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`; `PATHS` equal to `mobile/app.json`'s Android `intentFilters`, a spec checks) |
+| The old `/app/...` addresses | `app/controllers/app_redirects_controller.rb` (`TABLE`, 301 to the site's page; `WebClient` uses it while the image carries the web build) |
 | Spec helpers, factories | `spec/support/`, `spec/factories/` |
 
 ## Conventions

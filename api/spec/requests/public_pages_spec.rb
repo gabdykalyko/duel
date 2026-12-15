@@ -2,8 +2,7 @@ require "rails_helper"
 
 # The public pages Rails renders: the landing, a player's card by link, the
 # documents. Russian at the bare path, Kazakh under /kk; an action opens the
-# app under /app. docs/decisions.md, "Public pages are Rails, the product is
-# the app".
+# site's page after sign-in (ADR 0002).
 RSpec.describe "Public pages", type: :request do
   def page(path, headers: {})
     get path, headers: { "Accept" => "text/html" }.merge(headers)
@@ -15,7 +14,7 @@ RSpec.describe "Public pages", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq "text/html"
-      expect(response.body).to include('<html lang="ru">', "Найдите соперника по силам", 'href="/app"')
+      expect(response.body).to include('<html lang="ru">', "Найдите соперника по силам", 'href="/rating"')
       expect(response.body).to include('hreflang="kk" href="http://www.example.com/kk"')
     end
 
@@ -23,7 +22,7 @@ RSpec.describe "Public pages", type: :request do
       page "/kk"
 
       expect(response.body).to include('<html lang="kk">', "Күшіңізге сай қарсылас табыңыз", 'href="/kk/terms"')
-      expect(response.body).to include('href="/app?lng=kk"') # the app starts in Kazakh too
+      expect(response.body).to include('href="/rating?locale=kk"') # the site starts in Kazakh too
     end
 
     it "stays out of search unless the owner opens it up" do
@@ -57,7 +56,7 @@ RSpec.describe "Public pages", type: :request do
       page "/i/#{player.invite_token}"
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Алия С.", "Матчей: 7", %(href="/app/players/#{player.id}"))
+      expect(response.body).to include("Алия С.", "Матчей: 7", %(href="/players/#{player.id}"))
       expect(response.body).not_to include("Серикова", "+77015550011")
     end
 

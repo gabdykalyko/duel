@@ -60,7 +60,7 @@ Site only:
 | Profile, year, support, deletion | `/me` ✅ (and the players you blocked, to unblock) | `app/me.tsx` |
 | FAQ, What's new | `/faq`, `/whats-new` ✅ | `app/faq.tsx`, `app/whats-new.tsx` |
 
-✅ marks a page that is on the site; until then the site's menu opens that
-screen in the app's web build under `/app` (`api/app/models/site_nav.rb`).
+✅ marks a page that is on the site: all of them now, and the old web build's
+`/app/...` addresses redirect to these pages (`AppRedirectsController`).
 The site's column fills in as the pages land (`docs/decisions.md`, "The whole
 site is Rails, the app is iOS and Android").

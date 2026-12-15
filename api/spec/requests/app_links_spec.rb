@@ -8,7 +8,7 @@ RSpec.describe "Universal links", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
-  it "claims the app's screens and a player's card for the iOS app" do
+  it "claims the site's pages the app has, the old /app addresses and a player's card for the iOS app" do
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("APPLE_TEAM_ID").and_return("ABCDE12345")
 
@@ -16,7 +16,9 @@ RSpec.describe "Universal links", type: :request do
 
     detail = JSON.parse(response.body).dig("applinks", "details", 0)
     expect(detail["appIDs"]).to eq [ "ABCDE12345.kz.duel.app" ]
-    expect(detail["components"].map { |c| c["/"] }).to eq %w[/app/* /i/* /kk/i/*]
+    claimed = detail["components"].map { |c| c["/"] }
+    expect(claimed).to include("/app/*", "/i/*", "/kk/i/*", "/players/*", "/chat/*", "/challenges", "/me", "/rating")
+    expect(claimed).not_to include("/", "/login", "/kk/login", "/terms", "/privacy", "/s/*", "/onboarding")
   end
 
   it "names the Android app and its signing certificates" do
@@ -27,5 +29,13 @@ RSpec.describe "Universal links", type: :request do
 
     target = JSON.parse(response.body).dig(0, "target")
     expect(target).to include("package_name" => "kz.duel.app", "sha256_cert_fingerprints" => %w[AA:BB CC:DD])
+  end
+
+  # Android reads mobile/app.json at build time; it has to claim the same.
+  it "has the Android app claim the same paths as the iOS app" do
+    filters = JSON.parse(Rails.root.join("../mobile/app.json").read).dig("expo", "android", "intentFilters")
+    android = filters.flat_map { |f| f["data"] }.map { |d| d.fetch("pathPrefix").delete_suffix("/") }.sort
+    ios = AppLinksController::PATHS.map { |path| path.delete_suffix("/*") }.uniq.sort
+    expect(android).to eq(ios)
   end
 end

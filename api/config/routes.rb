@@ -4,6 +4,10 @@ Rails.application.routes.draw do
   # generating none of its routes — there is no password to post anywhere.
   devise_for :users, skip: :all
 
+  # The app's old web build (ADR 0001): every /app/... address is now a
+  # permanent redirect to the same page of the site (AppRedirectsController).
+  get "app(/*rest)", to: "app_redirects#show", format: false
+
   # The site after sign-in (ADR 0002; SiteController): pages on short paths
   # that the API often has too (/faq, /players/12), so a page is only what a
   # browser asks for (Constraints::SitePage); the clients' JSON calls, and
