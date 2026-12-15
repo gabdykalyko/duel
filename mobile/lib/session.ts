@@ -1,11 +1,9 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios"
 import * as SecureStore from "expo-secure-store"
 
-// How the phone app is signed in: a JWT in expo-secure-store, sent as Bearer.
-// The web build is signed in by the Rails session cookie instead and never
-// sees a token (session.web.ts). This file and that one are the only place
-// the two differ (docs/decisions.md, "The web build signs in with a cookie,
-// the phone with a token").
+// How the app is signed in: a JWT in expo-secure-store, sent as Bearer. The
+// site is signed in by the Rails session cookie instead (ADR 0002), which
+// this app never uses.
 
 const TOKEN_KEY = "duel.token"
 
@@ -52,12 +50,6 @@ export async function keepSignIn(res: AxiosResponse): Promise<void> {
 /** Forgets the session on this device. */
 export async function forgetSession(): Promise<void> {
   await setToken(null)
-}
-
-/** A request that failed only because of a stale CSRF token, worth one retry.
- *  Bearer requests carry none, so never. */
-export function staleCsrf(_error: unknown): boolean {
-  return false
 }
 
 /** The chat socket's address, or null when there is nothing to sign it in

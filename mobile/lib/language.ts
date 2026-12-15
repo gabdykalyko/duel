@@ -1,6 +1,5 @@
-// The language the app starts in before anyone has signed in. On a phone,
-// Russian (the default) until the profile says otherwise; the web build also
-// listens to the link and the browser (language.web.ts).
+// The language the app starts in before anyone has signed in: Russian (the
+// default) until the profile says otherwise.
 export type AppLanguage = "ru" | "kk" | "en"
 
 export function initialLanguage(): AppLanguage {

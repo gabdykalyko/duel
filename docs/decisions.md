@@ -187,6 +187,21 @@ don't second-guess them later when the reasons fade.
   directly. **Rejected**: a 302 until the web build is gone — the build is
   not coming back (ADR 0002), and a permanent redirect lets browsers and
   messengers' previews forget the old address.
+- **The web build is gone** (PR 8, 2026-12-15): no `expo export --platform
+  web` stage in the Dockerfile (and `mobile/` is out of the image's build
+  context), no `WebClient` middleware (its three old `web/` addresses are
+  redirect routes now), `platforms: ["ios", "android"]` in `app.json`, no
+  `react-native-web` or direct `react-dom` (expo-router still pulls
+  `react-dom` in as its own peer), and none of the seven `*.web.*` files,
+  `WebFrame`, the `Platform.OS === "web"` branches or the CSRF retry of the
+  API client. The API keeps `POST /auth/telegram/session` and `GET
+  /auth/csrf`: the site's sign-in page uses them.
+  - CI's app job now bundles the app for iOS and Android (`expo export`):
+    the image's web export had been the only place a Metro error showed
+    before a store build. **Rejected**: an EAS build per PR — minutes of a
+    paid queue for what a local bundle already proves.
+  - The image job reports build time and image size in its summary; the
+    numbers before and after are in PR 8.
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns

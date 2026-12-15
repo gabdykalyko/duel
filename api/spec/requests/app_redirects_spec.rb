@@ -53,4 +53,22 @@ RSpec.describe "The app's old web addresses", type: :request do
                     .map { |r| r == "legal/:id" ? %w[legal/terms legal/privacy] : r }.flatten.uniq
     expect(routes - AppRedirectsController::TABLE.keys).to be_empty
   end
+
+  describe "the old web client's addresses (web/, until December 2026)" do
+    {
+      "/leaderboard" => "/rating", "/leaderboard?city=Almaty" => "/rating?city=Almaty",
+      "/welcome" => "/onboarding", "/signup" => "/login", "/about" => "/", "/rules" => "/"
+    }.each do |from, to|
+      it "sends #{from} to #{to}" do
+        get from, headers: SiteHelpers::HTML
+        expect(response).to have_http_status(:moved_permanently)
+        expect(URI(response.location).request_uri).to eq(to)
+      end
+    end
+
+    it "leaves the same path through /api to the API" do
+      get "/api/leaderboard", headers: { "Accept" => "application/json" }
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

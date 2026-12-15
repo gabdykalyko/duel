@@ -43,12 +43,14 @@ done when all of this is, not when the controller answers.
 
 9. **Calls** through the generated client: `$api.useQuery` /
    `$api.useMutation` from `mobile/lib/client.ts`, types from `Schemas`. No
-   hand-written response type (one client for iOS, Android and the web build).
-10. **Screens** in `mobile/app/`; a web-only difference in a `*.web.tsx`
-    beside it. Confirms go through `lib/confirm.ts` (`Alert.alert` with
-    buttons does nothing on the web build). A public page (no sign-in, found
-    by search or a link) is Rails: `PagesController`, `app/views/pages/`,
-    `config/locales/pages.{ru,kk}.yml`.
+   hand-written response type (one client for iOS and Android).
+10. **Screens** in `mobile/app/` (iOS and Android); confirms go through
+    `lib/confirm.ts`. **The site's page** for the same feature (the "both"
+    rows of `docs/surfaces.md`): a `Site::` controller calling the same model
+    method, a view in `app/views/site/`, `site.*.yml` for words the app does
+    not have — in the same PR, or the PR links the task. A public page (no
+    sign-in, found by search or a link) is Rails too: `PagesController`,
+    `app/views/pages/`, `config/locales/pages.{ru,kk}.yml`.
 11. **Translations** — every string through `t()` with a key in ru, kk and en;
     `node scripts/check-i18n.mjs` for each bundle. Names are not declined in
     templates: "соперник — {{name}}", not "игра с {{name}}".

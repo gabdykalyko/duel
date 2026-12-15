@@ -8,12 +8,8 @@
 !.env.example
 docs
 scripts
-# The app's web build is made in the image (Dockerfile, stage "app"); its own
-# build output and caches stay out.
-mobile/.expo
-mobile/dist
-mobile/ios
-mobile/android
+# The app is built for iOS and Android by EAS, not in the image (ADR 0002).
+mobile
 
 
 api/config/master.key

@@ -13,7 +13,7 @@ import { authorizeRequest, FETCH_CREDENTIALS } from "./session"
 //
 //   const { data } = $api.useQuery("get", "/players", { params: { query: { standing: "ranked" } } })
 //
-// The credential is lib/session.ts / session.web.ts, the same as the older
+// The credential is lib/session.ts, the same as the older
 // axios client in lib/api.ts, which the screens leave one at a time.
 
 export type Schemas = components["schemas"]

@@ -36,7 +36,7 @@ export default function ShareButtons({ load, onError }: { load: () => Promise<Ma
       <Pressable style={[styles.primary, { backgroundColor: "#229ED9" }]} onPress={() => Linking.openURL(telegramUrl(link))}>
         <Text style={styles.primaryText}>Telegram</Text>
       </Pressable>
-      {/* The phone's share sheet; in the web build, copy the link. */}
+      {/* The phone's share sheet. */}
       <Pressable
         style={styles.secondary}
         onPress={async () => {

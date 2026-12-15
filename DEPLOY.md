@@ -6,7 +6,7 @@ Compose** build pack. `docker-compose.yaml` brings up two containers:
 
 | Container | What it is |
 | --- | --- |
-| `web` | Rails API, the public pages and the app's web build, port 3000. Migrates the database on boot. Runs the jobs too (Solid Queue inside Puma): auto-confirm after 48 h, expiring challenges, reminders, rating recalculation, and the hourly sweep from `config/recurring.yml`. Answers `/api/*` (the API), `/cable` (chat WebSocket), `/avo` (admin), `/s/*` (shared match pages), `/up` (health), `/app/*` (the Expo app's web build) and the public pages (`/`, `/kk`, `/i/:token`, `/terms`, `/privacy`); the old web client's addresses redirect into `/app` |
+| `web` | Rails: the API and the whole site (the public pages and the pages after sign-in, ADR 0002), port 3000. Migrates the database on boot. Runs the jobs too (Solid Queue inside Puma): auto-confirm after 48 h, expiring challenges, reminders, rating recalculation, and the hourly sweep from `config/recurring.yml`. Answers `/api/*` (the API), `/cable` (chat WebSocket), `/avo` (admin), `/s/*` (shared match pages), `/up` (health) and the site's pages (`/`, `/kk`, `/i/:token`, `/terms`, `/privacy`, `/login`, `/rating`, `/games`, `/challenges`, `/chat`, `/me`, …); the old `/app/*` and web client's addresses redirect (301) to the same page of the site. The phone app is built by EAS, not here |
 | `db` | Postgres 16, volume `duel-pg-data`. Dumped nightly by `hokage-backup` with the other app databases. Also holds the job queue, the chat socket's pub/sub and the throttling counters (Solid Queue, Solid Cable, Solid Cache): no Redis |
 
 Photos are on the `duel-storage` volume (`ACTIVE_STORAGE_SERVICE=local`).
@@ -81,9 +81,9 @@ Coolify magic variable.
    - `https://duel.hokage.dev` → the landing page (Rails); `/kk` in Kazakh.
    - `https://duel.hokage.dev/avo` → login `admin`, password = the value of
      `SERVICE_PASSWORD_AVO` in the Environment Variables tab (click the eye).
-   - Sign in on the site: «Открыть Duel» (`/app`), tick the box, «Войти через
-     Telegram», Telegram opens the bot → **Start** → «✅ Подтвердить», and the
-     app signs you in by itself. Your Telegram name and photo are on the new profile.
+   - Sign in on the site: «Открыть Duel» (`/rating`, then `/login`), tick the
+     box, «Войти через Telegram», Telegram opens the bot → **Start** →
+     «✅ Подтвердить», and the page signs you in by itself. Your Telegram name and photo are on the new profile.
 9. **Your support account**: in `/avo` → Users, find yourself, note the id,
    put it in `SUPPORT_USER_ID`, and **Redeploy** (or Restart). "Write to the
    developer" then opens a chat with you. While you are in Avo, make yourself

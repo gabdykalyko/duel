@@ -8,6 +8,20 @@ Rails.application.routes.draw do
   # permanent redirect to the same page of the site (AppRedirectsController).
   get "app(/*rest)", to: "app_redirects#show", format: false
 
+  # The old web client's addresses (web/src/App.tsx until December 2026), to
+  # the same screen on the site, the query kept; /about and /rules are on the
+  # landing. Pages only: the same path through /api is never one of these.
+  old_address = lambda do |to|
+    redirect { |params, request| [ "#{to}#{"/#{params[:rest]}" if params[:rest]}", request.query_string.presence ].compact.join("?") }
+  end
+  constraints Constraints::PageRequest do
+    get "leaderboard(/*rest)", to: old_address.("/rating"), format: false
+    get "signup(/*rest)", to: old_address.("/login"), format: false
+    get "welcome(/*rest)", to: old_address.("/onboarding"), format: false
+    get "about", to: old_address.("/"), format: false
+    get "rules", to: old_address.("/"), format: false
+  end
+
   # The site after sign-in (ADR 0002; SiteController): pages on short paths
   # that the API often has too (/faq, /players/12), so a page is only what a
   # browser asks for (Constraints::SitePage); the clients' JSON calls, and
