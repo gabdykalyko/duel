@@ -15,18 +15,17 @@ class CourtsController < ApplicationController
     }
   end
 
+  # User#follow_court and #unfollow_court!, shared with the site's /me.
   def follow
     court = Court.active.find(params[:id])
-    follow = current_user.court_follows.find_or_initialize_by(court: court)
-    return render json: { errors: follow.errors.full_messages }, status: :unprocessable_entity unless follow.save
+    follow = current_user.follow_court(court)
+    return render json: { errors: follow.errors.full_messages }, status: :unprocessable_entity unless follow.persisted?
 
-    render json: { court_id: court.id, followed: true }
-  rescue ActiveRecord::RecordNotUnique
     render json: { court_id: court.id, followed: true }
   end
 
   def unfollow
-    current_user.court_follows.where(court_id: params[:id]).delete_all
+    current_user.unfollow_court!(params[:id])
     render json: { court_id: params[:id].to_i, followed: false }
   end
 end

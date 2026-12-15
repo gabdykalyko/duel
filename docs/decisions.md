@@ -152,6 +152,30 @@ don't second-guess them later when the reasons fade.
     «Заодно заблокировать» (on by default, as in the app) the card is gone
     afterwards, so it lands on the rating. Unblocking is on `/me` (PR 6),
     as in the app.
+- **Notifications and the profile** (PR 6, 2026-12-15): `/notifications`
+  and `/me` (the app's paths); the menu's bell, face and «Написать
+  разработчику» now open the site's pages, and `/app/me` is no longer where
+  an old `/me` link goes.
+  - The rules moved into the models first: `Notification#href` (where each
+    kind leads; `NotificationSerializer` now reads it, JSON unchanged) and
+    `#read!`, `User.photo_upload_error`, `User#follow_court` /
+    `#unfollow_court!`, `RecapShare.year_card_for`,
+    `Conversation.open_support_for` (its refusal is now
+    `errors.support_unavailable`, the same text). Deleting the account is
+    `AccountDeletion`, then the session cookie goes.
+  - A notification is opened by a POST that marks it read and redirects to
+    its `href` — a path of the site, or an announcement's own link. The
+    text is the app's `notifications.*`, filled from the same data; a game's
+    time is a date ("Суббота, 19 декабря, 19:00"), not "Завтра", because
+    the notice stays on the list for days.
+  - The switches (privacy, my courts) save at once, as in the app: a tiny
+    Stimulus `autosubmit`, and each court is its own form. **Rejected**: one
+    privacy form with a «Сохранить» button — a toggle that does nothing
+    until a button further down is pressed is not how the app behaves, and
+    a forgotten button loses the change silently.
+  - The players this one blocked are listed on `/me` with «Разблокировать»:
+    a blocked player's card is gone for the blocker on the site too, so the
+    card cannot be the place to take it back.
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns

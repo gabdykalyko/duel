@@ -15,30 +15,11 @@ class SupportController < ApplicationController
     }
   end
 
+  # Conversation.open_support_for, shared with the site.
   def create
-    contact = User.support_contact
-    if contact.nil? || contact.id == current_user.id
-      return render json: { error: I18n.t("support.unavailable") }, status: :unprocessable_entity
-    end
-    # A block works here as everywhere: the developer can stop an abusive
-    # player, and a player who blocked the developer is not pulled back in.
-    unless Conversation.allowed_between?(current_user, contact)
-      return render json: { error: I18n.t("errors.chat_blocked", default: "Can't chat with this user") }, status: :forbidden
-    end
-
-    convo = Conversation.between(current_user, contact)
-    Conversation.transaction do
-      if convo.new_record?
-        convo.requester_id = current_user.id
-        convo.status = :accepted
-        convo.save!
-        Message.create!(conversation: convo, sender: contact,
-                        body: I18n.t("support.greeting", locale: current_user.locale))
-      elsif !convo.status_accepted?
-        convo.update!(status: :accepted)
-      end
-    end
-
+    convo = Conversation.open_support_for(current_user)
     render json: { conversation: { id: convo.id } }
+  rescue ActionRefused => e
+    render json: { error: e.message_for_people }, status: e.status
   end
 end

@@ -21,14 +21,12 @@ class WebClient
 
   # The old single-page app's routes (web/src/App.tsx until December 2026),
   # mapped to where that screen is now: a page of the site once it has one
-  # (ADR 0002), the app's web build until then. A path the site answers itself
-  # (/login, /faq, /whats-new, /onboarding, /rating, /league, /players/12,
-  # /games, /challenges, /arenas, /chat) is not here. A path not here is not an old address. (The old /rating was how
-  # the rating works; the site's /rating is the table, which links to it.)
-  LEGACY = {
-    "leaderboard" => "/rating", "signup" => "/login", "welcome" => "/onboarding",
-    "me" => "/app/me"
-  }.freeze
+  # (ADR 0002). A path the site answers itself (/login, /faq, /whats-new,
+  # /onboarding, /rating, /league, /players/12, /games, /challenges, /arenas,
+  # /chat, /notifications, /me) is not here. A path not here is not an old
+  # address. (The old /rating was how the rating works; the site's /rating is
+  # the table, which links to it.)
+  LEGACY = { "leaderboard" => "/rating", "signup" => "/login", "welcome" => "/onboarding" }.freeze
   LEGACY_PATH = %r{\A/(#{LEGACY.keys.map { |key| Regexp.escape(key) }.join('|')})(/[^/]+)?/?\z}
   ON_THE_LANDING = %w[/about /rules].freeze
 

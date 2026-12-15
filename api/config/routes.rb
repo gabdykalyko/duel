@@ -77,6 +77,20 @@ Rails.application.routes.draw do
     post   "arenas/:id/games/:game_id/result", to: "site/arenas#result", as: :site_arena_result
     post   "arenas/:id/games/:game_id/cancel", to: "site/arenas#cancel_game", as: :site_arena_cancel_game
     patch  "arenas/:id/players/:user_id", to: "site/arenas#pause_player", as: :site_arena_player
+    # The bell and the profile, on the app's paths.
+    get    "notifications", to: "site/notifications#index", as: :site_notifications
+    post   "notifications/read_all", to: "site/notifications#read_all", as: :site_notifications_read_all
+    post   "notifications/:id/open", to: "site/notifications#open", as: :site_notification_open
+    get    "me", to: "site/me#show", as: :site_me
+    patch  "me", to: "site/me#update"
+    delete "me", to: "site/me#destroy"
+    post   "me/photo", to: "site/me#photo", as: :site_me_photo
+    delete "me/photo", to: "site/me#remove_photo"
+    post   "me/courts/:id", to: "site/me#follow", as: :site_me_court
+    delete "me/courts/:id", to: "site/me#unfollow"
+    delete "me/blocks/:user_id", to: "site/me#unblock", as: :site_me_block
+    post   "me/recap/share", to: "site/me#share_recap", as: :site_me_recap_share
+    post   "support/conversation", to: "site/me#support", as: :site_support
   end
 
   # Signing up and signing in are the same act: "Войти через Telegram", then

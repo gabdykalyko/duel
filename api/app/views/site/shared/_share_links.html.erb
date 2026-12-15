@@ -1,6 +1,6 @@
 <%# A share link made a moment ago: WhatsApp, Telegram, or the address to copy. %>
 <div class="mt-3 flex flex-wrap gap-2">
-  <a href="https://wa.me/?text=<%= ERB::Util.url_encode("#{shared["message"]}\n#{shared["url"]}") %>" target="_blank" rel="noopener" class="<%= button_classes(:secondary, css: "min-h-9") %>">WhatsApp</a>
-  <a href="https://t.me/share/url?url=<%= ERB::Util.url_encode(shared["url"]) %>&text=<%= ERB::Util.url_encode(shared["message"]) %>" target="_blank" rel="noopener" class="<%= button_classes(:secondary, css: "min-h-9") %>">Telegram</a>
+  <a href="https://wa.me/?text=<%= ERB::Util.url_encode([ shared["message"], shared["url"] ].compact_blank.join("\n")) %>" target="_blank" rel="noopener" class="<%= button_classes(:secondary, css: "min-h-9") %>">WhatsApp</a>
+  <a href="https://t.me/share/url?url=<%= ERB::Util.url_encode(shared["url"]) %><%= "&text=#{ERB::Util.url_encode(shared["message"])}" if shared["message"].present? %>" target="_blank" rel="noopener" class="<%= button_classes(:secondary, css: "min-h-9") %>">Telegram</a>
   <input type="text" readonly value="<%= shared["url"] %>" aria-label="<%= t("app.matches.share_copy") %>" class="min-h-9 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 text-sm" onfocus="this.select()">
 </div>

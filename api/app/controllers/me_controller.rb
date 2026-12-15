@@ -46,17 +46,14 @@ class MeController < ApplicationController
   # returns the same link.
   def share_recap
     year = params[:year].presence&.to_i || Time.zone.today.year
-    share = RecapShare.find_or_create_by!(user: current_user, year: year, league_season_id: nil)
-    card = YearCard.new(share)
-    return render json: { error: I18n.t("errors.invalid_state") }, status: :unprocessable_entity if card.recap[:matches].zero?
+    card = RecapShare.year_card_for(current_user, year)
+    return render json: { error: I18n.t("errors.invalid_state") }, status: :unprocessable_entity unless card
 
-    render json: { share: { url: share.url, image_url: "#{share.url}/card.png", message: card.message } }
-  rescue ActiveRecord::RecordNotUnique
-    retry
+    render json: { share: { url: card.share.url, image_url: "#{card.share.url}/card.png", message: card.message } }
   end
 
   def upload_photo
-    error = photo_upload_error(params[:photo])
+    error = User.photo_upload_error(params[:photo])
     return render(json: { errors: [ error ] }, status: :unprocessable_entity) if error
 
     current_user.photo.attach(params[:photo])
@@ -103,23 +100,6 @@ class MeController < ApplicationController
   end
 
   private
-
-  # Checked before attaching, so a rejected upload never becomes a blob in
-  # storage. User validates the same rules again for every other way in.
-  def photo_upload_error(upload)
-    return I18n.t("errors.photo_required") if upload.blank? || !upload.respond_to?(:tempfile)
-
-    if upload.size.to_i > User::PHOTO_MAX_BYTES
-      return I18n.t("errors.photo_too_large", max: User::PHOTO_MAX_BYTES / 1.megabyte)
-    end
-
-    # What the file is, not what the request claimed — the browser-declared
-    # content type is a header anyone can write by hand.
-    type = Marcel::MimeType.for(upload.tempfile, name: upload.original_filename)
-    return I18n.t("errors.photo_unsupported_type") unless User::PHOTO_CONTENT_TYPES.include?(type)
-
-    nil
-  end
 
   def assessed_level
     answers = params[:answers]
