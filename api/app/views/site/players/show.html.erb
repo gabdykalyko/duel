@@ -60,9 +60,38 @@
     <% if @card.me? %>
       <a href="<%= SiteNav.path(:profile) %>" class="<%= button_classes(:secondary, css: "mt-5 w-full lg:w-auto") %>"><%= t("app.sections.profile") %></a>
     <% else %>
-      <%# Challenging, writing, blocking and reporting: on the player's card in the app until the site has them. %>
-      <div class="mt-5 grid gap-2 lg:flex lg:flex-wrap lg:items-center">
-        <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="<%= button_classes(:primary) %>"><%= icon(:flash, size: 18) %><%= t("app.challenges.propose_challenge") %></a>
+      <%# Challenging is here; writing, blocking and reporting stay on the card in the app until the site has them. %>
+      <% open = @challenge.errors.any? %>
+      <div class="mt-5 grid gap-2 lg:flex lg:flex-wrap lg:items-start">
+        <details class="group lg:open:order-last lg:open:basis-full" <%= "open" if open %>>
+          <summary class="<%= button_classes(:primary, css: "w-full list-none lg:w-auto [&::-webkit-details-marker]:hidden group-open:hidden") %>"><%= icon(:flash, size: 18) %><%= t("app.challenges.propose_challenge") %></summary>
+          <%= form_with url: site_player_challenge_path(u[:id]), method: :post, class: "grid gap-4 border-t border-line pt-4" do %>
+            <% if @challenge.errors.any? %>
+              <p role="alert" class="m-0 rounded-md border border-loss bg-loss-soft px-4 py-3 text-sm"><%= @challenge.errors.full_messages.to_sentence %></p>
+            <% end %>
+            <div class="grid gap-4 lg:grid-cols-2">
+              <label class="grid gap-1 text-[13px] font-semibold text-muted"><%= t("app.challenges.scheduled_for_label") %>
+                <%= render "site/shared/when_field", name: "scheduled_for", id: "scheduled_for", value: @challenge.scheduled_for %>
+              </label>
+              <label class="grid gap-1 text-[13px] font-semibold text-muted"><%= t("app.challenges.location_label") %>
+                <input type="text" name="location" value="<%= @challenge.location %>" maxlength="200" list="courts" autocomplete="off" placeholder="<%= t("app.challenges.location_placeholder") %>" class="min-h-11 w-full rounded-md border border-line bg-surface px-3 text-[15px] font-normal text-text">
+              </label>
+            </div>
+            <%= render "site/shared/courts_list", id: "courts", courts: @courts %>
+            <label class="grid gap-1 text-[13px] font-semibold text-muted"><%= t("app.challenges.message_label") %>
+              <textarea name="message" rows="3" maxlength="1000" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-[15px] font-normal text-text"><%= @challenge.message %></textarea>
+            </label>
+            <label class="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3">
+              <input type="hidden" name="rated" value="0">
+              <input type="checkbox" name="rated" value="1" class="mt-1 h-5 w-5 accent-[var(--color-hot)]" <%= "checked" if @challenge.rated != false %>>
+              <span><span class="block font-semibold"><%= t("app.rated.label") %></span><span class="block text-xs text-muted"><%= t("app.rated.hint_on") %> <%= t("app.rated.hint_off") %></span></span>
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button class="<%= button_classes(:primary, css: "flex-1 lg:flex-none") %>"><%= icon(:send, size: 18) %><%= t("app.challenges.send") %></button>
+              <button type="button" class="<%= button_classes(:ghost) %>" onclick="this.closest('details').open = false"><%= t("app.common.cancel") %></button>
+            </div>
+          <% end %>
+        </details>
         <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="<%= button_classes(:secondary) %>"><%= icon(:chat, size: 18) %><%= t("app.chat.message_button") %></a>
         <span class="flex justify-center gap-5 pt-1 text-sm lg:ml-auto lg:pt-0">
           <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="text-muted hover:text-text"><%= t("app.block.block") %></a>

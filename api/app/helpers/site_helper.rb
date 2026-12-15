@@ -82,6 +82,16 @@ module SiteHelper
   # "Завтра, 19:00".
   def site_when(time) = "#{site_day(time)}, #{site_clock(time)}"
 
+  # A datetime-local value: Almaty's wall clock, to the minute.
+  def local_input(time) = time && local_time(time).strftime("%Y-%m-%dT%H:%M")
+
+  # Now, down to a quarter hour: the browser counts a 15-minute step from
+  # min, so min has to sit on one for 19:30 to be valid.
+  def quarter_now
+    now = Time.current.in_time_zone(ZONE)
+    now.change(min: now.min / 15 * 15)
+  end
+
   # "14 декабря 2026" / "14 желтоқсан 2026": the month names the share cards use.
   def site_date(date, year: true)
     date = date.respond_to?(:in_time_zone) && !date.is_a?(Date) ? local_time(date).to_date : date.to_date

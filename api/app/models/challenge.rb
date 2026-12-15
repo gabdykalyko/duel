@@ -119,6 +119,112 @@ class Challenge < ApplicationRecord
     challenge
   end
 
+  # What either player does with a challenge, from the API (POST
+  # /challenges/:id/…) or the site's «Игры». Each raises ActionRefused when
+  # it is not this player's to do, or not now.
+
+  # An answer to an open posting: the first one accepted takes the slot, and
+  # the others are told it is gone.
+  def accept_by!(user)
+    raise ActionRefused, :forbidden unless opponent_id == user.id
+    raise ActionRefused, :invalid_state unless status_pending?
+
+    if open_game
+      declined = nil
+      Challenge.transaction do
+        declined = open_game.fill_with!(self)
+        raise ActiveRecord::Rollback if declined.nil?
+        update!(status: :accepted, accepted_at: Time.current)
+      end
+      raise ActionRefused, :invalid_state if declined.nil?
+      OpenGame.tell_closed(declined, user)
+    else
+      update!(status: :accepted, accepted_at: Time.current)
+    end
+    GameReminderJob.schedule_for(self)
+    tell(challenger, :challenge_accepted, user)
+  end
+
+  def decline_by!(user)
+    raise ActionRefused, :forbidden unless opponent_id == user.id
+    raise ActionRefused, :invalid_state unless status_pending?
+
+    update!(status: :declined)
+    tell(challenger, :challenge_declined, user)
+  end
+
+  # A sent challenge can be taken back by whoever sent it. An agreed game can be
+  # called off by either player — before, the one who accepted had no way out
+  # but not to come. Inside the last day it counts as a late cancellation.
+  def cancel_by!(user)
+    if status_pending?
+      raise ActionRefused, :forbidden unless challenger_id == user.id
+    elsif status_accepted?
+      raise ActionRefused, :forbidden unless participant?(user)
+    else
+      raise ActionRefused, :invalid_state
+    end
+
+    was_accepted = status_accepted?
+    update!(status: :cancelled, cancelled_by: user, cancelled_late: late_to_cancel?)
+    if was_accepted && open_game
+      # The responder backed out: the slot goes back up. The author called off
+      # their own posting's game: it comes down.
+      if user.id == challenger_id
+        open_game.reopen!
+      else
+        open_game.update!(status: :withdrawn) if open_game.status_filled?
+      end
+    end
+    tell(opponent_for(user), :challenge_cancelled, user)
+  end
+
+  # Setting or moving the time and court of an agreed game — how a league
+  # pairing, which starts with neither, gets them, and how any game moves when
+  # plans change. Starts the reminders over and asks both to confirm again.
+  # The location is left alone unless given (`location: :keep`). False with
+  # errors when the time is missing or past.
+  def schedule_by(user, at:, location: :keep)
+    raise ActionRefused, :forbidden unless participant?(user)
+    raise ActionRefused, :invalid_state unless status_accepted? && match.nil?
+
+    if at.nil? || at <= Time.current
+      errors.add(:scheduled_for, :must_be_in_the_future)
+      return false
+    end
+
+    assign_attributes(
+      scheduled_for: at,
+      challenger_confirmed_at: nil, opponent_confirmed_at: nil,
+      reminded_day_at: nil, reminded_soon_at: nil
+    )
+    self.location = location.to_s.strip.presence unless location == :keep
+    return false unless save
+
+    GameReminderJob.schedule_for(self)
+    tell(opponent_for(user), :game_scheduled, user, scheduled_for: at.iso8601, location: self.location)
+    true
+  end
+
+  # "I'll be there." Tells the other player, which is the point of it.
+  def attend_by!(user)
+    raise ActionRefused, :invalid_state unless confirmable_by?(user)
+
+    confirm_attendance!(user)
+    tell(opponent_for(user), :game_attending, user, scheduled_for: scheduled_for.iso8601)
+  end
+
+  # The one who came says the other did not. One side's word, so the other is
+  # told at once and can report it if it is untrue; it closes the challenge and
+  # counts against the absent player's turn-up.
+  def report_no_show_by!(user)
+    raise ActionRefused, :invalid_state unless no_show_reportable_by?(user)
+
+    absent = opponent_for(user)
+    update!(status: :no_show, no_show_user: absent, no_show_reported_at: Time.current)
+    tell(absent, :no_show_reported, user, scheduled_for: scheduled_for.iso8601)
+  end
+
   def participant?(user)
     user.id == challenger_id || user.id == opponent_id
   end
@@ -170,6 +276,15 @@ class Challenge < ApplicationRecord
   end
 
   private
+
+  def tell(recipient, kind, actor, extra = {})
+    Notification.create_safely(recipient, kind, {
+      challenge_id: id,
+      actor_full_name: actor.full_name || actor.email,
+      sport_name: sport.name(:en)
+    }.merge(extra))
+    self
+  end
 
   def rated_is_fixed
     errors.add(:rated, :fixed) if rated_changed?

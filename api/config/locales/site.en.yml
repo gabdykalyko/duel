@@ -13,5 +13,11 @@ en:
       previous: "Back"
       page: "Page %{page} of %{pages}"
       how_hint: "Glicko-2, as on Lichess: strength on the NTRP scale and how sure it is."
+    challenges:
+      turn:
+        you: "Your move"
+        them: "Their move"
+        done: "Finished"
+      set: "Set %{number}"
     date:
       weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]

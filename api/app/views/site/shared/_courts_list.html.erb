@@ -1,0 +1,4 @@
+<%# The courts we know, offered under a free-text place: a court we have not listed must never make a game impossible. %>
+<datalist id="<%= id %>">
+  <% courts.each do |court| %><option value="<%= court.label %>"><%= court.city %></option><% end %>
+</datalist>

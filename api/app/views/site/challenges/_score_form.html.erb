@@ -1,0 +1,32 @@
+<%# Who won and the sets (the app's ReportMatchModal): for recording a result and for the one correction. Blank rows are left out. %>
+<% sets = Array(local_assigns[:sets]).presence || [ [ 6, 0 ] ] %>
+<% shown = [ sets.size, 3 ].max %>
+<%= form_with url: url, method: method, class: "grid gap-3 rounded-md border border-line bg-bg p-3", data: { controller: "sets" } do %>
+  <fieldset class="m-0 border-0 p-0">
+    <legend class="mb-1.5 text-[13px] font-semibold text-muted"><%= t("app.matches.winner") %></legend>
+    <div class="grid grid-cols-2 gap-2">
+      <% card.players.each do |player| %>
+        <label class="cursor-pointer">
+          <input type="radio" name="winner_id" value="<%= player[:id] %>" class="peer sr-only" <%= "checked" if player[:id] == winner_id %> required>
+          <span class="flex min-h-11 items-center justify-center rounded-md border border-line bg-surface px-3 text-center text-sm font-semibold text-muted peer-checked:border-hot peer-checked:bg-hot peer-checked:text-hot-ink peer-focus-visible:ring-2 peer-focus-visible:ring-hot"><%= player_name(player) %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+  <fieldset class="m-0 border-0 p-0">
+    <legend class="mb-1.5 text-[13px] font-semibold text-muted"><%= t("app.matches.score") %></legend>
+    <div class="grid gap-1.5">
+      <% 5.times do |i| %>
+        <% a, b = sets[i] %>
+        <div class="flex items-center gap-2" data-sets-target="row" <%= "hidden" if i >= shown %>>
+          <input type="number" inputmode="numeric" min="0" max="99" name="sets[<%= i %>][a]" value="<%= a %>" aria-label="<%= t("site.challenges.set", number: i + 1) %> · 1" class="h-10 w-16 rounded-md border border-line bg-surface text-center text-[15px]">
+          <span class="text-muted">—</span>
+          <input type="number" inputmode="numeric" min="0" max="99" name="sets[<%= i %>][b]" value="<%= b %>" aria-label="<%= t("site.challenges.set", number: i + 1) %> · 2" class="h-10 w-16 rounded-md border border-line bg-surface text-center text-[15px]">
+          <span class="text-xs text-muted"><%= t("site.challenges.set", number: i + 1) %></span>
+        </div>
+      <% end %>
+    </div>
+    <button type="button" class="mt-1.5 text-sm font-semibold text-hot-text" data-sets-target="more" data-action="sets#more" <%= "hidden" if shown >= 5 %>><%= t("app.matches.add_set") %></button>
+  </fieldset>
+  <div><button class="<%= button_classes(:primary) %>"><%= t("app.common.save") %></button></div>
+<% end %>
