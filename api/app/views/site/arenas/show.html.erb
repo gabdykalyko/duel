@@ -1,0 +1,154 @@
+<% a = @data %>
+<% me = a[:me] %>
+<% open = a[:status] != "finished" %>
+<% content_for :title, a[:name] %>
+<div class="max-w-5xl" <% if open %>data-controller="refresh"<% end %>>
+  <a href="<%= site_league_path(anchor: "arenas") %>" class="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted no-underline hover:text-text"><%= icon(:back, size: 16) %><%= t("app.league.title") %></a>
+
+  <header class="mb-4">
+    <h1 class="m-0 font-display text-xl font-extrabold leading-tight lg:text-2xl"><%= a[:name] %></h1>
+    <p class="m-0 mt-1 text-sm text-muted"><%= arena_when(a) %> · <%= a[:location] %></p>
+    <p class="m-0 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+      <span class="rounded-full px-2 py-0.5 font-semibold <%= a[:status] == "running" ? "bg-hot text-hot-ink" : "bg-surface2 text-text" %>"><%= t("app.arena.status_#{a[:status]}") %></span>
+      <span><%= t("app.arena.host", name: player_name(a[:host])) %></span>
+      <span><%= t("app.arena.players", count: a[:players_count]) %></span>
+    </p>
+    <p class="mb-0 mt-2 max-w-2xl text-xs leading-[17px] text-muted"><%= t("app.arena.rules") %></p>
+  </header>
+
+  <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+    <div class="grid min-w-0 gap-4">
+      <%# The viewer's own state: check in, on court, on a break, their place. %>
+      <section class="rounded-lg border border-line bg-surface p-4">
+        <% if a[:is_host] %>
+          <p class="m-0 text-sm text-muted"><%= t("app.arena.host_self") %></p>
+        <% elsif !me %>
+          <% if open %>
+            <p class="m-0 text-sm"><%= t("app.arena.check_in_hint") %></p>
+            <%= button_to t("app.arena.check_in"), site_arena_check_in_path(a[:id]), class: button_classes(:primary, css: "mt-3 w-full lg:w-auto") %>
+          <% else %>
+            <p class="m-0 text-sm text-muted"><%= t("app.arena.status_finished") %></p>
+          <% end %>
+        <% else %>
+          <% if me[:final_place] %>
+            <p class="m-0 flex items-center gap-2 font-display text-lg font-bold"><%= icon(:trophy, size: 20) %><%= t("app.arena.final_place", place: me[:final_place], players: a[:players_count]) %></p>
+          <% elsif me[:state] == "playing" && me[:court] %>
+            <p class="m-0 font-display text-lg font-bold text-hot-text"><%= t("app.arena.playing", court: me[:court], name: player_name(me[:opponent] || {})) %></p>
+          <% elsif me[:state] == "paused" %>
+            <p class="m-0 text-sm"><%= t("app.arena.paused") %></p>
+          <% elsif open %>
+            <p class="m-0 text-sm"><%= t("app.arena.waiting") %></p>
+          <% end %>
+          <p class="m-0 mt-2 font-semibold"><%= t("app.arena.you", points: me[:points], wins: me[:wins], losses: me[:losses]) %></p>
+          <% if me[:on_fire] && open %><p class="m-0 mt-1 text-sm text-hot-text"><%= t("app.arena.on_fire") %></p><% end %>
+          <% if open %>
+            <% if me[:state] == "paused" %>
+              <%= button_to t("app.arena.resume"), site_arena_pause_path(a[:id]), method: :patch, params: { paused: false }, class: button_classes(:primary, css: "mt-3") %>
+            <% else %>
+              <%= button_to t("app.arena.pause"), site_arena_pause_path(a[:id]), method: :patch, params: { paused: true }, class: button_classes(:secondary, css: "mt-3") %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </section>
+
+      <% if a[:is_host] && open %>
+        <section class="rounded-lg border border-hot bg-surface p-4">
+          <p class="m-0 text-sm"><%= t("app.arena.host_panel") %></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <% if a[:status] == "scheduled" %>
+              <%= button_to t("app.arena.start"), site_arena_start_path(a[:id]), class: button_classes(:primary) %>
+              <%= button_to t("app.arena.cancel_arena"), site_arena_finish_path(a[:id]), class: button_classes(:secondary),
+                    form: { data: { turbo_confirm: t("app.arena.cancel_arena_confirm") } } %>
+            <% elsif a[:status] == "running" %>
+              <%= button_to t("app.arena.finish"), site_arena_finish_path(a[:id]), class: button_classes(:secondary),
+                    form: { data: { turbo_confirm: t("app.arena.finish_confirm") } } %>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+
+      <% if a[:status] == "running" && a[:courts] %>
+        <section>
+          <h2 class="mb-2 mt-0 text-[15px] font-bold"><%= t("app.arena.courts") %></h2>
+          <div class="grid gap-2 sm:grid-cols-2">
+            <% a[:courts].each do |court| %>
+              <% game = court[:game] %>
+              <article class="rounded-lg border <%= game ? "border-line" : "border-dashed border-line" %> bg-surface p-3">
+                <p class="m-0 text-[13px] font-bold"><%= t("app.arena.court", number: court[:number]) %></p>
+                <% if game %>
+                  <p class="m-0 mt-1 text-sm"><%= player_name(game[:player1]) %> — <%= player_name(game[:player2]) %></p>
+                  <% if a[:is_host] %>
+                    <%= form_with url: site_arena_result_path(a[:id], game[:id]), method: :post, class: "mt-2 grid gap-1.5" do %>
+                      <label class="text-xs text-muted" for="score-<%= game[:id] %>"><%= t("app.arena.score_order", name: player_name(game[:player1])) %></label>
+                      <div class="flex gap-2">
+                        <input id="score-<%= game[:id] %>" name="score" required placeholder="6:4" autocomplete="off" inputmode="text" class="min-h-10 w-28 min-w-0 flex-1 rounded-md border border-line bg-bg px-3 text-[15px]">
+                        <button class="<%= button_classes(:primary, css: "min-h-10") %>"><%= t("app.arena.record") %></button>
+                      </div>
+                    <% end %>
+                    <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                      <% [ game[:player1], game[:player2] ].each do |p| %>
+                        <%= button_to t("app.arena.absent", name: player_name(p)), site_arena_cancel_game_path(a[:id], game[:id]), params: { absent_id: p[:id] },
+                              class: "cursor-pointer bg-transparent p-0 text-xs text-muted underline hover:text-text",
+                              form: { data: { turbo_confirm: t("app.arena.absent_confirm", name: player_name(p)) } } %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                <% else %>
+                  <p class="m-0 mt-1 text-sm text-muted"><%= t(court[:taken] ? "app.arena.court_taken" : "app.arena.court_free") %></p>
+                <% end %>
+              </article>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+
+      <% if a[:recent].present? %>
+        <section class="lg:hidden">
+          <%= render "site/arenas/recent", games: a[:recent] %>
+        </section>
+      <% end %>
+    </div>
+
+    <aside class="mt-4 grid gap-4 lg:mt-0">
+      <% if a[:standings].present? %>
+        <section>
+          <h2 class="mb-2 mt-0 text-[15px] font-bold"><%= t("app.arena.table") %></h2>
+          <table class="w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-line bg-surface text-sm">
+            <thead class="text-left text-[11px] uppercase tracking-wide text-muted">
+              <tr>
+                <th class="w-8 py-2 pl-3 font-semibold">#</th>
+                <th class="py-2 font-semibold"><%= t("app.arena.col_player") %></th>
+                <th class="w-12 py-2 text-right font-semibold"><%= t("app.arena.col_record") %></th>
+                <th class="w-14 py-2 pr-3 text-right font-semibold"><%= t("app.arena.col_points") %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% a[:standings].each do |row| %>
+                <% mine = row[:user][:id] == current_player.id %>
+                <tr class="<%= "bg-hot-soft" if mine %>">
+                  <td class="border-t border-line py-2 pl-3 align-top text-muted"><%= row[:place] %></td>
+                  <td class="w-full max-w-0 border-t border-line py-2 pr-2 align-top">
+                    <a href="<%= site_player_path(row[:user][:id]) %>" class="block truncate text-text no-underline hover:underline <%= mine ? "font-bold" : "font-medium" %>"><%= player_name(row[:user]) %><%= " 🔥" if row[:on_fire] && open %></a>
+                    <% if open %>
+                      <span class="flex flex-wrap items-center gap-x-2 text-[11px] text-muted"><%= t("app.arena.state_#{row[:state]}") %>
+                        <% if a[:is_host] %>
+                          <%= button_to (row[:state] == "paused" ? t("app.arena.resume") : t("app.arena.pause_player")), site_arena_player_path(a[:id], row[:user][:id]),
+                                method: :patch, params: { paused: row[:state] != "paused" }, class: "cursor-pointer bg-transparent p-0 text-[11px] font-semibold text-hot-text hover:underline" %>
+                        <% end %>
+                      </span>
+                    <% end %>
+                  </td>
+                  <td class="border-t border-line py-2 text-right align-top tabular-nums text-muted"><%= row[:wins] %>–<%= row[:losses] %></td>
+                  <td class="border-t border-line py-2 pr-3 text-right align-top font-display font-bold tabular-nums"><%= row[:points] %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </section>
+      <% end %>
+      <% if a[:recent].present? %>
+        <section class="hidden lg:block"><%= render "site/arenas/recent", games: a[:recent] %></section>
+      <% end %>
+    </aside>
+  </div>
+</div>

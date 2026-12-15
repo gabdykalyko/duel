@@ -113,6 +113,18 @@ don't second-guess them later when the reasons fade.
     of open games, and a card with its actions in place is one click less;
     the forms (score, time) open inside the card (`<details>`, no script but
     "+ сет").
+- **Weekend arenas** (PR 4c, 2026-12-15): `/arenas/:id` and the list on
+  `/league` (`/arenas` goes there). The rules were already `Arena`'s
+  (`#check_in!`, `#pause!`, `#start!`, `#record!`, `#cancel!`, `#finish!`);
+  the site's actions call them as the API's do.
+  - While an arena is on, the page refreshes itself every 10 s, as the app
+    polls: a Stimulus controller asks Turbo for the same page, which morphs
+    in place (`turbo-refresh-method` is `morph`), and waits while the host is
+    typing a score. **Rejected** for now: a Turbo Stream over Solid Cable —
+    an arena is a few hours a weekend, a poll is what the app does, and the
+    socket work is PR 5's (chat), which this can join later.
+  - The host types the score as in the app ("6:4 3:6 10:8", first name
+    first); `Arena.read_sets` still decides what counts.
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns
