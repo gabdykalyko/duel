@@ -9,7 +9,8 @@ api/      Rails 8.1 API-only — Postgres 16 on 5433, Devise + devise-jwt, alba,
           Avo, glicko2; Solid Queue inside Puma, Solid Cable, Solid Cache
 mobile/   Expo SDK 58 + React Native 0.88 + expo-router (dev: localhost:8081);
           iOS, Android and the web build under /app (ADR 0001 in hokage-ops)
-docs/     decisions.md (why), roadmap.md (what next), deployment.md, development.md
+docs/     decisions.md (why), surfaces.md (what is on the site, what in the app),
+          roadmap.md (what next), deployment.md, development.md
 ```
 
 **Per-project rules live in `.claude/rules/{api,mobile}.md`** and load when
@@ -42,6 +43,9 @@ Reasons and rejected alternatives are in `docs/decisions.md`.
   challenge by its two players.
 - **Chat is a WebSocket with the poll kept as a fallback.** Tunnels and proxies
   eat WebSockets; don't delete the poll.
+- **The site and the app share the core** (ADR 0002 in `hokage-ops`): a
+  feature in the "both" rows of `docs/surfaces.md` changes on both sides in
+  one PR, or the PR links the task for the other side.
 
 ## Boundaries
 

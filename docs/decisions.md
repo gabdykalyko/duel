@@ -6,6 +6,39 @@ don't second-guess them later when the reasons fade.
 
 ## Stack
 
+### The whole site is Rails, the app is iOS and Android
+- **Decided 2026-12-15** with [ADR 0002](https://github.com/gabdykalyko/hokage-ops/blob/main/docs/decisions/0002-client-architecture.md)
+  in `hokage-ops` (accepted by the owner), which replaces ADR 0001's "the
+  product after sign-in is one Expo app, its web build under `/app`".
+- **Picked**: the site is all of Duel, public pages and everything after
+  sign-in, rendered by Rails: ERB, Turbo (Drive, Frames, Streams), Stimulus
+  for the little JavaScript a page needs, Tailwind v4 on `design/tokens.json`.
+  At a computer it is a site (a side menu, wide tables, hover); on a phone the
+  same templates with a bottom bar. The site signs in with the Rails session
+  cookie (`_duel_session`, as the web build did). The Expo app is built for
+  iOS and Android only (`platforms: ["ios", "android"]`), with its JWT in
+  `expo-secure-store`; its web build and `/app` go, and `/app/*` redirects
+  (301) to the matching page of the site. What is on the site and what is in
+  the app: [surfaces.md](surfaces.md), a copy of Duel's section in
+  `hokage-ops/docs/surfaces.md`; a PR that changes a feature in its "both"
+  rows changes both sides or links the task for the other.
+- **Order** (`hokage-ops/docs/research/migration-plan.md`, section "v2",
+  duel): this record and `surfaces.md`; sign-in and the signed-in layout;
+  rating, ladder, league and the player's card; open games, challenges,
+  matches, arenas and courts; the chat on Turbo Streams; notifications,
+  profile, year, support, FAQ, what's new and deletion; the `/app/*`
+  redirects; then the web build is removed. Until a page exists on the site,
+  its screen under `/app` keeps working.
+- **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
+  column and bottom tabs), and the owner's condition is "the web is the web,
+  the app is the app". The cost the owner accepted: a screen in both columns
+  of `surfaces.md` is written twice; the rules, the API and the tokens are
+  shared.
+- **Rejected** (in the ADR): Hotwire Native (the screen is a web page inside
+  a native frame, App Store 4.2 risk, and the Expo app would be thrown away);
+  Expo everywhere with a desktop layout (every wide screen a second
+  `*.web.tsx`, 0.9 MB of JS before the first screen, no real tables or links).
+
 ### Rails 8.1 API + React/Vite + Expo
 - **Picked**: Rails for the backend (developer is fluent), React/Vite
   for web (fastest scaffold), Expo for mobile (closest to React for
@@ -89,6 +122,11 @@ don't second-guess them later when the reasons fade.
 - **Unchanged**: EAS builds the phone app. It is a build service, not a host.
 
 ### One image for the API and the web client, the API under `/api`
+- **The web build part is superseded 2026-12-15 by ADR 0002 in
+  `hokage-ops`** ("The whole site is Rails, the app is iOS and Android"
+  above): `/app` is going away, and so are the old `web/` addresses that
+  redirect into it. The `/api` prefix stays, for the reason below: the site's
+  pages and the API share paths (`/players/12`, `/challenges`).
 - **Since 2026-12-15** the web client in this image is the Expo app's web
   build under `/app`; `web/` is gone, and its old addresses redirect into
   `/app` (`WebClient::LEGACY`). The `/api` prefix stays for the reason below.
@@ -121,6 +159,10 @@ don't second-guess them later when the reasons fade.
   deploy. Fine for a beta; revisit before real users.
 
 ### Public pages are Rails, the product is the app
+- **"The product is the app" is superseded 2026-12-15 by ADR 0002 in
+  `hokage-ops`**: the signed-in product is on the site too, and an action on a
+  public page links to the site's page, not into `/app`. The public pages
+  themselves stay as described here.
 - **Decided 2026-12-14** with ADR 0001 (`hokage-ops`), step 1 of its plan.
 - **Picked**: Rails renders what people find by search or open from a link,
   as ERB with Tailwind v4 on the design tokens (`tailwindcss-rails`, no Node;
@@ -221,6 +263,9 @@ don't second-guess them later when the reasons fade.
   standard keeps GraphQL only where it exists.
 
 ### What only `web/` could do moves into `*.web` files
+- **Superseded 2026-12-15 by ADR 0002 in `hokage-ops`**: there is no web
+  build of the app any more, so no `*.web.*` files; the site does at a
+  computer what these files did.
 - **Decided 2026-12-15**, step 4 of ADR 0001's plan, before `web/` goes.
 - **Picked**: the gaps that made the web build worse than `web/` are closed
   in the app, a web difference in a `*.web.ts(x)` file next to the native
@@ -240,6 +285,9 @@ don't second-guess them later when the reasons fade.
   `*.web.tsx` when there is a reason.
 
 ### The app's web build under `/app`, from the same image
+- **Superseded 2026-12-15 by ADR 0002 in `hokage-ops`**: the app is built
+  for iOS and Android only; `/app/*` redirects to the site's pages, and the
+  image no longer runs `expo export --platform web`.
 - **Decided 2026-12-14** with ADR 0001 (`hokage-ops`), step 2 of its plan.
 - **Picked**: the Dockerfile exports `mobile/` for the web (`npx expo export
   -p web`, `web.output: "single"`, `experiments.baseUrl: "/app"`,
@@ -848,6 +896,10 @@ don't second-guess them later when the reasons fade.
   app on the metro signed you out and cost a new SMS code.
 
 ### The web build signs in with a cookie, the phone with a token
+- **2026-12-15, ADR 0002 in `hokage-ops`**: the cookie is now the Rails
+  site's session; the web build that used it goes away. Nothing about the
+  credentials changes: the site's sign-in polls the same
+  `POST /auth/telegram/session`.
 - **Decided 2026-12-14** with ADR 0001 (`hokage-ops`, STANDARDS §2), which
   approved this change to the sign-in.
 - **Picked**: the web build of the app polls `POST /auth/telegram/session`
