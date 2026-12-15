@@ -44,6 +44,22 @@ Rails.application.routes.draw do
     post   "games/:id/responses", to: "site/games#respond", as: :site_game_respond
     patch  "games/:id/withdraw", to: "site/games#withdraw", as: :site_game_withdraw
     get    "players/:id", to: "site/players#show", as: :site_player, constraints: { id: /\d+/ }
+    post   "players/:id/challenges", to: "site/players#challenge", as: :site_player_challenge
+    # «Игры»: the viewer's challenges and their results, on the API's paths.
+    get    "challenges", to: "site/challenges#index", as: :site_challenges
+    get    "challenges/:id", to: "site/challenges#show", constraints: { id: /\d+/ }
+    post   "challenges/:id/accept", to: "site/challenges#accept", as: :site_challenge_accept
+    post   "challenges/:id/decline", to: "site/challenges#decline", as: :site_challenge_decline
+    post   "challenges/:id/cancel", to: "site/challenges#cancel", as: :site_challenge_cancel
+    patch  "challenges/:id/schedule", to: "site/challenges#schedule", as: :site_challenge_schedule
+    post   "challenges/:id/attend", to: "site/challenges#attend", as: :site_challenge_attend
+    post   "challenges/:id/no_show", to: "site/challenges#no_show", as: :site_challenge_no_show
+    post   "challenges/:id/matches", to: "site/matches#create", as: :site_challenge_matches
+    post   "matches/:id/confirm", to: "site/matches#confirm", as: :site_match_confirm
+    post   "matches/:id/dispute", to: "site/matches#dispute", as: :site_match_dispute
+    patch  "matches/:id/correct", to: "site/matches#correct", as: :site_match_correct
+    post   "matches/:id/feedback", to: "site/matches#feedback", as: :site_match_feedback
+    post   "matches/:id/share", to: "site/matches#share", as: :site_match_share
   end
 
   # Signing up and signing in are the same act: "Войти через Telegram", then

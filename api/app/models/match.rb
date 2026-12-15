@@ -64,6 +64,117 @@ class Match < ApplicationRecord
 
   has_many :feedbacks, class_name: "MatchFeedback", dependent: :delete_all
 
+  # What the two players do with a result, from the API (/matches/…) or the
+  # site's «Игры». Each raises ActionRefused when it is not this player's to
+  # do, or not now.
+
+  # Recording the score of an agreed game; returned unsaved with its errors.
+  # `attrs`: winner_id, score_data and, optionally, played_at.
+  def self.report(challenge, reporter, attrs)
+    raise ActionRefused, :invalid_state unless challenge.status_accepted?
+
+    match = new(
+      challenge:    challenge,
+      sport:        challenge.sport,
+      player1:      challenge.challenger,
+      player2:      challenge.opponent,
+      winner_id:    attrs[:winner_id],
+      reporter:     reporter,
+      played_at:    attrs[:played_at] || Time.current,
+      reported_at:  Time.current,
+      score_data:   attrs[:score_data]&.to_h,
+      status:       :reported,
+      # Known from the start, so both clients can say so before it confirms.
+      rating_outcome: challenge.rated ? :pending : :friendly
+    )
+    return match unless match.save
+
+    challenge.update!(status: :played)
+    MatchAutoConfirmJob.set(wait_until: match.auto_confirm_at).perform_later(match.id)
+    other = match.opponent_of(reporter)
+    Notification.create_safely(other, :match_reported, {
+      match_id: match.id,
+      challenge_id: challenge.id,
+      actor_full_name: reporter.full_name || reporter.email,
+      you_won: match.winner_id == other.id
+    })
+    match
+  end
+
+  def confirm_by!(user)
+    raise ActionRefused, :forbidden if reporter_id == user.id
+    raise ActionRefused, :invalid_state unless claim_transition!(status: :confirmed, confirmed_at: Time.current)
+
+    RatingRecalculationJob.perform_later(id)
+    tell(reporter, :match_confirmed, user, you_won: winner_id == reporter_id)
+  end
+
+  # A second dispute means the reporter already had their correction and the
+  # two of them still disagree. Nothing more to try: write the match off.
+  def dispute_by!(user)
+    raise ActionRefused, :forbidden if reporter_id == user.id
+
+    already_corrected = corrected_at.present?
+    raise ActionRefused, :invalid_state unless claim_transition!(status: :disputed, disputed_at: Time.current)
+
+    if already_corrected
+      MatchVoiding.call(self)
+    else
+      MatchDisputeExpiryJob.set(wait_until: void_at).perform_later(id)
+      tell(reporter, :match_disputed, user)
+    end
+    reload
+  end
+
+  # The reporter's one chance to fix the score. Sends the match back to
+  # `reported` with a fresh 48h clock, so the opponent answers the corrected
+  # version rather than the original. False with errors when it does not save.
+  def correct_by(user, attrs)
+    raise ActionRefused, :forbidden unless correctable_by?(user)
+
+    corrected = Match.transaction do
+      lock!
+      next false unless correctable_by?(user)
+
+      assign_attributes(
+        winner_id:    attrs[:winner_id] || winner_id,
+        score_data:   attrs[:score_data]&.to_h || score_data,
+        played_at:    attrs[:played_at] || played_at,
+        status:       :reported,
+        reported_at:  Time.current,
+        corrected_at: Time.current,
+        disputed_at:  nil
+      )
+      save
+    end
+    return false unless corrected
+
+    MatchAutoConfirmJob.set(wait_until: auto_confirm_at).perform_later(id)
+    tell(opponent_of(user), :match_corrected, user)
+    reload
+    true
+  end
+
+  # "Would you play them again?" — private to the one answering; can be changed.
+  def answer_again!(user, again)
+    raise ActionRefused, :invalid_state unless status_confirmed?
+    raise ActionRefused, :invalid_state if again.nil?
+
+    feedbacks.find_or_initialize_by(user: user).update!(again: again)
+    reload
+  end
+
+  # A link to this result for WhatsApp or Telegram, made by one of the two
+  # players and carrying their own rating change. Asking again returns the
+  # same share.
+  def share_for(user)
+    raise ActionRefused, :invalid_state unless status_confirmed?
+
+    MatchShare.find_or_create_by!(match: self, user: user)
+  rescue ActiveRecord::RecordNotUnique
+    retry
+  end
+
   def sets
     score_data.is_a?(Hash) ? score_data["sets"] : nil
   end
@@ -80,6 +191,27 @@ class Match < ApplicationRecord
   end
 
   private
+
+  # Leaves `reported` exactly once, so two racing requests — or a confirm that
+  # lands at the same moment as MatchAutoConfirmJob — cannot both fire the
+  # notification and queue a recalculation.
+  def claim_transition!(attributes)
+    Match.transaction do
+      lock!
+      next false unless status_reported?
+      update!(attributes)
+      true
+    end
+  end
+
+  def tell(recipient, kind, actor, extra = {})
+    Notification.create_safely(recipient, kind, {
+      match_id: id,
+      challenge_id: challenge_id,
+      actor_full_name: actor.full_name || actor.email
+    }.merge(extra))
+    self
+  end
 
   # `presence: true` passed anything with a key, so `{"sets" => []}` — which the
   # web form produces when every set row is left blank — used to save a match

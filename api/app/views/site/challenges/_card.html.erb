@@ -1,0 +1,155 @@
+<%# One game on «Игры» (the app's card in (tabs)/challenges.tsx): who, what it is, whose move, the result, and what can be done now. %>
+<% c = card.challenge %>
+<% m = card.match %>
+<% other = card.other %>
+<% yours = card.turn == "you" %>
+<article id="challenge-<%= c.id %>" class="scroll-mt-20 rounded-lg border <%= yours ? "border-hot" : "border-line" %> bg-surface p-4">
+  <div class="flex items-start gap-3">
+    <% if other[:deleted] %>
+      <%= avatar(other, size: 40) %>
+      <div class="min-w-0 flex-1"><p class="m-0 font-semibold text-muted"><%= player_name(other) %></p>
+    <% else %>
+      <a href="<%= site_player_path(other[:id]) %>" class="shrink-0 no-underline"><%= avatar(other, size: 40) %></a>
+      <div class="min-w-0 flex-1"><a href="<%= site_player_path(other[:id]) %>" class="font-semibold text-text no-underline hover:underline"><%= player_name(other) %></a>
+    <% end %>
+      <p class="m-0 mt-0.5 text-xs text-muted">
+        <%= c.sport.name %> · <%= t("app.challenges.status.#{c.status}") %><%=
+          " · #{t(card.mine? ? "app.challenges.by_their_posting" : "app.challenges.by_posting")}" if c.open_game_id %><%=
+          " · #{t("app.challenges.league_tag", division: c.league_division.name)}" if c.league_division %><%=
+          " · #{t("app.challenges.ladder_tag", name: c.ladder.name)}" if c.ladder %><%=
+          " · #{t("app.rated.friendly_tag")}" unless c.rated %>
+      </p>
+      <% if card.hint %>
+        <p class="m-0 mt-1 text-[13px] <%= yours ? "font-semibold text-hot-text" : "text-muted" %>"><%= t("app.challenges.#{card.hint}") %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <% if c.scheduled_for || c.location.present? %>
+    <p class="m-0 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <% if c.scheduled_for %><span class="inline-flex items-center gap-1.5"><span class="text-muted"><%= icon(:calendar, size: 15) %></span><%= site_when(c.scheduled_for) %></span><% end %>
+      <% if c.location.present? %><span class="inline-flex min-w-0 items-center gap-1.5"><span class="text-muted"><%= icon(:pin, size: 15) %></span><span class="min-w-0 break-words"><%= c.location %></span></span><% end %>
+    </p>
+  <% end %>
+
+  <% if card.agreed? && card.ahead? && (card.confirmed_by_me? || card.confirmed_by_them?) %>
+    <ul class="m-0 mt-2 grid list-none gap-0.5 p-0 text-xs text-win">
+      <% if card.confirmed_by_me? %><li class="inline-flex items-center gap-1"><%= icon(:check, size: 13) %><%= t("app.challenges.you_confirmed") %></li><% end %>
+      <% if card.confirmed_by_them? %><li class="inline-flex items-center gap-1"><%= icon(:check, size: 13) %><%= t("app.challenges.they_confirmed") %></li><% end %>
+    </ul>
+  <% end %>
+  <% if c.status_no_show? %>
+    <p class="m-0 mt-2 text-xs text-muted"><%= t(c.no_show_user_id == current_player.id ? "app.challenges.no_show_you" : "app.challenges.no_show_them") %></p>
+  <% end %>
+  <% if c.status_cancelled? && c.cancelled_late && c.cancelled_by_id == current_player.id %>
+    <p class="m-0 mt-2 text-xs text-muted"><%= t("app.challenges.cancelled_late_you") %></p>
+  <% end %>
+  <% if card.pending? %>
+    <p class="m-0 mt-2 text-[11px] text-muted"><%= t("app.challenges.expires_at", when: site_when(c.expires_at)) %></p>
+    <% if c.ladder && !card.mine? %><p class="m-0 mt-0.5 text-xs text-hot-text"><%= t("app.challenges.ladder_pending_hint") %></p><% end %>
+  <% end %>
+  <% if c.message.present? %>
+    <p class="m-0 mt-2 whitespace-pre-line text-sm text-muted"><%= c.message %></p>
+  <% end %>
+
+  <% if m %>
+    <% winner = card.players.find { |p| p[:id] == m.winner_id } %>
+    <div class="mt-3 rounded-md bg-bg p-3">
+      <p class="m-0 text-[13px] font-semibold"><%= t("app.matches.won_by", name: player_name(winner)) %></p>
+      <% unless card.my_delta.nil? %>
+        <p class="m-0 mt-0.5 text-xs font-semibold <%= card.my_delta >= 0 ? "text-win" : "text-loss" %>"><%= t("app.matches.your_delta", delta: fmt_delta(card.my_delta)) %></p>
+      <% end %>
+      <% if card.score %><p class="m-0 mt-0.5 font-mono text-sm"><%= card.score %></p><% end %>
+      <p class="m-0 mt-0.5 text-[11px] text-muted"><%= t("app.matches.#{m.status}") %></p>
+      <% if m.rating_outcome_friendly? %><p class="m-0 mt-1 text-[11px] text-muted"><%= t("app.rated.match_friendly") %></p><% end %>
+      <% if m.rating_outcome_skipped_gap? %><p class="m-0 mt-1 text-[11px] text-hot-text"><%= t("app.matches.rating_capped", cap: Ntrp.scale_delta(RatingRecalculator::RATING_GAP_CAP)) %></p><% end %>
+
+      <% if card.can_correct? %>
+        <p class="mb-2 mt-2 text-[11px] text-muted"><%= t("app.matches.disputed_hint_reporter") %></p>
+        <details class="group">
+          <summary class="<%= button_classes(:primary, css: "min-h-9 list-none [&::-webkit-details-marker]:hidden group-open:mb-2") %>"><%= t("app.matches.correct") %></summary>
+          <%= render "site/challenges/score_form", card: card, url: site_match_correct_path(m.id), method: :patch, winner_id: m.winner_id, sets: m.sets %>
+        </details>
+      <% elsif m.status_disputed? && m.reporter_id != current_player.id %>
+        <p class="mb-0 mt-2 text-[11px] text-muted"><%= t("app.matches.disputed_hint_opponent") %></p>
+      <% end %>
+
+      <% if m.status_confirmed? %>
+        <% shared = @shared if @shared && @shared["match_id"] == m.id %>
+        <% if shared %>
+          <%= render "site/shared/share_links", shared: shared %>
+        <% else %>
+          <%= button_to site_match_share_path(m.id), class: button_classes(:secondary, css: "mt-3 min-h-9") do %><%= icon(:share, size: 16) %><%= t("app.matches.share") %><% end %>
+        <% end %>
+
+        <%# "Would you play them again?": private, and a no keeps their postings out of your feed. %>
+        <% again = card.my_feedback %>
+        <% question = capture do %>
+          <p class="mb-1.5 mt-0 text-[13px]"><%= t("app.matches.again_question") %></p>
+          <div class="flex gap-2">
+            <%= button_to t("app.matches.again_yes"), site_match_feedback_path(m.id), params: { again: true }, class: button_classes(again == true ? :primary : :secondary, css: "min-h-9") %>
+            <%= button_to t("app.matches.again_no"), site_match_feedback_path(m.id), params: { again: false }, class: button_classes(again == false ? :primary : :secondary, css: "min-h-9") %>
+          </div>
+        <% end %>
+        <% if again.nil? %>
+          <div class="mt-3"><%= question %></div>
+        <% else %>
+          <details class="group mt-3">
+            <summary class="cursor-pointer list-none text-xs leading-[17px] text-muted group-open:hidden [&::-webkit-details-marker]:hidden">
+              <%= t(again ? "app.matches.again_thanks_yes" : "app.matches.again_thanks_no") %> <span class="underline"><%= t("app.matches.again_change") %></span>
+            </summary>
+            <%= question %>
+          </details>
+        <% end %>
+      <% end %>
+
+      <% if card.can_confirm_result? %>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <%= button_to t("app.matches.confirm"), site_match_confirm_path(m.id), class: button_classes(:primary, css: "min-h-9") %>
+          <%= button_to t("app.matches.dispute"), site_match_dispute_path(m.id), class: button_classes(:secondary, css: "min-h-9 text-loss") %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if card.can_answer? || card.can_attend? || card.can_report? || card.can_schedule? || card.can_report_no_show? || card.can_cancel? %>
+    <div class="mt-3 flex flex-wrap items-start gap-2">
+      <% if card.can_answer? %>
+        <%= button_to t("app.challenges.accept"), site_challenge_accept_path(c.id), class: button_classes(:primary, css: "min-h-9") %>
+        <%= button_to t("app.challenges.decline"), site_challenge_decline_path(c.id), class: button_classes(:secondary, css: "min-h-9"),
+              form: { data: ({ turbo_confirm: t("app.challenges.ladder_decline_confirm") } if c.ladder) } %>
+      <% end %>
+      <% if card.can_attend? %>
+        <%= button_to t("app.challenges.attend"), site_challenge_attend_path(c.id), class: button_classes(:primary, css: "min-h-9") %>
+      <% end %>
+      <% if card.can_report? %>
+        <details class="group open:order-last open:basis-full">
+          <summary class="<%= button_classes(card.ahead? ? :secondary : :primary, css: "min-h-9 list-none [&::-webkit-details-marker]:hidden group-open:mb-2") %>"><%= t("app.challenges.report_match") %></summary>
+          <%= render "site/challenges/score_form", card: card, url: site_challenge_matches_path(c.id), method: :post, winner_id: current_player.id %>
+        </details>
+      <% end %>
+      <% if card.can_schedule? %>
+        <details class="group open:order-last open:basis-full">
+          <summary class="<%= button_classes(:secondary, css: "min-h-9 list-none [&::-webkit-details-marker]:hidden group-open:mb-2") %>"><%= t(c.scheduled_for ? "app.challenges.reschedule" : "app.challenges.schedule") %></summary>
+          <%= form_with url: site_challenge_schedule_path(c.id), method: :patch, class: "grid gap-3 rounded-md border border-line bg-bg p-3 lg:grid-cols-2" do %>
+            <label class="grid gap-1 text-[13px] font-semibold text-muted"><%= t("app.challenges.scheduled_for_label") %>
+              <%= render "site/shared/when_field", name: "scheduled_for", id: "scheduled_for_#{c.id}", required: true, value: c.scheduled_for %>
+            </label>
+            <label class="grid gap-1 text-[13px] font-semibold text-muted"><%= t("app.challenges.location_label") %>
+              <input type="text" name="location" value="<%= c.location %>" maxlength="200" list="courts" autocomplete="off" placeholder="<%= t("app.challenges.location_placeholder") %>" class="min-h-11 w-full rounded-md border border-line bg-surface px-3 text-[15px] font-normal text-text">
+            </label>
+            <div><button class="<%= button_classes(:primary) %>"><%= t("app.challenges.schedule_save") %></button></div>
+          <% end %>
+        </details>
+      <% end %>
+      <% if card.can_report_no_show? %>
+        <%= button_to t("app.challenges.no_show"), site_challenge_no_show_path(c.id), class: button_classes(:secondary, css: "min-h-9"),
+              form: { data: { turbo_confirm: t("app.challenges.no_show_confirm") } } %>
+      <% end %>
+      <% if card.can_cancel? %>
+        <%= button_to t("app.challenges.cancel"), site_challenge_cancel_path(c.id), class: button_classes(:ghost, css: "min-h-9"),
+              form: { data: ({ turbo_confirm: t("app.challenges.#{card.cancel_warning}") } if card.cancel_warning) } %>
+      <% end %>
+    </div>
+  <% end %>
+</article>

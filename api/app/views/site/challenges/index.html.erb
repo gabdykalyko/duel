@@ -1,0 +1,45 @@
+<% content_for :title, t("app.sections.games") %>
+<%# The ways to a new game (the app's «+ Вызов»): a player from the rating, or «Я свободен» for anyone. %>
+<% ways = capture do %>
+  <a href="<%= site_rating_path %>" class="flex items-start gap-3 rounded-lg border border-line bg-surface p-3 no-underline hover:bg-surface2">
+    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-hot text-hot-ink"><%= icon(:flash, size: 18) %></span>
+    <span><span class="block text-[15px] font-semibold text-text"><%= t("app.challenge_sheet.player") %></span><span class="block text-xs leading-[17px] text-muted"><%= t("app.challenge_sheet.player_hint") %></span></span>
+  </a>
+  <a href="<%= site_new_game_path %>" class="flex items-start gap-3 rounded-lg border border-line bg-surface p-3 no-underline hover:bg-surface2">
+    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ball text-ball-ink"><%= icon(:hand, size: 18) %></span>
+    <span><span class="block text-[15px] font-semibold text-text"><%= t("app.challenge_sheet.free") %></span><span class="block text-xs leading-[17px] text-muted"><%= t("app.challenge_sheet.free_hint") %></span></span>
+  </a>
+<% end %>
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
+  <div class="min-w-0 max-w-3xl">
+    <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.sections.games") %></h1>
+
+    <% if @league %>
+      <a href="<%= site_league_path %>" class="mb-3 flex items-center gap-2 rounded-lg border border-hot bg-hot-soft px-4 py-3 font-semibold text-hot-text no-underline">
+        <%= icon(:trophy, size: 18) %><span class="min-w-0 flex-1"><%= @league %></span><%= icon(:chevron, size: 18) %>
+      </a>
+    <% end %>
+
+    <%# One list for the courts' names offered under every "where". %>
+    <%= render "site/shared/courts_list", id: "courts", courts: @courts %>
+
+    <% if @cards.empty? %>
+      <p class="m-0 rounded-lg border border-line bg-surface p-6 text-center text-sm leading-5 text-muted"><%= t("app.challenges.empty") %></p>
+      <div class="mt-3 grid gap-2 lg:hidden"><%= ways %></div>
+    <% else %>
+      <% @cards.chunk_while { |a, b| a.turn == b.turn }.each do |group| %>
+        <section class="mb-5">
+          <h2 class="mb-2 mt-0 text-[13px] font-semibold uppercase tracking-wide text-muted"><%= t("site.challenges.turn.#{group.first.turn}") %> · <%= group.size %></h2>
+          <div class="grid gap-2"><%= render partial: "site/challenges/card", collection: group, as: :card %></div>
+        </section>
+      <% end %>
+    <% end %>
+  </div>
+
+  <aside class="hidden lg:block lg:pt-12">
+    <div class="sticky top-6 grid gap-2">
+      <h2 class="m-0 mb-1 text-[15px] font-bold"><%= t("app.challenge_sheet.title") %></h2>
+      <%= ways %>
+    </div>
+  </aside>
+</div>

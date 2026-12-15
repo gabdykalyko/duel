@@ -64,7 +64,6 @@ module Site
       @cities = Cities.for_locale(I18n.locale)
       @courts = Court.active.order(:city, :name).to_a
       @levels = Ntrp::LEVELS
-      @zone = ActiveSupport::TimeZone[OpenGameFeed::TIME_ZONE]
     end
 
     # The time as the player typed it, in Kazakhstan's time (datetime-local

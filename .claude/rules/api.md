@@ -16,6 +16,7 @@ paths:
 | Privacy, phone sharing | `app/serializers/public_user_serializer.rb`, `User#shares_phone_with?`, `app/services/player_card.rb` (the card, API and site) |
 | The rating table | `app/services/leaderboard.rb` (`GET /players` and the site's `/rating`) |
 | Signup hook | `User#seed_default_ratings` (after_create) |
+| Challenges and results (API and site) | `app/models/challenge.rb` (`issue`, `accept_by!`, `cancel_by!`, `schedule_by`, …), `app/models/match.rb` (`report`, `confirm_by!`, `dispute_by!`, `correct_by`, …), `ActionRefused`; the site's list `app/services/game_card.rb` |
 | Conversation gating, blocks | `app/models/conversation.rb` (`can_send_message?`), `app/controllers/players_controller.rb` |
 | Open postings | `app/models/open_game.rb` (`answer`, `take_down!`), `app/services/open_game_feed.rb` (the feed, API and site), `app/controllers/open_games_controller.rb` |
 | Reports | `app/models/report.rb`, `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
@@ -116,7 +117,8 @@ paths:
 - **A site page calls the same model or service as the API's action**, never
   a copy of its checks: move a rule out of an API controller into the model
   first (`User#declare_level!`, `Faq`, `Changelog`, `Leaderboard`,
-  `PlayerCard`, `Challenge.issue`, `Ladder#set_away`, `OpenGameFeed`, `OpenGame#answer`). A site form answers
+  `PlayerCard`, `Challenge.issue`, `Ladder#set_away`, `OpenGameFeed`, `OpenGame#answer`, `Challenge#accept_by!` and the rest, `Match.report`
+  and the rest). A refusal the API answers with 403 or 422 is `ActionRefused`. A site form answers
   with a redirect back (`SiteController#back_with`) and the model's message;
   a link to a screen still under `/app` is left to the browser, not Turbo.
 - **The old `web/` addresses** (`WebClient::LEGACY`) redirect to the site's

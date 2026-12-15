@@ -78,9 +78,9 @@ don't second-guess them later when the reasons fade.
     both numbers are far above a real player's, and Rack::Attack still limits
     the source.
   - **Rejected** for now: challenging, writing to, blocking and reporting
-    from the site's player card. Those are the challenge sheet (PR 4) and the
-    chat and safety work (PR 5); until then the card's buttons open the
-    player in `/app`.
+    from the site's player card. Challenging came in PR 4b; writing,
+    blocking and reporting are the chat and safety work (PR 5), and until
+    then those buttons open the player in `/app`.
 - **«Кто свободен»** (PR 4a, 2026-12-15): `/games` and `/games/new` read
   `OpenGameFeed` (the filters, "near me", the viewer's own postings) and
   post through `OpenGame#answer` / `#take_down!`, as the API's
@@ -94,6 +94,25 @@ don't second-guess them later when the reasons fade.
   - The form's place is free text with the listed courts offered by a
     `<datalist>` (the model matches the court, `OpenGame#fill_place_from_court`);
     the time is `datetime-local`, read in Kazakhstan's time.
+- **«Игры» and challenging from a card** (PR 4b, 2026-12-15): `/challenges`
+  lists the player's games by whose move it is (the app's order: "your
+  move", "their move", "finished"), and a player's card has the challenge
+  form (when, where with the listed courts offered, a message, rated).
+  - What `ChallengesController` and `MatchesController` did inline is now
+    the models': `Challenge#accept_by!`, `#decline_by!`, `#cancel_by!`,
+    `#schedule_by`, `#attend_by!`, `#report_no_show_by!`, and `Match.report`,
+    `#confirm_by!`, `#dispute_by!`, `#correct_by`, `#answer_again!`,
+    `#share_for`. A refusal is `ActionRefused` (`:forbidden` → 403,
+    `:invalid_state` → 422 in the API; the flash on the site). The API's
+    JSON did not change.
+  - `GameCard` answers "whose move, which buttons" for the site the way the
+    app's screen does; what may actually be done is still only the models'.
+  - A result lives on its game's card, so there is no `/matches/:id` page;
+    `/challenges/:id` (a notification's link) opens the list at that card.
+  - **Rejected**: a page per game. The app has none, a player has a handful
+    of open games, and a card with its actions in place is one click less;
+    the forms (score, time) open inside the card (`<details>`, no script but
+    "+ сет").
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns
