@@ -1,0 +1,12 @@
+<%# The competitions side by side, as the app's chips: Рейтинг · Лестница · Лига · Новички. %>
+<% calibrating = local_assigns[:calibrating] %>
+<nav class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0" aria-label="<%= t("app.sections.rating") %>">
+  <% [
+       [ :rating, t("app.sections.rating"), site_rating_path ],
+       [ :ladder, t("app.sections.ladder"), site_ladders_path ],
+       [ :league, t("app.sections.league"), site_league_path ],
+       [ :newcomers, calibrating.to_i.positive? ? "#{t("app.sections.newcomers")} · #{calibrating}" : t("app.sections.newcomers"), site_rating_path(standing: "calibrating") ]
+     ].each do |key, label, path| %>
+    <a href="<%= path %>" class="<%= chip_classes(current == key) %>" <%= "aria-current=page" if current == key %>><%= label %></a>
+  <% end %>
+</nav>

@@ -1,0 +1,161 @@
+<% content_for :title, t("app.sections.rating") %>
+<% players = @board[:players].map(&:with_indifferent_access) %>
+<% meta = @board[:meta].with_indifferent_access %>
+<% you = meta[:you] %>
+<% ranked = @standing == "ranked" %>
+<% podium = ranked && @page == 1 && players.size >= 3 ? players.first(3) : [] %>
+<% rows = podium.any? ? players.drop(3) : players %>
+<% filters = { standing: (@standing unless ranked), city: @city, level: ("mine" if @my_level) }.compact %>
+<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
+  <div class="min-w-0">
+    <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.sections.rating") %></h1>
+    <%= render "site/rating/tabs", current: ranked ? :rating : :newcomers, calibrating: meta[:calibrating] %>
+
+    <div class="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:overflow-visible lg:px-0">
+      <a href="<%= site_rating_path(filters.except(:city, :level)) %>" class="<%= chip_classes(@city.nil? && !@my_level) %>"><%= t("app.board.all") %></a>
+      <% if @mine&.ntrp %>
+        <a href="<%= site_rating_path(@my_level ? filters.except(:level) : filters.merge(level: "mine")) %>" class="<%= chip_classes(@my_level) %>"><%= t("app.board.my_level") %></a>
+      <% end %>
+      <%# Twenty cities: chips that scroll sideways on a phone, as in the app; a list that opens on a computer. %>
+      <% @cities.each do |city| %>
+        <% on = @city == city[:value] %>
+        <a href="<%= site_rating_path(on ? filters.except(:city) : filters.merge(city: city[:value])) %>" class="<%= chip_classes(on) %> lg:hidden"><%= city[:label] %></a>
+      <% end %>
+      <details class="group relative hidden lg:block">
+        <summary class="<%= chip_classes(@city.present?) %> cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden">
+          <%= t("app.leaderboard.filter_city") %>: <%= @cities.find { |c| c[:value] == @city }&.dig(:label) || t("app.leaderboard.any_city") %>
+          <%= icon(:chevron, size: 14, css: "rotate-90 transition group-open:-rotate-90") %>
+        </summary>
+        <div class="absolute left-0 z-30 mt-2 grid w-[440px] grid-cols-2 gap-0.5 rounded-lg border border-line bg-surface p-2 shadow-lg">
+          <a href="<%= site_rating_path(filters.except(:city)) %>" class="rounded-md px-3 py-2 text-sm no-underline hover:bg-surface2 <%= "font-bold" if @city.nil? %>"><%= t("app.leaderboard.any_city") %></a>
+          <% @cities.each do |city| %>
+            <a href="<%= site_rating_path(filters.merge(city: city[:value])) %>" class="rounded-md px-3 py-2 text-sm no-underline hover:bg-surface2 <%= "font-bold text-win" if @city == city[:value] %>"><%= city[:label] %></a>
+          <% end %>
+        </div>
+      </details>
+    </div>
+
+    <% unless ranked %>
+      <p class="mb-0 mt-3 text-sm leading-5 text-muted"><%= t("app.board.newcomers_hint") %></p>
+    <% end %>
+
+    <% if podium.any? %>
+      <div class="mt-4 flex items-end gap-2 lg:max-w-2xl lg:gap-3">
+        <% [ podium[1], podium[0], podium[2] ].each do |p| %>
+          <% first = p[:rank] == 1 %>
+          <a href="<%= site_player_path(p[:user][:id]) %>" class="flex min-w-0 flex-1 flex-col items-center rounded-lg border px-1.5 py-3 text-center no-underline <%= first ? "flex-[1.15] border-ball bg-ball-soft pt-4" : "border-line bg-surface hover:bg-surface2" %>">
+            <span class="font-display text-[13px] font-extrabold <%= first ? "text-win" : "text-muted" %>">#<%= p[:rank] %></span>
+            <% if first %><span class="text-[10px] font-bold uppercase tracking-wide text-win"><%= t("app.board.champion") %></span><% end %>
+            <span class="my-2"><%= avatar(p[:user], size: first ? 60 : 48, ring: first) %></span>
+            <span class="line-clamp-2 text-[13px] font-semibold leading-4"><%= player_name(p[:user]) %></span>
+            <span class="mt-1.5 font-display font-bold <%= first ? "text-[22px] text-win" : "text-lg" %>"><%= fmt_rating(p[:score]) %></span>
+          </a>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if players.empty? %>
+      <div class="mt-4 flex flex-col items-center gap-3 rounded-lg border border-line bg-surface p-5 text-center">
+        <p class="m-0 text-sm leading-5 text-muted"><%= ranked && meta[:calibrating].to_i.positive? ? t("app.board.ranked_empty", count: Rating::PROVISIONAL_AFTER) : t("app.leaderboard.empty") %></p>
+        <% if ranked && meta[:calibrating].to_i.positive? %>
+          <a href="<%= site_rating_path(filters.merge(standing: "calibrating")) %>" class="<%= button_classes(:primary) %>"><%= t("app.board.see_newcomers") %></a>
+        <% end %>
+      </div>
+    <% elsif rows.any? %>
+      <table class="mt-4 w-full border-separate border-spacing-0 overflow-hidden rounded-lg border border-line bg-surface">
+        <thead class="hidden lg:table-header-group">
+          <tr class="text-left text-xs font-semibold uppercase tracking-wide text-muted">
+            <th class="w-14 border-b border-line px-4 py-2.5 text-center">#</th>
+            <th class="border-b border-line py-2.5"><%= t("app.league.col_player") %></th>
+            <th class="border-b border-line py-2.5 pr-4"><%= t("app.leaderboard.filter_city") %></th>
+            <th class="border-b border-line py-2.5 text-right"><%= t("app.board.matches") %></th>
+            <th class="border-b border-line px-4 py-2.5 text-right">NTRP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.each_with_index do |p, i| %>
+            <% me = p[:user][:id] == current_player.id %>
+            <% line = i.positive? ? "border-t border-line" : "" %>
+            <tr class="<%= me ? "bg-ball-soft" : "hover:bg-surface2" %>">
+              <td class="w-12 px-3 py-3 text-center font-display text-[15px] text-muted lg:w-14 lg:px-4 <%= line %>"><%= p[:rank] || "—" %></td>
+              <td class="w-full max-w-0 py-3 <%= line %>">
+                <a href="<%= site_player_path(p[:user][:id]) %>" class="flex min-w-0 items-center gap-3 no-underline">
+                  <%= avatar(p[:user], size: 40) %>
+                  <span class="min-w-0">
+                    <span class="block truncate font-semibold"><%= player_name(p[:user]) %></span>
+                    <% if p[:even_match] %>
+                      <span class="mt-0.5 inline-flex items-center gap-1 rounded-sm bg-ball-soft px-1.5 py-0.5 text-[11px] font-bold text-win" title="<%= t("app.players.even_match_hint") %>"><%= icon(:balance, size: 12) %><%= t("app.players.even_match") %></span>
+                    <% end %>
+                    <span class="block truncate text-xs text-muted <%= "lg:hidden" unless p[:provisional] && p[:level] %>">
+                      <% if p[:provisional] && p[:level] %>
+                        <%= [ t("app.levels.ntrp", level: p[:level]), t("app.rating.calibrating_hint", count: p[:matches_to_calibrate]) ].join(" · ") %>
+                      <% else %>
+                        <%= [ p[:user][:district].presence || p[:user][:city], t("app.leaderboard.matches_count", count: p[:matches_played]) ].compact_blank.join(" · ") %>
+                      <% end %>
+                    </span>
+                  </span>
+                </a>
+              </td>
+              <td class="hidden whitespace-nowrap py-3 pr-4 text-sm text-muted lg:table-cell <%= line %>"><%= [ p[:user][:city], p[:user][:district] ].compact_blank.join(", ").presence || "—" %></td>
+              <td class="hidden py-3 text-right text-sm text-muted lg:table-cell <%= line %>"><%= p[:matches_played] %></td>
+              <td class="whitespace-nowrap px-3 py-3 text-right lg:px-4 <%= line %>">
+                <% if p[:provisional] %>
+                  <span class="whitespace-nowrap rounded-pill bg-surface2 px-2 py-0.5 text-xs font-semibold text-muted" title="<%= t("app.rating.calibrating_hint", count: p[:matches_to_calibrate]) %>"><%= t("app.rating.calibrating") %></span>
+                <% else %>
+                  <span class="font-display text-lg font-bold"><%= fmt_rating(p[:score]) %></span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+
+    <% if meta[:total_pages].to_i > 1 %>
+      <nav class="mt-4 flex items-center justify-between gap-3 text-sm" aria-label="<%= t("site.rating.pages") %>">
+        <% if @page > 1 %>
+          <a href="<%= site_rating_path(filters.merge(page: @page - 1)) %>" class="<%= button_classes(:secondary) %>"><%= icon(:back, size: 18) %><%= t("site.rating.previous") %></a>
+        <% else %><span></span><% end %>
+        <span class="text-muted"><%= t("site.rating.page", page: @page, pages: meta[:total_pages]) %></span>
+        <% if @page < meta[:total_pages].to_i %>
+          <a href="<%= site_rating_path(filters.merge(page: @page + 1)) %>" class="<%= button_classes(:secondary) %>"><%= t("app.board.more") %><%= icon(:chevron, size: 18) %></a>
+        <% else %><span></span><% end %>
+      </nav>
+    <% end %>
+  </div>
+
+  <aside class="space-y-3 lg:pt-12">
+    <% if ranked && you %>
+      <%# Where you stand: pinned above the tab bar on a phone, a card beside the table on a computer. %>
+      <div class="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 flex items-center gap-3 rounded-lg bg-ball px-4 py-3 text-ball-ink shadow-lg lg:static lg:flex-col lg:items-start lg:gap-1 lg:shadow-none">
+        <span class="font-display text-xl font-extrabold lg:hidden"><%= you[:rank] %></span>
+        <div class="min-w-0 flex-1">
+          <p class="m-0 truncate font-bold"><%= [ t("app.board.you"), current_player.first_name ].compact_blank.join(" · ") %></p>
+          <p class="m-0 hidden items-baseline gap-3 lg:flex"><span class="font-display text-[40px] font-extrabold">#<%= you[:rank] %></span><span class="font-display text-[22px] font-extrabold"><%= fmt_rating(you[:score]) %></span></p>
+          <p class="m-0 text-xs opacity-80"><%= you[:ahead] ? t("app.board.to_next", rank: you[:ahead][:rank], gap: format("%.2f", you[:ahead][:gap])) : t("app.board.top") %></p>
+          <% if you[:behind] %>
+            <p class="m-0 truncate text-xs opacity-80"><%= t("app.board.chaser", name: you[:behind][:user][:first_name].presence || player_name(you[:behind][:user]), gap: format("%.2f", you[:behind][:gap])) %></p>
+          <% end %>
+        </div>
+        <span class="font-display text-[22px] font-extrabold lg:hidden"><%= fmt_rating(you[:score]) %></span>
+      </div>
+    <% elsif ranked && @mine&.provisional? %>
+      <div class="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 rounded-lg border border-line bg-surface px-4 py-3 text-[13px] shadow-lg lg:static lg:shadow-none">
+        <span class="font-bold"><%= t("app.board.you") %></span> · <%= t("app.rating.calibrating_hint_self", count: @mine.matches_to_calibrate) %>
+      </div>
+    <% end %>
+    <% if ranked && meta[:calibrating].to_i.positive? %>
+      <a href="<%= site_rating_path(filters.merge(standing: "calibrating")) %>" class="hidden rounded-lg border border-line bg-surface p-4 no-underline hover:bg-surface2 lg:block">
+        <span class="block font-semibold"><%= t("app.sections.newcomers") %> · <%= meta[:calibrating] %></span>
+        <span class="mt-1 block text-[13px] leading-5 text-muted"><%= t("app.board.newcomers_hint") %></span>
+      </a>
+    <% end %>
+    <a href="<%= site_rating_how_path %>" class="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 no-underline hover:bg-surface2 lg:block">
+      <span class="text-muted lg:hidden"><%= icon(:info, size: 20) %></span>
+      <span class="block min-w-0 flex-1">
+        <span class="block font-semibold"><%= t("app.rating.title") %></span>
+        <span class="mt-1 hidden text-[13px] leading-5 text-muted lg:block"><%= t("site.rating.how_hint") %></span>
+      </span>
+    </a>
+  </aside>
+</div>

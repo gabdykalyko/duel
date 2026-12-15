@@ -1,0 +1,73 @@
+<% content_for :title, t("app.ladder.title") %>
+<div class="max-w-4xl">
+  <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.ladder.title") %></h1>
+  <%= render "site/rating/tabs", current: :ladder %>
+
+  <% if @ladders.empty? %>
+    <div class="mt-4 rounded-lg border border-line bg-surface p-5 text-sm text-muted"><%= t("app.ladder.empty") %></div>
+  <% end %>
+
+  <div class="mt-4 grid gap-4">
+    <% @ladders.each do |ladder| %>
+      <% ladder = ladder.with_indifferent_access %>
+      <% me = ladder[:me] %>
+      <section class="rounded-lg border border-line bg-surface p-4 lg:p-5" id="ladder-<%= ladder[:id] %>">
+        <div class="lg:flex lg:items-start lg:justify-between lg:gap-6">
+          <div class="min-w-0">
+            <h2 class="m-0 text-[17px] font-bold"><%= ladder[:name] %></h2>
+            <p class="m-0 text-[13px] text-muted"><%= ladder[:city] %> · <%= t("app.ladder.players", count: ladder[:players_count]) %></p>
+            <p class="mb-0 mt-1.5 max-w-xl text-xs leading-[17px] text-muted"><%= t("app.ladder.lead", reach: ladder[:reach]) %></p>
+          </div>
+          <% unless me %>
+            <%= button_to t("app.ladder.join"), site_ladder_join_path(ladder[:id]), class: button_classes(:primary, css: "mt-3 w-full lg:mt-0 lg:w-auto"), form_class: "shrink-0" %>
+          <% end %>
+        </div>
+
+        <% if me %>
+          <div class="mt-3 flex flex-col gap-2 rounded-md bg-surface2 p-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4">
+            <p class="m-0 font-semibold"><%= t("app.ladder.you_are_at", position: me[:position]) %></p>
+            <% if me[:open_challenge_id] %>
+              <p class="m-0 text-sm"><%= t("app.ladder.open_challenge") %> <a href="<%= SiteNav.path(:games) %>" class="font-semibold text-hot-text"><%= t("app.ladder.open_challenge_link") %></a></p>
+            <% end %>
+            <% if me[:away_until] %>
+              <p class="m-0 text-[13px] text-muted"><%= t("app.ladder.away_until", date: site_date(me[:away_until], year: false)) %></p>
+              <%= button_to t("app.ladder.come_back"), site_ladder_away_path(ladder[:id]), method: :patch, params: { away_days: 0 }, class: button_classes(:secondary, css: "min-h-9") %>
+            <% elsif !me[:open_challenge_id] %>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[13px] text-muted"><%= t("app.ladder.go_away") %></span>
+                <% [ 7, 14, 30 ].each do |days| %>
+                  <%= button_to t("app.ladder.days", count: days), site_ladder_away_path(ladder[:id]), method: :patch, params: { away_days: days }, class: chip_classes(false) + " cursor-pointer bg-surface" %>
+                <% end %>
+              </div>
+            <% end %>
+            <%= button_to t("app.ladder.leave"), site_ladder_leave_path(ladder[:id]), method: :delete, class: button_classes(:ghost, css: "min-h-9 px-2"), form_class: "lg:ml-auto", form: { data: { turbo_confirm: t("app.ladder.leave_confirm") } } %>
+          </div>
+        <% end %>
+
+        <ol class="m-0 mt-3 list-none p-0">
+          <% ladder[:rungs].each do |rung| %>
+            <% mine = me && me[:position] == rung[:position] %>
+            <li class="flex items-center gap-3 border-t border-line py-2 <%= "-mx-2 rounded-md bg-hot-soft px-2" if mine %>">
+              <span class="w-6 text-right text-sm tabular-nums text-muted"><%= rung[:position] %></span>
+              <%= avatar(rung[:user], size: 32) %>
+              <% if rung[:user][:deleted] %>
+                <span class="min-w-0 flex-1"><span class="block truncate text-muted"><%= player_name(rung[:user]) %></span></span>
+              <% else %>
+                <a href="<%= site_player_path(rung[:user][:id]) %>" class="block min-w-0 flex-1 no-underline">
+                  <span class="block truncate <%= mine ? "font-bold" : "font-medium" %>"><%= player_name(rung[:user]) %></span>
+                  <span class="block text-xs text-muted">
+                    <%= rung[:score] ? fmt_rating(rung[:score]) : t("app.ladder.calibrating") %><%= " · #{t("app.ladder.away_badge")}" if rung[:away_until] %><%= " · #{t("app.ladder.busy_badge")}" if rung[:busy] %>
+                  </span>
+                </a>
+              <% end %>
+              <% if rung[:can_challenge] %>
+                <%= button_to t("app.ladder.challenge"), site_ladder_challenge_path(ladder[:id]), params: { opponent_id: rung[:user][:id] }, class: button_classes(:primary, css: "min-h-9 px-3 text-sm"),
+                      form: { data: { turbo_confirm: t("app.ladder.challenge_confirm", name: player_name(rung[:user])) } } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+  </div>
+</div>

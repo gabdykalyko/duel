@@ -93,6 +93,32 @@ class Challenge < ApplicationRecord
                    .where("challenges.accepted_at < challenges.scheduled_for - make_interval(secs => ?)", window[:before].to_i)
   }
 
+  # Two players who may not talk may not challenge each other either.
+  class Blocked < StandardError; end
+
+  # Sending a challenge, from the API (POST /challenges) or the site: saved,
+  # its expiry queued and the opponent told; or returned unsaved with its
+  # errors. `attrs` are the permitted challenge params.
+  def self.issue(challenger, attrs)
+    opponent = User.find_by(id: attrs[:opponent_id])
+    raise Blocked if opponent && !Conversation.allowed_between?(challenger, opponent)
+
+    challenge = challenger.challenges_sent.build(attrs)
+    challenge.proposed_at = Time.current
+    # On a ladder, two challenges at once must not both find a player free.
+    saved = challenge.ladder ? challenge.ladder.with_lock { challenge.save } : challenge.save
+    return challenge unless saved
+
+    ChallengeExpiryJob.set(wait_until: challenge.expires_at).perform_later(challenge.id)
+    Notification.create_safely(challenge.opponent, :challenge_received, {
+      challenge_id: challenge.id,
+      actor_full_name: challenger.full_name || challenger.email,
+      sport_name: challenge.sport.name(:en),
+      message: challenge.message
+    })
+    challenge
+  end
+
   def participant?(user)
     user.id == challenger_id || user.id == opponent_id
   end

@@ -31,7 +31,48 @@ module League
 
     class NotReady < StandardError; end
 
+    # What a player sees on the league page: seasons open or in play in any
+    # city, and the last finished one they played in, so their final place
+    # stays visible. Tables and entries come along.
+    def self.shown_to(user, sport:)
+      ids = where(sport: sport).current.pluck(:id)
+      last_played = where(sport: sport).status_finished
+                                       .joins(:entries).where(league_entries: { user_id: user.id })
+                                       .order(finished_at: :desc).first
+      ids << last_played.id if last_played
+
+      where(id: ids).includes(:entries, divisions: { entries: { user: { photo_attachment: :blob } } })
+                    .order(:status, :starts_at)
+    end
+
+    # Signing up stays open until the season starts; after that, leaving
+    # would break the tables. False when it is too late.
+    def withdraw(user)
+      return false unless status_registration?
+
+      entries.where(user: user).destroy_all
+      true
+    end
+
     def closes_at = ends_at + CLOSE_AFTER
+
+    # Played in a division, so this season has numbers for `user`.
+    def in_a_division?(user)
+      entries.where(user: user).where.not(division_id: nil).exists?
+    end
+
+    # The card behind a link for WhatsApp or Telegram, once the season is
+    # over and the place is final; nil before that or with no league match.
+    # Asking again gives the same link. The API and the site both call it.
+    def recap_card_for(user)
+      return nil unless status_finished? && in_a_division?(user)
+
+      share = RecapShare.find_or_create_by!(user: user, league_season: self) { |s| s.year = ends_at.year }
+      card = YearCard.new(share)
+      card.recap[:matches].zero? ? nil : card
+    rescue ActiveRecord::RecordNotUnique
+      retry
+    end
 
     # Strongest first, in groups as even as the numbers allow: 11 players at
     # size 5 make 4 + 4 + 3, not 5 + 5 + 1. Can be run again until the start.

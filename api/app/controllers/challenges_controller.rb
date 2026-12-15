@@ -16,28 +16,16 @@ class ChallengesController < ApplicationController
     render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
   end
 
+  # The rules are Challenge.issue's, shared with the site.
   def create
-    opponent = User.find_by(id: challenge_params[:opponent_id])
-    if opponent && !Conversation.allowed_between?(current_user, opponent)
-      return render json: { error: I18n.t("errors.challenge_blocked", default: "Can't challenge this user") }, status: :forbidden
-    end
-
-    challenge = current_user.challenges_sent.build(challenge_params)
-    challenge.proposed_at = Time.current
-    # On a ladder, two challenges at once must not both find a player free.
-    saved = challenge.ladder ? challenge.ladder.with_lock { challenge.save } : challenge.save
-    if saved
-      ChallengeExpiryJob.set(wait_until: challenge.expires_at).perform_later(challenge.id)
-      Notification.create_safely(challenge.opponent, :challenge_received, {
-        challenge_id: challenge.id,
-        actor_full_name: current_user.full_name || current_user.email,
-        sport_name: challenge.sport.name(:en),
-        message: challenge.message
-      })
+    challenge = Challenge.issue(current_user, challenge_params)
+    if challenge.persisted?
       render json: { challenge: ChallengeSerializer.new(challenge).serializable_hash }, status: :created
     else
       render json: { errors: challenge.errors.full_messages }, status: :unprocessable_entity
     end
+  rescue Challenge::Blocked
+    render json: { error: I18n.t("errors.challenge_blocked") }, status: :forbidden
   end
 
   def accept

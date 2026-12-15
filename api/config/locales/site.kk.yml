@@ -8,3 +8,8 @@ kk:
       to_landing: "← Басты бетке"
     onboarding:
       answer_all: "Үш сұрақтың бәріне жауап беріңіз."
+    rating:
+      pages: "Рейтинг беттері"
+      previous: "Артқа"
+      page: "%{pages} беттің %{page}-сі"
+      how_hint: "Glicko-2, Lichess-тегідей: NTRP шкаласындағы күш және оған сенімділік."

@@ -1,0 +1,15 @@
+<% content_for :title, t("app.rating.title") %>
+<div class="max-w-3xl">
+  <a href="<%= site_rating_path %>" class="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted no-underline hover:text-text"><%= icon(:back, size: 16) %><%= t("app.sections.rating") %></a>
+  <h1 class="m-0 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.rating.title") %></h1>
+  <p class="mb-4 mt-0 text-[15px] leading-6 lg:mt-2"><%= t("app.rating.intro") %></p>
+  <div class="grid gap-3 lg:grid-cols-2">
+    <% @sections.each do |section| %>
+      <% section = section.with_indifferent_access %>
+      <section class="rounded-lg border border-line bg-surface p-4">
+        <h2 class="m-0 text-[15px] font-bold"><%= section[:title] %></h2>
+        <p class="mb-0 mt-1.5 text-sm leading-5 text-muted"><%= section[:body] %></p>
+      </section>
+    <% end %>
+  </div>
+</div>

@@ -11,3 +11,8 @@ ru:
       to_landing: "← На главную"
     onboarding:
       answer_all: "Ответьте на все три вопроса."
+    rating:
+      pages: "Страницы рейтинга"
+      previous: "Назад"
+      page: "Страница %{page} из %{pages}"
+      how_hint: "Glicko-2, как у Lichess: сила по шкале NTRP и уверенность в ней."

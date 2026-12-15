@@ -8,3 +8,8 @@ en:
       to_landing: "← Home"
     onboarding:
       answer_all: "Answer all three questions."
+    rating:
+      pages: "Rating pages"
+      previous: "Back"
+      page: "Page %{page} of %{pages}"
+      how_hint: "Glicko-2, as on Lichess: strength on the NTRP scale and how sure it is."
