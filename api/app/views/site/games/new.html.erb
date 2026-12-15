@@ -1,0 +1,64 @@
+<% content_for :title, t("app.games.post") %>
+<%# The browser counts the 15-minute step from min, so min sits on a quarter hour: 19:30 must be valid. %>
+<% now = @zone.now.change(min: @zone.now.min / 15 * 15) %>
+<% field = "min-h-11 w-full rounded-md border border-line bg-surface px-3 text-[15px]" %>
+<% label = "mb-1 mt-0 block text-[13px] font-semibold text-muted" %>
+<div class="max-w-2xl">
+  <a href="<%= site_games_path %>" class="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted no-underline hover:text-text"><%= icon(:back, size: 16) %><%= t("app.games.title") %></a>
+  <h1 class="m-0 mb-4 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.games.post") %></h1>
+
+  <%= form_with model: @game, url: site_games_path, scope: :open_game, class: "grid gap-4 rounded-lg border border-line bg-surface p-4 lg:p-6" do |f| %>
+    <% if @game.errors.any? %>
+      <p role="alert" class="m-0 rounded-md border border-loss bg-loss-soft px-4 py-3 text-sm"><%= @game.errors.full_messages.to_sentence %></p>
+    <% end %>
+
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div>
+        <%= f.label :starts_at, t("app.challenges.scheduled_for_label"), class: label %>
+        <%# A plain input: Rails' datetime_field would rewrite min and max into the server's zone. %>
+        <%= tag.input type: "datetime-local", name: "open_game[starts_at]", id: "open_game_starts_at", required: true, step: 900,
+              value: @game.starts_at&.in_time_zone(@zone)&.strftime("%Y-%m-%dT%H:%M"),
+              min: now.strftime("%Y-%m-%dT%H:%M"), max: (now + OpenGame::HORIZON).strftime("%Y-%m-%dT%H:%M"), class: field %>
+      </div>
+      <div>
+        <%= f.label :city, t("app.games.city"), class: label %>
+        <%= f.select :city, @cities.map { |c| [ c[:label], c[:value] ] }, {}, class: field %>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :location, t("app.challenges.location_label"), class: label %>
+      <%# A court we have not listed must never make a posting impossible: free text, with the courts we know offered. %>
+      <%= f.text_field :location, required: true, maxlength: 200, list: "courts", autocomplete: "off",
+            placeholder: t("app.challenges.location_placeholder"), class: field %>
+      <datalist id="courts">
+        <% @courts.each do |court| %><option value="<%= court.label %>"><%= court.city %></option><% end %>
+      </datalist>
+    </div>
+
+    <fieldset class="m-0 border-0 p-0">
+      <legend class="<%= label %>"><%= t("app.games.level_label") %></legend>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="grid gap-1 text-[13px] text-muted"><%= t("app.games.level_from") %>
+          <%= f.select :min_level, [ [ t("app.games.level_any"), "" ] ] + @levels.map { |l| [ t("app.levels.ntrp", level: l), l ] }, {}, class: field %>
+        </label>
+        <label class="grid gap-1 text-[13px] text-muted"><%= t("app.games.level_to") %>
+          <%= f.select :max_level, [ [ t("app.games.level_any"), "" ] ] + @levels.map { |l| [ t("app.levels.ntrp", level: l), l ] }, {}, class: field %>
+        </label>
+      </div>
+    </fieldset>
+
+    <div>
+      <%= f.label :note, t("app.games.note_label"), class: label %>
+      <%= f.text_area :note, rows: 3, maxlength: OpenGame::NOTE_LIMIT, placeholder: t("app.games.note_placeholder"), class: "#{field} py-2" %>
+      <p class="mb-0 mt-1 text-xs text-muted"><%= t("app.games.note_hint") %></p>
+    </div>
+
+    <label class="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3">
+      <%= f.check_box :rated, class: "mt-1 h-5 w-5 accent-[var(--color-hot)]" %>
+      <span><span class="block font-semibold"><%= t("app.rated.label") %></span><span class="block text-xs text-muted"><%= t("app.rated.hint_on") %> <%= t("app.rated.hint_off") %></span></span>
+    </label>
+
+    <%= f.button t("app.games.publish"), class: button_classes(:primary, css: "w-full lg:w-auto lg:justify-self-start") %>
+  <% end %>
+</div>

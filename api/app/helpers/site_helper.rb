@@ -26,6 +26,7 @@ module SiteHelper
     star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
     phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
     share: "M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",
+    pin: "M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z",
     info: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5h.01",
     globe: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"
   }.freeze
@@ -59,9 +60,31 @@ module SiteHelper
     end
   end
 
+  # Duel's players are in Kazakhstan, one time zone since 2024: times on the
+  # site are its, as on the share cards (MatchCard::TIME_ZONE).
+  ZONE = "Asia/Almaty"
+
+  def local_time(time) = time.in_time_zone(ZONE)
+
+  # "19:00".
+  def site_clock(time) = local_time(time).strftime("%H:%M")
+
+  # "Сегодня", "Завтра", then "Среда, 17 декабря" — how people say when.
+  def site_day(time)
+    day = local_time(time).to_date
+    today = Time.current.in_time_zone(ZONE).to_date
+    return t("app.challenges.today") if day == today
+    return t("app.challenges.tomorrow") if day == today + 1
+
+    "#{t("site.date.weekdays")[day.wday]}, #{site_date(day, year: false)}"
+  end
+
+  # "Завтра, 19:00".
+  def site_when(time) = "#{site_day(time)}, #{site_clock(time)}"
+
   # "14 декабря 2026" / "14 желтоқсан 2026": the month names the share cards use.
   def site_date(date, year: true)
-    date = date.to_date
+    date = date.respond_to?(:in_time_zone) && !date.is_a?(Date) ? local_time(date).to_date : date.to_date
     [ date.day, I18n.t("share.months")[date.month], (date.year if year) ].compact.join(" ")
   end
 
@@ -98,6 +121,14 @@ module SiteHelper
 
   # A PublicUserSerializer hash's name, or a dash for somebody who has none.
   def player_name(user) = user.with_indifferent_access[:full_name].presence || "—"
+
+  # "NTRP 3.0–4.0", "от уровня «NTRP 3.0»": a posting's level range.
+  def level_range(min, max)
+    if min && max then t("app.levels.ntrp", level: min == max ? min : "#{min}–#{max}")
+    elsif min then t("app.games.level_from_only", level: t("app.levels.ntrp", level: min))
+    elsif max then t("app.games.level_to_only", level: t("app.levels.ntrp", level: max))
+    end
+  end
 
   # A filter chip, as the app's: dark when on.
   def chip_classes(on)

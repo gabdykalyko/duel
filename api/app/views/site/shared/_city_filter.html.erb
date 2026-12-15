@@ -1,0 +1,18 @@
+<%# Twenty cities: chips that scroll sideways on a phone, as in the app; a list that opens on a computer.
+    Locals: cities (Cities.for_locale), current (a value or nil), path (->(city or nil) { url }), all_label. %>
+<% cities.each do |city| %>
+  <% on = current == city[:value] %>
+  <a href="<%= path.(on ? nil : city[:value]) %>" class="<%= chip_classes(on) %> lg:hidden"><%= city[:label] %></a>
+<% end %>
+<details class="group relative hidden lg:block">
+  <summary class="<%= chip_classes(current.present?) %> cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden">
+    <%= t("app.leaderboard.filter_city") %>: <%= cities.find { |c| c[:value] == current }&.dig(:label) || all_label %>
+    <%= icon(:chevron, size: 14, css: "rotate-90 transition group-open:-rotate-90") %>
+  </summary>
+  <div class="absolute left-0 z-30 mt-2 grid w-[440px] grid-cols-2 gap-0.5 rounded-lg border border-line bg-surface p-2 shadow-lg">
+    <a href="<%= path.(nil) %>" class="rounded-md px-3 py-2 text-sm no-underline hover:bg-surface2 <%= "font-bold" if current.nil? %>"><%= all_label %></a>
+    <% cities.each do |city| %>
+      <a href="<%= path.(city[:value]) %>" class="rounded-md px-3 py-2 text-sm no-underline hover:bg-surface2 <%= "font-bold text-win" if current == city[:value] %>"><%= city[:label] %></a>
+    <% end %>
+  </div>
+</details>

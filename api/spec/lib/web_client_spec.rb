@@ -55,7 +55,7 @@ RSpec.describe WebClient do
     {
       "/leaderboard" => "/rating", "/chat/3" => "/app/chat/3", "/chat" => "/app/chat",
       "/challenges" => "/app/challenges", "/welcome" => "/onboarding", "/signup" => "/login",
-      "/arenas/4" => "/app/arenas/4", "/about" => "/", "/rules" => "/", "/games?tab=mine" => "/app/games?tab=mine"
+      "/arenas/4" => "/app/arenas/4", "/about" => "/", "/rules" => "/", "/challenges?tab=mine" => "/app/challenges?tab=mine"
     }.each do |from, to|
       status, headers, = get(from)
       expect([ status, headers["location"] ]).to eq([ 301, to ]), from
@@ -64,7 +64,7 @@ RSpec.describe WebClient do
   end
 
   it "leaves the site's own pages to Rails" do
-    paths = %w[/login /kk/login /faq /whats-new /onboarding /rating /rating/how /ladders /league /players/12]
+    paths = %w[/login /kk/login /faq /whats-new /onboarding /rating /rating/how /ladders /league /players/12 /games /games/new]
     paths.each { |path| get(path) }
     expect(seen).to eq(paths)
   end

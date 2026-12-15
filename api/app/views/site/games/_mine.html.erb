@@ -1,0 +1,17 @@
+<%# One of the viewer's own postings (the app's MyGameCard). %>
+<% waiting = game[:state] == "open" && game[:pending_responses].to_i.zero? %>
+<div class="rounded-lg bg-hot-soft p-3">
+  <p class="m-0 text-sm font-semibold"><%= site_when(game[:starts_at]) %> · <%= game[:location] %><%= " · #{t("app.rated.friendly_tag")}" unless game[:rated] %></p>
+  <% if game[:note].present? %><p class="m-0 mt-0.5 truncate text-xs text-muted"><%= game[:note] %></p><% end %>
+  <div class="mt-1.5 flex items-center gap-2">
+    <% status = game[:state] == "filled" ? t("app.games.filled") : (game[:pending_responses].to_i.positive? ? t("app.games.pick_from", count: game[:pending_responses]) : t("app.games.no_responses_yet")) %>
+    <% if waiting %>
+      <span class="flex-1 text-xs text-muted"><%= status %></span>
+    <% else %>
+      <a href="<%= SiteNav.path(:games) %>" class="flex-1 text-xs font-semibold text-hot-text"><%= status %></a>
+    <% end %>
+    <% if game[:state] == "open" %>
+      <%= button_to t("app.games.withdraw"), site_game_withdraw_path(game[:id]), method: :patch, class: "cursor-pointer text-[13px] text-muted hover:text-text", form: { data: { turbo_confirm: t("app.games.withdraw_confirm") } } %>
+    <% end %>
+  </div>
+</div>

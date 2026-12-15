@@ -13,3 +13,5 @@ en:
       previous: "Back"
       page: "Page %{page} of %{pages}"
       how_hint: "Glicko-2, as on Lichess: strength on the NTRP scale and how sure it is."
+    date:
+      weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]

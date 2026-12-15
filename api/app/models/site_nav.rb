@@ -13,8 +13,8 @@ module SiteNav
     # card in the app until the site has them (PR 4 and PR 5 of the plan).
     player_actions: "/app/players/%{id}",
     arena: "/app/arenas/%{id}",
-    free: "/app/games",
-    new_game: "/app/games/new",
+    free: "/games",
+    new_game: "/games/new",
     games: "/app/challenges",
     chats: "/app/chat",
     notifications: "/app/notifications",
