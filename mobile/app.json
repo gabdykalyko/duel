@@ -42,6 +42,66 @@
               "scheme": "https",
               "host": "duel.hokage.dev",
               "pathPrefix": "/kk/i/"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/rating"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/ladders"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/league"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/games"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/challenges"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/chat"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/arenas"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/players"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/notifications"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/me"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/faq"
+            },
+            {
+              "scheme": "https",
+              "host": "duel.hokage.dev",
+              "pathPrefix": "/whats-new"
             }
           ],
           "category": [

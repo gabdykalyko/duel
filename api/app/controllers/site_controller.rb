@@ -40,7 +40,7 @@ class SiteController < ActionController::Base
   def require_player
     return if current_player
 
-    redirect_to site_login_path(next: (request.fullpath if request.get? || request.head?))
+    redirect_to site_login_path(next: (request.fullpath if request.get? || request.head?), locale: (:kk if I18n.locale == :kk))
   end
 
   # The terms changed since this player accepted them: nothing else until
@@ -64,7 +64,8 @@ class SiteController < ActionController::Base
 
   def page_locale
     return current_player.locale if current_player && LOCALES.include?(current_player.locale)
-    return "kk" if params[:locale] == "kk"
+    # ?lng=kk: what the app's web build read, kept by its old addresses' redirects.
+    return "kk" if params[:locale] == "kk" || params[:lng] == "kk"
 
     requested = request.headers["Accept-Language"].to_s.scan(/[a-zA-Z]{2}/).first&.downcase
     LOCALES.include?(requested) ? requested : "ru"

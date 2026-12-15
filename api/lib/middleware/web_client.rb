@@ -1,15 +1,14 @@
-# Serves the app's web build from the same container as the site and the API
-# (docs/decisions.md, "The app's web build under /app"), until ADR 0002's last
-# step removes it. /api/... is ApiPrefix's, ahead of this.
+# What is left of serving the app's web build from the same container as the
+# site and the API (docs/decisions.md, "The app's web build under /app") until
+# ADR 0002's last step removes it. /api/... is ApiPrefix's, ahead of this.
 #
-# - /app/... is the web build of the Expo app (public/app, `web.output:
-#   "single"`, `experiments.baseUrl: "/app"`). A file that exists there
-#   (_expo/static/..., assets/...) goes to the static server with its long
-#   cache; any other GET is a route of the app (/app/players/12) and gets
-#   public/app/index.html with no-cache.
-# - The old web client's addresses (/leaderboard, /players/12, /chat/3, …)
-#   redirect to the same screen on the site or under /app, so links people
-#   kept still work.
+# - /app/... is no longer the web build's page: every address there is a
+#   permanent redirect to the same page of the site (AppRedirectsController's
+#   table; the routes answer the same where this is not installed). Here so
+#   that the static server never hands out public/app/index.html for /app/;
+#   the build's own files (_expo/static/...) still go to it.
+# - The old web client's addresses (/leaderboard, /signup, /welcome) redirect
+#   to the same screen on the site, so links people kept still work.
 #   /about and /rules are on the landing now.
 # - Everything else is Rails: the public pages (/, /kk, /i/..., /terms,
 #   /privacy, /s/...), /up, /cable, /avo, /rails/... and /assets/....
@@ -17,8 +16,6 @@
 # Only installed when the image put the web build in public/app
 # (config/application.rb): development and tests have no web build.
 class WebClient
-  APP_PREFIX = "/app".freeze
-
   # The old single-page app's routes (web/src/App.tsx until December 2026),
   # mapped to where that screen is now: a page of the site once it has one
   # (ADR 0002). A path the site answers itself (/login, /faq, /whats-new,
@@ -37,14 +34,15 @@ class WebClient
   def initialize(app, root:)
     @app = app
     @root = root.to_s
-    @app_index = File.join(@root, "app", "index.html")
   end
 
   def call(env)
     path = env["PATH_INFO"].to_s
 
     if page_request?(env) && !env[ApiPrefix::ENV_KEY]
-      return index if app_route?(path)
+      if app_page?(path)
+        return redirect(AppRedirectsController.target(path.delete_prefix("/app").delete_prefix("/")), env["QUERY_STRING"])
+      end
 
       target = legacy_target(path)
       return redirect(target, env["QUERY_STRING"]) if target
@@ -55,21 +53,16 @@ class WebClient
 
   private
 
-  def under?(path, prefix)
-    path == prefix || path.start_with?("#{prefix}/")
-  end
-
   def page_request?(env)
     %w[GET HEAD].include?(env["REQUEST_METHOD"])
   end
 
-  # /app, /app/ and /app/index.html are always the page itself: the static
-  # server would hand index.html out with a year-long cache.
-  def app_route?(path)
-    return false unless under?(path, APP_PREFIX)
+  # Under /app and not one of the build's files (index.html is the page).
+  def app_page?(path)
+    return false unless path == "/app" || path.start_with?("/app/")
+    return true if path.end_with?("/", "/index.html") || path.include?("..")
 
-    rest = path.delete_prefix(APP_PREFIX)
-    rest.empty? || rest == "/" || rest == "/index.html" || !public_file?(path)
+    !File.file?(File.join(@root, path))
   end
 
   def legacy_target(path)
@@ -78,25 +71,6 @@ class WebClient
     match = LEGACY_PATH.match(path) or return nil
     target = LEGACY.fetch(match[1])
     match[2] ? "#{target.chomp('/')}#{match[2]}" : target
-  end
-
-  # A file the static server will answer: app/_expo/static/js/web/entry-….js.
-  def public_file?(path)
-    return false if path.include?("..")
-
-    File.file?(File.join(@root, path))
-  end
-
-  # Never cached: every deploy changes which digested bundles it points at,
-  # and a cached index.html keeps a browser on the old ones.
-  def index
-    body = File.binread(@app_index)
-    headers = {
-      "content-type" => "text/html; charset=utf-8",
-      "content-length" => body.bytesize.to_s,
-      "cache-control" => "no-cache"
-    }
-    [ 200, headers, [ body ] ]
   end
 
   def redirect(target, query)

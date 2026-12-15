@@ -176,6 +176,17 @@ don't second-guess them later when the reasons fade.
   - The players this one blocked are listed on `/me` with «Разблокировать»:
     a blocked player's card is gone for the blocker on the site too, so the
     card cannot be the place to take it back.
+- **`/app/*` redirects to the site** (PR 7, 2026-12-15): every screen of
+  the old web build answers with a 301 to the same page of the site, the
+  query kept (`?lng=kk` keeps the site in Kazakh). One table,
+  `AppRedirectsController::TABLE`, a spec per row and a spec that every
+  screen in `mobile/app/` has a row; a path not in it goes to the rating.
+  While the image still carries the build, `WebClient` answers `/app/...`
+  from the same table, so the static server never hands out its
+  `index.html`. The public pages' «Открыть Duel» goes to the site's pages
+  directly. **Rejected**: a 302 until the web build is gone — the build is
+  not coming back (ADR 0002), and a permanent redirect lets browsers and
+  messengers' previews forget the old address.
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns
@@ -372,6 +383,14 @@ don't second-guess them later when the reasons fade.
   drops the site and the `/app` and `/kk` prefixes, and `app/i/[token].tsx`
   turns a player's card link into their profile. The landing and the
   documents are not claimed: the app has no screen for them.
+  - **Since ADR 0002 step 7 (2026-12-15)** the site's own pages are claimed
+    too (`AppLinksController::SITE_PAGES`: `/players/*`, `/chat/*`,
+    `/challenges`, `/me` and the rest), with `app.json`'s Android
+    `intentFilters` kept equal by a spec. The site's paths are the app's,
+    except a few `+native-intent.tsx` translates (`/rating` is the app's
+    first tab, `/rating/how` its `/rating`, `/ladders` its league screen).
+    Signing in, onboarding, the documents and the shared cards stay in the
+    browser. A new `intentFilters` needs a new native build.
 - **Push**: every `Notification` (the bell) is also pushed to the player's
   phones by `PushNotificationJob` through Expo's Push Service
   (`PushSender`). `push_devices` holds one row per Expo token, moved to

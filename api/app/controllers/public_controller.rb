@@ -8,7 +8,6 @@
 # Not ApplicationController: that one is the JSON API (ActionController::API).
 class PublicController < ActionController::Base
   LOCALES = %i[ru kk].freeze
-  APP_PATH = "/app".freeze
 
   # A page that exists in both languages (/terms and /kk/terms). A shared
   # card is in its sharer's language only, and offers no switch.
@@ -32,11 +31,12 @@ class PublicController < ActionController::Base
     I18n.locale == :kk ? { locale: :kk } : { locale: nil }
   end
 
-  # The app's web build, under the same origin (WebClient). A path there is an
-  # app route: "/players/12" → "/app/players/12". From a Kazakh page the app
-  # starts in Kazakh too (mobile/lib/language.web.ts reads ?lng=).
+  # The site after sign-in (ADR 0002): "/players/12" is the player's page
+  # there, nothing is the rating. Signed out, the page asks to sign in first
+  # and comes back. From a Kazakh page the site stays in Kazakh until the
+  # player's profile says otherwise (SiteController#page_locale).
   def app_url(path = "")
-    "#{APP_PATH}#{path}#{'?lng=kk' if I18n.locale == :kk}"
+    "#{path.presence || SiteNav.home}#{'?locale=kk' if I18n.locale == :kk}"
   end
 
   # The same page in the other language, for hreflang and the switcher.

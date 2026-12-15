@@ -207,12 +207,9 @@ jobs:
           curl -fsS -H 'X-Forwarded-Proto: https' -o /dev/null "http://localhost:3000$js"
           # The same path through /api is the API's, never a page.
           curl -fsS -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' http://localhost:3000/api/faq | grep -q '"questions"'
-          # The app's web build under /app: its page on any route, and its bundle.
-          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/app/players/1 -o app.html
-          grep -q '_expo/static/js/web/' app.html
-          bundle=$(grep -oE '/app/_expo/static/js/web/[^"]+\.js' app.html | head -1)
-          echo "app bundle: $bundle"
-          curl -fsS -H 'X-Forwarded-Proto: https' -o /dev/null "http://localhost:3000$bundle"
+          # The old web build's addresses go to the same page of the site, for good (301).
+          curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -H 'X-Forwarded-Proto: https' 'http://localhost:3000/app/players/1?lng=kk' | grep -q '^301 .*/players/1?lng=kk$'
+          curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -H 'X-Forwarded-Proto: https' http://localhost:3000/app | grep -q '^301 .*/rating$'
           # Avo opens, and its precompiled stylesheet is served (not the SPA).
           # Avo opens, and its stylesheet (served by Avo from /avo-assets) comes
           # back as CSS rather than as the web client's index.html. /avo

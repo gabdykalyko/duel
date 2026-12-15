@@ -30,16 +30,18 @@ RSpec.describe WebClient do
     expect(described_class.installable?(root)).to be false
   end
 
-  it "answers /app and every route under it with the app's index.html, never cached" do
-    %w[/app /app/ /app/index.html /app/players/12 /app/chat/3].each do |path|
-      status, headers, body = get(path)
-      expect([ status, headers["cache-control"] ]).to eq([ 200, "no-cache" ]), path
-      expect(body.join).to include("<title>Duel app</title>"), path
+  it "redirects /app and every route under it to the same page of the site, never the build's index.html" do
+    {
+      "/app" => "/rating", "/app/" => "/rating", "/app/index.html" => "/rating",
+      "/app/players/12" => "/players/12", "/app/chat/3?lng=kk" => "/chat/3?lng=kk", "/app/rating" => "/rating/how"
+    }.each do |from, to|
+      status, headers, = get(from)
+      expect([ status, headers["location"] ]).to eq([ 301, to ]), from
     end
     expect(seen).to be_empty
   end
 
-  it "lets the app's bundles through to the static server and its long cache" do
+  it "lets the build's files through to the static server" do
     get("/app/_expo/static/js/web/entry-abc123.js")
     expect(seen).to eq([ "/app/_expo/static/js/web/entry-abc123.js" ])
   end
@@ -51,7 +53,7 @@ RSpec.describe WebClient do
     expect(seen).to eq(paths)
   end
 
-  it "redirects the old web client's addresses to the same screen in the app, keeping the query" do
+  it "redirects the old web client's addresses to the same page of the site, keeping the query" do
     {
       "/leaderboard" => "/rating", "/leaderboard?city=Almaty" => "/rating?city=Almaty",
       "/welcome" => "/onboarding", "/signup" => "/login", "/about" => "/", "/rules" => "/"
