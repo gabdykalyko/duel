@@ -21,6 +21,12 @@ gem "propshaft"
 # are ERB styled with Tailwind v4 on the design tokens (STANDARDS §8). A
 # standalone binary, no Node at build or run time.
 gem "tailwindcss-rails", "~> 4.0"
+# The signed-in site (ADR 0002 in hokage-ops, STANDARDS §8): Turbo Drive,
+# Frames and Streams, and Stimulus for the little JavaScript a page needs,
+# loaded through an import map. No Node at build or run time, as above.
+gem "turbo-rails", "~> 2.0"
+gem "stimulus-rails", "~> 1.3"
+gem "importmap-rails", "~> 2.2"
 
 # CORS for web + mobile clients
 gem "rack-cors"

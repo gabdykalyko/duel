@@ -1,0 +1,13 @@
+# The site's own words (ADR 0002). What the site and the app both say comes
+# from the app's bundle as app.* (scripts/build-i18n.mjs); only what the app
+# has no screen text for lives here.
+ru:
+  site:
+    nav:
+      menu: "Меню"
+    login:
+      waiting_hint: "Открылся Telegram: нажмите «Запустить» у бота Duel, затем «Подтвердить». Возвращайтесь на эту страницу — она войдёт сама."
+      needs_javascript: "Для входа нужен включённый JavaScript."
+      to_landing: "← На главную"
+    onboarding:
+      answer_all: "Ответьте на все три вопроса."

@@ -35,6 +35,9 @@ paths:
   and `/kk` prefixes; `app/i/[token].tsx` opens the player behind a card. Push:
   `lib/push.ts` (registers after sign-in, unregisters before sign-out, opens
   `data.url` on a tap); `push.web.ts` does nothing.
+- `lib/i18n.ts` is also the site's source for the same words: after
+  changing it run `node ../scripts/build-i18n.mjs` (writes
+  `api/config/locales/app.*.yml`; CI fails when they are stale).
 - Every string goes through `t()` with a key present in ru, kk and en —
   a `defaultValue` hides a missing key, which is how the match buttons shipped
   in English. CI runs

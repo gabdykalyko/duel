@@ -30,30 +30,6 @@ RSpec.describe WebClient do
     expect(described_class.installable?(root)).to be false
   end
 
-  it "hands /api/... to the API without the prefix" do
-    status, = get("/api/players/12?near=1")
-    expect(status).to eq(200)
-    expect(seen).to eq([ "/players/12" ])
-  end
-
-  it "maps a bare /api to the API's root" do
-    get("/api")
-    expect(seen).to eq([ "/" ])
-  end
-
-  it "marks a request that came in through /api, so a public page never answers it" do
-    marks = []
-    app = described_class.new(->(env) { marks << env[WebClient::API_ENV_KEY]; [ 200, {}, [ "" ] ] }, root: root)
-    app.call(Rack::MockRequest.env_for("/api/i/abc"))
-    app.call(Rack::MockRequest.env_for("/i/abc"))
-    expect(marks).to eq([ true, nil ])
-  end
-
-  it "does not strip a path that only starts with the letters api" do
-    get("/apis")
-    expect(seen).to eq([ "/apis" ])
-  end
-
   it "answers /app and every route under it with the app's index.html, never cached" do
     %w[/app /app/ /app/index.html /app/players/12 /app/chat/3].each do |path|
       status, headers, body = get(path)
@@ -78,7 +54,7 @@ RSpec.describe WebClient do
   it "redirects the old web client's addresses to the same screen in the app, keeping the query" do
     {
       "/leaderboard" => "/app/", "/players/12" => "/app/players/12", "/chat/3" => "/app/chat/3", "/chat" => "/app/chat",
-      "/challenges" => "/app/challenges", "/welcome" => "/app/onboarding", "/signup" => "/app/login",
+      "/challenges" => "/app/challenges", "/welcome" => "/onboarding", "/signup" => "/login",
       "/arenas/4" => "/app/arenas/4", "/about" => "/", "/rules" => "/", "/games?tab=mine" => "/app/games?tab=mine"
     }.each do |from, to|
       status, headers, = get(from)
@@ -87,8 +63,14 @@ RSpec.describe WebClient do
     expect(seen).to be_empty
   end
 
+  it "leaves the site's own pages to Rails" do
+    paths = %w[/login /kk/login /faq /whats-new /onboarding]
+    paths.each { |path| get(path) }
+    expect(seen).to eq(paths)
+  end
+
   it "never redirects a call to the API or anything but a page request" do
-    get("/api/players/12")
+    app.call(Rack::MockRequest.env_for("/players/12", ApiPrefix::ENV_KEY => true))
     get("/players", method: "POST")
     expect(seen).to eq(%w[/players/12 /players])
   end

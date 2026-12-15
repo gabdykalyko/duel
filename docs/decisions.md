@@ -29,6 +29,35 @@ don't second-guess them later when the reasons fade.
   profile, year, support, FAQ, what's new and deletion; the `/app/*`
   redirects; then the web build is removed. Until a page exists on the site,
   its screen under `/app` keeps working.
+- **How the site is built** (PR 2 of the plan, 2026-12-15):
+  - `SiteController` (ActionController::Base, layout `site`): a menu down the
+    left at 1024 px and up, the app's header and tab bar (Рейтинг · Кто
+    свободен · + Вызов · Игры · Чаты) on a phone, «+ Вызов» as a `popover`
+    with no script. Signed in only by the session cookie; the terms and the
+    onboarding gate every page, as in the app. `noindex` on every page.
+  - **The same paths as the API** (`/faq`, later `/players/12`): a page is
+    what a browser asks for (`Constraints::SitePage`: Accept leads with
+    `text/html` or Turbo's stream type, and the request did not come through
+    `/api`). `ApiPrefix` now strips `/api` in every environment, so the
+    site's scripts call `/api/auth/...` everywhere.
+  - **Sign-in** is a Stimulus controller on `/login` that runs the web
+    build's flow against the same endpoints (`POST /auth/telegram`, `POST
+    /auth/telegram/session` with the page's CSRF token). Nothing in the
+    sign-in, the tokens or the cookie changed.
+  - **Words**: what the app says too is generated from `mobile/lib/i18n.ts`
+    into `api/config/locales/app.*.yml` (`scripts/build-i18n.mjs`, checked in
+    CI), so a page says `t("app.board.you")` where the screen says
+    `t("board.you")`; only what the app has no text for is in `site.*.yml`.
+  - **JavaScript**: Turbo and Stimulus from `turbo-rails` and
+    `stimulus-rails` through `importmap-rails`, served by Propshaft. No Node
+    in the image for it, like `tailwindcss-rails`.
+  - **Rejected**: the site's pages under a prefix (`/web/players/12`). No
+    clash with the API, but the addresses people share would be longer than
+    the app's, and ADR 0002 maps `/app/players/12` to `/players/12`.
+  - **Rejected**: copying the app's strings into Rails YAML by hand. Two
+    places to edit, and they drift the way the hand-written API types did.
+  - **Rejected**: Vite for the site's scripts. Nothing on Duel's site needs
+    a React island yet; Stimulus through an import map needs no build step.
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns

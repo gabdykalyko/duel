@@ -1,0 +1,21 @@
+<% content_for :title, t("app.onboarding.name_title") %>
+<div class="rounded-xl border border-line bg-surface p-6">
+  <h1 class="m-0 text-2xl font-bold"><%= t("app.onboarding.name_title") %></h1>
+  <p class="mt-1 text-sm text-muted"><%= t("app.onboarding.name_hint") %></p>
+  <%= form_with model: current_player, url: site_onboarding_profile_path, method: :patch, scope: :user, class: "mt-4 flex flex-col gap-3" do |f| %>
+    <% if current_player.errors.any? %>
+      <p role="alert" class="m-0 text-sm text-loss"><%= current_player.errors.full_messages.to_sentence %></p>
+    <% end %>
+    <label class="flex flex-col gap-1 text-sm font-semibold"><%= t("app.auth.first_name") %>
+      <%= f.text_field :first_name, required: true, autocomplete: "given-name", class: "min-h-12 rounded-md border border-line bg-bg px-3.5 text-[15px] font-normal" %>
+    </label>
+    <label class="flex flex-col gap-1 text-sm font-semibold"><%= t("app.auth.last_name") %>
+      <%= f.text_field :last_name, autocomplete: "family-name", class: "min-h-12 rounded-md border border-line bg-bg px-3.5 text-[15px] font-normal" %>
+    </label>
+    <label class="flex flex-col gap-1 text-sm font-semibold"><%= t("app.auth.city") %>
+      <%= f.select :city, @cities.map { |c| [ c[:label], c[:value] ] }, { selected: current_player.city.presence || Cities::DEFAULT },
+                   class: "min-h-12 rounded-md border border-line bg-bg px-3 text-[15px] font-normal" %>
+    </label>
+    <button type="submit" class="<%= button_classes(:primary, css: "mt-2 w-full") %>"><%= t("app.onboarding.name_cta") %></button>
+  <% end %>
+</div>

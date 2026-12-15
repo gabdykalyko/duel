@@ -4,6 +4,31 @@ Rails.application.routes.draw do
   # generating none of its routes — there is no password to post anywhere.
   devise_for :users, skip: :all
 
+  # The site after sign-in (ADR 0002; SiteController): pages on short paths
+  # that the API often has too (/faq, /players/12), so a page is only what a
+  # browser asks for (Constraints::SitePage); the clients' JSON calls, and
+  # anything through /api, still reach the API below. The sign-in page is
+  # also in Kazakh under /kk, like the public pages.
+  scope "(:locale)", locale: /kk/ do
+    constraints Constraints::PageRequest do
+      get "login", to: "site/sessions#new", as: :site_login
+    end
+  end
+  constraints Constraints::SitePage do
+    delete "logout", to: "site/sessions#destroy", as: :site_logout
+    get    "terms/accept", to: "site/terms#show", as: :site_terms
+    patch  "terms/accept", to: "site/terms#update"
+    get    "onboarding", to: "site/onboarding#show", as: :site_onboarding
+    patch  "onboarding/profile", to: "site/onboarding#profile", as: :site_onboarding_profile
+    post   "onboarding/level", to: "site/onboarding#level", as: :site_onboarding_level
+    get    "onboarding/questions", to: "site/onboarding#questions", as: :site_onboarding_questions
+    post   "onboarding/questions", to: "site/onboarding#assess"
+    post   "onboarding/skip", to: "site/onboarding#skip", as: :site_onboarding_skip
+    get    "onboarding/done", to: "site/onboarding#done", as: :site_onboarding_done
+    get    "faq", to: "site/info#faq", as: :site_faq
+    get    "whats-new", to: "site/info#whats_new", as: :site_whats_new
+  end
+
   # Signing up and signing in are the same act: "Войти через Telegram", then
   # a confirmation in the bot (TelegramLoginsController).
   get    "auth/telegram",      to: "telegram_logins#show"

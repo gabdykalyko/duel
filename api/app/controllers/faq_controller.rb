@@ -1,15 +1,8 @@
-# Questions and answers: config/faq.yml in the reader's language. Public, like
-# "What's new" — it explains the app to people deciding whether to join.
+# Questions and answers (Faq, config/faq.yml) in the reader's language.
+# Public, like "What's new" — it explains the app to people deciding whether to
+# join. The site shows the same at /faq (Site::InfoController).
 class FaqController < ApplicationController
-  ENTRIES = YAML.safe_load_file(Rails.root.join("config/faq.yml")).freeze
-
   def index
-    lang = I18n.locale.to_s
-    render json: {
-      questions: ENTRIES.map do |e|
-        text = e[lang] || e["ru"]
-        { id: e["id"], question: text["q"], answer: text["a"] }
-      end
-    }
+    render json: { questions: Faq.for(I18n.locale) }
   end
 end

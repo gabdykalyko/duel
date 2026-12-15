@@ -151,6 +151,11 @@ jobs:
       - name: Design tokens
         run: node ../scripts/build-tokens.mjs --check
 
+      # The site says what the app says, by the same keys (STANDARDS §8):
+      # api/config/locales/app.*.yml are generated from lib/i18n.ts.
+      - name: The site's copy of the app's strings
+        run: node ../scripts/build-i18n.mjs --check
+
   # The image Coolify builds for duel.hokage.dev (Dockerfile, DEPLOY.md). Built,
   # not pushed: a broken Dockerfile shows up here instead of in a failed deploy.
   # Also boots it once, so a production config that refuses to start (storage,
@@ -188,6 +193,14 @@ jobs:
           grep -q '<html lang="kk">' kk.html
           css=$(grep -oE '/assets/tailwind-[^"]+\.css' kk.html | head -1)
           curl -fsS -H 'X-Forwarded-Proto: https' -o /dev/null "http://localhost:3000$css"
+          # The site's sign-in page (ADR 0002), with its import map and Turbo.
+          curl -fsS -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' http://localhost:3000/login -o login.html
+          grep -q 'data-controller="telegram-login"' login.html
+          js=$(grep -oE '/assets/turbo\.min-[^"]+\.js' login.html | head -1)
+          echo "turbo: $js"
+          curl -fsS -H 'X-Forwarded-Proto: https' -o /dev/null "http://localhost:3000$js"
+          # The same path through /api is the API's, never a page.
+          curl -fsS -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' http://localhost:3000/api/faq | grep -q '"questions"'
           # The app's web build under /app: its page on any route, and its bundle.
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/app/players/1 -o app.html
           grep -q '_expo/static/js/web/' app.html

@@ -1,0 +1,15 @@
+<% content_for :title, t("app.whats_new.title") %>
+<div class="max-w-3xl">
+  <h1 class="m-0 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.whats_new.title") %></h1>
+  <p class="mb-4 mt-0 text-sm leading-5 text-muted lg:mt-2"><%= t("app.whats_new.lead") %></p>
+  <ol class="m-0 flex list-none flex-col gap-2.5 p-0">
+    <% @entries.each do |e| %>
+      <li class="rounded-lg border border-line bg-surface p-4" id="entry-<%= e[:id] %>">
+        <time datetime="<%= e[:date].iso8601 %>" class="text-xs text-muted"><%= site_date(e[:date]) %></time>
+        <h2 class="mb-0 mt-0.5 text-base font-bold"><%= e[:title] %></h2>
+        <p class="mb-0 mt-1 text-sm leading-5 text-muted"><%= e[:body] %></p>
+      </li>
+    <% end %>
+  </ol>
+  <p class="mt-4 text-sm text-muted"><%= t("app.whats_new.ask") %> <a href="<%= SiteNav.path(:support) %>" class="font-semibold text-hot-text"><%= t("app.support.title") %></a></p>
+</div>

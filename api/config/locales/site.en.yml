@@ -1,0 +1,10 @@
+en:
+  site:
+    nav:
+      menu: "Menu"
+    login:
+      waiting_hint: "Telegram has opened: press Start in the Duel bot, then Confirm. Come back to this page — it signs in by itself."
+      needs_javascript: "Signing in needs JavaScript turned on."
+      to_landing: "← Home"
+    onboarding:
+      answer_all: "Answer all three questions."

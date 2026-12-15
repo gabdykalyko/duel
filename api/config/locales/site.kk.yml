@@ -1,0 +1,10 @@
+kk:
+  site:
+    nav:
+      menu: "Мәзір"
+    login:
+      waiting_hint: "Telegram ашылды: Duel ботында «Бастау», содан кейін «Растау» батырмасын басыңыз. Осы бетке оралыңыз — ол өзі кіреді."
+      needs_javascript: "Кіру үшін JavaScript қосулы болуы керек."
+      to_landing: "← Басты бетке"
+    onboarding:
+      answer_all: "Үш сұрақтың бәріне жауап беріңіз."

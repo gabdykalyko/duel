@@ -93,7 +93,7 @@ RSpec.describe "Public pages", type: :request do
     end
 
     it "never answers a call that came through /api with the page" do
-      get "/i/#{player.invite_token}", headers: { "Accept" => "text/html" }, env: { WebClient::API_ENV_KEY => true }
+      get "/i/#{player.invite_token}", headers: { "Accept" => "text/html" }, env: { ApiPrefix::ENV_KEY => true }
 
       expect(response.media_type).to eq "application/json"
     end

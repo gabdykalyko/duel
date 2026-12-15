@@ -1,0 +1,6 @@
+<% content_for :title, t("app.onboarding.done_title") %>
+<div class="rounded-xl border border-line bg-surface p-6">
+  <h1 class="m-0 text-2xl font-bold"><%= t("app.onboarding.done_title") %></h1>
+  <p class="mt-2 text-sm leading-5 text-muted"><%= t("app.onboarding.done_body") %></p>
+  <a href="<%= SiteNav.home %>" class="<%= button_classes(:primary, css: "mt-4 w-full") %>"><%= t("app.onboarding.done_cta") %></a>
+</div>
