@@ -106,6 +106,20 @@ class User < ApplicationRecord
   def matches;       Match.involving(self);        end
   def conversations; Conversation.involving(self); end
 
+  # Blocking, from the API (/blocks) or a player's card on the site. It
+  # refuses and closes conversations that already exist (can_send_message?).
+  def block!(other)
+    raise ActionRefused, :cant_block_self if other.id == id
+
+    blocks_made.find_or_create_by!(blocked_id: other.id)
+  rescue ActiveRecord::RecordNotUnique
+    retry
+  end
+
+  def unblock!(other_id)
+    blocks_made.find_by(blocked_id: other_id)&.destroy
+  end
+
   def blocked?(other)
     blocks_made.exists?(blocked_id: other.id)
   end

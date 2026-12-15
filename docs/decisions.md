@@ -125,6 +125,33 @@ don't second-guess them later when the reasons fade.
     socket work is PR 5's (chat), which this can join later.
   - The host types the score as in the app ("6:4 3:6 10:8", first name
     first); `Arena.read_sets` still decides what counts.
+- **Chat, blocking and reporting** (PR 5, 2026-12-15): `/chat` and
+  `/chat/:id` (the app's paths), and «Написать», «Заблокировать»,
+  «Пожаловаться» on a player's card.
+  - The rules moved into the models first: `Conversation.open_by`,
+    `#post_by`, `#mark_read_by`, `User#block!` / `#unblock!`,
+    `Report.file` (and `#tell_operators`), and the list is `Inbox` (one query
+    for the unread counts, one for the previews). The API's JSON did not
+    change; four refusals that answered in English by default
+    (`cant_chat_with_self`, `chat_blocked`, `cant_send_message`,
+    `cant_block_self`) now have ru / kk / en texts.
+  - Live: a new message broadcasts a Turbo refresh to the conversation and
+    to both players' inboxes (`Message#refresh_pages`, over the same Action
+    Cable and Solid Cable as the app's `ConversationChannel`, which is
+    unchanged). Each reader's page fetches itself and morphs, so "mine" is
+    decided per reader, as the app does from `sender_id`. **Rejected**:
+    broadcasting rendered messages (`broadcast_append_to`) — one HTML for
+    both people cannot say whose a message is without a script to restyle
+    it, and a refresh is one small request per message.
+  - The poll stays: while the page's `<turbo-cable-stream-source>` is not
+    connected, it refreshes itself every 3 s (the app's interval). The
+    message box is `data-turbo-permanent`, so neither a refresh nor the
+    poll wipes a half-typed message; it locks while a message is on its
+    way.
+  - The report form is a popover sheet on the card, as the app's; with
+    «Заодно заблокировать» (on by default, as in the app) the card is gone
+    afterwards, so it lands on the rating. Unblocking is on `/me` (PR 6),
+    as in the app.
 - **Why**: `/app` at a computer looked like an iPhone emulator (a 760 px
   column and bottom tabs), and the owner's condition is "the web is the web,
   the app is the app". The cost the owner accepted: a screen in both columns

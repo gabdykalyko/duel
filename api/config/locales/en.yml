@@ -56,6 +56,10 @@ en:
   errors:
     slow_down: "Too often. Wait a little and try again."
     challenge_blocked: "You can't challenge this player"
+    cant_chat_with_self: "You can't write to yourself"
+    chat_blocked: "You can't write to this player"
+    cant_send_message: "You can't write in this chat right now"
+    cant_block_self: "You can't block yourself"
     league_started: "The season has started — you cannot leave it now"
     arena_closed: "The arena is closed for check-in"
     arena_no_winner: "A score like 6:4 or 6:4 3:6 10:8, and it has to name a winner"

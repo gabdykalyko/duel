@@ -60,7 +60,7 @@
     <% if @card.me? %>
       <a href="<%= SiteNav.path(:profile) %>" class="<%= button_classes(:secondary, css: "mt-5 w-full lg:w-auto") %>"><%= t("app.sections.profile") %></a>
     <% else %>
-      <%# Challenging is here; writing, blocking and reporting stay on the card in the app until the site has them. %>
+      <%# Challenging, writing, blocking and reporting, as on the card in the app. %>
       <% open = @challenge.errors.any? %>
       <div class="mt-5 grid gap-2 lg:flex lg:flex-wrap lg:items-start">
         <details class="group lg:open:order-last lg:open:basis-full" <%= "open" if open %>>
@@ -92,12 +92,48 @@
             </div>
           <% end %>
         </details>
-        <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="<%= button_classes(:secondary) %>"><%= icon(:chat, size: 18) %><%= t("app.chat.message_button") %></a>
+        <%= button_to site_player_conversation_path(u[:id]), class: button_classes(:secondary, css: "w-full lg:w-auto"), form_class: "contents" do %><%= icon(:chat, size: 18) %><%= t("app.chat.message_button") %><% end %>
         <span class="flex justify-center gap-5 pt-1 text-sm lg:ml-auto lg:pt-0">
-          <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="text-muted hover:text-text"><%= t("app.block.block") %></a>
-          <a href="<%= SiteNav.path(:player_actions, id: u[:id]) %>" class="text-muted hover:text-text"><%= t("app.report.report") %></a>
+          <%= button_to t("app.block.block"), site_player_block_path(u[:id]), class: "cursor-pointer bg-transparent p-0 text-muted hover:text-text",
+                form: { data: { turbo_confirm: t("app.block.confirm") } } %>
+          <% if @reported %>
+            <span class="text-muted"><%= t("app.report.already") %></span>
+          <% else %>
+            <button type="button" popovertarget="report-sheet" class="cursor-pointer bg-transparent p-0 text-muted hover:text-text"><%= t("app.report.report") %></button>
+          <% end %>
         </span>
       </div>
     <% end %>
   </section>
 </div>
+
+<% unless @card.me? || @reported %>
+  <%# A report goes to whoever runs Duel, never to the player (the app's sheet on the card). %>
+  <div id="report-sheet" popover class="play-sheet m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-xl border border-line bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-text lg:m-auto lg:max-w-lg lg:rounded-xl">
+    <div class="mb-1 flex items-center justify-between">
+      <h2 class="m-0 font-display text-xl font-extrabold"><%= t("app.report.title") %></h2>
+      <button type="button" popovertarget="report-sheet" popovertargetaction="hide" class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-pill text-muted hover:bg-surface2" aria-label="<%= t("app.common.cancel") %>"><%= icon(:close) %></button>
+    </div>
+    <p class="mb-3 mt-0 text-sm text-muted"><%= t("app.report.lead") %></p>
+    <%= form_with url: site_player_reports_path(u[:id]), method: :post, class: "grid gap-3" do %>
+      <fieldset class="m-0 grid gap-1.5 border-0 p-0">
+        <legend class="mb-1.5 text-[13px] font-semibold text-muted"><%= t("app.report.reason_label") %></legend>
+        <% Report.reasons.each_key do |reason| %>
+          <label class="flex cursor-pointer items-center gap-3 rounded-md border border-line px-3 py-2.5 has-[:checked]:border-hot has-[:checked]:bg-hot-soft">
+            <input type="radio" name="reason" value="<%= reason %>" required class="h-4 w-4 accent-[var(--color-hot)]">
+            <span class="text-sm"><%= t("app.report.reasons.#{reason}") %></span>
+          </label>
+        <% end %>
+      </fieldset>
+      <label class="grid gap-1 text-[13px] font-semibold text-muted"><%= t("app.report.details_label") %>
+        <textarea name="details" rows="3" maxlength="<%= Report::DETAILS_LIMIT %>" placeholder="<%= t("app.report.details_placeholder") %>" class="w-full rounded-md border border-line bg-bg px-3 py-2 text-[15px] font-normal text-text"></textarea>
+      </label>
+      <label class="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3">
+        <input type="hidden" name="block" value="0">
+        <input type="checkbox" name="block" value="1" checked class="mt-1 h-5 w-5 accent-[var(--color-hot)]">
+        <span><span class="block font-semibold"><%= t("app.report.also_block") %></span><span class="block text-xs text-muted"><%= t("app.report.also_block_hint") %></span></span>
+      </label>
+      <button class="<%= button_classes(:primary) %>"><%= t("app.report.send") %></button>
+    <% end %>
+  </div>
+<% end %>

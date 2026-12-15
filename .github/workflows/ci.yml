@@ -185,10 +185,12 @@ jobs:
           curl -fsS http://localhost:3000/up >/dev/null
           # The jobs run inside Puma: its scheduler (config/recurring.yml) is up.
           docker logs web 2>&1 | grep -q "Started Scheduler"
-          # An old web-client address goes to the same screen in the app.
-          curl -sS -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' http://localhost:3000/chat/1 | grep -q '/app/chat/1$'
+          # An old web-client address goes to the same screen, on the site or in the app.
+          curl -sS -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' http://localhost:3000/leaderboard | grep -q '/rating$'
+          curl -sS -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' http://localhost:3000/me | grep -q '/app/me$'
           # A page the site has (ADR 0002) is the site's: signed out, it asks to sign in.
           curl -sS -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' http://localhost:3000/players/1 | grep -q '/login?next=%2Fplayers%2F1$'
+          curl -sS -o /dev/null -w '%{redirect_url}' -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' http://localhost:3000/chat/1 | grep -q '/login?next=%2Fchat%2F1$'
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/api/sports | grep -q '"sports"'
           # The public pages are Rails' own, with the Tailwind build in place.
           curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:3000/kk -o kk.html

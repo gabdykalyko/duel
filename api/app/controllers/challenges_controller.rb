@@ -67,7 +67,7 @@ class ChallengesController < ApplicationController
       render json: { challenge: ChallengeSerializer.new(@challenge).serializable_hash }
     end
   rescue ActionRefused => e
-    render json: { error: e.message_for_people }, status: e.forbidden? ? :forbidden : :unprocessable_entity
+    render json: { error: e.message_for_people }, status: e.status
   end
 
   def set_challenge

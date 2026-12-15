@@ -53,9 +53,9 @@ RSpec.describe WebClient do
 
   it "redirects the old web client's addresses to the same screen in the app, keeping the query" do
     {
-      "/leaderboard" => "/rating", "/chat/3" => "/app/chat/3", "/chat" => "/app/chat",
+      "/leaderboard" => "/rating", "/me/edit" => "/app/me/edit",
       "/me" => "/app/me", "/welcome" => "/onboarding", "/signup" => "/login",
-      "/about" => "/", "/rules" => "/", "/chat?tab=mine" => "/app/chat?tab=mine"
+      "/about" => "/", "/rules" => "/", "/me?tab=privacy" => "/app/me?tab=privacy"
     }.each do |from, to|
       status, headers, = get(from)
       expect([ status, headers["location"] ]).to eq([ 301, to ]), from
@@ -64,7 +64,7 @@ RSpec.describe WebClient do
   end
 
   it "leaves the site's own pages to Rails" do
-    paths = %w[/login /kk/login /faq /whats-new /onboarding /rating /rating/how /ladders /league /players/12 /games /games/new /challenges /challenges/7 /arenas /arenas/4]
+    paths = %w[/login /kk/login /faq /whats-new /onboarding /rating /rating/how /ladders /league /players/12 /games /games/new /challenges /challenges/7 /arenas /arenas/4 /chat /chat/3]
     paths.each { |path| get(path) }
     expect(seen).to eq(paths)
   end

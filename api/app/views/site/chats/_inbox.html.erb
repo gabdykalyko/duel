@@ -1,0 +1,27 @@
+<%# The conversations, newest first (the app's (tabs)/chat.tsx): one inbox, since answering is what accepts a conversation. %>
+<% if rows.empty? %>
+  <p class="m-0 rounded-lg border border-line bg-surface p-6 text-center text-sm leading-5 text-muted"><%= t("app.chat.empty") %></p>
+<% else %>
+  <ul class="m-0 list-none divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface p-0">
+    <% rows.each do |row| %>
+      <% other = PublicUserSerializer.new(row.other).serializable_hash.with_indifferent_access %>
+      <% on = local_assigns[:current] == row.conversation.id %>
+      <li>
+        <a href="<%= site_chat_path(row.conversation) %>" class="flex items-center gap-3 px-4 py-3 text-text no-underline <%= on ? "bg-surface2" : "hover:bg-surface2" %>" <%= "aria-current=page" if on %>>
+          <%= avatar(other, size: 44) %>
+          <span class="min-w-0 flex-1">
+            <span class="flex items-baseline gap-2">
+              <span class="truncate font-semibold <%= "text-muted" if other[:deleted] %>"><%= player_name(other) %></span>
+              <% if row.support %><span class="shrink-0 text-xs font-semibold text-hot-text"><%= t("app.support.badge") %></span><% end %>
+              <% if row.last_message %><span class="ml-auto shrink-0 text-[11px] text-muted"><%= chat_time(row.last_message.created_at) %></span><% end %>
+            </span>
+            <span class="block truncate text-[13px] <%= row.unread.positive? ? "font-semibold text-text" : "text-muted" %>"><%= row.last_message&.body %></span>
+          </span>
+          <% if row.unread.positive? %>
+            <span class="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-pill bg-hot px-2 text-xs font-bold text-hot-ink"><%= row.unread %></span>
+          <% end %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

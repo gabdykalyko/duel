@@ -6,22 +6,17 @@ class BlocksController < ApplicationController
     render json: { blocked: blocked.map { |u| PublicUserSerializer.new(u).serializable_hash } }
   end
 
+  # User#block! and #unblock!, shared with the site.
   def create
     target = User.find(params[:user_id] || params.dig(:block, :user_id))
-    if target.id == current_user.id
-      return render json: { error: I18n.t("errors.cant_block_self", default: "Can't block yourself") }, status: :unprocessable_entity
-    end
-    block = current_user.blocks_made.find_or_initialize_by(blocked_id: target.id)
-    if block.persisted? || block.save
-      render json: { blocked: PublicUserSerializer.new(target).serializable_hash }, status: :created
-    else
-      render json: { errors: block.errors.full_messages }, status: :unprocessable_entity
-    end
+    current_user.block!(target)
+    render json: { blocked: PublicUserSerializer.new(target).serializable_hash }, status: :created
+  rescue ActionRefused => e
+    render json: { error: e.message_for_people }, status: e.status
   end
 
   def destroy
-    block = current_user.blocks_made.find_by(blocked_id: params[:user_id])
-    block&.destroy
+    current_user.unblock!(params[:user_id])
     head :no_content
   end
 end

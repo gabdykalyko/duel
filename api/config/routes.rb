@@ -45,6 +45,13 @@ Rails.application.routes.draw do
     patch  "games/:id/withdraw", to: "site/games#withdraw", as: :site_game_withdraw
     get    "players/:id", to: "site/players#show", as: :site_player, constraints: { id: /\d+/ }
     post   "players/:id/challenges", to: "site/players#challenge", as: :site_player_challenge
+    post   "players/:id/conversation", to: "site/chats#open", as: :site_player_conversation
+    post   "players/:id/block", to: "site/players#block", as: :site_player_block
+    post   "players/:id/reports", to: "site/players#report", as: :site_player_reports
+    # Chat: the app's paths (/chat, /chat/12); the API's are /conversations.
+    get    "chat", to: "site/chats#index", as: :site_chats
+    get    "chat/:id", to: "site/chats#show", as: :site_chat, constraints: { id: /\d+/ }
+    post   "chat/:id/messages", to: "site/chats#message", as: :site_chat_messages
     # «Игры»: the viewer's challenges and their results, on the API's paths.
     get    "challenges", to: "site/challenges#index", as: :site_challenges
     get    "challenges/:id", to: "site/challenges#show", constraints: { id: /\d+/ }

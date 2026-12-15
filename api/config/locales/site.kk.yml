@@ -13,6 +13,8 @@ kk:
       previous: "Артқа"
       page: "%{pages} беттің %{page}-сі"
       how_hint: "Glicko-2, Lichess-тегідей: NTRP шкаласындағы күш және оған сенімділік."
+    chat:
+      pick: "Сол жақтан хат алмасуды таңдаңыз"
     challenges:
       turn:
         you: "Сіздің кезегіңіз"
