@@ -13,6 +13,8 @@ en:
       previous: "Back"
       page: "Page %{page} of %{pages}"
       how_hint: "Glicko-2, as on Lichess: strength on the NTRP scale and how sure it is."
+    chat:
+      pick: "Pick a conversation on the left"
     challenges:
       turn:
         you: "Your move"

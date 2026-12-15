@@ -85,6 +85,11 @@ module SiteHelper
   # "Суббота, 19 декабря, 10:00–14:00": when an arena is on.
   def arena_when(arena) = "#{site_day(arena[:starts_at])}, #{site_clock(arena[:starts_at])}–#{site_clock(arena[:ends_at])}"
 
+  # When the last message in a conversation came: the time today, the date before.
+  def chat_time(time)
+    local_time(time).to_date == Time.current.in_time_zone(ZONE).to_date ? site_clock(time) : site_date(time, year: false)
+  end
+
   # A datetime-local value: Almaty's wall clock, to the minute.
   def local_input(time) = time && local_time(time).strftime("%Y-%m-%dT%H:%M")
 

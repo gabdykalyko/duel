@@ -12,17 +12,16 @@ class MessagesController < ApplicationController
     render json: { messages: messages.map { |m| serialize_message(m) } }
   end
 
+  # Conversation#post_by, shared with the site.
   def create
-    unless @conversation.can_send_message?(current_user)
-      return render json: { error: I18n.t("errors.cant_send_message", default: "Can't send a message in this conversation right now") }, status: :forbidden
-    end
-
-    msg = @conversation.messages.build(sender: current_user, body: params.dig(:message, :body))
-    if msg.save
+    msg = @conversation.post_by(current_user, params.dig(:message, :body))
+    if msg.persisted?
       render json: { message: serialize_message(msg) }, status: :created
     else
       render json: { errors: msg.errors.full_messages }, status: :unprocessable_entity
     end
+  rescue ActionRefused => e
+    render json: { error: e.message_for_people }, status: e.status
   end
 
   private

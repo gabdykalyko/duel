@@ -1,17 +1,17 @@
 # A player asked for something the rules do not let them do: not theirs to do
-# (:forbidden) or not now (:invalid_state). The models raise it, so the API
-# (403 / 422) and the site (a redirect back with the message) refuse alike.
+# (:forbidden), not now (:invalid_state), or another errors.* key with the
+# status the API answers it with. The models raise it, so the API and the
+# site (a redirect back with the message) refuse alike.
 class ActionRefused < StandardError
-  attr_reader :key
+  attr_reader :key, :status
 
-  def initialize(key)
+  def initialize(key, status: key == :forbidden ? :forbidden : :unprocessable_entity)
     @key = key
+    @status = status
     super(key.to_s)
   end
 
-  def forbidden?
-    key == :forbidden
-  end
+  def forbidden? = status == :forbidden
 
   def message_for_people
     I18n.t("errors.#{key}", default: key == :forbidden ? "Forbidden" : "Invalid state for this action")

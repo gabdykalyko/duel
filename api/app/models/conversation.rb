@@ -31,6 +31,39 @@ class Conversation < ApplicationRecord
     !a.gone? && !b.gone? && !a.blocked?(b) && !a.blocked_by?(b)
   end
 
+  # Writing to somebody, from the API (POST /conversations/with/:user_id) or
+  # a player's card on the site: the conversation between the two, started
+  # as a request (and the other told) if there was none. Refused for oneself
+  # and for a blocked pair.
+  def self.open_by(requester, target)
+    raise ActionRefused, :cant_chat_with_self if target.id == requester.id
+    raise ActionRefused.new(:chat_blocked, status: :forbidden) unless allowed_between?(requester, target)
+
+    convo = between(requester, target)
+    return convo unless convo.new_record?
+
+    convo.update!(requester_id: requester.id, status: :requested)
+    Notification.create_safely(target, :conversation_requested, {
+      conversation_id: convo.id,
+      actor_full_name: requester.full_name || requester.email
+    })
+    convo
+  end
+
+  # A message from one of the two, returned unsaved with its errors; refused
+  # while they may not write (Conversation#can_send_message?).
+  def post_by(user, body)
+    raise ActionRefused.new(:cant_send_message, status: :forbidden) unless can_send_message?(user)
+
+    message = messages.build(sender: user, body: body)
+    message.save
+    message
+  end
+
+  def mark_read_by(user)
+    messages.where(read_at: nil).where.not(sender_id: user.id).update_all(read_at: Time.current)
+  end
+
   def participant?(user)
     user.id == user1_id || user.id == user2_id
   end

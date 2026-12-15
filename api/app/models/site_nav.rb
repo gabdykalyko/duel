@@ -9,14 +9,11 @@ module SiteNav
     ladders: "/ladders",
     league: "/league",
     player: "/players/%{id}",
-    # Writing to, blocking and reporting a player are on their card in the
-    # app until the site has them (PR 5 of the plan).
-    player_actions: "/app/players/%{id}",
     arena: "/arenas/%{id}",
     free: "/games",
     new_game: "/games/new",
     games: "/challenges",
-    chats: "/app/chat",
+    chats: "/chat",
     notifications: "/app/notifications",
     profile: "/app/me",
     support: "/app/me",

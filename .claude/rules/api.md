@@ -17,9 +17,9 @@ paths:
 | The rating table | `app/services/leaderboard.rb` (`GET /players` and the site's `/rating`) |
 | Signup hook | `User#seed_default_ratings` (after_create) |
 | Challenges and results (API and site) | `app/models/challenge.rb` (`issue`, `accept_by!`, `cancel_by!`, `schedule_by`, …), `app/models/match.rb` (`report`, `confirm_by!`, `dispute_by!`, `correct_by`, …), `ActionRefused`; the site's list `app/services/game_card.rb` |
-| Conversation gating, blocks | `app/models/conversation.rb` (`can_send_message?`), `app/controllers/players_controller.rb` |
+| Conversation gating, blocks | `app/models/conversation.rb` (`can_send_message?`, `open_by`, `post_by`), `User#block!`, `app/services/inbox.rb` (the list, API and site) |
 | Open postings | `app/models/open_game.rb` (`answer`, `take_down!`), `app/services/open_game_feed.rb` (the feed, API and site), `app/controllers/open_games_controller.rb` |
-| Reports | `app/models/report.rb`, `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
+| Reports | `app/models/report.rb` (`Report.file`), `app/controllers/reports_controller.rb`, `app/avo/resources/report.rb` |
 | League | `app/models/league/` (`Season`, `Standings`), `app/controllers/league_controller.rb`, `app/avo/actions/*_league_season.rb` |
 | Club ladders | `app/models/ladder.rb` (`refusal`, `settle`), `app/controllers/ladders_controller.rb`; challenging is `POST /challenges` with `ladder_id` |
 | Weekend arena | `app/models/arena.rb` (`pair!`, `record!`, `finish!`), `app/controllers/arenas_controller.rb` and the site's `site/arenas_controller.rb` (host-only actions) |
@@ -27,7 +27,7 @@ paths:
 | The site after sign-in (ADR 0002): layout, menu, sign-in page, gates | `app/controllers/site_controller.rb`, `app/controllers/site/`, `app/views/layouts/site.html.erb`, `app/views/site/`, `app/helpers/site_helper.rb`, `app/models/site_nav.rb` (where the menu goes), `lib/constraints/site_page.rb`, Stimulus in `app/javascript/controllers/` (import map, `config/importmap.rb`) |
 | The site's words | `config/locales/app.*.yml` (generated from `mobile/lib/i18n.ts` by `scripts/build-i18n.mjs`, `t("app.…")`), `config/locales/site.*.yml` (what only the site says) |
 | Public pages (landing, `/i/:token`, documents; ru, kk under `/kk`) | `app/controllers/public_controller.rb`, `pages_controller.rb`, `app/views/pages/`, `app/views/layouts/public.html.erb`, `config/locales/pages.{ru,kk}.yml`, Tailwind in `app/assets/tailwind/` |
-| Live chat | `app/channels/` |
+| Live chat | `app/channels/` (the app), `Message#refresh_pages` (a Turbo refresh for the site's pages; the poll stays in both) |
 | Push to phones | `app/models/push_device.rb`, `app/services/push_sender.rb`, `app/jobs/push_notification_job.rb` (after every `Notification`), `config/locales/push.*.yml` — kind and id only, never a name or a message |
 | Universal links | `app/controllers/app_links_controller.rb` (`/.well-known/*`, from `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) |
 | Spec helpers, factories | `spec/support/`, `spec/factories/` |
@@ -118,7 +118,7 @@ paths:
   a copy of its checks: move a rule out of an API controller into the model
   first (`User#declare_level!`, `Faq`, `Changelog`, `Leaderboard`,
   `PlayerCard`, `Challenge.issue`, `Ladder#set_away`, `OpenGameFeed`, `OpenGame#answer`, `Challenge#accept_by!` and the rest, `Match.report`
-  and the rest). A refusal the API answers with 403 or 422 is `ActionRefused`. A site form answers
+  and the rest, `Conversation.open_by`, `#post_by`, `User#block!`, `Report.file`). A refusal the API answers with 403 or 422 is `ActionRefused`. A site form answers
   with a redirect back (`SiteController#back_with`) and the model's message;
   a link to a screen still under `/app` is left to the browser, not Turbo.
 - **The old `web/` addresses** (`WebClient::LEGACY`) redirect to the site's

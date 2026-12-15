@@ -10,6 +10,9 @@ class Message < ApplicationRecord
   # After the other two: accept_on_answer may change the conversation's status,
   # and a subscriber that has just been let in should hear about that message.
   after_create_commit :broadcast_to_participants
+  # The site's pages hear it as a Turbo refresh: each reader's page morphs
+  # itself, so whose message it is is decided per reader, as on the phone.
+  after_create_commit :refresh_pages
 
   # The one shape a message takes on the wire. Whether it is *mine* is the
   # reader's business, not the message's, so REST adds it per request and the
@@ -28,6 +31,11 @@ class Message < ApplicationRecord
 
   def broadcast_to_participants
     ConversationChannel.broadcast_to(conversation, message: chat_payload)
+  end
+
+  def refresh_pages
+    broadcast_refresh_to(conversation)
+    [ conversation.user1_id, conversation.user2_id ].each { |id| broadcast_refresh_to(:inbox, id) }
   end
 
   def sender_is_participant

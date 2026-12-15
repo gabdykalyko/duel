@@ -16,6 +16,8 @@ ru:
       previous: "Назад"
       page: "Страница %{page} из %{pages}"
       how_hint: "Glicko-2, как у Lichess: сила по шкале NTRP и уверенность в ней."
+    chat:
+      pick: "Выберите переписку слева"
     challenges:
       turn:
         you: "Ваш ход"

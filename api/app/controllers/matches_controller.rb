@@ -81,7 +81,7 @@ class MatchesController < ApplicationController
   end
 
   def refuse(error)
-    render json: { error: error.message_for_people }, status: error.forbidden? ? :forbidden : :unprocessable_entity
+    render json: { error: error.message_for_people }, status: error.status
   end
 
   def match_params

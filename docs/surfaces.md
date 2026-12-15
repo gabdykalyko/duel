@@ -54,8 +54,8 @@ Site only:
 | Who's free, courts | `/games`, `/games/new` ✅ (following courts: `/me`, PR 6) | `app/(tabs)/games.tsx`, `app/games/new.tsx`, `components/MyCourts.tsx` |
 | Challenges, matches | `/challenges` ✅ (a result is on its game's card; `/challenges/:id` opens that card) | `app/(tabs)/challenges.tsx`, `components/ChallengeSheet.tsx` |
 | Arenas | `/arenas/:id` ✅ (the list on `/league`, as in the app) | `app/arenas/[id].tsx`, `components/Arenas.tsx` |
-| Player's card | `/players/:id` ✅ (challenge on the card; message, block and report still open it in `/app`), `/i/:token` | `app/players/[id].tsx`, `app/i/[token].tsx` |
-| Chats | `/chat`, `/chat/:id` | `app/(tabs)/chat.tsx`, `app/chat/[id].tsx` |
+| Player's card | `/players/:id` ✅ (challenge, message, block, report), `/i/:token` | `app/players/[id].tsx`, `app/i/[token].tsx` |
+| Chats | `/chat`, `/chat/:id` ✅ (live over Turbo Streams, the poll when the socket is down) | `app/(tabs)/chat.tsx`, `app/chat/[id].tsx` |
 | Notifications | `/notifications` | `app/notifications.tsx` |
 | Profile, year, support, deletion | `/me` | `app/me.tsx` |
 | FAQ, What's new | `/faq`, `/whats-new` ✅ | `app/faq.tsx`, `app/whats-new.tsx` |
