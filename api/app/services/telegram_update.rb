@@ -53,6 +53,8 @@ class TelegramUpdate
 
   def on_button(callback)
     verb, token = callback["data"].to_s.split(":", 2)
+    return sign_out_everywhere(callback, token) if verb == "out"
+
     login = TelegramLogin.find_by(token: token)
     return if login.nil? || !%w[ok no].include?(verb)
 
@@ -61,10 +63,31 @@ class TelegramUpdate
       { confirmed: "signed_in", rejected: "rejected", suspended: "suspended", expired: "link_expired" }.fetch(outcome),
       scope: "telegram.bot", locale: login.locale
     )
+    # Under a confirmed sign-in, a way out for somebody who confirmed a link
+    # another person sent them: it ends every session the account has.
+    markup = if outcome == :confirmed
+      { inline_keyboard: [ [ { text: I18n.t("telegram.bot.sign_out_everywhere", locale: login.locale),
+                               callback_data: "out:#{login.user_id}" } ] ] }
+    end
 
+    answer(callback, text, reply_markup: markup)
+  end
+
+  # "It was not me — sign out everywhere". Only the Telegram the account is
+  # can press it for that account.
+  def sign_out_everywhere(callback, user_id)
+    user = User.active.find_by(id: user_id.to_i, telegram_id: callback.dig("from", "id"))
+    return if user.nil?
+
+    user.revoke_sessions!
+    answer(callback, I18n.t("telegram.bot.signed_out_everywhere", locale: user.locale))
+  end
+
+  def answer(callback, text, reply_markup: nil)
     TelegramBot.call("answerCallbackQuery", callback_query_id: callback["id"])
-    TelegramBot.call("editMessageText", chat_id: callback.dig("message", "chat", "id"),
-                                        message_id: callback.dig("message", "message_id"), text: text)
+    TelegramBot.call("editMessageText", { chat_id: callback.dig("message", "chat", "id"),
+                                          message_id: callback.dig("message", "message_id"), text: text,
+                                          reply_markup: reply_markup }.compact)
   end
 
   def say(chat, text)

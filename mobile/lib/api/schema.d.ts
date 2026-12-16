@@ -580,12 +580,26 @@ export interface operations {
                     platform: "ios" | "android";
                     /** @enum {string} */
                     locale?: "ru" | "kk" | "en";
+                    /** @description The secret an earlier registration on this phone handed out; needed to move the token from another account */
+                    device_secret?: string;
                 };
             };
         };
         responses: {
             /** @description registered */
-            204: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Issued once, for the phone to keep */
+                        device_secret: string | null;
+                    };
+                };
+            };
+            /** @description the token is another account's, and the secret does not match */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

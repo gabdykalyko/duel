@@ -2,11 +2,13 @@ class ApplicationController < ActionController::API
   # Two ways to be signed in (docs/decisions.md, "The web build signs in with
   # a cookie, the phone with a token"): the phone app sends a Bearer JWT, the
   # web build carries the session cookie. A cookie rides along on its own, so
-  # a request signed in by it proves it came from our page with the session's
-  # CSRF token (X-CSRF-Token, from GET /auth/csrf). A Bearer token is never
-  # sent by a browser on its own, and a request with no session acts as
-  # nobody (it gets its 401), so neither needs one. The one anonymous request
-  # that creates a session, the web build's sign-in, checks it itself.
+  # a request that carries a signed-in session proves it came from our page
+  # with the session's CSRF token (X-CSRF-Token, from GET /auth/csrf) —
+  # whatever else it carries: with a made-up "Authorization: Bearer x" next to
+  # the cookie, Devise would still sign the request in by the cookie. The phone
+  # app has no session, and a request with none acts as nobody (it gets its
+  # 401), so neither needs one. The one anonymous request that creates a
+  # session, the web build's sign-in, checks it itself.
   include ActionController::RequestForgeryProtection
   protect_from_forgery with: :exception, unless: :forgery_harmless?
 
@@ -23,7 +25,7 @@ class ApplicationController < ActionController::API
   end
 
   def forgery_harmless?
-    bearer_request? || !warden.authenticated?(:user)
+    !warden.authenticated?(:user)
   end
 
   def switch_locale(&action)

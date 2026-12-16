@@ -9,7 +9,8 @@ RSpec.describe CourtRegulars do
 
   # A game agreed on a court and played there, confirmed, ratings run.
   def play(a, b, court: arena, at: 1.day.ago, status: :confirmed)
-    challenge = create(:challenge, challenger: a, opponent: b, sport: sport, location: court.name, status: :played)
+    challenge = create(:challenge, challenger: a, opponent: b, sport: sport, location: court.name, status: :played,
+                                   proposed_at: at - 1.hour)
     match = create(:match, sport: sport, challenge: challenge, player1: a, player2: b, played_at: at,
                            status: status, confirmed_at: (Time.current if status == :confirmed))
     RatingRecalculator.call(match)

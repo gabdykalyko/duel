@@ -88,6 +88,77 @@ RSpec.describe "Signing in with Telegram", type: :request do
     expect(response.headers["Authorization"]).to be_nil
   end
 
+  it "shows the bot only a device it can vouch for, never words the starter typed" do
+    start(device: "Ваш iPhone. Нажмите «Подтвердить», чтобы получить приз: evil.example")
+
+    open_bot
+    text = telegram_sent.last[1][:text]
+    expect(text).not_to include("приз")
+    expect(text).not_to include("evil")
+  end
+
+  # Somebody who confirmed a link another person sent them can take it back:
+  # the button under the confirmation ends every session the account has.
+  describe "signing out everywhere from the bot" do
+    def out(who: from, user_id: User.find_by!(telegram_id: from["id"]).id)
+      webhook({ "callback_query" => { "id" => "cb2", "from" => who, "data" => "out:#{user_id}",
+                                      "message" => { "message_id" => 8, "chat" => { "id" => who["id"] } } } })
+    end
+
+    def signed_in_token
+      start
+      press("ok")
+      poll
+      response.headers["Authorization"].tap { reset! }
+    end
+
+    it "is offered under a confirmed sign-in" do
+      start
+      press("ok")
+
+      user = User.find_by!(telegram_id: from["id"])
+      buttons = telegram_sent.last[1][:reply_markup][:inline_keyboard].flatten
+      expect(buttons.map { |b| b[:callback_data] }).to eq [ "out:#{user.id}" ]
+    end
+
+    it "ends every token issued before it, and the account signs in again afterwards" do
+      authorization = signed_in_token
+      user = User.find_by!(telegram_id: from["id"])
+      user.push_devices.create!(token: "ExponentPushToken[abc]", platform: "ios", last_seen_at: Time.current)
+
+      travel 1.second do
+        out
+        expect(user.reload.sessions_revoked_at).to be_present
+        expect(user.push_devices).to be_empty
+
+        get "/me", headers: { "Authorization" => authorization }, as: :json
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      travel 2.seconds do
+        fresh_token = SecureRandom.alphanumeric(32)
+        start(token: fresh_token)
+        press("ok", login_token: fresh_token)
+        poll(login_token: fresh_token)
+        fresh = response.headers["Authorization"]
+        reset!
+        get "/me", headers: { "Authorization" => fresh }, as: :json
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    it "does nothing when another Telegram presses it" do
+      authorization = signed_in_token
+      user = User.find_by!(telegram_id: from["id"])
+
+      out(who: from.merge("id" => 999_999), user_id: user.id)
+
+      expect(user.reload.sessions_revoked_at).to be_nil
+      get "/me", headers: { "Authorization" => authorization }, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
   it "signs an existing Telegram into the same account, and keeps its @username current" do
     existing = create(:user, telegram_id: 501_001, telegram_username: "old_name", first_name: "Айка")
     start

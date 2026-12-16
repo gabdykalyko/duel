@@ -7,8 +7,11 @@ class MessagesController < ApplicationController
 
   def index
     after_id = params[:after_id].presence&.to_i
-    messages = @conversation.messages
-    messages = messages.where("id > ?", after_id) if after_id
+    messages = if after_id
+      @conversation.messages.where("id > ?", after_id).reorder(:id).limit(Conversation::HISTORY)
+    else
+      @conversation.recent_messages
+    end
     render json: { messages: messages.map { |m| serialize_message(m) } }
   end
 

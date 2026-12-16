@@ -4,6 +4,26 @@ RSpec.describe "Conversations", type: :request do
   let(:alice) { create(:user) }
   let(:bob)   { create(:user) }
 
+  describe "GET /conversations/:id/messages" do
+    it "opens with the latest messages only, and a poll returns at most as many" do
+      convo = Conversation.open_by(alice, bob)
+      now = Time.current
+      rows = Array.new(Conversation::HISTORY + 5) do |i|
+        { conversation_id: convo.id, sender_id: alice.id, body: "m#{i}", created_at: now + i.seconds, updated_at: now }
+      end
+      Message.insert_all!(rows)
+      first_id = convo.messages.first.id
+
+      get "/conversations/#{convo.id}/messages", headers: auth_headers_for(bob), as: :json
+      expect(json["messages"].size).to eq Conversation::HISTORY
+      expect(json["messages"].last["body"]).to eq "m#{Conversation::HISTORY + 4}"
+
+      get "/conversations/#{convo.id}/messages", params: { after_id: first_id - 1 }, headers: auth_headers_for(bob)
+      expect(json["messages"].size).to eq Conversation::HISTORY
+      expect(json["messages"].first["body"]).to eq "m0"
+    end
+  end
+
   describe "POST /conversations/with/:user_id" do
     it "opens a request anyone can start" do
       post "/conversations/with/#{bob.id}", headers: auth_headers_for(alice), as: :json

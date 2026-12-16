@@ -70,7 +70,7 @@ class GameCard
   def can_attend? = agreed? && ahead? && !confirmed_by_me?
   def can_report? = agreed?
   def can_schedule? = agreed? && (challenge.scheduled_for.nil? || ahead?)
-  def can_report_no_show? = challenge.no_show_reportable_by?(viewer)
+  def can_report_no_show? = challenge.no_show_reportable_by?(viewer) && challenge.time_agreed_by?(challenge.opponent_for(viewer))
   def can_cancel? = (pending? && mine?) || agreed?
   def can_confirm_result? = match&.status_reported? && match.reporter_id != viewer.id
   def can_correct? = match&.correctable_by?(viewer)
@@ -78,7 +78,7 @@ class GameCard
   # Inside the last day calling it off counts against turn-up; on a ladder the
   # one challenged gives the place up. Either is said before.
   def cancel_warning
-    if challenge.late_to_cancel? then "cancel_late_confirm"
+    if challenge.late_to_cancel? && challenge.time_agreed_by?(viewer) then "cancel_late_confirm"
     elsif challenge.ladder_id && challenge.status_accepted? && challenge.opponent_id == viewer.id then "ladder_decline_confirm"
     end
   end

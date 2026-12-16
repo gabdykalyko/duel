@@ -266,6 +266,9 @@ export default function ChallengesScreen() {
                   {m.rating_outcome === "friendly" && (
                     <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{t("rated.match_friendly")}</Text>
                   )}
+                  {m.rating_outcome === "skipped_repeat" && (
+                    <Text style={{ color: colors.hotText, fontSize: 11, marginTop: 4 }}>{t("matches.rating_repeat", { count: 3 })}</Text>
+                  )}
                   {m.rating_outcome === "skipped_gap" && (
                     <Text style={{ color: colors.hotText, fontSize: 11, marginTop: 4 }}>
                       {t("matches.rating_capped", {

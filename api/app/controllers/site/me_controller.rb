@@ -12,6 +12,7 @@ module Site
     before_action { @section = :profile }
     limit_per_player :share_recap, to: 30, within: 1.hour
     limit_per_player :follow, to: 60, within: 1.hour
+    limit_per_player :update, to: 30, within: 1.hour
 
     def show
       load_page

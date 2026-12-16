@@ -20,6 +20,29 @@ RSpec.describe RatingRecalculator do
     rating(bob).update!(mu: bob_mu)
   end
 
+  describe "the same pair, again and again" do
+    it "moves ratings for the first few games of a pair in a week, then records the rest without" do
+      # Taking turns, so the gap cap never steps in first.
+      results = Array.new(RatingRecalculator::MAX_RATED_PER_PAIR + 1) do |i|
+        match = build_match(winner: i.even? ? alice : bob)
+        described_class.call(match)
+        match.reload.rating_outcome
+      end
+
+      expect(results).to eq [ "applied" ] * RatingRecalculator::MAX_RATED_PER_PAIR + [ "skipped_repeat" ]
+      expect(rating(alice).reload.matches_played).to eq RatingRecalculator::MAX_RATED_PER_PAIR
+    end
+
+    it "counts again once the week has passed" do
+      RatingRecalculator::MAX_RATED_PER_PAIR.times { |i| described_class.call(build_match(winner: i.even? ? alice : bob)) }
+
+      travel(RatingRecalculator::PAIR_WINDOW + 1.day) do
+        match = build_match(winner: bob)
+        expect(described_class.call(match)).to be true
+      end
+    end
+  end
+
   describe "guards" do
     it "does nothing for a match still awaiting confirmation" do
       set_ratings(1500.0, 1520.0)

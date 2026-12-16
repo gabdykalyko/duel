@@ -80,6 +80,68 @@ RSpec.describe Match, type: :model do
     end
   end
 
+  describe "a score that agrees with the winner" do
+    it "turns around sets typed from the winner's side when player2 won" do
+      match = build_match(winner: bob, score_data: { "sets" => [ [ 6, 2 ], [ 6, 3 ] ] })
+
+      expect(match).to be_valid
+      expect(match.sets).to eq [ [ 2, 6 ], [ 3, 6 ] ]
+    end
+
+    it "leaves a score that already reads from player1's side" do
+      match = build_match(winner: bob, score_data: { "sets" => [ [ 2, 6 ], [ 6, 4 ], [ 3, 6 ] ] })
+
+      expect(match).to be_valid
+      expect(match.sets).to eq [ [ 2, 6 ], [ 6, 4 ], [ 3, 6 ] ]
+    end
+
+    it "leaves an even count of sets as typed" do
+      match = build_match(winner: bob, score_data: { "sets" => [ [ 6, 2 ], [ 3, 6 ] ] })
+
+      expect(match).to be_valid
+      expect(match.sets).to eq [ [ 6, 2 ], [ 3, 6 ] ]
+    end
+
+    it "rejects more than five sets and more than 99 games" do
+      expect(build_match(score_data: { "sets" => Array.new(6) { [ 6, 0 ] } })).to be_invalid
+      expect(build_match(score_data: { "sets" => [ [ 100, 0 ] ] })).to be_invalid
+    end
+
+    it "rejects a score too long to be one" do
+      match = build_match(score_data: { "sets" => [ [ 6, 0 ] ], "note" => "x" * 2_000 })
+
+      expect(match).to be_invalid
+      expect(match.errors).to be_of_kind(:score_data, :score_too_large)
+    end
+  end
+
+  describe "played_at" do
+    it "cannot be in the future" do
+      match = build_match(played_at: 2.days.from_now)
+
+      expect(match).to be_invalid
+      expect(match.errors).to be_of_kind(:played_at, :must_not_be_in_the_future)
+    end
+
+    it "cannot be before the challenge was sent" do
+      challenge = create(:challenge, challenger: alice, opponent: bob, sport: sport, status: :accepted, proposed_at: 2.days.ago)
+      match = build_match(challenge: challenge, played_at: 10.days.ago)
+
+      expect(match).to be_invalid
+      expect(match.errors).to be_of_kind(:played_at, :before_the_challenge)
+    end
+
+    it "does not stop a result recorded before these rules from being confirmed" do
+      challenge = create(:challenge, challenger: alice, opponent: bob, sport: sport, status: :played, proposed_at: 2.days.ago)
+      match = build_match(challenge: challenge, played_at: 10.days.ago, reporter: alice)
+      match.save!(validate: false)
+
+      match.confirm_by!(bob)
+
+      expect(match.reload).to be_status_confirmed
+    end
+  end
+
   describe "one match per challenge" do
     it "refuses a second match on the same challenge" do
       challenge = create(:challenge, challenger: alice, opponent: bob, sport: sport, status: :accepted)

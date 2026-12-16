@@ -10,9 +10,10 @@ module Site
     def index
       @section = :rating
       hidden = current_player.hidden_user_ids
+      passed = current_player.ladder_passed_ids
       ladders = Ladder.active.where(sport: tennis).includes(:sport, rungs: { user: { photo_attachment: :blob } }).to_a
       ladders.sort_by! { |l| [ l.city == current_player.city ? 0 : 1, l.name ] }
-      @ladders = ladders.map { |l| LadderSerializer.new(l, params: { viewer: current_player, hidden: hidden }).serializable_hash }
+      @ladders = ladders.map { |l| LadderSerializer.new(l, params: { viewer: current_player, hidden: hidden, passed: passed }).serializable_hash }
     end
 
     def join

@@ -95,6 +95,20 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "the phone" do
+    it "may be one another player typed too, while neither is verified" do
+      create(:user, phone: "+77011234567")
+
+      expect(build(:user, phone: "+7 701 123 45 67")).to be_valid
+    end
+
+    it "is unique once verified" do
+      create(:user, phone: "+77011234567", phone_verified_at: Time.current)
+
+      expect(build(:user, phone: "+77011234567", phone_verified_at: Time.current)).to be_invalid
+    end
+  end
+
   describe "#shares_phone_with?" do
     let(:sharer) { create(:user, show_phone_to_opponents: true) }
     let(:other)  { create(:user) }

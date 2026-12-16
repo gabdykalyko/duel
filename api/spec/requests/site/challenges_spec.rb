@@ -35,6 +35,27 @@ RSpec.describe "The site's «Игры»", type: :request do
     expect(body).to include(%(id="challenge-#{asked.id}"))
   end
 
+  it "offers «no-show» only for a time the other player agreed to, and says when ratings stayed for a repeat pair" do
+    other = player("Мадина")
+    moved = challenge(challenger: me, opponent: other, status: :accepted, accepted_at: 2.days.ago,
+                      scheduled_for: 1.hour.from_now, time_set_by: me, time_set_at: Time.current)
+    agreed = challenge(challenger: me, opponent: player("Ерлан"), status: :accepted, accepted_at: 2.days.ago,
+                       scheduled_for: 1.hour.from_now)
+    played = challenge(challenger: me, opponent: player("Данияр"), status: :played)
+    create(:match, :confirmed, sport: tennis, challenge: played, player1: me, player2: played.opponent,
+                               winner: me, reporter: me, rating_outcome: :skipped_repeat)
+    travel 2.hours
+    sign_in_on_site(me)
+
+    open_page "/challenges"
+
+    no_show = I18n.t("app.challenges.no_show", locale: :ru)
+    expect(response.body).to include(%(action="/challenges/#{agreed.id}/no_show"))
+    expect(response.body).not_to include(%(action="/challenges/#{moved.id}/no_show"))
+    expect(response.body).to include(no_show)
+    expect(response.body).to include(I18n.t("app.matches.rating_repeat", count: 3, locale: :ru))
+  end
+
   it "accepts, sets the time in Almaty's clock, says «I'll be there», and refuses what is not the player's to do" do
     asked = challenge(challenger: player("Мадина"), opponent: me)
     sent = challenge(challenger: me, opponent: player("Ерлан"))

@@ -6,6 +6,13 @@ class RatingRecalculator
   # a 1500-rated player can't farm rating points off a 2200-rated friend.
   RATING_GAP_CAP = 400
 
+  # Anti-farming: the same two players move each other's ratings at most this
+  # many times in PAIR_WINDOW. A second account beaten again and again — or a
+  # friend who agrees to lose — counts a few times, not every day. Played on,
+  # recorded and on the tables as usual; only the ratings stay.
+  MAX_RATED_PER_PAIR = 3
+  PAIR_WINDOW = 7.days
+
   def self.call(match)
     new(match).call
   end
@@ -45,6 +52,13 @@ class RatingRecalculator
         next false
       end
 
+      # The two ratings are locked, so a racing match of the same pair waits
+      # here and counts this one.
+      if pair_limit_reached?
+        @match.update!(rating_outcome: :skipped_repeat)
+        next false
+      end
+
       glicko_p1 = build_glicko_player(p1_rating)
       glicko_p2 = build_glicko_player(p2_rating)
 
@@ -72,6 +86,15 @@ class RatingRecalculator
     end
   end
 
+
+  def pair_limit_reached?
+    pair = [ @match.player1_id, @match.player2_id ]
+    Match.where(player1_id: pair, player2_id: pair, sport_id: @match.sport_id)
+         .where.not(id: @match.id)
+         .rating_outcome_applied
+         .where(played_at: (@match.played_at - PAIR_WINDOW)..(@match.played_at + PAIR_WINDOW))
+         .count >= MAX_RATED_PER_PAIR
+  end
 
   # Two matches sharing a player would otherwise read the same mu and one of the
   # writes would be lost. Locked in id order so concurrent pairs cannot deadlock

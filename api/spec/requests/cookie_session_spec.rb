@@ -48,6 +48,18 @@ RSpec.describe "The web build's cookie session", type: :request do
     expect(json.dig("user", "id")).to eq user.id
   end
 
+  it "ends when the player signs out everywhere, and a later sign-in works" do
+    sign_in_with_cookie
+    get "/me"
+    expect(response).to have_http_status(:ok)
+
+    travel 1.second do
+      user.revoke_sessions!
+      get "/me"
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   it "answers a session sign-in only once, like the token poll" do
     sign_in_with_cookie
     reset!
@@ -76,6 +88,16 @@ RSpec.describe "The web build's cookie session", type: :request do
     patch "/me", params: { user: { bio: "Левша" } }, headers: { "X-CSRF-Token" => csrf }, as: :json
     expect(response).to have_http_status(:ok)
     expect(user.reload.bio).to eq "Левша"
+  end
+
+  it "asks for the CSRF token even when a made-up Bearer token rides along with the cookie" do
+    sign_in_with_cookie
+
+    patch "/me", params: { user: { bio: "Чужой" } }, headers: { "Authorization" => "Bearer not-a-token" }, as: :json
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(json["code"]).to eq "invalid_csrf"
+    expect(user.reload.bio).not_to eq "Чужой"
   end
 
   it "does not let a CSRF token from before the sign-in carry over" do

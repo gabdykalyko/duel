@@ -31,7 +31,9 @@ class User < ApplicationRecord
   # The phone is an optional profile field now, there for the players who
   # share it with opponents (shares_phone_with?). Stored in one shape so that
   # the many ways people write a Kazakh mobile all compare equal.
-  validates :phone, uniqueness: true, allow_nil: true
+  # Unique only once verified: an unverified number is what its owner typed,
+  # and "already taken" would say whose it is (and let anybody squat it).
+  validates :phone, uniqueness: { conditions: -> { where.not(phone_verified_at: nil) } }, allow_nil: true, if: :phone_verified?
   validate  :phone_is_a_kazakh_mobile
   validates :email, uniqueness: true, allow_nil: true
 
@@ -163,12 +165,38 @@ class User < ApplicationRecord
       Match.where.not(status: :voided).where(player1_id: pair, player2_id: pair).exists?
   end
 
+  # Players a ladder's reach passes over for this one (Ladder#reachable?):
+  # those who blocked them, and those who are gone. Not those this player
+  # blocked — blocking everybody above must not bring the top within reach.
+  def ladder_passed_ids
+    Block.where(blocked_id: id).pluck(:blocker_id) | User.gone.pluck(:id)
+  end
+
   # Ids that should be excluded from leaderboards and search, and that a
   # conversation can no longer reach: blocked in either direction, or gone.
   def hidden_user_ids
     Block.where(blocker_id: id).pluck(:blocked_id) |
       Block.where(blocked_id: id).pluck(:blocker_id) |
       User.gone.pluck(:id)
+  end
+
+  # "Sign out everywhere": every token and cookie session from before now stops
+  # working, and the phones signed in hear nothing more. From the bot's button
+  # under a sign-in (TelegramUpdate), for somebody who confirmed a link that
+  # was not theirs.
+  def revoke_sessions!
+    transaction do
+      update!(sessions_revoked_at: Time.current)
+      push_devices.delete_all
+    end
+  end
+
+  # Whether a session that began at `started_at` (a Unix time, as in a JWT's
+  # iat) was ended by #revoke_sessions!. No time at all counts as before.
+  def sessions_revoked_since?(started_at)
+    return false if sessions_revoked_at.nil?
+
+    started_at.nil? || started_at.to_f < sessions_revoked_at.to_f
   end
 
   # The operator's lever, from Avo. Takes effect on the next request: every

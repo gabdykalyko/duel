@@ -33,6 +33,19 @@ class Rack::Attack
     req.ip unless req.path == POLL_PATH || req.path == "/telegram/webhook"
   end
 
+  # Avo is behind HTTP basic auth only, open to the internet. Ten wrong
+  # passwords from one address in ten minutes close /avo to that address for
+  # an hour; right ones and the browser's first, credential-less request do
+  # not count. (The blunt ceiling above alone allowed ~3,600 tries an hour.)
+  AVO_PATH = %r{\A/avo(/|\z)}
+  blocklist("avo: wrong passwords by ip") do |req|
+    next false unless AVO_PATH.match?(req.path)
+
+    Rack::Attack::Fail2Ban.filter("avo-basic-#{req.ip}", maxretry: 10, findtime: 10.minutes, bantime: 1.hour) do
+      AdminCredentials.wrong?(req.env)
+    end
+  end
+
   self.throttled_responder = lambda do |request|
     retry_after = (request.env["rack.attack.match_data"] || {})[:period]
     [

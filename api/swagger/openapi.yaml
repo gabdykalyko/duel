@@ -705,8 +705,22 @@ paths:
       - bearer: []
       parameters: []
       responses:
-        '204':
+        '200':
           description: registered
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  device_secret:
+                    type: string
+                    nullable: true
+                    description: Issued once, for the phone to keep
+                required:
+                - device_secret
+        '409':
+          description: the token is another account's, and the secret does not match
       requestBody:
         content:
           application/json:
@@ -727,6 +741,10 @@ paths:
                   - ru
                   - kk
                   - en
+                device_secret:
+                  type: string
+                  description: The secret an earlier registration on this phone handed
+                    out; needed to move the token from another account
               required:
               - token
               - platform

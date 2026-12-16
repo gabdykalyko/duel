@@ -271,6 +271,7 @@ const resources = {
         disputed_hint_opponent: "Waiting for them to correct the score. If they do not, the match is written off in a week.",
         voided_hint: "Nobody's rating changed. The challenge is open again if you want to record the game.",
         rating_capped: "Ratings unchanged — the two of you are more than {{cap}} apart",
+        rating_repeat: "Ratings unchanged — the two of you already played {{count}} rated games this week",
         invalid_score: "Enter at least one set as two whole numbers",
       },
       games: {
@@ -741,6 +742,7 @@ const resources = {
         disputed_hint_opponent: "Ждём, пока соперник исправит счёт. Если он этого не сделает, через неделю матч аннулируется.",
         voided_hint: "Рейтинги не изменились. Вызов снова открыт — можно записать результат заново.",
         rating_capped: "Рейтинг не изменился — разрыв между вами больше {{cap}}",
+        rating_repeat: "Рейтинг не изменился — на этой неделе вы уже сыграли друг с другом {{count}} рейтинговых матча",
         invalid_score: "Укажите счёт хотя бы одного сета целыми числами",
       },
       games: {
@@ -1213,6 +1215,7 @@ const resources = {
         disputed_hint_opponent: "Қарсыласыңыздың есепті түзетуін күтудеміз. Түзетпесе, бір аптадан кейін матч жойылады.",
         voided_hint: "Рейтингтер өзгерген жоқ. Шақыру қайта ашық.",
         rating_capped: "Рейтинг өзгерген жоқ — араларыңдағы айырма {{cap}} шамасынан асады",
+        rating_repeat: "Рейтинг өзгерген жоқ — осы аптада бір-біріңізбен {{count}} рейтингтік матч ойнап қойдыңыз",
         invalid_score: "Кемінде бір сеттің есебін бүтін сандармен енгізіңіз",
       },
       games: {

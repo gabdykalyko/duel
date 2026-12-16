@@ -14,7 +14,9 @@ class Match < ApplicationRecord
   # means the match counted as played but the +400 mu cap left ratings alone —
   # clients need to say so rather than show a confirmed match with a frozen score.
   # `friendly`: agreed as a game that moves no rating (Challenge#rated false).
-  enum :rating_outcome, { pending: 0, applied: 1, skipped_gap: 2, friendly: 3 }, prefix: true
+  # `skipped_repeat`: the same pair had moved each other's ratings
+  # RatingRecalculator::MAX_RATED_PER_PAIR times in its window already.
+  enum :rating_outcome, { pending: 0, applied: 1, skipped_gap: 2, friendly: 3, skipped_repeat: 4 }, prefix: true
 
   AUTO_CONFIRM_AFTER = 48.hours
 
@@ -23,9 +25,23 @@ class Match < ApplicationRecord
   # a real disagreement ends here, without anyone having to arbitrate it.
   DISPUTE_VOID_AFTER = 7.days
 
+  # A tennis score: one to five sets of 0–99 games (the arena's Arena.read_sets
+  # and the site's form allow the same).
+  MAX_SETS = 5
+  MAX_GAMES = 99
+  # Anything else a sport keeps in score_data, as JSON.
+  MAX_SCORE_BYTES = 1_000
+  # Clocks differ a little between a phone and the server.
+  CLOCK_SKEW = 5.minutes
+
   validates :played_at, :reported_at, presence: true
+  before_validation :orient_sets_to_winner
   validate :score_data_has_content
-  validate :sets_are_well_formed
+  # Checked when they are written, so confirming a result recorded before these
+  # rules never fails on them.
+  validate :score_data_is_small, if: :will_save_change_to_score_data?
+  validate :sets_are_well_formed, if: :will_save_change_to_score_data?
+  validate :played_at_is_plausible, if: :will_save_change_to_played_at?
   validate :winner_is_a_player
   validate :players_differ
   validate :reporter_is_a_player
@@ -226,10 +242,43 @@ class Match < ApplicationRecord
   def sets_are_well_formed
     return if sets.nil?
 
-    valid = sets.is_a?(Array) && sets.any? && sets.all? { |set|
-      set.is_a?(Array) && set.size == 2 && set.all? { |games| games.is_a?(Integer) && games >= 0 }
+    errors.add(:score_data, :invalid_sets) unless well_formed_sets?
+  end
+
+  def well_formed_sets?
+    sets.is_a?(Array) && sets.size.between?(1, MAX_SETS) && sets.all? { |set|
+      set.is_a?(Array) && set.size == 2 && set.all? { |games| games.is_a?(Integer) && games.between?(0, MAX_GAMES) }
     }
-    errors.add(:score_data, :invalid_sets) unless valid
+  end
+
+  def score_data_is_small
+    errors.add(:score_data, :score_too_large) if score_data.is_a?(Hash) && score_data.to_json.bytesize > MAX_SCORE_BYTES
+  end
+
+  # Sets are stored from player1's side (the challenger's): the standings,
+  # the recap and both cards read them so. The forms do not say which column
+  # is whose, and a player who won often types their own games first; a score
+  # in which the declared winner lost more sets was read from the winner's
+  # side, so it is turned around. A winner and a score never contradict each
+  # other afterwards. An even count of sets (a retirement at one set all) is
+  # left as typed.
+  def orient_sets_to_winner
+    return unless sets && well_formed_sets? && [ player1_id, player2_id ].include?(winner_id)
+
+    won1 = sets.count { |a, b| a > b }
+    won2 = sets.count { |a, b| b > a }
+    winner_behind = winner_id == player1_id ? won1 < won2 : won2 < won1
+    self.score_data = score_data.merge("sets" => sets.map(&:reverse)) if winner_behind
+  end
+
+  # Not in the future, and not before the challenge it settles was sent: a
+  # date from far off moved what a ladder counted (Ladder#outcome_of).
+  def played_at_is_plausible
+    return if played_at.nil?
+
+    errors.add(:played_at, :must_not_be_in_the_future) if played_at > Time.current + CLOCK_SKEW
+    sent = challenge&.proposed_at
+    errors.add(:played_at, :before_the_challenge) if sent && played_at < sent.beginning_of_day
   end
 
   def winner_is_a_player

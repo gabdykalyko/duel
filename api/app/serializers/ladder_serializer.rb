@@ -28,7 +28,10 @@ class LadderSerializer
     busy   = ladder.busy_user_ids
     mine   = ladder.rungs.find { |r| r.user_id == viewer.id }
     shown  = ladder.rungs.reject { |r| params[:hidden].include?(r.user_id) }
-    skip   = ladder.rungs.select { |r| params[:hidden].include?(r.user_id) }.map(&:position)
+    # The reach passes over who blocked the viewer and who is gone, not whom
+    # the viewer blocked (Ladder#reachable?, User#ladder_passed_ids).
+    passed = params[:passed] || viewer.ladder_passed_ids
+    skip   = ladder.rungs.select { |r| passed.include?(r.user_id) }.map(&:position)
     ratings = Rating.where(sport_id: ladder.sport_id, user_id: shown.map(&:user_id)).index_by(&:user_id)
 
     shown.map do |rung|

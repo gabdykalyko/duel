@@ -172,6 +172,86 @@ RSpec.describe "Turning up", type: :request do
     end
   end
 
+  # Moving a game is one player's action (PATCH /schedule). A time the other
+  # never agreed to must not let the mover record them as absent — on a
+  # ladder that took their place — nor make their call-off a late one.
+  describe "a time one player moved" do
+    def move(game, to:, as:)
+      patch "/challenges/#{game.id}/schedule", params: { challenge: { scheduled_for: to.iso8601 } },
+                                               headers: auth_headers_for(as), as: :json
+    end
+
+    it "does not let the mover record the other as absent a minute later" do
+      game = agreed_game
+      move(game, to: 1.minute.from_now, as: alice)
+      expect(response).to have_http_status(:ok)
+
+      travel_to(2.minutes.from_now) { act(game, :no_show, as: alice) }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["error"]).to eq I18n.t("errors.no_show_time_not_agreed")
+      expect(game.reload).to be_status_accepted
+    end
+
+    it "takes no ladder place by a no-show on a time the defender never agreed to" do
+      ladder = create(:ladder, reach: 2)
+      [ bob, alice ].each { |u| ladder.join!(u) } # bob 1st, alice 2nd
+      game = agreed_game(at: nil, ladder: ladder)
+      move(game, to: 10.minutes.from_now, as: alice)
+
+      travel_to(1.hour.from_now) { act(game, :no_show, as: alice) }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(ladder.rungs.find_by(user: alice).position).to eq 2
+    end
+
+    it "counts once the other said they would be there" do
+      game = agreed_game
+      move(game, to: 2.hours.from_now, as: alice)
+      act(game, :attend, as: bob)
+
+      travel_to(3.hours.from_now) { act(game, :no_show, as: alice) }
+
+      expect(response).to have_http_status(:ok)
+      expect(game.reload.no_show_user).to eq bob
+    end
+
+    it "counts when the other was told a day ahead, or moved it themselves" do
+      told = agreed_game
+      move(told, to: 2.days.from_now, as: alice)
+      own = agreed_game
+      move(own, to: 2.hours.from_now, as: bob)
+
+      travel_to(3.days.from_now) do
+        act(told, :no_show, as: alice)
+        expect(response).to have_http_status(:ok)
+      end
+      travel_to(3.hours.from_now) do
+        act(own, :no_show, as: alice)
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    it "is not a late call-off for the player who did not move it" do
+      game = agreed_game
+      move(game, to: 3.hours.from_now, as: alice)
+
+      act(game, :cancel, as: bob)
+
+      expect(game.reload).to be_status_cancelled
+      expect(game.cancelled_late).to be false
+    end
+
+    it "is a late call-off for the player who moved it into the last day" do
+      game = agreed_game
+      move(game, to: 3.hours.from_now, as: alice)
+
+      act(game, :cancel, as: alice)
+
+      expect(game.reload.cancelled_late).to be true
+    end
+  end
+
   describe "turn-up on a profile" do
     it "counts games played and no-shows on either side, and late cancellations" do
       create(:challenge, challenger: alice, opponent: bob, sport: sport, status: :played)

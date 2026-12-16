@@ -117,22 +117,24 @@ class Ladder < ApplicationRecord
 
     hidden = challenger.hidden_user_ids
     return :ladder_opponent_not_on_it if hidden.include?(opponent.id)
-    return :ladder_out_of_reach unless reachable?(mine.position, theirs.position, skip: hidden_positions(hidden))
+    return :ladder_out_of_reach unless reachable?(mine.position, theirs.position, skip: skipped_positions(challenger))
     return :ladder_away if theirs.away?
     return :ladder_busy if busy.include?(challenger.id) || busy.include?(opponent.id)
 
     nil
   end
 
-  # Places held by players you cannot challenge (a block either way) do not
-  # count against the reach: blocking everybody below must not be a way to
-  # keep a place, so you climb past them instead.
+  # Places held by players who blocked you, or who are gone, do not count
+  # against the reach: blocking everybody below must not be a way to keep a
+  # place, so you climb past them instead. Players you blocked yourself still
+  # count — otherwise blocking everybody above was a way to reach the top.
   def reachable?(from, to, skip: [])
     to < from && from - to - skip.count { |p| p > to && p < from } <= reach
   end
 
-  def hidden_positions(hidden_ids)
-    rungs.where(user_id: hidden_ids).pluck(:position)
+  # The places #reachable? passes over for `challenger` (User#ladder_passed_ids).
+  def skipped_positions(challenger)
+    rungs.where(user_id: challenger.ladder_passed_ids).pluck(:position)
   end
 
   # Once per challenge, whichever way it ended.
