@@ -55,7 +55,7 @@ class TelegramLoginsController < ApplicationController
     secret ||= SecureRandom.alphanumeric(43)
 
     login = TelegramLogin.start!(token: token.to_s, secret: secret.to_s, locale: I18n.locale,
-                                 client_info: params[:device].presence || device_summary)
+                                 client_info: client_device)
     render json: {
       url: "#{prefix}#{login.token}",
       token: login.token,
@@ -133,6 +133,8 @@ class TelegramLoginsController < ApplicationController
       # (session fixation) survives into the signed-in one.
       reset_session
       sign_in(user)
+      # When it began, for "sign out everywhere" (config/initializers/session_revocation.rb).
+      warden.session(:user)["signed_in_at"] = Time.current.to_f
       render json: body.merge(csrf_token: form_authenticity_token)
     else
       sign_in(user, store: false)
@@ -148,6 +150,16 @@ class TelegramLoginsController < ApplicationController
     elsif TelegramBot.stand_in?
       "#{request.base_url}/dev/telegram/"
     end
+  end
+
+  # What the bot shows as the device. Whoever starts a sign-in writes it, and
+  # somebody who sends another person their link would write "your iPhone" or
+  # an instruction; so only the app's own labels are taken as sent, and
+  # anything else is read from the User-Agent in a few known words.
+  APP_DEVICES = [ "Duel, iPhone", "Duel, Android" ].freeze
+
+  def client_device
+    APP_DEVICES.include?(params[:device]) ? params[:device] : device_summary
   end
 
   # "Chrome на Windows": enough for the person to recognise their own press in

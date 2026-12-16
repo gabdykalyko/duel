@@ -194,6 +194,15 @@ RSpec.describe Ladder, type: :model do
       expect(ladder.refusal(e, a)).to eq :ladder_out_of_reach
     end
 
+    it "does not let blocking the players above bring the top within reach" do
+      # e is 5th, reach 2. Blocking d and c (4th, 3rd) used to make them not
+      # count, so a (1st) came within reach; now they still count.
+      [ d, c ].each { |u| e.block!(u) }
+
+      expect(ladder.refusal(e, a)).to eq :ladder_out_of_reach
+      expect(ladder.refusal(e, b)).to eq :ladder_out_of_reach
+    end
+
     it "does not move the ladder for a match played long after the challenge stopped holding anybody" do
       late = challenge(e, d)
       late.update!(status: :accepted, accepted_at: 20.days.ago)

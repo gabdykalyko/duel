@@ -11,7 +11,8 @@ class LaddersController < ApplicationController
     ladders = Ladder.active.where(sport: sport).includes(:sport, rungs: { user: { photo_attachment: :blob } }).to_a
     ladders.sort_by! { |l| [ l.city == current_user.city ? 0 : 1, l.name ] }
     hidden = current_user.hidden_user_ids
-    render json: { ladders: ladders.map { |l| serialize(l, hidden) } }
+    passed = current_user.ladder_passed_ids
+    render json: { ladders: ladders.map { |l| serialize(l, hidden, passed) } }
   end
 
   def join
@@ -43,8 +44,8 @@ class LaddersController < ApplicationController
 
   def fresh = Ladder.includes(:sport, rungs: { user: { photo_attachment: :blob } }).find(@ladder.id)
 
-  def serialize(ladder, hidden = current_user.hidden_user_ids)
-    LadderSerializer.new(ladder, params: { viewer: current_user, hidden: hidden }).serializable_hash
+  def serialize(ladder, hidden = current_user.hidden_user_ids, passed = current_user.ladder_passed_ids)
+    LadderSerializer.new(ladder, params: { viewer: current_user, hidden: hidden, passed: passed }).serializable_hash
   end
 
   def render_error(key)

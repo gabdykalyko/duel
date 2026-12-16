@@ -4,6 +4,15 @@ class Conversation < ApplicationRecord
   belongs_to :requester, class_name: "User"
   has_many :messages, -> { order(created_at: :asc) }, dependent: :destroy
 
+  # How many messages a chat opens with, and the most one poll returns: the
+  # whole history of a long chat in one answer was a page nobody needs.
+  HISTORY = 200
+
+  # The latest HISTORY messages, oldest first.
+  def recent_messages(limit = HISTORY)
+    messages.reorder(id: :desc).limit(limit).to_a.reverse
+  end
+
   # No `declined`: answering is what accepts a conversation, and not answering
   # is what refuses it. Somebody you want gone is blocked, which closes the
   # conversation for both of you.

@@ -865,6 +865,18 @@ don't second-guess them later when the reasons fade.
   the point is the game somebody did not come to.
 - **Trust**: a no-show is one side's word. The other side is told at once and
   can report it; the counter is a fact the operator can audit in Avo.
+- **2026-12-16 (security audit): only for a time the absent player agreed
+  to.** Either player may move an agreed game (`schedule_by`), so one could
+  move it to a minute from now and record the other as absent — on a ladder
+  that took their place. A no-show, and a late call-off, now count against a
+  player only if the time is the one the challenge was accepted with, they set
+  it themselves, they said "I'll be there" to it, or it was set at least a day
+  (`Challenge::TIME_NOTICE`) before the game (`Challenge#time_agreed_by?`,
+  `challenges.time_set_by_id` / `time_set_at`). The rejection above stands: a
+  time agreed in any of these ways needs no "I'll be there".
+  **Rejected**: moving a time only once the other confirms — a second state
+  machine for every game, and a league pairing could not get a time at all
+  without both online.
 - **Either player may call off an agreed game.** Before, only the sender
   could, so the one who accepted had no way out but not to come.
 
@@ -1188,9 +1200,13 @@ don't second-guess them later when the reasons fade.
   deadline is the week to answer — otherwise a challenger could propose a time
   two minutes away and take the place when it lapsed (found in review,
   14 October).
-- A block is respected — neither can challenge the other — but the blocked
-  player's place does not count against the reach: you climb past them.
-  Blocking everybody below must not be a way to keep a place.
+- A block is respected — neither can challenge the other — but the place of
+  a player who blocked *you* does not count against the reach: you climb past
+  them. Blocking everybody below must not be a way to keep a place.
+- **2026-12-16 (security audit)**: the places of players *you* blocked still
+  count. They used not to, so blocking everybody above brought the top within
+  reach (block, challenge, unblock). `User#ladder_passed_ids` is the one list,
+  for the refusal and for the "can challenge" buttons.
 - **Rejected**: ordering the ladder by rating. That is the leaderboard; a
   ladder is worth having because it rewards playing the person above you. And
   a refusal that costs nothing — then the top of a ladder sits on it, which is
@@ -1290,6 +1306,30 @@ don't second-guess them later when the reasons fade.
   and this socket authenticates on an explicit token no browser attaches by
   itself.
 
+### A result: what the server checks (security audit, 2026-12-16)
+- **Sets are stored from player1's (the challenger's) side**, which the
+  standings, the recap and both cards already assumed. The forms do not say
+  which column is whose, so a winner often typed their own games first; a
+  score in which the declared winner lost more sets is turned around on save
+  (`Match#orient_sets_to_winner`). An even count of sets (a retirement at one
+  set all) stays as typed. **Rejected**: refusing such a score — it is nearly
+  always the column mix-up, and old app builds cannot say which is which.
+- One to five sets of 0–99 games, `score_data` at most 1 KB; `played_at` not in
+  the future and not before the challenge was sent (a far-off date changed
+  what a ladder counted).
+- **Not changed**: a result auto-confirms after 48 hours of silence, and can be
+  recorded before the agreed time — the dispute and its one correction remain
+  the protection against a false score.
+
+### The same pair moves each other's ratings at most three times a week
+- **Picked**: `RatingRecalculator::MAX_RATED_PER_PAIR` (3) rated results of one
+  pair within `PAIR_WINDOW` (7 days) of the game move ratings; the rest are
+  recorded, count on the tables and the ladder, and carry
+  `rating_outcome: "skipped_repeat"`. A second Telegram account beaten over and
+  over, or a friend who agrees to lose, adds a few games' worth, not one a day.
+- **Rejected**: discounting games against new accounts — Glicko-2 already
+  weighs an uncertain opponent less, and every real newcomer would pay for it.
+
 ### A sweep under every scheduled job
 - Three of the product's rules are deadlines held in the job queue (Redis
   until December 2026, Postgres since): a match
@@ -1345,6 +1385,33 @@ don't second-guess them later when the reasons fade.
   apps move to 4, and its 3.x line only gets fixes.
 
 ## Privacy / safety
+
+### Hardening after the static audit (2026-12-16)
+- **Sign-in phishing**: the bot used to show any device text the starter sent,
+  so a link sent to somebody else could say "your iPhone" or carry an
+  instruction. Only the app's own two labels are taken as sent; anything else
+  is read from the User-Agent in known words. The question now says to confirm
+  only a press of one's own. Under a confirmed sign-in the bot offers "it was
+  not me — sign out everywhere" (`User#revoke_sessions!`,
+  `users.sessions_revoked_at`): JWTs issued before it fail
+  (`JwtDenylist.jwt_revoked?`), cookie sessions from before it resolve to
+  nobody (`config/initializers/session_revocation.rb`), push devices go.
+  **Not yet**: number matching (the client shows two digits, the bot asks for
+  them) — it needs an app release before it can be required.
+- **CSRF**: a request carrying a signed-in cookie checks the CSRF token even
+  with a Bearer header beside it; Devise would sign a bogus Bearer in by the
+  cookie.
+- **The phone is unique only once verified**: "already taken" said whose a
+  number was and let anybody squat it. `PATCH /me` is limited per player.
+- **Avo**: ten wrong passwords from one address in ten minutes close `/avo`
+  to it for an hour (Rack::Attack Fail2Ban).
+- **CORS**: production without `CORS_ORIGINS` allows no origin, not the
+  development ones. **Hosts**: production with `APP_HOST` answers only that
+  host (and `ALLOWED_HOSTS`), `/up` excepted.
+- **A push token moves to another account only with the phone's secret**,
+  handed out by its first registration and kept in the app's secure store.
+- **A chat opens with its latest 200 messages** (`Conversation::HISTORY`), and
+  a poll returns at most as many.
 
 ### The phone is shared on the profile, and nowhere else
 - `show_phone_to_opponents` was a toggle nothing read — three clients let you

@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 25
+  date: 2026-12-16
+  ru:
+    title: "Честнее рейтинг и неявки"
+    body: "Если соперник перенёс игру меньше чем за сутки, а вы не подтвердили новое время, неявку вам не запишут, и отмена такой игры не считается поздней. Одна и та же пара за неделю меняет друг другу рейтинг не больше трёх раз — остальные матчи записываются без рейтинга. А если вы подтвердили вход по чужой ссылке, под сообщением бота есть кнопка «выйти везде»."
+  kk:
+    title: "Рейтинг пен келмеу әділірек"
+    body: "Егер қарсылас ойынды бір тәулікке жетпей ауыстырса және сіз жаңа уақытты растамасаңыз, сізге келмеу жазылмайды, ал мұндай ойынды болдырмау кеш деп саналмайды. Бір жұп аптасына бір-бірінің рейтингін ең көбі үш рет өзгертеді — қалған матчтар рейтингсіз жазылады. Ал басқа біреудің сілтемесі бойынша кіруді растап қойсаңыз, бот хабарламасының астында «барлық жерден шығу» батырмасы бар."
+  en:
+    title: "Fairer ratings and no-shows"
+    body: "If your opponent moves a game less than a day ahead and you never confirm the new time, you cannot be recorded as a no-show, and calling that game off is not a late call-off. The same two players move each other's ratings at most three times a week; further games are recorded without rating. And if you confirmed a sign-in from a link somebody sent you, the bot's message now has a \"sign out everywhere\" button."
 - id: 24
   date: 2026-12-15
   ru:

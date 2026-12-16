@@ -9,7 +9,8 @@ RSpec.describe Recap do
   def rating(u) = u.rating_for(sport)
 
   def play(opponent, winner:, sets:, at:, where: nil)
-    challenge = create(:challenge, challenger: me, opponent: opponent, sport: sport, status: :played, location: where)
+    challenge = create(:challenge, challenger: me, opponent: opponent, sport: sport, status: :played, location: where,
+                                   proposed_at: at - 1.hour)
     m = create(:match, :confirmed, challenge: challenge, sport: sport, player1: me, player2: opponent,
                                    winner: winner, reporter: me, played_at: at, score_data: { "sets" => sets })
     RatingRecalculator.call(m)

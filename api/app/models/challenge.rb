@@ -25,6 +25,9 @@ class Challenge < ApplicationRecord
 
   belongs_to :cancelled_by, class_name: "User", optional: true
   belongs_to :no_show_user, class_name: "User", optional: true
+  # Who last moved the agreed time (#schedule_by); nil while the time is the
+  # one the challenge was accepted with.
+  belongs_to :time_set_by, class_name: "User", optional: true
 
   # Reminders before an agreed game (Spond and Meetup both remind; a free game
   # is missed about a third more often than a paid one). Each is sent only if
@@ -42,6 +45,13 @@ class Challenge < ApplicationRecord
 
   # How long after the agreed time the one who came can say the other did not.
   NO_SHOW_WINDOW = 7.days
+
+  # A time one player set counts against the other only if the other agreed
+  # to it ("I'll be there", or set it themselves) or was told this long ahead
+  # — long enough to move it or call it off before the late window. Without
+  # it, moving a game to a minute from now and recording the other as absent
+  # took their place on a ladder (#time_agreed_by?).
+  TIME_NOTICE = LATE_CANCEL_WITHIN
 
   # A pending challenge nobody answered goes stale. If a time was proposed it
   # expires then — accepting after the fact means nothing; otherwise it expires
@@ -166,7 +176,9 @@ class Challenge < ApplicationRecord
     end
 
     was_accepted = status_accepted?
-    update!(status: :cancelled, cancelled_by: user, cancelled_late: late_to_cancel?)
+    # Late only for a time this player agreed to: calling off a game the other
+    # moved into the last day is not their late call-off.
+    update!(status: :cancelled, cancelled_by: user, cancelled_late: late_to_cancel? && time_agreed_by?(user))
     if was_accepted && open_game
       # The responder backed out: the slot goes back up. The author called off
       # their own posting's game: it comes down.
@@ -194,7 +206,7 @@ class Challenge < ApplicationRecord
     end
 
     assign_attributes(
-      scheduled_for: at,
+      scheduled_for: at, time_set_by: user, time_set_at: Time.current,
       challenger_confirmed_at: nil, opponent_confirmed_at: nil,
       reminded_day_at: nil, reminded_soon_at: nil
     )
@@ -216,9 +228,11 @@ class Challenge < ApplicationRecord
 
   # The one who came says the other did not. One side's word, so the other is
   # told at once and can report it if it is untrue; it closes the challenge and
-  # counts against the absent player's turn-up.
+  # counts against the absent player's turn-up. Only for a time the absent
+  # player agreed to (#time_agreed_by?).
   def report_no_show_by!(user)
     raise ActionRefused, :invalid_state unless no_show_reportable_by?(user)
+    raise ActionRefused, :no_show_time_not_agreed unless time_agreed_by?(opponent_for(user))
 
     absent = opponent_for(user)
     update!(status: :no_show, no_show_user: absent, no_show_reported_at: Time.current)
@@ -256,6 +270,16 @@ class Challenge < ApplicationRecord
   def no_show_reportable_by?(user)
     participant?(user) && status_accepted? && scheduled_for.present? &&
       Time.current.between?(scheduled_for, scheduled_for + NO_SHOW_WINDOW) && match.nil?
+  end
+
+  # Whether `user` agreed to the game's current time: it is the one the
+  # challenge was accepted with, they set it, they said "I'll be there" to it,
+  # or the other set it at least TIME_NOTICE ahead. A no-show and a late
+  # call-off count against a player only then.
+  def time_agreed_by?(user)
+    return true if time_set_by_id.nil? || time_set_by_id == user.id || confirmed_by?(user)
+
+    scheduled_for.present? && time_set_at.present? && time_set_at <= scheduled_for - TIME_NOTICE
   end
 
   def late_to_cancel?

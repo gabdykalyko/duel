@@ -8,6 +8,19 @@ RSpec.describe "Avo", type: :request do
 
   resources = Dir[Rails.root.join("app/avo/resources/*.rb")].map { |f| File.basename(f, ".rb") }
 
+  it "closes to an address after ten wrong passwords, even for the right one" do
+    wrong = { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials("admin", "guess") }
+
+    get "/avo", headers: auth
+    expect(response.status).to be < 400
+
+    11.times { get "/avo", headers: wrong }
+    expect(response).to have_http_status(:forbidden)
+
+    get "/avo", headers: auth
+    expect(response).to have_http_status(:forbidden)
+  end
+
   it "has a resource for every file, and nothing else to check" do
     expect(resources).to include("league_season", "open_game", "user")
   end

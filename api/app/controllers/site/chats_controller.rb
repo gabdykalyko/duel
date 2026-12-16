@@ -21,7 +21,7 @@ module Site
       @conversation.mark_read_by(current_player)
       @inbox = Inbox.new(current_player)
       @row = @inbox.rows.find { |r| r.conversation.id == @conversation.id }
-      @messages = @conversation.messages.to_a
+      @messages = @conversation.recent_messages
     end
 
     def message

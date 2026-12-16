@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_090300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -148,6 +148,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.datetime "scheduled_for"
     t.bigint "sport_id", null: false
     t.integer "status", default: 0, null: false
+    t.datetime "time_set_at"
+    t.bigint "time_set_by_id"
     t.datetime "updated_at", null: false
     t.index ["cancelled_by_id"], name: "index_challenges_on_cancelled_by_id"
     t.index ["challenger_id"], name: "index_challenges_on_challenger_id"
@@ -160,6 +162,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.index ["opponent_id"], name: "index_challenges_on_opponent_id"
     t.index ["sport_id"], name: "index_challenges_on_sport_id"
     t.index ["status"], name: "index_challenges_on_status"
+    t.index ["time_set_by_id"], name: "index_challenges_on_time_set_by_id"
   end
 
   create_table "conversations", force: :cascade do |t|
@@ -377,6 +380,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.datetime "last_seen_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "secret_digest"
     t.index ["token"], name: "index_push_devices_on_token", unique: true
     t.index ["user_id"], name: "index_push_devices_on_user_id"
   end
@@ -638,6 +642,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.datetime "onboarded_at"
     t.string "phone"
     t.datetime "phone_verified_at"
+    t.datetime "sessions_revoked_at"
     t.boolean "show_city", default: true, null: false
     t.boolean "show_district", default: true, null: false
     t.boolean "show_full_name", default: true, null: false
@@ -652,7 +657,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.string "telegram_username"
     t.index ["email"], name: "index_users_on_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["invite_token"], name: "index_users_on_invite_token", unique: true
-    t.index ["phone"], name: "index_users_on_phone", unique: true
+    t.index ["phone"], name: "index_users_on_verified_phone", unique: true, where: "(phone_verified_at IS NOT NULL)"
     t.index ["show_in_leaderboard"], name: "index_users_on_show_in_leaderboard"
     t.index ["telegram_id"], name: "index_users_on_telegram_id", unique: true, where: "(telegram_id IS NOT NULL)"
   end
@@ -680,6 +685,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   add_foreign_key "challenges", "users", column: "challenger_id"
   add_foreign_key "challenges", "users", column: "no_show_user_id"
   add_foreign_key "challenges", "users", column: "opponent_id"
+  add_foreign_key "challenges", "users", column: "time_set_by_id"
   add_foreign_key "conversations", "users", column: "requester_id"
   add_foreign_key "conversations", "users", column: "user1_id"
   add_foreign_key "conversations", "users", column: "user2_id"

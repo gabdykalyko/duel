@@ -277,6 +277,7 @@ en:
       disputed_hint_opponent: "Waiting for them to correct the score. If they do not, the match is written off in a week."
       voided_hint: "Nobody's rating changed. The challenge is open again if you want to record the game."
       rating_capped: "Ratings unchanged — the two of you are more than %{cap} apart"
+      rating_repeat: "Ratings unchanged — the two of you already played %{count} rated games this week"
       invalid_score: "Enter at least one set as two whole numbers"
     games:
       level_label: "Level"

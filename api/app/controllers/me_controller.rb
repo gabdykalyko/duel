@@ -2,6 +2,9 @@ class MeController < ApplicationController
   before_action :authenticate_user!
   include PerPlayerLimits
   limit_per_player :share_recap, to: 30, within: 1.hour
+  # Far more than a person edits a profile; few enough that it is no way to
+  # try numbers or names in bulk.
+  limit_per_player :update, to: 30, within: 1.hour
 
   def show
     render json: { user: UserSerializer.new(current_user).serializable_hash }

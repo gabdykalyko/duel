@@ -62,6 +62,7 @@
       <% if card.score %><p class="m-0 mt-0.5 font-mono text-sm"><%= card.score %></p><% end %>
       <p class="m-0 mt-0.5 text-[11px] text-muted"><%= t("app.matches.#{m.status}") %></p>
       <% if m.rating_outcome_friendly? %><p class="m-0 mt-1 text-[11px] text-muted"><%= t("app.rated.match_friendly") %></p><% end %>
+      <% if m.rating_outcome_skipped_repeat? %><p class="m-0 mt-1 text-[11px] text-hot-text"><%= t("app.matches.rating_repeat", count: RatingRecalculator::MAX_RATED_PER_PAIR) %></p><% end %>
       <% if m.rating_outcome_skipped_gap? %><p class="m-0 mt-1 text-[11px] text-hot-text"><%= t("app.matches.rating_capped", cap: Ntrp.scale_delta(RatingRecalculator::RATING_GAP_CAP)) %></p><% end %>
 
       <% if card.can_correct? %>

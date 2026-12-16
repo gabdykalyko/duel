@@ -465,7 +465,8 @@ export interface Match {
   reporter_id: number
   /** "skipped_gap" means the +400 mu cap left both ratings where they were. */
   /** "friendly": agreed as a game that moves no rating. */
-  rating_outcome: "pending" | "applied" | "skipped_gap" | "friendly"
+  /** "skipped_repeat": the pair had already moved each other's ratings 3 times that week. */
+  rating_outcome: "pending" | "applied" | "skipped_gap" | "friendly" | "skipped_repeat"
   rating_gap_cap: number
   /** Points each player gained or lost; null while that player was calibrating. */
   rating_deltas: { player1: number | null; player2: number | null }

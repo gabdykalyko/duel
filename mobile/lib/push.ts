@@ -22,6 +22,10 @@ Notifications.setNotificationHandler({
 
 const CHANNEL = "events"
 const PUSH_TOKEN_KEY = "duel.pushToken"
+// The secret the API handed this phone with its first registration. It stays
+// through sign-outs: whoever signs in next on this phone shows it to take the
+// push token over, which somebody who only knows the token cannot.
+const PUSH_SECRET_KEY = "duel.pushSecret"
 
 // This phone's Expo push token, or null when there is none to be had: a
 // simulator, a refusal, no network, no EAS project id yet, or Expo Go on
@@ -51,9 +55,16 @@ export async function registerThisDevice(channelName: string, locale: string) {
   const token = await obtainPushToken(channelName)
   if (!token) return
   try {
-    await fetchClient.POST("/push_devices", {
-      body: { token, platform: Platform.OS === "ios" ? "ios" : "android", locale: locale as "ru" | "kk" | "en" },
+    const secret = await SecureStore.getItemAsync(PUSH_SECRET_KEY).catch(() => null)
+    const { data } = await fetchClient.POST("/push_devices", {
+      body: {
+        token,
+        platform: Platform.OS === "ios" ? "ios" : "android",
+        locale: locale as "ru" | "kk" | "en",
+        ...(secret ? { device_secret: secret } : {}),
+      },
     })
+    if (data?.device_secret) await SecureStore.setItemAsync(PUSH_SECRET_KEY, data.device_secret)
     await SecureStore.setItemAsync(PUSH_TOKEN_KEY, token)
   } catch {
     // The bell works without push.

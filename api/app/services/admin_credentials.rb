@@ -20,6 +20,20 @@ module AdminCredentials
     ENV["AVO_PASSWORD"].presence || development_default
   end
 
+  # A request to Avo that names a user and password, and not the right ones
+  # (Rack::Attack counts these). No credentials at all is not a wrong guess:
+  # it is how a browser asks for the password prompt.
+  def wrong?(env)
+    return false unless configured?
+
+    auth = Rack::Auth::Basic::Request.new(env)
+    return false unless auth.provided? && auth.basic?
+
+    given_user, given_password = auth.credentials
+    !(ActiveSupport::SecurityUtils.secure_compare(given_user.to_s, username) &
+      ActiveSupport::SecurityUtils.secure_compare(given_password.to_s, password))
+  end
+
   def development_default
     DEVELOPMENT_DEFAULT if Rails.env.local?
   end

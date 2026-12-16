@@ -107,12 +107,13 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # DNS rebinding and Host-header protection: only the site's own host
+  # (APP_HOST, which docker-compose.yaml always sets) and any in ALLOWED_HOSTS
+  # (comma-separated). Without APP_HOST — a bare `docker run`, as CI's boot
+  # check — nothing is enforced. /up stays open to the container's own
+  # healthcheck on localhost.
+  if (app_host = ENV["APP_HOST"].presence)
+    config.hosts = [ app_host, *ENV["ALLOWED_HOSTS"].to_s.split(",").map(&:strip).reject(&:empty?) ]
+    config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  end
 end
