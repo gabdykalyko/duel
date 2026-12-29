@@ -308,7 +308,9 @@ don't second-guess them later when the reasons fade.
   anybody could have sent. The pattern is mybudget's number matching.
 - **Picked**: a client that sends `match_code` to `POST /auth/telegram` gets
   two digits to show, and the bot offers them among two others; a wrong press
-  cancels. The site sends it. The installed app does not and signs in as
+  cancels. The site sends it, and opens Telegram by a link under the code
+  rather than by itself, or a phone covers the code before it is read. The
+  other two numbers come from the token, so asking again shows the same three. The installed app does not and signs in as
   before, with a line in the bot saying a sign-in without a code is the app's.
 - **What this does not stop**: whoever sends somebody a link chooses whether
   to ask for a code, so a deliberate attacker starts the app's kind. It guards

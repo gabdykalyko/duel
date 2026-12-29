@@ -32,8 +32,8 @@ The site signs in with the httpOnly session cookie. Without
 that stands in for the bot (it waits a second for the token to arrive, then
 offers a "pick a player" list and Confirm / Not me). In Playwright: open
 `/login`, tick the consent (`input[type=checkbox]`), click
-`[data-testid=login-telegram]`, catch the new tab with
-`context.waitForEvent("page")`, reload it once,
+`[data-testid=login-telegram]`, then `[data-testid=login-open]`, catch the new
+tab with `context.waitForEvent("page")`, reload it once,
 `selectOption("select[name=user_id]", id)`, press the code the sign-in page shows
 (`[data-testid=login-code]`; the stand-in offers it among two others), close it; the page
 signs in by itself within two seconds.

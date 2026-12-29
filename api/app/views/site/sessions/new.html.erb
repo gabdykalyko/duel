@@ -57,9 +57,9 @@
         <span class="block text-sm text-muted"><%= t("site.login.code_label") %></span>
         <span class="block font-display text-4xl font-extrabold tracking-[0.2em]" data-telegram-login-target="code" data-testid="login-code"></span>
       </p>
+      <a data-telegram-login-target="open" data-testid="login-open" target="_blank" rel="noopener" class="<%= button_classes(:primary, css: "min-h-12 w-full font-bold") %>"><%= icon(:send, size: 18) %><%= t("site.login.open_telegram") %></a>
       <p class="m-0 text-sm text-muted"><%= t("site.login.waiting_hint") %></p>
-      <p class="m-0 flex gap-5 text-[13px]">
-        <a href="#" data-action="telegram-login#reopen" class="text-muted hover:text-text"><%= t("app.auth.telegram_open_again") %></a>
+      <p class="m-0 text-[13px]">
         <a href="#" data-action="telegram-login#cancel" class="text-muted hover:text-text"><%= t("app.common.cancel") %></a>
       </p>
     </div>

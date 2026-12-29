@@ -128,4 +128,16 @@ RSpec.describe "Sign-in code", type: :request do
     poll(started)
     expect(json["status"]).to eq("confirmed")
   end
+
+  it "shows the code first and opens Telegram only by the link under it" do
+    get "/login", headers: SiteHelpers::HTML
+
+    page = Nokogiri::HTML5(response.body)
+    waiting = page.at_css('[data-telegram-login-target="waiting"]')
+    targets = waiting.css("[data-telegram-login-target]").map { |n| n["data-telegram-login-target"] }
+    expect(targets).to eq(%w[codeBox code open])
+    expect(waiting.at_css('a[data-telegram-login-target="open"]')["target"]).to eq("_blank")
+    script = Rails.root.join("app/javascript/controllers/telegram_login_controller.js").read
+    expect(script).not_to include("window.open")
+  end
 end
