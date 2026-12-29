@@ -1,5 +1,5 @@
-<%# Who won and the sets (the app's ReportMatchModal): for recording a result and for the one correction. Blank rows are left out. %>
-<% sets = Array(local_assigns[:sets]).presence || [ [ 6, 0 ] ] %>
+<%# Who won and the sets (the app's ReportMatchModal): for recording a result and for the one correction. Blank rows are left out. A new result starts empty: a filled-in 6:0 was sent by one tap. %>
+<% sets = Array(local_assigns[:sets]) %>
 <% shown = [ sets.size, 3 ].max %>
 <%= form_with url: url, method: method, class: "grid gap-3 rounded-md border border-line bg-bg p-3", data: { controller: "sets" } do %>
   <fieldset class="m-0 border-0 p-0">
@@ -19,9 +19,9 @@
       <% 5.times do |i| %>
         <% a, b = sets[i] %>
         <div class="flex items-center gap-2" data-sets-target="row" <%= "hidden" if i >= shown %>>
-          <input type="number" inputmode="numeric" min="0" max="99" name="sets[<%= i %>][a]" value="<%= a %>" aria-label="<%= t("site.challenges.set", number: i + 1) %> · 1" class="h-10 w-16 rounded-md border border-line bg-surface text-center text-[15px]">
+          <input type="number" inputmode="numeric" min="0" max="99" name="sets[<%= i %>][a]" value="<%= a %>" <%= "required" if i.zero? %> aria-label="<%= t("site.challenges.set", number: i + 1) %> · <%= player_name(card.players[0]) %>" class="h-10 w-16 rounded-md border border-line bg-surface text-center text-[15px]">
           <span class="text-muted">—</span>
-          <input type="number" inputmode="numeric" min="0" max="99" name="sets[<%= i %>][b]" value="<%= b %>" aria-label="<%= t("site.challenges.set", number: i + 1) %> · 2" class="h-10 w-16 rounded-md border border-line bg-surface text-center text-[15px]">
+          <input type="number" inputmode="numeric" min="0" max="99" name="sets[<%= i %>][b]" value="<%= b %>" <%= "required" if i.zero? %> aria-label="<%= t("site.challenges.set", number: i + 1) %> · <%= player_name(card.players[1]) %>" class="h-10 w-16 rounded-md border border-line bg-surface text-center text-[15px]">
           <span class="text-xs text-muted"><%= t("site.challenges.set", number: i + 1) %></span>
         </div>
       <% end %>

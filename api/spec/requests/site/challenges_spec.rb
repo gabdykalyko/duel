@@ -126,6 +126,26 @@ RSpec.describe "The site's «Игры»", type: :request do
     expect(match.reload).to be_status_confirmed
   end
 
+  it "opens the result form empty, and saves nothing without a winner and a score" do
+    game = challenge(challenger: me, opponent: player("Мадина"), status: :accepted, accepted_at: 1.day.ago)
+    sign_in_on_site(me)
+
+    open_page "/challenges"
+
+    form = Nokogiri::HTML5(response.body).at_css(%(form[action="/challenges/#{game.id}/matches"]))
+    expect(form.css('input[type="number"]').map { |i| i["value"].to_s }.uniq).to eq([ "" ])
+    expect(form.css('input[type="number"][required]').map { |i| i["name"] }).to eq([ "sets[0][a]", "sets[0][b]" ])
+    expect(form.css('input[type="radio"][checked]')).to be_empty
+    expect(form.css('input[type="number"]').first(2).map { |i| i["aria-label"] })
+      .to eq([ "Сет 1 · #{me.full_name}", "Сет 1 · #{game.opponent.full_name}" ])
+
+    blank = { "0" => { a: "", b: "" } }
+    expect { post "/challenges/#{game.id}/matches", params: { winner_id: me.id, sets: blank }, headers: SiteHelpers::HTML }
+      .not_to change(Match, :count)
+    expect { post "/challenges/#{game.id}/matches", params: { sets: { "0" => { a: "6", b: "4" } } }, headers: SiteHelpers::HTML }
+      .not_to change(Match, :count)
+  end
+
   it "disputes, lets the reporter correct once, then shares and remembers «again»" do
     other = player("Мадина")
     game = challenge(challenger: me, opponent: other, status: :played)

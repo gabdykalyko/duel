@@ -126,7 +126,7 @@
       <% if card.can_report? %>
         <details class="group open:order-last open:basis-full">
           <summary class="<%= button_classes(card.ahead? ? :secondary : :primary, css: "min-h-9 list-none [&::-webkit-details-marker]:hidden group-open:mb-2") %>"><%= t("app.challenges.report_match") %></summary>
-          <%= render "site/challenges/score_form", card: card, url: site_challenge_matches_path(c.id), method: :post, winner_id: current_player.id %>
+          <%= render "site/challenges/score_form", card: card, url: site_challenge_matches_path(c.id), method: :post, winner_id: nil %>
         </details>
       <% end %>
       <% if card.can_schedule? %>
