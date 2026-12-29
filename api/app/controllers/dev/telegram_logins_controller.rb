@@ -53,7 +53,7 @@ module Dev
     def confirm_buttons(login)
       return %(<button name="verb" value="ok">✅ Confirm</button>) unless login.match_code
 
-      ([ login.code ] + login.decoy_codes).shuffle.map { |c| %(<button name="code" value="#{c}">#{c}</button>) }.join(" ")
+      login.code_choices.map { |c| %(<button name="code" value="#{c}">#{c}</button>) }.join(" ")
     end
 
     def form_html(login)

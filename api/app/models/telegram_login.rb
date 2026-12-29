@@ -52,15 +52,18 @@ class TelegramLogin < ApplicationRecord
   def expired? = expires_at <= Time.current
 
   # The two digits, derived from the token: nothing more to store.
-  def code
-    digest = OpenSSL::HMAC.digest("SHA256", Rails.application.secret_key_base, "telegram-login-code:#{token}")
-    (10 + (digest.unpack1("N") % 90)).to_s
-  end
+  def code = (10 + (token_hmac("code").unpack1("N") % 90)).to_s
 
   def code_matches?(given) = ActiveSupport::SecurityUtils.secure_compare(given.to_s, code)
 
-  # Two other codes for the bot's buttons, never the right one.
-  def decoy_codes = ((10..99).map(&:to_s) - [ code ]).sample(2)
+  # The bot's three buttons: the code and two others, in number order. The
+  # others come from the token too: drawn at random, asking the bot twice
+  # showed which number stayed.
+  def code_choices
+    others = (10..99).map(&:to_s) - [ code ]
+    first, second = token_hmac("decoys").unpack("N2")
+    [ code, others.delete_at(first % others.size), others[second % others.size] ].sort
+  end
 
   # Still waiting for the bot, and not too late for it.
   def open? = status_pending? && !expired?
@@ -116,5 +119,11 @@ class TelegramLogin < ApplicationRecord
   # only within its ten minutes: one nobody collected does not wait.
   def claim!
     self.class.where(id: id, status: "confirmed", expires_at: Time.current..).update_all(status: "used", updated_at: Time.current) == 1
+  end
+
+  private
+
+  def token_hmac(purpose)
+    OpenSSL::HMAC.digest("SHA256", Rails.application.secret_key_base, "telegram-login-#{purpose}:#{token}")
   end
 end

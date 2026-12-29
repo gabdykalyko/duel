@@ -59,8 +59,7 @@ class TelegramUpdate
     not_me = { text: I18n.t("telegram.bot.not_me"), callback_data: "no:#{login.token}" }
     return [ [ { text: I18n.t("telegram.bot.confirm"), callback_data: "ok:#{login.token}" }, not_me ] ] unless login.match_code
 
-    codes = ([ login.code ] + login.decoy_codes).shuffle
-    [ codes.map { |code| { text: code, callback_data: "ok:#{login.token}:#{code}" } }, [ not_me ] ]
+    [ login.code_choices.map { |code| { text: code, callback_data: "ok:#{login.token}:#{code}" } }, [ not_me ] ]
   end
 
   def on_button(callback)

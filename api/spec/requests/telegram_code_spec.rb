@@ -129,6 +129,22 @@ RSpec.describe "Sign-in code", type: :request do
     expect(json["status"]).to eq("confirmed")
   end
 
+  def press_start(started)
+    TelegramUpdate.new("message" => { "chat" => { "id" => 1, "type" => "private" }, "from" => person,
+                                      "text" => "/start login_#{started['token']}" }).call
+  end
+
+  it "offers the same three codes in the same order every time the bot is asked" do
+    started = start(match_code: true)
+
+    4.times { press_start(started) }
+
+    offered = sent.map { |m| m[:reply_markup][:inline_keyboard].first.map { |b| b[:text] } }
+    expect(offered.uniq).to eq([ offered.first ])
+    expect(offered.first).to include(started["code"])
+    expect(offered.first.uniq.size).to eq(3)
+  end
+
   it "shows the code first and opens Telegram only by the link under it" do
     get "/login", headers: SiteHelpers::HTML
 
