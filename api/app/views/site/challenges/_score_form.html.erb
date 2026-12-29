@@ -6,9 +6,9 @@
     <legend class="mb-1.5 text-[13px] font-semibold text-muted"><%= t("app.matches.winner") %></legend>
     <div class="grid grid-cols-2 gap-2">
       <% card.players.each do |player| %>
-        <label class="cursor-pointer">
+        <label class="min-w-0 cursor-pointer">
           <input type="radio" name="winner_id" value="<%= player[:id] %>" class="peer sr-only" <%= "checked" if player[:id] == winner_id %> required>
-          <span class="flex min-h-11 items-center justify-center rounded-md border border-line bg-surface px-3 text-center text-sm font-semibold text-muted peer-checked:border-hot peer-checked:bg-hot peer-checked:text-hot-ink peer-focus-visible:ring-2 peer-focus-visible:ring-hot"><%= player_name(player) %></span>
+          <span class="flex min-h-11 items-center justify-center rounded-md border border-line bg-surface px-3 text-center text-sm font-semibold break-words hyphens-auto text-muted peer-checked:border-hot peer-checked:bg-hot peer-checked:text-hot-ink peer-focus-visible:ring-2 peer-focus-visible:ring-hot"><%= player_name(player) %></span>
         </label>
       <% end %>
     </div>
