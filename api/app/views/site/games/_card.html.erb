@@ -1,7 +1,7 @@
 <%# One posting on the feed (the app's GameCard). %>
 <% r = game[:author_rating] %>
 <% author = game[:author] %>
-<article class="rounded-lg border border-line bg-surface p-4">
+<article class="min-w-0 break-words rounded-lg border border-line bg-surface p-4">
   <div class="flex items-start gap-3">
     <span class="w-[60px] shrink-0 pt-1 font-display text-base font-bold leading-tight"><%= site_clock(game[:starts_at]) %></span>
     <div class="min-w-0 flex-1">

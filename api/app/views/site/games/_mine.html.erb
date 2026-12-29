@@ -1,6 +1,6 @@
 <%# One of the viewer's own postings (the app's MyGameCard). %>
 <% waiting = game[:state] == "open" && game[:pending_responses].to_i.zero? %>
-<div class="rounded-lg bg-hot-soft p-3">
+<div class="min-w-0 break-words rounded-lg bg-hot-soft p-3">
   <p class="m-0 text-sm font-semibold"><%= site_when(game[:starts_at]) %> · <%= game[:location] %><%= " · #{t("app.rated.friendly_tag")}" unless game[:rated] %></p>
   <% if game[:note].present? %><p class="m-0 mt-0.5 truncate text-xs text-muted"><%= game[:note] %></p><% end %>
   <div class="mt-1.5 flex items-center gap-2">
