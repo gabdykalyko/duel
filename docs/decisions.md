@@ -303,6 +303,17 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: copying the sibling app's promise to move the data to
   Kazakhstan before the public launch. That is the owner's commitment to make.
 
+### A challenge sent by hand says when; where is optional
+- Decided 2026-12-30 (the owner let the night's open product questions be
+  decided): challenges went out with neither, and the landing promises a time.
+- **Picked**: `Challenge.issue` refuses one without a time, on the site and in
+  the API. The court stays optional, to be agreed in the chat. Ladder, league
+  and arena challenges and those already sent have no time and keep working.
+- **Rejected**: a model-wide presence validation (breaks exactly those), and a
+  "we can agree in the chat" note with the time left optional.
+- The app has no release that requires it: it shows the API's sentence and
+  keeps the form, so an installed build still works.
+
 ### One image for the API and the web client, the API under `/api`
 - **The web build part is superseded 2026-12-15 by ADR 0002 in
   `hokage-ops`** ("The whole site is Rails, the app is iOS and Android"

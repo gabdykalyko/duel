@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 27
+  date: 2026-12-30
+  ru:
+    title: "В вызове нужно время"
+    body: "Отправляя вызов, выберите день и час: потом их можно перенести. Корт по-прежнему можно не указывать и договориться в чате. А форма результата теперь открывается пустой, без готового счёта 6:0."
+  kk:
+    title: "Шақыруда уақыт керек"
+    body: "Шақыру жібергенде күні мен сағатын таңдаңыз: кейін оны ауыстыруға болады. Кортты бұрынғыдай көрсетпей, чатта келісуге болады. Ал нәтиже формасы енді дайын 6:0 есебінсіз, бос ашылады."
+  en:
+    title: "A challenge now needs a time"
+    body: "Pick a day and an hour when you challenge someone; you can move it later. The court is still optional and can be agreed in the chat. And the result form now opens empty, without a ready-made 6:0."
 - id: 26
   date: 2026-12-30
   ru:

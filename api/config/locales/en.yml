@@ -92,6 +92,7 @@ en:
         ladder_away: "This player is away; you can challenge them when they are back"
         ladder_busy: "One of you already has an unfinished ladder challenge"
         ladder_no_time: "A ladder game's time is agreed after the challenge is accepted"
+        time_needed: "is required: pick a day and an hour. You can move it if plans change"
         fixed: "cannot be changed once the challenge is sent"
         must_be_rated: "is always on in a league or on a ladder"
         too_many_courts: "You can follow at most %{count} courts"

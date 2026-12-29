@@ -7,7 +7,7 @@ RSpec.describe "Challenges", type: :request do
 
   def propose(as: alice, **attrs)
     post "/challenges",
-         params: { challenge: { opponent_id: bob.id, sport_id: sport.id }.merge(attrs) },
+         params: { challenge: { opponent_id: bob.id, sport_id: sport.id, scheduled_for: 3.days.from_now.iso8601 }.merge(attrs) },
          headers: auth_headers_for(as), as: :json
   end
 
@@ -22,11 +22,29 @@ RSpec.describe "Challenges", type: :request do
       expect(json["challenge"]["location"]).to eq "Almaty Arena, корт 3"
     end
 
-    it "still allows an open-ended challenge" do
-      propose
+    it "refuses a challenge without a time, in words, while the court stays optional" do
+      expect { propose(scheduled_for: nil) }.not_to change(Challenge, :count)
 
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json["errors"].join).to include("укажите день и час")
+
+      propose(location: nil)
       expect(response).to have_http_status(:created)
+    end
+
+    # Sent before a time was required: still open, answerable and schedulable.
+    it "still works with a challenge that has no time" do
+      old = create(:challenge, challenger: alice, opponent: bob, sport: sport)
+
+      get "/challenges/#{old.id}", headers: auth_headers_for(bob)
       expect(json["challenge"]["scheduled_for"]).to be_nil
+
+      patch "/challenges/#{old.id}/accept", headers: auth_headers_for(bob), as: :json
+      expect(response).to have_http_status(:ok)
+
+      patch "/challenges/#{old.id}/schedule", params: { challenge: { scheduled_for: 2.days.from_now.iso8601 } },
+                                              headers: auth_headers_for(alice), as: :json
+      expect(response).to have_http_status(:ok)
     end
 
     it "refuses a time that has already passed" do

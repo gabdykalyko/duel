@@ -197,6 +197,13 @@ RSpec.describe "The site's «Игры»", type: :request do
                                                headers: SiteHelpers::TURBO
     expect(response).to have_http_status(:unprocessable_entity)
     expect(response.body).to include("Где-то", "role=\"alert\"")
+
+    form = Nokogiri::HTML5(response.body)
+    expect(form.at_css('input[name="scheduled_for"][required]')).to be_present
+    expect(response.body).to include("Необязательно: договоритесь в чате.")
+    expect { post "/players/#{opponent.id}/challenges", params: { location: "Где-то" }, headers: SiteHelpers::TURBO }
+      .not_to change(Challenge, :count)
+    expect(response.body).to include("укажите день и час")
   end
 
   it "refuses a challenge to a player one has blocked, and a challenge that is not the viewer's is not found" do
