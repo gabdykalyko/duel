@@ -7,7 +7,7 @@
 # asked to accept it again.
 #
 # %{operator} and %{email} come from LEGAL_OPERATOR and LEGAL_EMAIL (Legal).
-version: "2026-12-14"
+version: "2026-12-30"
 documents:
   terms:
     ru:
@@ -168,11 +168,11 @@ documents:
             - "Администратор сервиса технически имеет доступ к данным, включая переписку, и использует его только для разбора жалоб, модерации, ответов на обращения и исправления ошибок."
         - h: "5. Кому мы передаём данные"
           p:
-            - "Тем, кто помогает сервису работать, и только в нужном объёме: хостинг-провайдер в Казахстане (серверы и база данных); Telegram — для входа через бота (бот видит только то, что вы ему пишете, и ваши нажатия кнопок); сервис хранения фотографий профиля, который может находиться за пределами Казахстана. Входя через Telegram и загружая фото, вы соглашаетесь на такую трансграничную передачу."
+            - "Тем, кто помогает сервису работать, и только в нужном объёме: хостинг-провайдер в Финляндии (серверы и база данных); Telegram — для входа через бота (бот видит только то, что вы ему пишете, и ваши нажатия кнопок); сервис хранения фотографий профиля, который может находиться за пределами Казахстана. Входя через Telegram и загружая фото, вы соглашаетесь на такую трансграничную передачу."
             - "Мы не продаём данные и не передаём их для рекламы. Государственным органам — только в случаях и в порядке, установленных законодательством РК."
         - h: "6. Где и сколько хранятся данные"
           p:
-            - "Основная база данных находится на серверах в Республике Казахстан."
+            - "Основная база данных находится на сервере в Финляндии."
             - "Данные хранятся, пока существует аккаунт. Журналы сервера хранятся ограниченное время для безопасности и удаляются автоматически."
             - "Когда вы удаляете аккаунт, привязка к Telegram, номер телефона, имя, фото, профиль и уведомления удаляются сразу, все сессии завершаются. Матчи остаются в истории ваших соперников под именем «Удалённый игрок», без связи с вами."
         - h: "7. Ваши права"
@@ -219,11 +219,11 @@ documents:
             - "Сервис әкімшісінің деректерге, оның ішінде хат алмасуға техникалық қолжетімділігі бар және оны тек шағымдарды қарау, модерация, өтініштерге жауап беру және қателерді түзету үшін пайдаланады."
         - h: "5. Деректерді кімге береміз"
           p:
-            - "Сервистің жұмысына көмектесетіндерге және тек қажетті көлемде: Қазақстандағы хостинг-провайдер (серверлер мен дерекқор); Telegram — бот арқылы кіру үшін (бот тек сіз жазғанды және батырмаларды басқаныңызды көреді); Қазақстаннан тыс жерде болуы мүмкін профиль фотоларын сақтау сервисі. Telegram арқылы кіріп, фото жүктей отырып, мұндай трансшекаралық беруге келісесіз."
+            - "Сервистің жұмысына көмектесетіндерге және тек қажетті көлемде: Финляндиядағы хостинг-провайдер (серверлер мен дерекқор); Telegram — бот арқылы кіру үшін (бот тек сіз жазғанды және батырмаларды басқаныңызды көреді); Қазақстаннан тыс жерде болуы мүмкін профиль фотоларын сақтау сервисі. Telegram арқылы кіріп, фото жүктей отырып, мұндай трансшекаралық беруге келісесіз."
             - "Біз деректерді сатпаймыз және жарнама үшін бермейміз. Мемлекеттік органдарға — тек ҚР заңнамасында белгіленген жағдайларда және тәртіппен."
         - h: "6. Деректер қайда және қанша сақталады"
           p:
-            - "Негізгі дерекқор Қазақстан Республикасындағы серверлерде орналасқан."
+            - "Негізгі дерекқор Финляндиядағы серверде орналасқан."
             - "Деректер аккаунт бар кезде сақталады. Сервер журналдары қауіпсіздік үшін шектеулі уақыт сақталады және автоматты түрде жойылады."
             - "Аккаунтты жойғанда Telegram байланысы, телефон нөмірі, аты-жөні, фото, профиль және хабарламалар бірден жойылады, барлық сессиялар аяқталады. Матчтар қарсыластарыңыздың тарихында «Жойылған ойыншы» деген атпен, сізбен байланыссыз қалады."
         - h: "7. Сіздің құқықтарыңыз"
@@ -270,11 +270,11 @@ documents:
             - "The service's administrator has technical access to the data, including messages, and uses it only to review reports, moderate, answer requests and fix errors."
         - h: "5. Who we pass data to"
           p:
-            - "Those who help the service run, and only what they need: a hosting provider in Kazakhstan (servers and database); Telegram, for signing in through the bot (the bot sees only what you write to it and the buttons you press); a profile photo storage service that may be located outside Kazakhstan. By signing in through Telegram and by uploading a photo you consent to that cross-border transfer."
+            - "Those who help the service run, and only what they need: a hosting provider in Finland (servers and database); Telegram, for signing in through the bot (the bot sees only what you write to it and the buttons you press); a profile photo storage service that may be located outside Kazakhstan. By signing in through Telegram and by uploading a photo you consent to that cross-border transfer."
             - "We do not sell data or pass it on for advertising. To state bodies — only in the cases and in the way the law of Kazakhstan requires."
         - h: "6. Where and how long"
           p:
-            - "The main database is on servers in the Republic of Kazakhstan."
+            - "The main database is on a server in Finland."
             - "Data is kept while your account exists. Server logs are kept for a limited time for security and deleted automatically."
             - "When you delete your account, the link to your Telegram, your phone number, name, photo, profile and notifications are deleted at once and every session ends. Matches stay in your opponents' history as \"Deleted player\", not linked to you."
         - h: "7. Your rights"

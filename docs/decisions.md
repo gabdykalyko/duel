@@ -294,6 +294,15 @@ don't second-guess them later when the reasons fade.
   there are no real users to migrate.
 - **Unchanged**: EAS builds the phone app. It is a build service, not a host.
 
+### The privacy policy names the country the database is in
+- Decided 2026-12-30, after the site audit: the policy said Kazakhstan, the
+  server (`hokage`) is in Finland.
+- **Picked**: change only the two sentences that named the wrong country, in
+  ru / kk / en, and bump the version so consent is asked again. The sentences
+  that depend on it (cross-border consent) are questions in `legal.md`.
+- **Rejected**: copying the sibling app's promise to move the data to
+  Kazakhstan before the public launch. That is the owner's commitment to make.
+
 ### One image for the API and the web client, the API under `/api`
 - **The web build part is superseded 2026-12-15 by ADR 0002 in
   `hokage-ops`** ("The whole site is Rails, the app is iOS and Android"

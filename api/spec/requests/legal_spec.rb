@@ -1,6 +1,15 @@
 require "rails_helper"
 
 RSpec.describe "Terms and privacy", type: :request do
+  it "says where the database really is, in every language" do
+    { "ru" => "Финляндии", "kk" => "Финляндиядағы", "en" => "Finland" }.each do |locale, country|
+      get "/legal/privacy", headers: { "Accept-Language" => locale }
+
+      sections = json["document"]["sections"]
+      expect(sections.values_at(4, 5).map { |s| s["paragraphs"].first }).to all(include(country))
+    end
+  end
+
   it "serves both documents to anyone, in the reader's language, with the operator filled in" do
     get "/legal/terms", headers: { "Accept-Language" => "kk" }
     expect(json["document"]).to include("id" => "terms", "version" => Legal::VERSION, "title" => "Пайдаланушы келісімі")

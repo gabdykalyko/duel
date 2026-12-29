@@ -55,11 +55,25 @@ the store release or before Duel takes any money.
 4. Reverse-proxy access logs off for the API, or without query strings: they
    would otherwise keep `near=` positions (`docs/deployment.md`).
 
+## Open questions about where data is (30 December 2026)
+
+Only the two sentences naming the country were corrected. These depend on it
+and need the owner's (or a lawyer's) words, so they were left as they were:
+
+- Section 5 asks consent to a cross-border transfer only for Telegram and the
+  photo storage. With the database itself in Finland, everything crosses the
+  border.
+- Section 5 says the photo storage "may be located outside Kazakhstan". Where
+  photos are kept now decides whether that stays.
+- Section 1 cites the Law on personal data; whether a database abroad is
+  allowed under it is not checked.
+
 ## Check with a lawyer (an hour is enough)
 
 - The law: Закон РК «О персональных данных и их защите» № 94-V. That consent
   given by a ticked box at sign-in is enough; what the localisation rule
-  requires of a database hosted in Kazakhstan; what cross-border transfer
+  requires, now that the database is on a server in Finland (the policy said
+  Kazakhstan until 30 December 2026); what cross-border transfer
   (photo storage, WhatsApp / Telegram code delivery) needs; whether any
   registration or notification with the authorised body applies to a service
   this size; the breach-notification duty, if any.

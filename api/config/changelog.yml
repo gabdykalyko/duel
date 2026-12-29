@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 26
+  date: 2026-12-30
+  ru:
+    title: "Исправили политику конфиденциальности"
+    body: "В ней было написано, что данные хранятся в Казахстане. На самом деле сервер находится в Финляндии. Мы исправили это и просим принять новую версию."
+  kk:
+    title: "Құпиялылық саясатын түзеттік"
+    body: "Онда деректер Қазақстанда сақталады деп жазылған еді. Шын мәнінде сервер Финляндияда орналасқан. Мұны түзеттік және жаңа нұсқаны қабылдауды сұраймыз."
+  en:
+    title: "Privacy policy corrected"
+    body: "It said data was stored in Kazakhstan. The server is in fact in Finland. We have corrected this and ask you to accept the new version."
 - id: 25
   date: 2026-12-16
   ru:
