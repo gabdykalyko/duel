@@ -91,8 +91,9 @@ class TelegramLogin < ApplicationRecord
     end
   end
 
-  # Hands out a confirmed login exactly once, even to two polls at once.
+  # Hands out a confirmed login exactly once, even to two polls at once, and
+  # only within its ten minutes: one nobody collected does not wait.
   def claim!
-    self.class.where(id: id, status: "confirmed").update_all(status: "used", updated_at: Time.current) == 1
+    self.class.where(id: id, status: "confirmed", expires_at: Time.current..).update_all(status: "used", updated_at: Time.current) == 1
   end
 end

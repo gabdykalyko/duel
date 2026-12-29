@@ -33,4 +33,12 @@ RSpec.describe TelegramLogin do
     login
     travel_to(1.day.from_now + 11.minutes) { expect { OverdueSweepJob.perform_now }.to change(described_class, :count).by(-1) }
   end
+
+  it "does not hand out a confirmed sign-in after its ten minutes" do
+    login = described_class.start!(token: SecureRandom.alphanumeric(32), secret: SecureRandom.alphanumeric(43))
+    login.confirm_with!("id" => 800_100, "first_name" => "Дана")
+    travel described_class::TTL + 1.second
+
+    expect(login.claim!).to be(false)
+  end
 end
