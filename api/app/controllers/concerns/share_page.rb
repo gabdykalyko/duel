@@ -7,6 +7,14 @@ module SharePage
 
   private
 
+  # A link nobody made, or one taken down: the page says so rather than
+  # answering with nothing. The picture's address answers with no body.
+  def share_gone
+    return head :not_found unless action_name == "show"
+
+    render file: Rails.public_path.join("404.html"), status: :not_found, layout: false, content_type: "text/html"
+  end
+
   # `card` answers title, description, locale; `url` is the share link; the
   # picture is at "#{url}/card.png".
   def render_share_page(card:, url:, user:)
