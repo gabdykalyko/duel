@@ -11,5 +11,9 @@ Rails.application.config.filter_parameters += [
   # code still logs. `near` is
   # where the player is standing when they ask who is free nearby — used for
   # that one answer and never kept, so not logged either.
-  :phone, /\Acode\z/, /\Anear\z/
+  :phone, /\Acode\z/, /\Anear\z/,
+  # The bot's webhook carries a sign-in's token and code under other names:
+  # "/start login_<token>" as the message's text, "ok:<token>:<code>" as the
+  # pressed button's data, and the message's own buttons as callback_data.
+  "message.text", "callback_query.data", "callback_data"
 ]

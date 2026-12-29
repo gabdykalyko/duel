@@ -193,6 +193,33 @@ RSpec.describe "Sign-in code", type: :request do
     end
   end
 
+  it "writes neither the token nor a code to the log" do
+    allow(TelegramBot).to receive_messages(configured?: true)
+    io = StringIO.new
+    was = ActionController::Base.logger
+    ActionController::Base.logger = ActiveSupport::Logger.new(io)
+    started = start(match_code: true)
+    token, code = started.values_at("token", "code")
+    headers = { "X-Telegram-Bot-Api-Secret-Token" => TelegramBot.webhook_secret }
+    chat = { "id" => 1, "type" => "private" }
+
+    post "/telegram/webhook", params: { message: { chat: chat, from: person, text: "/start login_#{token}" } },
+                              headers: headers, as: :json
+    keyboard = sent.last[:reply_markup]
+    post "/telegram/webhook", params: { callback_query: { id: "1", from: person, data: "ok:#{token}:#{code}",
+                                                          message: { message_id: 1, chat: chat, reply_markup: keyboard } } },
+                              headers: headers, as: :json
+    poll(started)
+    ActionController::Base.logger = was
+
+    expect(io.string).to include("TelegramWebhookController#create", "[FILTERED]")
+    expect(io.string).not_to include(token)
+    expect(io.string).not_to include(started["secret"])
+    expect(io.string).not_to match(/"code"=>"#{code}"|ok:|no:/)
+  ensure
+    ActionController::Base.logger = was if was
+  end
+
   it "shows the code first and opens Telegram only by the link under it" do
     get "/login", headers: SiteHelpers::HTML
 
