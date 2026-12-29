@@ -70,6 +70,9 @@ class TelegramUpdate
     return if login.nil? || !%w[ok no].include?(verb)
 
     outcome = verb == "ok" ? login.confirm_with!(callback["from"], code) : login.reject!
+    # :expired also means "answered already": Telegram delivers a press again,
+    # and that must not replace what the message says.
+    outcome = earlier_answer(login.reload, verb, code, callback["from"]) || outcome if outcome == :expired
     text = I18n.t(
       { confirmed: "signed_in", rejected: "rejected", suspended: "suspended", expired: "link_expired", wrong_code: "wrong_code" }.fetch(outcome),
       scope: "telegram.bot", locale: login.locale
@@ -82,6 +85,18 @@ class TelegramUpdate
     end
 
     answer(callback, text, reply_markup: markup)
+  end
+
+  # What this very press was answered with before, if it was.
+  def earlier_answer(login, verb, code, from)
+    return (:rejected if login.status_rejected?) if verb == "no"
+
+    right = !login.match_code || login.code_matches?(code)
+    return (:wrong_code unless right) if login.status_rejected?
+    return unless right && login.user&.telegram_id == from["id"]
+    return :suspended if login.status_suspended?
+
+    :confirmed if login.status_confirmed? || login.status_used?
   end
 
   # "It was not me — sign out everywhere". Only the Telegram the account is
@@ -99,6 +114,9 @@ class TelegramUpdate
     TelegramBot.call("editMessageText", { chat_id: callback.dig("message", "chat", "id"),
                                           message_id: callback.dig("message", "message_id"), text: text,
                                           reply_markup: reply_markup }.compact)
+  rescue TelegramBot::Failed => e
+    # A press delivered again writes the same words; Telegram calls that an error.
+    raise unless e.message.include?("message is not modified")
   end
 
   def say(chat, text)

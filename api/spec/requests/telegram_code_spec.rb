@@ -145,6 +145,54 @@ RSpec.describe "Sign-in code", type: :request do
     expect(offered.first.uniq.size).to eq(3)
   end
 
+  describe "the same press delivered twice" do
+    let(:edits) { [] }
+
+    before { allow(TelegramBot).to receive(:call) { |method, params| edits << params if method == "editMessageText" } }
+
+    it "leaves «Вход подтверждён» and its sign-out button, before and after the poll" do
+      started = start(match_code: true)
+      data = "ok:#{started['token']}:#{started['code']}"
+      press(data)
+      press(data)
+      poll(started)
+      press(data)
+
+      expect(edits.size).to eq(3)
+      expect(edits.uniq.size).to eq(1)
+      expect(edits.first[:text]).to include("Вход подтверждён")
+      expect(edits.first[:reply_markup][:inline_keyboard].flatten.first[:callback_data]).to start_with("out:")
+    end
+
+    it "says the same for a refusal and for a wrong code" do
+      refused = start(match_code: true)
+      2.times { press("no:#{refused['token']}") }
+      missed = start(match_code: true)
+      2.times { press("ok:#{missed['token']}:#{another_code(login_of(missed))}") }
+
+      expect(edits.map { |e| e[:text] }.each_slice(2).map(&:uniq).map(&:size)).to eq([ 1, 1 ])
+    end
+
+    it "does not tell another Telegram that it signed in" do
+      started = start(match_code: true)
+      data = "ok:#{started['token']}:#{started['code']}"
+      press(data)
+      press(data, from: { "id" => 800_002, "first_name" => "Чужой" })
+
+      expect(edits.last[:text]).to include("устарела")
+      expect(edits.last).not_to have_key(:reply_markup)
+    end
+
+    it "is quiet when Telegram says the message already reads that way" do
+      allow(TelegramBot).to receive(:call) do |method, _|
+        raise TelegramBot::Failed, "editMessageText: Bad Request: message is not modified" if method == "editMessageText"
+      end
+      started = start(match_code: true)
+
+      expect { press("ok:#{started['token']}:#{started['code']}") }.not_to raise_error
+    end
+  end
+
   it "shows the code first and opens Telegram only by the link under it" do
     get "/login", headers: SiteHelpers::HTML
 
