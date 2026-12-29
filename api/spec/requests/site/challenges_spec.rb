@@ -33,6 +33,12 @@ RSpec.describe "The site's «Игры»", type: :request do
     expect(body.index("Мадина")).to be < body.index("Ерлан")
     expect(body.index("Ерлан")).to be < body.index("Данияр")
     expect(body).to include(%(id="challenge-#{asked.id}"))
+    # For a screen reader: one level-one heading on a phone too, and the
+    # avatar does not repeat the name's link without a name.
+    page = Nokogiri::HTML5(body)
+    expect(page.css("h1").flat_map { |h| h["class"].split }).to include("max-lg:sr-only").and satisfy { |c| !c.include?("hidden") }
+    links = page.css(%(article a[href="/players/#{asked.challenger_id}"]))
+    expect(links.map { |l| l["aria-hidden"] }).to eq([ "true", nil ])
   end
 
   it "offers «no-show» only for a time the other player agreed to, and says when ratings stayed for a repeat pair" do

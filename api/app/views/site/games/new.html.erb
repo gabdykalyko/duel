@@ -3,7 +3,7 @@
 <% label = "mb-1 mt-0 block text-[13px] font-semibold text-muted" %>
 <div class="max-w-2xl">
   <a href="<%= site_games_path %>" class="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted no-underline hover:text-text"><%= icon(:back, size: 16) %><%= t("app.games.title") %></a>
-  <h1 class="m-0 mb-4 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.games.post") %></h1>
+  <h1 class="m-0 mb-4 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.games.post") %></h1>
 
   <%= form_with model: @game, url: site_games_path, scope: :open_game, class: "grid gap-4 rounded-lg border border-line bg-surface p-4 lg:p-6" do |f| %>
     <% if @game.errors.any? %>

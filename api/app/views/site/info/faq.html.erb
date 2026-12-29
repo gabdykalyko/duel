@@ -1,6 +1,6 @@
 <% content_for :title, t("app.faq.title") %>
 <div class="max-w-3xl">
-  <h1 class="m-0 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.faq.title") %></h1>
+  <h1 class="m-0 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.faq.title") %></h1>
   <p class="mb-4 mt-0 text-sm leading-5 text-muted lg:mt-2"><%= t("app.faq.lead") %></p>
   <div class="overflow-hidden rounded-lg border border-line bg-surface">
     <% @questions.each_with_index do |q, i| %>

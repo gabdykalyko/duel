@@ -12,7 +12,7 @@
 <% end %>
 <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
   <div class="min-w-0 max-w-3xl">
-    <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.sections.games") %></h1>
+    <h1 class="m-0 mb-3 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.sections.games") %></h1>
 
     <% if @league %>
       <a href="<%= site_league_path %>" class="mb-3 flex items-center gap-2 rounded-lg border border-hot bg-hot-soft px-4 py-3 font-semibold text-hot-text no-underline">

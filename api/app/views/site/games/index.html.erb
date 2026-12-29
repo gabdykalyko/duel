@@ -5,7 +5,7 @@
 <% filtered = @window || @court_ids.any? || @level_mine || @near %>
 <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
   <div class="min-w-0">
-    <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.games.title") %></h1>
+    <h1 class="m-0 mb-3 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.games.title") %></h1>
     <% if @games.empty? && !filtered %><p class="mb-3 mt-0 text-sm leading-5 text-muted lg:hidden"><%= t("app.games.lead") %></p><% end %>
     <a href="<%= site_new_game_path %>" class="<%= button_classes(:primary, css: "mb-4 w-full lg:hidden") %>"><%= icon(:hand, size: 18) %><%= t("app.games.post") %></a>
 

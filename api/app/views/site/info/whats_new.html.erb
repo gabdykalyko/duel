@@ -1,6 +1,6 @@
 <% content_for :title, t("app.whats_new.title") %>
 <div class="max-w-3xl">
-  <h1 class="m-0 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.whats_new.title") %></h1>
+  <h1 class="m-0 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.whats_new.title") %></h1>
   <p class="mb-4 mt-0 text-sm leading-5 text-muted lg:mt-2"><%= t("app.whats_new.lead") %></p>
   <ol class="m-0 flex list-none flex-col gap-2.5 p-0">
     <% @entries.each do |e| %>
