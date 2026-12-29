@@ -3,7 +3,9 @@ en:
     nav:
       menu: "Menu"
     login:
-      waiting_hint: "Telegram has opened: press Start in the Duel bot, then Confirm. Come back to this page — it signs in by itself."
+      hint: "With Telegram, no password: in the bot, press the code this page shows. A Telegram nobody has used here yet becomes a new account."
+      code_label: "Press this code in the bot"
+      waiting_hint: "Telegram has opened: press Start in the Duel bot, then the button with this code. Come back to this page — it signs in by itself."
       needs_javascript: "Signing in needs JavaScript turned on."
       to_landing: "← Home"
     onboarding:

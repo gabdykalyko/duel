@@ -42,25 +42,37 @@ class TelegramUpdate
       device = login.client_info.present? ? I18n.t("telegram.bot.device", device: login.client_info) : ""
       TelegramBot.send_message(
         chat_id: chat,
-        text: I18n.t("telegram.bot.ask_login", device: device),
-        reply_markup: { inline_keyboard: [ [
-          { text: I18n.t("telegram.bot.confirm"), callback_data: "ok:#{login.token}" },
-          { text: I18n.t("telegram.bot.not_me"), callback_data: "no:#{login.token}" }
-        ] ] }
+        text: ask_text(login, device),
+        reply_markup: { inline_keyboard: buttons(login) }
       )
     end
   end
 
+  def ask_text(login, device)
+    return I18n.t("telegram.bot.ask_login_code", device: device) if login.match_code
+
+    "#{I18n.t('telegram.bot.ask_login', device: device)}\n\n#{I18n.t('telegram.bot.no_code_note')}"
+  end
+
+  # With a code: the right one among two others, in a random order.
+  def buttons(login)
+    not_me = { text: I18n.t("telegram.bot.not_me"), callback_data: "no:#{login.token}" }
+    return [ [ { text: I18n.t("telegram.bot.confirm"), callback_data: "ok:#{login.token}" }, not_me ] ] unless login.match_code
+
+    codes = ([ login.code ] + login.decoy_codes).shuffle
+    [ codes.map { |code| { text: code, callback_data: "ok:#{login.token}:#{code}" } }, [ not_me ] ]
+  end
+
   def on_button(callback)
-    verb, token = callback["data"].to_s.split(":", 2)
+    verb, token, code = callback["data"].to_s.split(":", 3)
     return sign_out_everywhere(callback, token) if verb == "out"
 
     login = TelegramLogin.find_by(token: token)
     return if login.nil? || !%w[ok no].include?(verb)
 
-    outcome = verb == "ok" ? login.confirm_with!(callback["from"]) : login.reject!
+    outcome = verb == "ok" ? login.confirm_with!(callback["from"], code) : login.reject!
     text = I18n.t(
-      { confirmed: "signed_in", rejected: "rejected", suspended: "suspended", expired: "link_expired" }.fetch(outcome),
+      { confirmed: "signed_in", rejected: "rejected", suspended: "suspended", expired: "link_expired", wrong_code: "wrong_code" }.fetch(outcome),
       scope: "telegram.bot", locale: login.locale
     )
     # Under a confirmed sign-in, a way out for somebody who confirmed a link

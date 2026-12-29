@@ -4,6 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // endpoints (TelegramLoginsController, STANDARDS §2), with the session cookie
 // as the credential.
 //
+// The answer also carries two digits: shown while waiting, pressed in the bot.
+//
 // 1. Inside the click: a tab is reserved (a popup blocker allows it only
 //    there), the token and the secret are made here, and POST /auth/telegram
 //    answers with the t.me link, which the reserved tab then opens.
@@ -12,7 +14,7 @@ import { Controller } from "@hotwired/stimulus"
 //    session cookie, once. The secret never leaves this page.
 // 3. Signed in: on to where the visitor was going.
 export default class extends Controller {
-  static targets = ["consent", "start", "waiting", "error"]
+  static targets = ["consent", "start", "waiting", "error", "codeBox", "code"]
   static values = { api: String, next: String, messages: Object }
 
   disconnect() {
@@ -32,7 +34,7 @@ export default class extends Controller {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ token: this.token, secret: this.secret, accept_terms: true }),
+        body: JSON.stringify({ token: this.token, secret: this.secret, accept_terms: true, match_code: true }),
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -40,6 +42,8 @@ export default class extends Controller {
         return this.say(body.error || this.messagesValue.failed)
       }
       this.url = body.url
+      this.codeTarget.textContent = body.code || ""
+      this.codeBoxTarget.hidden = !body.code
       if (tab && !tab.closed) tab.location.href = this.url
       else window.open(this.url, "_blank")
     } catch {

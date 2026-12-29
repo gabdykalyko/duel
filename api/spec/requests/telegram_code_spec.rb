@@ -1,0 +1,131 @@
+require "rails_helper"
+
+# Number matching at sign-in: the screen that starts it shows two digits and
+# the bot asks for them (TelegramLogin#code). Only for a client that says it
+# can show them; the phone app's sign-in is unchanged.
+RSpec.describe "Sign-in code", type: :request do
+  let(:person) { { "id" => 800_001, "first_name" => "Дана" } }
+  let(:sent) { [] }
+
+  before do
+    allow(TelegramBot).to receive_messages(username: "duel_bot", call: nil)
+    allow(TelegramBot).to receive(:send_message) { |**args| sent << args }
+  end
+
+  def start(**extra)
+    post "/auth/telegram", params: { accept_terms: true, **extra }, as: :json
+    json
+  end
+
+  def login_of(started) = TelegramLogin.find_by!(token: started["token"])
+
+  def press(data, from: person)
+    TelegramUpdate.new("callback_query" => { "id" => "1", "data" => data, "from" => from,
+                                             "message" => { "message_id" => 1, "chat" => { "id" => from["id"] } } }).call
+  end
+
+  def poll(started)
+    post "/auth/telegram/poll", params: started.slice("token", "secret"), as: :json
+  end
+
+  def another_code(login) = ((10..99).map(&:to_s) - [ login.code ]).first
+
+  it "gives the code to the screen and offers it in the bot among two others" do
+    started = start(match_code: true)
+    expect(started["code"]).to match(/\A[1-9]\d\z/)
+
+    TelegramUpdate.new("message" => { "chat" => { "id" => 1, "type" => "private" }, "from" => person,
+                                      "text" => "/start login_#{started['token']}" }).call
+
+    codes, last = sent.last[:reply_markup][:inline_keyboard]
+    expect(codes.map { |b| b[:text] }.uniq.size).to eq(3)
+    expect(codes.map { |b| b[:text] }).to include(started["code"])
+    expect(last.map { |b| b[:callback_data] }).to eq([ "no:#{started['token']}" ])
+    expect(sent.last[:text]).to include("Нажмите код")
+
+    press("ok:#{started['token']}:#{started['code']}")
+    poll(started)
+    expect(json["status"]).to eq("confirmed")
+    expect(response.headers["Authorization"]).to start_with("Bearer ")
+  end
+
+  it "cancels the sign-in on a wrong code, and the right one no longer helps" do
+    started = start(match_code: true)
+    press("ok:#{started['token']}:#{another_code(login_of(started))}")
+    press("ok:#{started['token']}:#{started['code']}")
+
+    poll(started)
+    expect(response).to have_http_status(:gone)
+    expect(json["status"]).to eq("rejected")
+    expect(User.find_by(telegram_id: person["id"])).to be_nil
+  end
+
+  it "refuses another sign-in's code" do
+    mine = start(match_code: true)
+    theirs = start(match_code: true)
+    theirs = start(match_code: true) while theirs["code"] == mine["code"]
+
+    press("ok:#{mine['token']}:#{theirs['code']}")
+
+    expect(login_of(mine)).to be_status_rejected
+    expect(login_of(theirs)).to be_status_pending
+  end
+
+  it "refuses a button without a code" do
+    started = start(match_code: true)
+    press("ok:#{started['token']}")
+
+    expect(login_of(started)).to be_status_rejected
+  end
+
+  it "refuses the right code after ten minutes" do
+    started = start(match_code: true)
+    travel TelegramLogin::TTL + 1.second
+
+    press("ok:#{started['token']}:#{started['code']}")
+
+    expect(login_of(started)).to be_status_pending
+    poll(started)
+    expect(json["status"]).to eq("expired")
+    expect(User.find_by(telegram_id: person["id"])).to be_nil
+  end
+
+  it "does not hand out a confirmed sign-in nobody collected in time" do
+    started = start(match_code: true)
+    press("ok:#{started['token']}:#{started['code']}")
+    travel TelegramLogin::TTL + 1.second
+
+    poll(started)
+
+    expect(response).to have_http_status(:gone)
+    expect(response.headers["Authorization"]).to be_blank
+  end
+
+  it "signs in once: the code pressed again and a second poll get nothing" do
+    started = start(match_code: true)
+    press("ok:#{started['token']}:#{started['code']}")
+    poll(started)
+    expect(response).to have_http_status(:ok)
+
+    press("ok:#{started['token']}:#{started['code']}")
+    expect(login_of(started)).to be_status_used
+    poll(started)
+    expect(response).to have_http_status(:gone)
+    expect(response.headers["Authorization"]).to be_blank
+  end
+
+  it "leaves the installed app's sign-in as it was: no code, one button, and the bot says so" do
+    started = start(device: "Duel, iPhone")
+    expect(started.keys).not_to include("code")
+
+    TelegramUpdate.new("message" => { "chat" => { "id" => 1, "type" => "private" }, "from" => person,
+                                      "text" => "/start login_#{started['token']}" }).call
+    expect(sent.last[:reply_markup][:inline_keyboard].flatten.map { |b| b[:callback_data] })
+      .to eq([ "ok:#{started['token']}", "no:#{started['token']}" ])
+    expect(sent.last[:text]).to include("вход без кода")
+
+    press("ok:#{started['token']}")
+    poll(started)
+    expect(json["status"]).to eq("confirmed")
+  end
+end

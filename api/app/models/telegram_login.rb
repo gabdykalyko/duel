@@ -6,6 +6,11 @@
 # the secret never leaves the client that made it, and only its digest is
 # stored. So the link alone signs nobody in, a confirmed login hands out one
 # session (claim!), and a row is dead ten minutes after it was made.
+#
+# A client that can show a code (`match_code`) gets two digits to put on its
+# screen; the bot offers them among decoys, so pressing a button on a link
+# somebody sent is not enough. The phone app shows none yet and keeps the
+# one-button confirmation.
 class TelegramLogin < ApplicationRecord
   TTL = 10.minutes
   TOKEN_FORMAT = /\A[A-Za-z0-9_-]{32}\z/
@@ -28,12 +33,12 @@ class TelegramLogin < ApplicationRecord
   # The site makes the token and the secret itself, inside the click, so the
   # t.me link opens without a popup blocker in the way. The app may leave both
   # to us. Raises ArgumentError for a secret too short to be one.
-  def self.start!(token:, secret:, client_info: nil, locale: "ru")
+  def self.start!(token:, secret:, client_info: nil, locale: "ru", match_code: false)
     raise ArgumentError, "secret too short" if secret.to_s.length < MIN_SECRET_LENGTH
 
     create!(token: token, poll_secret_digest: digest(secret), client_info: client_info.to_s.first(200).presence,
             locale: User::AVAILABLE_LOCALES.include?(locale.to_s) ? locale.to_s : "ru",
-            expires_at: TTL.from_now)
+            match_code: match_code, expires_at: TTL.from_now)
   end
 
   def self.digest(secret)
@@ -46,17 +51,33 @@ class TelegramLogin < ApplicationRecord
 
   def expired? = expires_at <= Time.current
 
+  # The two digits, derived from the token: nothing more to store.
+  def code
+    digest = OpenSSL::HMAC.digest("SHA256", Rails.application.secret_key_base, "telegram-login-code:#{token}")
+    (10 + (digest.unpack1("N") % 90)).to_s
+  end
+
+  def code_matches?(given) = ActiveSupport::SecurityUtils.secure_compare(given.to_s, code)
+
+  # Two other codes for the bot's buttons, never the right one.
+  def decoy_codes = ((10..99).map(&:to_s) - [ code ]).sample(2)
+
   # Still waiting for the bot, and not too late for it.
   def open? = status_pending? && !expired?
 
   # "✅ Подтвердить" in the bot, by the Telegram user `from`. Finds their
   # account or makes one. Answers :confirmed, :suspended (the account exists
   # and the operator has suspended it: only somebody holding that Telegram
-  # learns so) or :expired.
-  def confirm_with!(from)
+  # learns so), :expired, or :wrong_code — which closes the attempt.
+  def confirm_with!(from, code = nil)
     created = false
     outcome = with_lock do
       next :expired unless open?
+
+      if match_code && !code_matches?(code)
+        update!(status: :rejected)
+        next :wrong_code
+      end
 
       user = User.find_by(telegram_id: from["id"])
       if user&.suspended?
