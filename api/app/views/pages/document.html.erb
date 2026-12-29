@@ -1,7 +1,7 @@
 <% content_for :title, "#{@document[:title]} · Duel" %>
 <% content_for :description, @document[:sections].first&.dig(:paragraphs, 0).to_s.truncate(160) %>
 <article class="mx-auto max-w-3xl py-6">
-  <h1 class="m-0 font-display text-3xl font-bold"><%= @document[:title] %></h1>
+  <h1 class="m-0 font-display text-2xl font-bold break-words hyphens-auto sm:text-3xl"><%= @document[:title] %></h1>
   <p class="mt-2 text-sm text-muted"><%= t("pages.document.version", version: @document[:version]) %></p>
   <% @document[:sections].each do |section| %>
     <h2 class="mt-8 mb-0 text-lg font-semibold"><%= section[:heading] %></h2>
