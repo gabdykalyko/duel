@@ -355,8 +355,8 @@ don't second-guess them later when the reasons fade.
   and arena challenges and those already sent have no time and keep working.
 - **Rejected**: a model-wide presence validation (breaks exactly those), and a
   "we can agree in the chat" note with the time left optional.
-- The app has no release that requires it: it shows the API's sentence and
-  keeps the form, so an installed build still works.
+- The app's form asks for the time too; an older build shows the API's
+  sentence and keeps the form, so it still works.
 
 ### One image for the API and the web client, the API under `/api`
 - **The web build part is superseded 2026-12-15 by ADR 0002 in
