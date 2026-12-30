@@ -107,7 +107,13 @@ export default function ChatThread() {
   }, [conversationId, messages, live])
 
   if (!convo) {
-    return <View style={styles.center}><ActivityIndicator /></View>
+    // Never read here and no connection: say that rather than spin in silence.
+    return (
+      <View style={{ flex: 1 }}>
+        <OfflineBanner onRetry={() => setAttempt((n) => n + 1)} />
+        <View style={styles.center}><ActivityIndicator /></View>
+      </View>
+    )
   }
 
   const canSend = convo.can_send
