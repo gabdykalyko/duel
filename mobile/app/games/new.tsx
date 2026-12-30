@@ -93,11 +93,11 @@ export default function NewOpenGame() {
   }
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: t("games.post") }} />
 
       <Text style={styles.label}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
-      <WhenField value={when} onChange={setWhen} maxDate={maxDate} />
+      <WhenField value={when} onChange={(d) => { setWhen(d); setError(null) }} maxDate={maxDate} />
 
       <Text style={styles.label}>{t("games.city")}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
