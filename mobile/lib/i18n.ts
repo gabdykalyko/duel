@@ -1,6 +1,7 @@
 import i18n from "i18next"
 import { initialLanguage } from "./language"
 import { initReactI18next } from "react-i18next"
+import { installPluralRules } from "./plurals"
 
 const resources = {
   en: {
@@ -760,9 +761,9 @@ const resources = {
         fill_when_where: "Выберите дату, время и место", posted: "Опубликовано",
         empty: "Пока никто не свободен", empty_hint: "Будьте первым — корт сам себя не забронирует. Напишите, когда и где можете играть.",
         respond: "Сыграю", respond_send: "Отправить", respond_placeholder: "Пара слов автору (необязательно)",
-        responses_one: "Уже откликнулся {{count}} игрок", responses_few: "Уже откликнулись {{count}} игрока", responses_many: "Уже откликнулись {{count}} игроков",
+        responses_one: "Уже откликнулся {{count}} игрок", responses_few: "Уже откликнулись {{count}} игрока", responses_many: "Уже откликнулись {{count}} игроков", responses_other: "Уже откликнулись {{count}} игрока",
         you_responded: "Вы откликнулись — ждём ответа", you_are_playing: "Вы играете — см. «Игры»",
-        pick_from_one: "{{count}} отклик — выберите в «Играх»", pick_from_few: "{{count}} отклика — выберите в «Играх»", pick_from_many: "{{count}} откликов — выберите в «Играх»",
+        pick_from_one: "{{count}} отклик — выберите в «Играх»", pick_from_few: "{{count}} отклика — выберите в «Играх»", pick_from_many: "{{count}} откликов — выберите в «Играх»", pick_from_other: "{{count}} отклика — выберите в «Играх»",
         no_responses_yet: "Откликов пока нет", filled: "Партнёр найден — см. «Игры»",
         withdraw: "Снять", withdraw_confirm: "Снять заявку? Тем, кто откликнулся, придёт уведомление.",
       },
@@ -818,10 +819,10 @@ const resources = {
         ],
         calibrating_hint_one: "Уровень уточняется — ещё {{count}} подтверждённый матч",
         calibrating_hint_few: "Уровень уточняется — ещё {{count}} подтверждённых матча",
-        calibrating_hint_many: "Уровень уточняется — ещё {{count}} подтверждённых матчей",
+        calibrating_hint_many: "Уровень уточняется — ещё {{count}} подтверждённых матчей", calibrating_hint_other: "Уровень уточняется — ещё {{count}} подтверждённых матча",
         calibrating_hint_self_one: "Ваш уровень уточняется — ещё {{count}} подтверждённый матч",
         calibrating_hint_self_few: "Ваш уровень уточняется — ещё {{count}} подтверждённых матча",
-        calibrating_hint_self_many: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей",
+        calibrating_hint_self_many: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей", calibrating_hint_self_other: "Ваш уровень уточняется — ещё {{count}} подтверждённых матча",
       },
       welcome: {
         headline: "Найдите соперника по силам",
@@ -1419,6 +1420,9 @@ const resources = {
     },
   },
 }
+
+// Before init: i18next asks Intl which form a count takes (lib/plurals.ts).
+installPluralRules()
 
 i18n.use(initReactI18next).init({
   resources,

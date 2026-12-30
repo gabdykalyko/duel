@@ -142,6 +142,10 @@ jobs:
       - name: Translations
         run: node ../scripts/check-i18n.mjs lib/i18n.ts app components lib
 
+      # ru has three forms and Hermes no Intl.PluralRules.
+      - name: Plural forms
+        run: node --no-warnings ../scripts/check-plurals.mjs
+
       # lib/api/schema.d.ts is generated from api/swagger/openapi.yaml.
       - name: API types are up to date
         run: npm run openapi && git diff --exit-code lib/api/schema.d.ts

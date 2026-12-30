@@ -215,7 +215,7 @@ export default function PlayerScreen() {
             ) : null}
             {player.provisional && (
               <Text style={{ fontSize: 11, color: colors.muted, marginTop: 4 }}>
-                {t("rating.calibrating_hint", { count: player.matches_to_calibrate, defaultValue: `${player.matches_to_calibrate} more matches` })}
+                {t("rating.calibrating_hint", { count: player.matches_to_calibrate })}
               </Text>
             )}
             {/* What a stranger wants to know before agreeing to meet: how sure
