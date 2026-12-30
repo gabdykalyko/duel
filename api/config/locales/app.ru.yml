@@ -365,6 +365,7 @@ ru:
       report_it: "Сыграйте и запишите результат"
       confirm_it: "Подтвердите или оспорьте результат"
       awaiting_confirm: "Ждём подтверждения соперником"
+      place_hint: "Необязательно: договоритесь в чате."
       scheduled_for_label: "Когда"
       location_label: "Где"
       pick_date: "Выберите дату"

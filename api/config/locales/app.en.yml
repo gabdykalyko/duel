@@ -359,6 +359,7 @@ en:
       report_it: "Play it, then record the result"
       confirm_it: "Confirm or dispute the result"
       awaiting_confirm: "Waiting for them to confirm"
+      place_hint: "Optional: agree it in the chat."
       scheduled_for_label: "When"
       location_label: "Where"
       pick_date: "Pick a date"

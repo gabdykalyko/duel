@@ -359,6 +359,7 @@ kk:
       report_it: "Ойнап, нәтижені жазыңыз"
       confirm_it: "Нәтижені растаңыз немесе дауласыңыз"
       awaiting_confirm: "Қарсыластың растауын күтудеміз"
+      place_hint: "Міндетті емес: чатта келісіңіз."
       scheduled_for_label: "Қашан"
       location_label: "Қайда"
       pick_date: "Күнді таңдаңыз"

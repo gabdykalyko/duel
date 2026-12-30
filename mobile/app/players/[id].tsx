@@ -100,8 +100,10 @@ export default function PlayerScreen() {
 
   const sendChallenge = async () => {
     if (!tennis) return
-    setSubmitting(true)
     setError(null)
+    // The API refuses a challenge without a time; said here before asking it.
+    if (!scheduledFor) { setError(t("challenges.schedule_pick")); return }
+    setSubmitting(true)
     try {
       await createChallenge({
         opponent_id: player.user.id,
@@ -242,7 +244,7 @@ export default function PlayerScreen() {
           </View>
         </View>
 
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && !showChallenge && <Text style={styles.error}>{error}</Text>}
 
         {user && !isMe && (
           <View style={{ gap: 8, marginTop: 16 }}>
@@ -350,7 +352,7 @@ export default function PlayerScreen() {
         {showChallenge && user && !isMe && (
           <View style={{ marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 16 }}>
             <Text style={styles.fieldLabel}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
-            <WhenField value={when} onChange={setWhen} clearable />
+            <WhenField value={when} onChange={setWhen} />
 
             <Text style={styles.fieldLabel}>{t("challenges.location_label", { defaultValue: "Where" })}</Text>
             {courts.length > 0 && (
@@ -367,6 +369,7 @@ export default function PlayerScreen() {
                 ))}
               </ScrollView>
             )}
+            <Text style={styles.switchHint}>{t("challenges.place_hint")}</Text>
             <TextInput
               style={styles.input}
               placeholder={t("challenges.location_placeholder", { defaultValue: "Almaty Arena, court 3" })}
@@ -385,6 +388,8 @@ export default function PlayerScreen() {
               onChangeText={setMessage}
             />
             <RatedToggle value={rated} onChange={setRated} />
+            {/* Beside the button that was pressed, not at the top of the card. */}
+            {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
             <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
               <Pressable style={styles.secondaryBtn} onPress={() => setShowChallenge(false)}>
                 <Text style={styles.secondaryBtnText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
