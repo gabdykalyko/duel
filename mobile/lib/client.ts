@@ -4,6 +4,7 @@ import { QueryClient } from "@tanstack/react-query"
 
 import type { components, paths } from "./api/schema"
 import { API_BASE } from "./config"
+import { reportConnection } from "./connection"
 import { authorizeRequest, FETCH_CREDENTIALS } from "./session"
 
 // The generated API client (STANDARDS §8, docs/decisions.md "The API's
@@ -29,6 +30,8 @@ export const fetchClient = createFetchClient<paths>({ baseUrl: API_BASE, credent
 
 fetchClient.use({
   onRequest: ({ request }) => authorizeRequest(request),
+  onResponse: () => { reportConnection(true) },
+  onError: () => { reportConnection(false) },
 })
 
 export const $api = createQueryClient(fetchClient)

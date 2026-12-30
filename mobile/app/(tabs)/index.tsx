@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
 import { Pressable } from "../../components/Pressable"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { type CityOption, listCities } from "../../lib/api"
-import { $api, type Schemas } from "../../lib/client"
+import { $api, type Ok, type Schemas } from "../../lib/client"
 import { useAuth } from "../../lib/auth"
 import Glyph from "../../components/Glyph"
 import Avatar from "../../components/Avatar"
 import Ladders from "../../components/Ladders"
+import OfflineBanner from "../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../lib/offline"
 import { Text } from "../../components/Text"
 import { ntrpText, fmtRating } from "../../lib/ntrp"
 import { fonts, type Palette, usePalette, useStyles } from "../../lib/theme"
@@ -58,8 +60,16 @@ export default function Leaderboard() {
     },
     { enabled: tab !== "ladder", placeholderData: (previous) => previous },
   )
-  const res = players$.data
-  const loading = players$.isPending && tab !== "ladder"
+  // The table as it was last seen, for when it cannot be fetched.
+  const cacheKey = `rating-${tab}-${city}-${level ?? ""}`
+  const kept = useMemo(() => readCache<Ok<"/players", "get">>(cacheKey), [cacheKey])
+  // While another filter's table is still standing in, this one's own copy wins.
+  const res = (players$.isPlaceholderData ? (kept ?? players$.data) : (players$.data ?? kept)) ?? undefined
+  const loading = players$.isPending && !res && tab !== "ladder"
+  const fresh = players$.isPlaceholderData ? undefined : players$.data
+  useEffect(() => {
+    if (fresh) writeCache(cacheKey, fresh, cacheEpoch())
+  }, [fresh, cacheKey])
 
   useEffect(() => {
     listCities().then((r) => setCities(r.cities)).catch(() => setCities([]))
@@ -80,6 +90,7 @@ export default function Leaderboard() {
 
   const header = (
     <View>
+      <OfflineBanner onRetry={onRefresh} />
       {/* The competitions side by side, chips that scroll sideways: «Жаңадан
           келгендер» does not fit a phone beside three others. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>

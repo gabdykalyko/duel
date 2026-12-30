@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios"
 
 import { API_BASE } from "./config"
+import { reportConnection } from "./connection"
 import { authorize, forgetSession, keepSignIn, SIGN_IN_POLL_PATH } from "./session"
 
 export { API_BASE }
@@ -164,6 +165,17 @@ export const api = axios.create({ baseURL: API_BASE })
 
 // The credential, a Bearer JWT from expo-secure-store: lib/session.ts.
 api.interceptors.request.use(authorize)
+// An answer of any status reached the server; none at all did not.
+api.interceptors.response.use(
+  (res) => {
+    reportConnection(true)
+    return res
+  },
+  (error: AxiosError) => {
+    if (error.code !== "ERR_CANCELED") reportConnection(!!error.response)
+    return Promise.reject(error)
+  },
+)
 
 export interface ApiError {
   message: string

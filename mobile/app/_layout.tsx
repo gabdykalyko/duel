@@ -35,7 +35,7 @@ function AuthGate() {
 
   useEffect(() => {
     // Signed in but offline: stay put; <Unreachable /> offers a retry.
-    if (loading || unreachable) return
+    if (loading || (unreachable && !user)) return
     const inAuthGroup = segments[0] === "(auth)"
     // The terms and privacy policy are readable before signing in.
     const isPublic = segments[0] === "legal"

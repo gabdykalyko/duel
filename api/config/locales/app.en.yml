@@ -535,6 +535,7 @@ en:
       desc_50: "You build points around strong shots and play high-level tournaments."
       desc_55: "A top tournament player: serious training, or a former pro."
     common:
+      offline: "No connection. This is what was loaded earlier."
       back: "Back"
       cancel: "Cancel"
       save: "Save"

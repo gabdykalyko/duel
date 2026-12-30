@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react"
-import { FlatList, StyleSheet, View } from "react-native"
+import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
 import { Pressable } from "../../components/Pressable"
 import { Text } from "../../components/Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
 import Avatar from "../../components/Avatar"
+import OfflineBanner from "../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../lib/offline"
 import { listConversations, type Conversation } from "../../lib/api"
 import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
@@ -15,31 +17,44 @@ export default function Chat() {
   const colors = usePalette()
   const styles = useStyles(makeStyles)
   const { t } = useTranslation()
-  const [convos, setConvos] = useState<Conversation[]>([])
-  const [loading, setLoading] = useState(true)
+  const [kept] = useState(() => readCache<Conversation[]>("chats"))
+  const [convos, setConvos] = useState<Conversation[]>(kept ?? [])
+  const [loading, setLoading] = useState(!kept)
+  const [refreshing, setRefreshing] = useState(false)
 
   const refresh = useCallback(() => {
-    listConversations()
-      .then(setConvos)
-      .catch(() => setConvos([]))
+    const asked = cacheEpoch()
+    return listConversations()
+      .then((list) => {
+        setConvos(list)
+        writeCache("chats", list, asked)
+      })
+      // What was on screen stays; the banner says why it is not moving.
+      .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
 
-  useFocusEffect(refresh)
+  useFocusEffect(useCallback(() => { refresh() }, [refresh]))
+
+  const onRefresh = async () => {
+    setRefreshing(true)
+    try { await refresh() } finally { setRefreshing(false) }
+  }
 
   if (loading) return <View style={styles.center}><Text>{t("common.loading")}</Text></View>
-
-  if (convos.length === 0) {
-    return (
-      <View style={styles.center}>
-        <Text style={{ color: colors.muted, textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("chat.empty")}</Text>
-      </View>
-    )
-  }
 
   return (
     <FlatList
       style={{ backgroundColor: colors.bg, flex: 1 }}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ flexGrow: 1 }}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      ListHeaderComponent={<OfflineBanner onRetry={onRefresh} />}
+      ListEmptyComponent={
+        <View style={styles.center}>
+          <Text style={{ color: colors.muted, textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("chat.empty")}</Text>
+        </View>
+      }
       data={convos}
       keyExtractor={(c) => String(c.id)}
       renderItem={({ item }) => (

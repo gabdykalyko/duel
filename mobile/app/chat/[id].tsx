@@ -15,6 +15,8 @@ import {
   unwrapError,
 } from "../../lib/api"
 import { subscribeToConversation } from "../../lib/cable"
+import OfflineBanner from "../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../lib/offline"
 import { useAuth } from "../../lib/auth"
 import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
@@ -48,16 +50,28 @@ export default function ChatThread() {
   const listRef = useRef<FlatList<ChatMessage>>(null)
   const headerHeight = useHeaderHeight()
 
+  // Bumped by "retry" in the offline banner.
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
     let cancelled = false
+    const asked = cacheEpoch()
+    // What was read here before, until the server answers (or instead).
+    const kept = readCache<{ convo: Conversation; messages: ChatMessage[] }>(`chat-${conversationId}`)
+    Promise.resolve().then(() => {
+      if (cancelled || !kept) return
+      setConvo((current) => current ?? kept.convo)
+      setMessages((current) => (current.length ? current : kept.messages))
+    })
     Promise.all([getConversation(conversationId), listMessages(conversationId)]).then(([c, m]) => {
       if (cancelled) return
       setConvo(c)
       setMessages(m)
+      writeCache(`chat-${conversationId}`, { convo: c, messages: m }, asked)
       markRead(conversationId).catch(() => {})
-    })
+    }).catch(() => {})
     return () => { cancelled = true }
-  }, [conversationId])
+  }, [conversationId, attempt])
 
   // Messages arrive over the socket. The server broadcasts one payload to both
   // people, so whether a message is mine is decided here.
@@ -123,6 +137,8 @@ export default function ChatThread() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={headerHeight}>
       <Stack.Screen options={{ title: convo.other_user.full_name || "" }} />
+
+      <OfflineBanner onRetry={() => setAttempt((n) => n + 1)} />
 
       <FlatList
         ref={listRef}

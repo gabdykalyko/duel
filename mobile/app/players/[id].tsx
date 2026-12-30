@@ -28,6 +28,7 @@ import WhenField from "../../components/WhenField"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
 import RatedToggle from "../../components/RatedToggle"
 import Glyph from "../../components/Glyph"
+import { successHaptic } from "../../lib/haptics"
 import { ntrpText, fmtRating } from "../../lib/ntrp"
 import { fonts, usePalette, useStyles, type Palette } from "../../lib/theme"
 
@@ -114,6 +115,7 @@ export default function PlayerScreen() {
         rated,
       })
       setShowChallenge(false)
+      successHaptic()
       notify(`✓ ${t("challenges.sent")}`)
     } catch (err) {
       setError(unwrapError(err).message)

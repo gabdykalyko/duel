@@ -1,5 +1,6 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios"
 import * as SecureStore from "expo-secure-store"
+import { clearCache } from "./offline"
 
 // How the app is signed in: a JWT in expo-secure-store, sent as Bearer. The
 // site is signed in by the Rails session cookie instead (ADR 0002), which
@@ -19,6 +20,8 @@ const storedTokenRead: Promise<void> = SecureStore.getItemAsync(TOKEN_KEY)
 
 async function setToken(token: string | null) {
   memoToken = token
+  // Another player, or none: nothing kept for offline stays behind.
+  clearCache()
   if (token) await SecureStore.setItemAsync(TOKEN_KEY, token)
   else await SecureStore.deleteItemAsync(TOKEN_KEY)
 }

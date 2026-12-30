@@ -23,6 +23,8 @@ import FeedFilterBar from "../../components/FeedFilterBar"
 import { filtersActive, loadFilters, locate, NO_FILTERS, saveFilters } from "../../lib/feedFilters"
 import Glyph from "../../components/Glyph"
 import { ntrpText, fmtRating } from "../../lib/ntrp"
+import OfflineBanner from "../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../lib/offline"
 import { usePalette, useStyles, type Palette } from "../../lib/theme"
 
 function dayKey(d: Date) {
@@ -37,9 +39,11 @@ export default function Games() {
   const { user } = useAuth()
   const [city, setCity] = useState(user?.city ?? "")
   const [cities, setCities] = useState<CityOption[]>([])
-  const [games, setGames] = useState<OpenGame[]>([])
-  const [mine, setMine] = useState<OpenGame[]>([])
-  const [loading, setLoading] = useState(true)
+  // What was here last time, until the feed answers (or instead, offline).
+  const [kept] = useState(() => readCache<{ feed: OpenGame[]; own: OpenGame[] }>("games"))
+  const [games, setGames] = useState<OpenGame[]>(kept?.feed ?? [])
+  const [mine, setMine] = useState<OpenGame[]>(kept?.own ?? [])
+  const [loading, setLoading] = useState(!kept)
   const [refreshing, setRefreshing] = useState(false)
   const [filters, setFilters] = useState<FeedFilters>(NO_FILTERS)
   const [courts, setCourts] = useState<Court[]>([])
@@ -47,9 +51,11 @@ export default function Games() {
   const [notice, setNotice] = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    const asked = cacheEpoch()
     const [feed, own] = await Promise.all([listOpenGames({ city, filters }), listOpenGames({ mine: true })])
     setGames(feed)
     setMine(own)
+    writeCache("games", { feed, own }, asked)
   }, [city, filters])
 
   useEffect(() => {
@@ -126,6 +132,7 @@ export default function Games() {
 
   const header = (
     <View>
+      <OfflineBanner onRetry={onRefresh} />
       <View style={styles.intro}>
         {/* How the page works, while there is nothing to read; once there are
             postings it only pushes the first one down the screen. */}
