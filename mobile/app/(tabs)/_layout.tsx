@@ -51,14 +51,20 @@ export default function TabsLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.bg },
           headerShadowVisible: false,
-          headerTitleStyle: { fontFamily: fonts.displayHeavy, fontSize: 20, color: colors.text },
+          // The header is one line of a fixed height, between the edge and two
+          // buttons: the title shrinks to fit rather than being cut.
+          headerTitle: ({ children }) => (
+            <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.4} accessibilityRole="header" style={{ fontFamily: fonts.displayHeavy, fontSize: 20, color: colors.text }}>
+              {children}
+            </Text>
+          ),
           tabBarStyle: { backgroundColor: colors.tabbar, borderTopColor: colors.line },
           tabBarActiveTintColor: colors.win,
           tabBarInactiveTintColor: colors.muted,
           // «Кто свободен» is the longest label; one line, shrunk to fit
           // rather than cut, at the same size as the «+ Вызов» under the button.
           tabBarLabel: ({ children, color }) => (
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ fontSize: 10.5, lineHeight: 14, fontWeight: "600", color, letterSpacing: -0.3 }}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.4} style={{ fontSize: 10.5, lineHeight: 14, fontWeight: "600", color, letterSpacing: -0.3 }}>
               {children}
             </Text>
           ),
@@ -94,7 +100,7 @@ export default function TabsLayout() {
                 <View style={{ marginTop: -18, width: 52, height: 52, borderRadius: 16, backgroundColor: colors.hot, alignItems: "center", justifyContent: "center", borderWidth: 4, borderColor: colors.tabbar }}>
                   <Ionicons name="add" size={28} color={colors.hotInk} />
                 </View>
-                <Text numberOfLines={1} style={{ fontSize: 10.5, lineHeight: 14, fontWeight: "600", marginTop: 2 }}>{t("sections.challenge")}</Text>
+                <Text numberOfLines={1} maxFontSizeMultiplier={1.4} style={{ fontSize: 10.5, lineHeight: 14, fontWeight: "600", marginTop: 2 }}>{t("sections.challenge")}</Text>
               </Pressable>
             ),
           }}
