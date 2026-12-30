@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Linking, Modal, ScrollView, StyleSheet, Switch, View } from "react-native"
+import { Linking, ScrollView, StyleSheet, Switch, View } from "react-native"
 import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router, Stack, useLocalSearchParams } from "expo-router"
@@ -24,6 +24,7 @@ import {
 import { useAuth } from "../../lib/auth"
 import { $api } from "../../lib/client"
 import { confirmDestructive, notify } from "../../lib/confirm"
+import BottomSheet from "../../components/BottomSheet"
 import WhenField from "../../components/WhenField"
 import CourtRegularBadge from "../../components/CourtRegularBadge"
 import RatedToggle from "../../components/RatedToggle"
@@ -184,6 +185,7 @@ export default function PlayerScreen() {
       // Same reason as the leaderboard: after typing a message, "Send" has to
       // work on the first tap, not on the one after the keyboard closes.
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
     >
       <Stack.Screen options={{ title: player.user.full_name || "" }} />
 
@@ -238,7 +240,7 @@ export default function PlayerScreen() {
                 </Text>
               )}
               {player.regular_at?.map((r) => <CourtRegularBadge key={r.court_id} regular={r} />)}
-              {!isMe && player.even_match && <Text style={[ styles.fact, styles.even ]}><Glyph name="balance" size={12} color={colors.win} /> {t("players.even_match")}</Text>}
+              {!isMe && player.even_match && <Text style={[ styles.fact, styles.even ]} accessibilityLabel={t("players.even_match")}><Glyph name="balance" size={12} color={colors.win} /> {t("players.even_match")}</Text>}
               {!isMe && player.win_chance != null && (
                 <Text style={styles.fact}>{t("players.win_chance", { pct: player.win_chance })}</Text>
               )}
@@ -285,15 +287,29 @@ export default function PlayerScreen() {
           </View>
         )}
 
-        <Modal
-          transparent
-          animationType="slide"
-          visible={showReport}
-          onRequestClose={() => setShowReport(false)}
-        >
-          <Pressable style={styles.sheetBackdrop} onPress={() => setShowReport(false)} accessibilityLabel={t("common.cancel")} />
-          <View style={styles.sheet}>
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
+        {showReport && (
+          <BottomSheet
+            onRequestClose={() => setShowReport(false)}
+            onBackdrop={() => setShowReport(false)}
+            footer={
+              <View style={{ gap: 8, marginTop: 12 }}>
+                {reportError && <Text style={styles.error} accessibilityRole="alert">{reportError}</Text>}
+              <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
+                <Pressable style={styles.secondaryBtn} onPress={() => setShowReport(false)}>
+                  <Text style={styles.secondaryBtnText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.primaryBtn, (submitting || !reportReason) && { opacity: 0.5 }]}
+                  onPress={sendReport}
+                  disabled={submitting || !reportReason}
+                >
+                  <Text style={styles.primaryBtnText}>{submitting ? "…" : t("report.send")}</Text>
+                </Pressable>
+              </View>
+              </View>
+            }
+          >
+            <View style={{ gap: 12 }}>
               <Text style={styles.sheetTitle}>{t("report.title")}</Text>
               <Text style={styles.sheetLead}>{t("report.lead")}</Text>
 
@@ -332,29 +348,14 @@ export default function PlayerScreen() {
                   <Switch accessibilityLabel={t("report.also_block")} value={reportAndBlock} onValueChange={setReportAndBlock} trackColor={{ true: colors.hot, false: colors.line }} thumbColor={colors.surface} />
                 </View>
               )}
-
-              {reportError && <Text style={styles.error}>{reportError}</Text>}
-
-              <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
-                <Pressable style={styles.secondaryBtn} onPress={() => setShowReport(false)}>
-                  <Text style={styles.secondaryBtnText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.primaryBtn, (submitting || !reportReason) && { opacity: 0.5 }]}
-                  onPress={sendReport}
-                  disabled={submitting || !reportReason}
-                >
-                  <Text style={styles.primaryBtnText}>{submitting ? "…" : t("report.send")}</Text>
-                </Pressable>
-              </View>
-            </ScrollView>
-          </View>
-        </Modal>
+            </View>
+          </BottomSheet>
+        )}
 
         {showChallenge && user && !isMe && (
           <View style={{ marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 16 }}>
             <Text style={styles.fieldLabel}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
-            <WhenField value={when} onChange={setWhen} />
+            <WhenField value={when} onChange={(d) => { setWhen(d); setError(null) }} />
 
             <Text style={styles.fieldLabel}>{t("challenges.location_label", { defaultValue: "Where" })}</Text>
             {courts.length > 0 && (
@@ -409,8 +410,6 @@ export default function PlayerScreen() {
 
 const makeStyles = (colors: Palette) => StyleSheet.create({
   fieldLabel: { fontSize: 14, fontWeight: "600" },
-  sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
-  sheet: { backgroundColor: colors.surface, padding: 16, paddingBottom: 32, gap: 12, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "85%" },
   sheetTitle: { fontSize: 18, fontWeight: "700" },
   sheetLead: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   reportLink: { fontSize: 13, color: colors.muted, textDecorationLine: "underline" },

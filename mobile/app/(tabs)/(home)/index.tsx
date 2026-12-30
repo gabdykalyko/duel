@@ -218,8 +218,10 @@ function Row({ p, me, first, last }: { p: PlayerListItem; me: boolean; first: bo
   const sub = p.provisional && p.level
     ? [ntrpText(t, p.level, true), t("rating.calibrating_hint", { count: p.matches_to_calibrate })].join(" · ")
     : [p.user.district || p.user.city, t("leaderboard.matches_count", { count: p.matches_played })].filter(Boolean).join(" · ")
+  // Spelled out: built from the children, the label takes in the icon, which
+  // VoiceOver reads as a private-use symbol.
   return (
-    <Pressable style={[styles.row, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
+    <Pressable accessibilityLabel={[p.rank, p.user.full_name, p.even_match ? t("players.even_match") : null, sub, p.provisional ? t("rating.calibrating") : fmtRating(p.score)].filter((part) => part != null && part !== "").join(", ")} style={[styles.row, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
       <Text style={styles.rank}>{p.rank ?? "—"}</Text>
       <Avatar user={p.user} size={40} />
       <View style={{ flex: 1, minWidth: 0 }}>

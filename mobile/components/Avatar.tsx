@@ -22,7 +22,7 @@ export default function Avatar({ user, size = 40, ring }: { user: Who; size?: nu
   }
   return (
     <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: SWATCHES[Math.abs(user.id) % SWATCHES.length], alignItems: "center", justifyContent: "center" }, frame]}>
-      <Text style={{ color: "#0B0E13", fontWeight: "700", fontSize: Math.round(size * 0.36) }}>{initials(user)}</Text>
+      <Text allowFontScaling={false} style={{ color: "#0B0E13", fontWeight: "700", fontSize: Math.round(size * 0.36) }}>{initials(user)}</Text>
     </View>
   )
 }

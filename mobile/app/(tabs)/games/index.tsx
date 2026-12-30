@@ -178,6 +178,7 @@ export default function Games() {
   return (
     <SectionList
       contentInsetAdjustmentBehavior="automatic"
+      automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: colors.bg }}
       sections={sections}
       keyExtractor={(g) => String(g.id)}
@@ -259,7 +260,11 @@ function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Pr
             {near ? ` · ${new Date(game.starts_at).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}` : ""}
           </Text>
           {(game.min_level || game.max_level || game.even_match) && (
-            <Text style={{ fontSize: 12, marginTop: 4, color: game.fits_my_level === false ? colors.muted : colors.muted }}>
+            <Text
+              // Spelled out, without the icon VoiceOver would read as a symbol.
+              accessibilityLabel={[levelRangeText(game, t), game.fits_my_level === false ? t("games.out_of_range") : "", game.even_match ? t("players.even_match") : ""].filter(Boolean).join(", ")}
+              style={{ fontSize: 12, marginTop: 4, color: colors.muted }}
+            >
               {levelRangeText(game, t)}
               {game.fits_my_level === false ? ` · ${t("games.out_of_range")}` : ""}
               {game.even_match ? <Text style={{ color: colors.win, fontWeight: "600" }}>{(game.min_level || game.max_level) ? "   " : ""}<Glyph name="balance" size={12} color={colors.win} /> {t("players.even_match")}</Text> : null}

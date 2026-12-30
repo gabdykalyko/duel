@@ -12,7 +12,7 @@ import { registerThisDevice, unregisterThisDevice } from "./push"
 import type { User } from "./api"
 
 /** How a Telegram sign-in ended, for the login screen to say. */
-export type TelegramOutcome = "signedIn" | "rejected" | "expired" | "suspended" | "cancelled" | "failed" | "lost"
+export type TelegramOutcome = "signedIn" | "rejected" | "expired" | "suspended" | "cancelled" | "failed" | "lost" | "offline"
 
 const POLL_MS = 2000
 const TIMEOUT_MS = 10 * 60 * 1000
@@ -167,6 +167,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { outcome: lost ? "lost" : "expired" }
     } catch (e) {
       tab.close()
+      // No answer at all is the connection, not a refusal.
+      if (isAxiosError(e) && !e.response) return { outcome: "offline" }
       const message = isAxiosError(e) ? e.response?.data?.error : undefined
       return { outcome: "failed", error: message }
     } finally {

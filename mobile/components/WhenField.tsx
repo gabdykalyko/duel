@@ -5,15 +5,7 @@ import { Text } from "./Text"
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { useTranslation } from "react-i18next"
 import { useStyles, type Palette } from "../lib/theme"
-
-// A sensible first offer when the picker opens on nothing: tomorrow evening,
-// which is when courts in Almaty actually get booked.
-function defaultWhen() {
-  const d = new Date()
-  d.setDate(d.getDate() + 1)
-  d.setHours(19, 0, 0, 0)
-  return d
-}
+import { chosenWhen, defaultWhen } from "../lib/when"
 
 // A week of chips could not express "next Saturday" or 19:00, and those are
 // most of the games. The platform's own calendar can.
@@ -30,6 +22,16 @@ export default function WhenField({
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"
   const [picking, setPicking] = useState<"date" | "time" | null>(null)
+  // What the picker opened on, so "Done" can keep it untouched.
+  const [offered, setOffered] = useState(() => defaultWhen())
+  const open = (mode: "date" | "time") => {
+    setOffered(value ?? defaultWhen())
+    setPicking(mode)
+  }
+  const done = () => {
+    onChange(chosenWhen(value, offered))
+    setPicking(null)
+  }
 
   // Android hands back a dialog result and closes itself; iOS renders inline
   // and stays until it is dismissed.
@@ -42,14 +44,14 @@ export default function WhenField({
   return (
     <>
       <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-        <Pressable style={styles.field} onPress={() => setPicking("date")}>
+        <Pressable style={styles.field} onPress={() => open("date")}>
           <Text style={value ? styles.fieldValue : styles.fieldPlaceholder}>
             {value
               ? value.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "long" })
               : t("challenges.pick_date", { defaultValue: "Pick a date" })}
           </Text>
         </Pressable>
-        <Pressable style={[styles.field, { flex: 0, minWidth: 92 }]} onPress={() => setPicking("time")}>
+        <Pressable style={[styles.field, { flex: 0, minWidth: 92 }]} onPress={() => open("time")}>
           <Text style={value ? styles.fieldValue : styles.fieldPlaceholder}>
             {value
               ? value.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
@@ -60,10 +62,10 @@ export default function WhenField({
 
       {picking !== null && (Platform.OS === "ios" ? (
         <Modal transparent animationType="slide" visible onRequestClose={() => setPicking(null)}>
-          <Pressable style={styles.sheetBackdrop} onPress={() => setPicking(null)} accessibilityLabel={t("common.done")} />
+          <Pressable style={styles.sheetBackdrop} onPress={() => setPicking(null)} accessibilityLabel={t("common.cancel")} />
           <View style={styles.sheet}>
             <DateTimePicker
-              value={value ?? defaultWhen()}
+              value={value ?? offered}
               mode={picking}
               display={picking === "date" ? "inline" : "spinner"}
               minimumDate={picking === "date" ? new Date() : undefined}
@@ -71,14 +73,14 @@ export default function WhenField({
               locale={lang}
               onChange={onPicked}
             />
-            <Pressable style={styles.primaryBtn} onPress={() => setPicking(null)}>
+            <Pressable style={styles.primaryBtn} onPress={done}>
               <Text style={styles.primaryBtnText}>{t("common.done", { defaultValue: "Done" })}</Text>
             </Pressable>
           </View>
         </Modal>
       ) : (
         <DateTimePicker
-          value={value ?? defaultWhen()}
+          value={value ?? offered}
           mode={picking}
           minimumDate={picking === "date" ? new Date() : undefined}
           maximumDate={picking === "date" ? maxDate : undefined}

@@ -53,6 +53,7 @@ export default function Login() {
       outcome === "rejected" ? t("auth.telegram_rejected")
       : outcome === "expired" ? t("auth.telegram_expired")
       : outcome === "lost" ? t("auth.telegram_lost")
+      : outcome === "offline" ? t("auth.telegram_offline")
       : reason || t("auth.telegram_failed"),
     )
   }
