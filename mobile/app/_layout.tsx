@@ -89,7 +89,9 @@ function RootLayout() {
         <StatusBar style="auto" />
         <Stack>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          {/* The title is what the back button of a pushed screen says; without
+              one iOS shows the group's name, "(tabs)". */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("common.back") }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="rating" />
           <Stack.Screen name="legal/[id]" />

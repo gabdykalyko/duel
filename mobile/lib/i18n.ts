@@ -476,7 +476,7 @@ const resources = {
         desc_50: "You build points around strong shots and play high-level tournaments.",
         desc_55: "A top tournament player: serious training, or a former pro.",
       },
-      common: { cancel: "Cancel", save: "Save", loading: "Loading...", error: "Something went wrong", done: "Done", unreachable: "Can't reach Duel", unreachable_hint: "Check your connection — you're still signed in.", retry: "Try again" },
+      common: { back: "Back", cancel: "Cancel", save: "Save", loading: "Loading...", error: "Something went wrong", done: "Done", unreachable: "Can't reach Duel", unreachable_hint: "Check your connection — you're still signed in.", retry: "Try again" },
     },
   },
   ru: {
@@ -953,7 +953,7 @@ const resources = {
         desc_50: "Строите розыгрыш вокруг сильных ударов, играете турниры высокого уровня.",
         desc_55: "Турнирный игрок высокого уровня: серьёзная подготовка или бывший профессионал.",
       },
-      common: { cancel: "Отмена", save: "Сохранить", loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово", unreachable: "Нет связи с Duel", unreachable_hint: "Проверьте интернет — вы по-прежнему в своём аккаунте.", retry: "Повторить" },
+      common: { back: "Назад", cancel: "Отмена", save: "Сохранить", loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово", unreachable: "Нет связи с Duel", unreachable_hint: "Проверьте интернет — вы по-прежнему в своём аккаунте.", retry: "Повторить" },
     },
   },
   kk: {
@@ -1428,7 +1428,7 @@ const resources = {
         desc_50: "Ойынды күшті соққыларға құрасыз, жоғары деңгейдегі турнирлерде ойнайсыз.",
         desc_55: "Жоғары деңгейдегі турнир ойыншысы: салмақты дайындық немесе бұрынғы кәсіпқой.",
       },
-      common: { cancel: "Болдырмау", save: "Сақтау", loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын", unreachable: "Duel-ге қосылу мүмкін емес", unreachable_hint: "Интернетті тексеріңіз — сіз әлі де аккаунтыңыздасыз.", retry: "Қайталау" },
+      common: { back: "Артқа", cancel: "Болдырмау", save: "Сақтау", loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын", unreachable: "Duel-ге қосылу мүмкін емес", unreachable_hint: "Интернетті тексеріңіз — сіз әлі де аккаунтыңыздасыз.", retry: "Қайталау" },
     },
   },
 }
