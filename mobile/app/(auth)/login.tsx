@@ -113,7 +113,11 @@ export default function Login() {
         <>
           <Pressable
             style={{ flexDirection: "row", gap: 10, alignItems: "flex-start", marginTop: 4 }}
-            onPress={() => setConsent(!consent)}
+            onPress={() => {
+              setConsent(!consent)
+              // "Tick the box" has been answered.
+              setError(null)
+            }}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: consent }}
           >
