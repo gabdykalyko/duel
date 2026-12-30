@@ -11,7 +11,7 @@ import { registerThisDevice, unregisterThisDevice } from "./push"
 import type { User } from "./api"
 
 /** How a Telegram sign-in ended, for the login screen to say. */
-export type TelegramOutcome = "signedIn" | "rejected" | "expired" | "suspended" | "cancelled" | "failed"
+export type TelegramOutcome = "signedIn" | "rejected" | "expired" | "suspended" | "cancelled" | "failed" | "lost"
 
 const POLL_MS = 2000
 const TIMEOUT_MS = 10 * 60 * 1000
@@ -20,11 +20,15 @@ interface AuthState {
   user: User | null
   loading: boolean
   /** The only way in, as on the site and in the owner's other projects:
-   *  opens the bot in Telegram and waits (polling) until the person confirms
-   *  there. The root layout routes a new account into onboarding. */
+   *  shows the code (`signInCode`) for the person to open the bot with, and
+   *  waits (polling) until they confirm there. The root layout routes a new account into onboarding. */
   signInWithTelegram: () => Promise<{ outcome: TelegramOutcome; error?: string }>
   /** Stops a sign-in that is waiting. */
   cancelTelegram: () => void
+  /** The two digits to press in the bot, while a sign-in waits for them.
+   *  Telegram is then opened by the person, under the code: opening it at once
+   *  would cover the code before it is read. */
+  signInCode: string | null
   /** Opens the bot again for the sign-in that is waiting (a closed tab, a
    *  blocked popup). */
   reopenTelegram: () => void
@@ -43,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [unreachable, setUnreachable] = useState(false)
   const telegramUrl = useRef<string | null>(null)
+  const [signInCode, setSignInCode] = useState<string | null>(null)
 
   // The profile's language wins once somebody is signed in, on every device.
   useEffect(() => {
@@ -105,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const cancelTelegram = useCallback(() => {
     attempt.current += 1
+    setSignInCode(null)
     wake.current?.()
   }, [])
 
@@ -120,28 +126,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const device = `Duel, ${Platform.OS === "ios" ? "iPhone" : "Android"}`
       const started = await startTelegramLogin(device)
       telegramUrl.current = started.url
-      await tab.open(started.url)
+      setSignInCode(started.code ?? null)
+      // No code to read first (an API that does not send one): straight on.
+      if (!started.code) await tab.open(started.url)
 
+      // Whether a poll went unanswered: "expired" after that may be a
+      // confirmed sign-in whose answer never arrived, not a slow player.
+      let lost = false
       const startedAt = Date.now()
       while (Date.now() - startedAt < TIMEOUT_MS) {
         await pause()
         if (attempt.current !== mine) return { outcome: "cancelled" }
         // Coming back from Telegram can drop a request: ask again next time.
         const answer = await pollTelegramLogin(started.token, started.secret).catch(() => null)
+        if (!answer) lost = true
         if (attempt.current !== mine) return { outcome: "cancelled" }
         if (answer?.status === "confirmed" && answer.user) {
           setUnreachable(false)
           setUser(answer.user)
           return { outcome: "signedIn" }
         }
-        if (answer?.status === "rejected" || answer?.status === "expired") return { outcome: answer.status }
+        if (answer?.status === "rejected") return { outcome: "rejected" }
+        if (answer?.status === "expired") return { outcome: lost ? "lost" : "expired" }
         if (answer?.status === "suspended") return { outcome: "suspended", error: answer.error }
       }
-      return { outcome: "expired" }
+      return { outcome: lost ? "lost" : "expired" }
     } catch (e) {
       tab.close()
       const message = isAxiosError(e) ? e.response?.data?.error : undefined
       return { outcome: "failed", error: message }
+    } finally {
+      if (attempt.current === mine) setSignInCode(null)
     }
   }, [])
 
@@ -164,8 +179,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, signInWithTelegram, cancelTelegram, reopenTelegram, logout, deleteAccount, refresh, unreachable }),
-    [user, loading, signInWithTelegram, cancelTelegram, reopenTelegram, logout, deleteAccount, refresh, unreachable],
+    () => ({ user, loading, signInWithTelegram, cancelTelegram, signInCode, reopenTelegram, logout, deleteAccount, refresh, unreachable }),
+    [user, loading, signInWithTelegram, cancelTelegram, signInCode, reopenTelegram, logout, deleteAccount, refresh, unreachable],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

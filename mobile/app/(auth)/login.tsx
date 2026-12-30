@@ -8,7 +8,7 @@ import Glyph from "../../components/Glyph"
 import { useAuth } from "../../lib/auth"
 import { getTelegramLogin } from "../../lib/api"
 import { fmtRating } from "../../lib/ntrp"
-import { usePalette, useStyles, type Palette } from "../../lib/theme"
+import { fonts, usePalette, useStyles, type Palette } from "../../lib/theme"
 
 // Invented players. A preview built out of famous names would imply they are
 // members, which is neither true nor ours to imply.
@@ -26,7 +26,7 @@ export default function Login() {
   const styles = useStyles(makeStyles)
   const insets = useSafeAreaInsets()
   const { t } = useTranslation()
-  const { signInWithTelegram, cancelTelegram, reopenTelegram } = useAuth()
+  const { signInWithTelegram, cancelTelegram, signInCode, reopenTelegram } = useAuth()
   const [consent, setConsent] = useState(false)
   const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -51,6 +51,7 @@ export default function Login() {
     setError(
       outcome === "rejected" ? t("auth.telegram_rejected")
       : outcome === "expired" ? t("auth.telegram_expired")
+      : outcome === "lost" ? t("auth.telegram_lost")
       : reason || t("auth.telegram_failed"),
     )
   }
@@ -82,11 +83,27 @@ export default function Login() {
             <ActivityIndicator color={colors.hotText} />
             <Text style={styles.waitingTitle}>{t("auth.telegram_waiting")}</Text>
           </View>
-          <Text style={styles.hint}>{t("auth.telegram_waiting_hint")}</Text>
-          <View style={{ flexDirection: "row", gap: 20 }}>
-            <Pressable onPress={reopenTelegram} accessibilityRole="button" hitSlop={8}>
-              <Text style={styles.link}>{t("auth.telegram_open_again")}</Text>
-            </Pressable>
+          {signInCode ? (
+            <>
+              <View style={styles.codeBox} accessible accessibilityLabel={`${t("auth.telegram_code_label")}: ${signInCode.split("").join(" ")}`}>
+                <Text style={styles.hint}>{t("auth.telegram_code_label")}</Text>
+                <Text style={styles.code}>{signInCode}</Text>
+              </View>
+              <Pressable style={styles.button} onPress={reopenTelegram} accessibilityRole="button" testID="login-open-telegram">
+                <Glyph name="paper-plane" size={18} color={colors.hotInk} />
+                <Text style={styles.buttonText}>{t("auth.telegram_open")}</Text>
+              </Pressable>
+              <Text style={styles.hint}>{t("auth.telegram_code_hint")}</Text>
+            </>
+          ) : (
+            <Text style={styles.hint}>{t("auth.telegram_waiting_hint")}</Text>
+          )}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 20 }}>
+            {!signInCode && (
+              <Pressable onPress={reopenTelegram} accessibilityRole="button" hitSlop={8}>
+                <Text style={styles.link}>{t("auth.telegram_open_again")}</Text>
+              </Pressable>
+            )}
             <Pressable onPress={cancelTelegram} accessibilityRole="button" hitSlop={8}>
               <Text style={styles.link}>{t("common.cancel")}</Text>
             </Pressable>
@@ -144,6 +161,8 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
   hint: { fontSize: 13, color: colors.muted },
   waiting: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 16, gap: 10, marginTop: 8 },
   waitingTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
+  codeBox: { alignItems: "center", gap: 4 },
+  code: { fontSize: 48, fontFamily: fonts.displayHeavy, letterSpacing: 4, color: colors.text },
   button: { backgroundColor: colors.hot, padding: 15, borderRadius: 10, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 8 },
   footnote: { fontSize: 12, color: colors.muted, textAlign: "center" },
   buttonText: { color: colors.hotInk, fontWeight: "700", fontSize: 15 },

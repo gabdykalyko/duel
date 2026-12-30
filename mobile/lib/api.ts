@@ -196,8 +196,9 @@ export async function getTelegramLogin(): Promise<{ enabled: boolean }> {
   return (await api.get("/auth/telegram")).data
 }
 
-export async function startTelegramLogin(device: string): Promise<{ url: string; token: string; secret: string }> {
-  return (await api.post("/auth/telegram", { accept_terms: true, device })).data
+export async function startTelegramLogin(device: string): Promise<{ url: string; token: string; secret: string; code?: string }> {
+  // match_code: this screen shows the two digits the bot then asks for.
+  return (await api.post("/auth/telegram", { accept_terms: true, device, match_code: true })).data
 }
 
 /** Step two, every couple of seconds until the bot has an answer. A 410 or a
