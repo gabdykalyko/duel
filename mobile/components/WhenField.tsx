@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { Modal, Platform, Pressable, StyleSheet, View } from "react-native"
+import { Modal, Platform, StyleSheet, View } from "react-native"
+import { Pressable } from "./Pressable"
 import { Text } from "./Text"
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { useTranslation } from "react-i18next"
@@ -68,7 +69,7 @@ export default function WhenField({
 
       {picking !== null && (Platform.OS === "ios" ? (
         <Modal transparent animationType="slide" visible onRequestClose={() => setPicking(null)}>
-          <Pressable style={styles.sheetBackdrop} onPress={() => setPicking(null)} />
+          <Pressable style={styles.sheetBackdrop} onPress={() => setPicking(null)} accessibilityLabel={t("common.done")} />
           <View style={styles.sheet}>
             <DateTimePicker
               value={value ?? defaultWhen()}

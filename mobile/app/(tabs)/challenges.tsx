@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
-import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, View } from "react-native"
+import { FlatList, Modal, RefreshControl, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -543,6 +544,8 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
               <Pressable
                 key={p.id}
                 onPress={() => setWinnerId(p.id)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: winnerId === p.id }}
                 style={[modalStyles.choice, winnerId === p.id && modalStyles.choiceActive]}
               >
                 <Text style={winnerId === p.id ? modalStyles.choiceActiveText : modalStyles.choiceText}>{p.full_name || `Player ${p.id}`}</Text>
@@ -556,7 +559,7 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
               <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" value={s[0]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [v, x[1]] : x))} />
               <Text>—</Text>
               <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" value={s[1]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [x[0], v] : x))} />
-              {sets.length > 1 && <Pressable onPress={() => setSets(sets.filter((_, j) => j !== i))}><Text style={{ color: colors.loss }}>×</Text></Pressable>}
+              {sets.length > 1 && <Pressable onPress={() => setSets(sets.filter((_, j) => j !== i))} hitSlop={10} accessibilityLabel={t("matches.remove_set", { number: i + 1 })}><Text style={{ color: colors.loss }}>×</Text></Pressable>}
             </View>
           ))}
           <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: colors.hotText, marginTop: 4 }}>{t("matches.add_set")}</Text></Pressable>

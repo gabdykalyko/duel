@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, Switch, View } from "react-native"
+import { ScrollView, StyleSheet, Switch, View } from "react-native"
+import { Pressable } from "../components/Pressable"
 import { Text, TextInput } from "../components/Text"
 import * as ImagePicker from "expo-image-picker"
 import { router, useFocusEffect, type Href } from "expo-router"
@@ -17,6 +18,9 @@ import MyCourts from "../components/MyCourts"
 import CourtRegularBadge from "../components/CourtRegularBadge"
 import { ntrpText, fmtDelta, fmtRating } from "../lib/ntrp"
 import { fonts, usePalette, useStyles, type Palette } from "../lib/theme"
+
+// Read out by the screen reader in place of "RU", "KK", "EN".
+const LANGUAGE_NAMES: Record<Locale, string> = { ru: "Русский", kk: "Қазақша", en: "English" }
 
 export default function Me() {
   const colors = usePalette()
@@ -153,12 +157,15 @@ export default function Me() {
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>{t("me.language")}</Text>
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }} accessibilityRole="radiogroup" accessibilityLabel={t("me.language")}>
           {(["ru", "kk", "en"] as Locale[]).map((lng) => (
             <Pressable
               key={lng}
               style={[styles.langBtn, i18n.resolvedLanguage === lng && styles.langBtnActive]}
               onPress={() => switchLanguage(lng)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: i18n.resolvedLanguage === lng }}
+              accessibilityLabel={LANGUAGE_NAMES[lng]}
             >
               <Text style={i18n.resolvedLanguage === lng ? styles.langBtnActiveText : styles.langBtnText}>{lng.toUpperCase()}</Text>
             </Pressable>
@@ -339,7 +346,7 @@ function PrivacyRow({ user, field, label, onToggle }: { user: User; field: keyof
   return (
     <View style={styles.privacyRow}>
       <Text style={{ flex: 1, fontSize: 14 }}>{label}</Text>
-      <Switch value={Boolean(user[field])} onValueChange={(v) => onToggle(field, v)} trackColor={{ true: colors.hot, false: colors.line }} thumbColor={colors.surface} />
+      <Switch accessibilityLabel={label} value={Boolean(user[field])} onValueChange={(v) => onToggle(field, v)} trackColor={{ true: colors.hot, false: colors.line }} thumbColor={colors.surface} />
     </View>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { router, Tabs } from "expo-router"
 import { useTranslation } from "react-i18next"
 import Ionicons from "@expo/vector-icons/Ionicons"
@@ -75,14 +76,14 @@ export default function TabsLayout() {
           name="index"
           options={{
             title: t("sections.rating"),
-            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "trophy" : "trophy-outline"} size={24} color={color as string} />,
+            tabBarIcon: ({ color, focused }) => <Ionicons accessible={false} importantForAccessibility="no" name={focused ? "trophy" : "trophy-outline"} size={24} color={color as string} />,
           }}
         />
         <Tabs.Screen
           name="games"
           options={{
             title: t("sections.free"),
-            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "tennisball" : "tennisball-outline"} size={24} color={color as string} />,
+            tabBarIcon: ({ color, focused }) => <Ionicons accessible={false} importantForAccessibility="no" name={focused ? "tennisball" : "tennisball-outline"} size={24} color={color as string} />,
           }}
         />
         <Tabs.Screen
@@ -109,7 +110,7 @@ export default function TabsLayout() {
           name="challenges"
           options={{
             title: t("sections.games"),
-            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "calendar" : "calendar-outline"} size={24} color={color as string} />,
+            tabBarIcon: ({ color, focused }) => <Ionicons accessible={false} importantForAccessibility="no" name={focused ? "calendar" : "calendar-outline"} size={24} color={color as string} />,
           }}
         />
         <Tabs.Screen
@@ -118,7 +119,7 @@ export default function TabsLayout() {
             title: t("sections.chats"),
             tabBarBadge: unread > 0 ? (unread > 99 ? "99+" : unread) : undefined,
             tabBarBadgeStyle: { backgroundColor: colors.hot, color: colors.hotInk, fontSize: 11 },
-            tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "chatbubbles" : "chatbubbles-outline"} size={24} color={color as string} />,
+            tabBarIcon: ({ color, focused }) => <Ionicons accessible={false} importantForAccessibility="no" name={focused ? "chatbubbles" : "chatbubbles-outline"} size={24} color={color as string} />,
           }}
         />
       </Tabs>

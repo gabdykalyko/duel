@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text } from "../../components/Text"
 import { useTranslation } from "react-i18next"
 import { router, type Href } from "expo-router"

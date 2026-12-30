@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router, Stack, useFocusEffect, useLocalSearchParams, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"

@@ -271,6 +271,7 @@ kk:
       score: "Есеп (сеттер)"
       won_by: "Жеңіс: %{name}"
       add_set: "+ сет"
+      remove_set: "%{number}-сетті алып тастау"
       reported: "Растауды күтуде"
       confirmed: "Расталған"
       disputed: "Дауланған"

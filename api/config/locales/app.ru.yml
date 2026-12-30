@@ -273,6 +273,7 @@ ru:
       score: "Счёт (сеты)"
       won_by: "Победа: %{name}"
       add_set: "+ сет"
+      remove_set: "Убрать сет %{number}"
       reported: "Ожидает подтверждения"
       confirmed: "Подтверждено"
       disputed: "Оспорено"

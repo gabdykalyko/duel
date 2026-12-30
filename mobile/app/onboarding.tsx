@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../components/Pressable"
 import { Text, TextInput } from "../components/Text"
 import { router } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -132,6 +133,7 @@ export default function OnboardingScreen() {
               key={c.value}
               onPress={() => setProfile({ ...profile, city: c.value })}
               style={[styles.chip, profile.city === c.value && styles.chipActive]}
+              accessibilityState={{ selected: profile.city === c.value }}
             >
               <Text style={[styles.chipText, profile.city === c.value && styles.chipTextActive]}>{c.label}</Text>
             </Pressable>

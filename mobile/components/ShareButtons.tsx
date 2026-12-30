@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { Linking, Pressable, StyleSheet, View } from "react-native"
+import { Linking, StyleSheet, View } from "react-native"
+import { Pressable } from "./Pressable"
 import { Text } from "./Text"
 import { useTranslation } from "react-i18next"
 import { type MatchShareLink, telegramUrl, unwrapError, whatsappUrl } from "../lib/api"

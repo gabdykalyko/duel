@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, View } from "react-native"
+import { RefreshControl, ScrollView, SectionList, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -144,13 +145,14 @@ export default function Games() {
       )}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-        <Pressable style={[styles.chip, city === "" && styles.chipActive]} onPress={() => setCity("")}>
+        <Pressable style={[styles.chip, city === "" && styles.chipActive]} onPress={() => setCity("")} accessibilityState={{ selected: city === "" }}>
           <Text style={city === "" ? styles.chipActiveText : styles.chipText}>{t("games.all_cities")}</Text>
         </Pressable>
         {cities.map((c) => (
           <Pressable
             key={c.value}
             style={[styles.chip, city === c.value && styles.chipActive]}
+            accessibilityState={{ selected: city === c.value }}
             onPress={() => setCity(city === c.value ? "" : c.value)}
           >
             <Text style={city === c.value ? styles.chipActiveText : styles.chipText}>{c.label}</Text>

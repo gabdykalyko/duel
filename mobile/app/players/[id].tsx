@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native"
+import { Linking, Modal, ScrollView, StyleSheet, Switch, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -206,6 +207,7 @@ export default function PlayerScreen() {
                 <Text
                   style={{ color: colors.hotText, fontWeight: "600" }}
                   onPress={() => Linking.openURL(`tel:${player.user.phone}`)}
+                  accessibilityRole="link"
                 >
                   {player.user.phone}
                 </Text>
@@ -285,7 +287,7 @@ export default function PlayerScreen() {
           visible={showReport}
           onRequestClose={() => setShowReport(false)}
         >
-          <Pressable style={styles.sheetBackdrop} onPress={() => setShowReport(false)} />
+          <Pressable style={styles.sheetBackdrop} onPress={() => setShowReport(false)} accessibilityLabel={t("common.cancel")} />
           <View style={styles.sheet}>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
               <Text style={styles.sheetTitle}>{t("report.title")}</Text>
@@ -296,6 +298,8 @@ export default function PlayerScreen() {
                 <Pressable
                   key={reason}
                   style={styles.reasonRow}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: reportReason === reason }}
                   onPress={() => setReportReason(reason)}
                 >
                   <View style={[styles.radio, reportReason === reason && styles.radioOn]}>
@@ -321,7 +325,7 @@ export default function PlayerScreen() {
                     <Text style={styles.reasonText}>{t("report.also_block")}</Text>
                     <Text style={styles.switchHint}>{t("report.also_block_hint")}</Text>
                   </View>
-                  <Switch value={reportAndBlock} onValueChange={setReportAndBlock} trackColor={{ true: colors.hot, false: colors.line }} thumbColor={colors.surface} />
+                  <Switch accessibilityLabel={t("report.also_block")} value={reportAndBlock} onValueChange={setReportAndBlock} trackColor={{ true: colors.hot, false: colors.line }} thumbColor={colors.surface} />
                 </View>
               )}
 
@@ -356,6 +360,7 @@ export default function PlayerScreen() {
                     key={c.id}
                     onPress={() => setLocation(location === c.label ? "" : c.label)}
                     style={[styles.chip, location === c.label && styles.chipActive]}
+                    accessibilityState={{ selected: location === c.label }}
                   >
                     <Text style={[styles.chipText, location === c.label && styles.chipTextActive]}>{c.name}</Text>
                   </Pressable>

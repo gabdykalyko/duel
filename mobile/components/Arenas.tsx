@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
+import { Pressable } from "./Pressable"
 import { Text } from "./Text"
 import { router, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"

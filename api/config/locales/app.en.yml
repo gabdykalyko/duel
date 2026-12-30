@@ -271,6 +271,7 @@ en:
       score: "Score (sets)"
       won_by: "%{name} won"
       add_set: "+ set"
+      remove_set: "Remove set %{number}"
       reported: "Awaiting confirmation"
       confirmed: "Confirmed"
       disputed: "Disputed"

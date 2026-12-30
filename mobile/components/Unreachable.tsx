@@ -1,4 +1,5 @@
-import { Modal, Pressable, View } from "react-native"
+import { Modal, View } from "react-native"
+import { Pressable } from "./Pressable"
 import { Text } from "./Text"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../lib/auth"

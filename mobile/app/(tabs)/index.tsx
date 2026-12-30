@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { type CityOption, listCities } from "../../lib/api"

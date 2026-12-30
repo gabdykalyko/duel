@@ -10,7 +10,7 @@ export default function RatedToggle({ value, onChange }: { value: boolean; onCha
   const { t } = useTranslation()
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 8 }}>
-      <Switch value={value} onValueChange={onChange} />
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={t("rated.label")} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontWeight: "600" }}>{t("rated.label")}</Text>
         <Text style={{ fontSize: 12, color: colors.muted }}>{t(value ? "rated.hint_on" : "rated.hint_off")}</Text>
