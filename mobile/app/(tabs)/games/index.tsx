@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { RefreshControl, ScrollView, SectionList, StyleSheet, View } from "react-native"
-import { Pressable } from "../../components/Pressable"
-import { Text, TextInput } from "../../components/Text"
+import { Pressable } from "../../../components/Pressable"
+import { Text, TextInput } from "../../../components/Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
-import Avatar from "../../components/Avatar"
+import Avatar from "../../../components/Avatar"
 import {
   type CityOption,
   type Court,
@@ -16,16 +16,16 @@ import {
   respondToOpenGame,
   unwrapError,
   withdrawOpenGame,
-} from "../../lib/api"
-import { useAuth } from "../../lib/auth"
-import { confirmDestructive, notify } from "../../lib/confirm"
-import FeedFilterBar from "../../components/FeedFilterBar"
-import { filtersActive, loadFilters, locate, NO_FILTERS, saveFilters } from "../../lib/feedFilters"
-import Glyph from "../../components/Glyph"
-import { ntrpText, fmtRating } from "../../lib/ntrp"
-import OfflineBanner from "../../components/OfflineBanner"
-import { cacheEpoch, readCache, writeCache } from "../../lib/offline"
-import { usePalette, useStyles, type Palette } from "../../lib/theme"
+} from "../../../lib/api"
+import { useAuth } from "../../../lib/auth"
+import { confirmDestructive, notify } from "../../../lib/confirm"
+import FeedFilterBar from "../../../components/FeedFilterBar"
+import { filtersActive, loadFilters, locate, NO_FILTERS, saveFilters } from "../../../lib/feedFilters"
+import Glyph from "../../../components/Glyph"
+import { ntrpText, fmtRating } from "../../../lib/ntrp"
+import OfflineBanner from "../../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../../lib/offline"
+import { usePalette, useStyles, type Palette } from "../../../lib/theme"
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
@@ -177,6 +177,7 @@ export default function Games() {
 
   return (
     <SectionList
+      contentInsetAdjustmentBehavior="automatic"
       style={{ flex: 1, backgroundColor: colors.bg }}
       sections={sections}
       keyExtractor={(g) => String(g.id)}

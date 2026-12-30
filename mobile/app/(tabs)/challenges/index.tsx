@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { FlatList, Modal, RefreshControl, StyleSheet, View } from "react-native"
-import { Pressable } from "../../components/Pressable"
-import { Text, TextInput } from "../../components/Text"
+import { Pressable } from "../../../components/Pressable"
+import { Text, TextInput } from "../../../components/Text"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -24,17 +24,17 @@ import {
   reportMatch,
   reportNoShow,
   unwrapError,
-} from "../../lib/api"
-import { useAuth } from "../../lib/auth"
-import { confirmDestructive } from "../../lib/confirm"
-import WhenField from "../../components/WhenField"
-import ShareButtons from "../../components/ShareButtons"
-import Glyph from "../../components/Glyph"
-import { successHaptic } from "../../lib/haptics"
-import { fmtDelta } from "../../lib/ntrp"
-import OfflineBanner from "../../components/OfflineBanner"
-import { cacheEpoch, readCache, writeCache } from "../../lib/offline"
-import { usePalette, useStyles, type Palette } from "../../lib/theme"
+} from "../../../lib/api"
+import { useAuth } from "../../../lib/auth"
+import { confirmDestructive } from "../../../lib/confirm"
+import WhenField from "../../../components/WhenField"
+import ShareButtons from "../../../components/ShareButtons"
+import Glyph from "../../../components/Glyph"
+import { successHaptic } from "../../../lib/haptics"
+import { fmtDelta } from "../../../lib/ntrp"
+import OfflineBanner from "../../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../../lib/offline"
+import { usePalette, useStyles, type Palette } from "../../../lib/theme"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -179,11 +179,17 @@ export default function ChallengesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <OfflineBanner onRetry={onRefresh} />
-      {error && <Text style={styles.errorBanner}>{error}</Text>}
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={sorted}
-        ListHeaderComponent={<LeagueBanner seasons={seasons} city={user.city} />}
+        ListHeaderComponent={
+          // In the list, so they scroll under the header with everything else.
+          <View style={{ gap: 8 }}>
+            <OfflineBanner onRetry={onRefresh} />
+            {error && <Text style={styles.errorBanner} accessibilityRole="alert">{error}</Text>}
+            <LeagueBanner seasons={seasons} city={user.city} />
+          </View>
+        }
         keyExtractor={(c) => String(c.id)}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}

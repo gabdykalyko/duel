@@ -1,14 +1,14 @@
 import { useCallback, useState } from "react"
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
-import { Pressable } from "../../components/Pressable"
-import { Text } from "../../components/Text"
+import { Pressable } from "../../../components/Pressable"
+import { Text } from "../../../components/Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
-import Avatar from "../../components/Avatar"
-import OfflineBanner from "../../components/OfflineBanner"
-import { cacheEpoch, readCache, writeCache } from "../../lib/offline"
-import { listConversations, type Conversation } from "../../lib/api"
-import { usePalette, useStyles, type Palette } from "../../lib/theme"
+import Avatar from "../../../components/Avatar"
+import OfflineBanner from "../../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../../lib/offline"
+import { listConversations, type Conversation } from "../../../lib/api"
+import { usePalette, useStyles, type Palette } from "../../../lib/theme"
 
 // One inbox. A conversation nobody has answered is simply a conversation with
 // one message in it — the answer is what accepts it, so there is nothing to

@@ -3,6 +3,7 @@ import type { Href } from "expo-router"
 import { useEffect, useRef } from "react"
 import { StatusBar } from "expo-status-bar"
 import { useFonts } from "expo-font"
+import { Platform } from "react-native"
 import * as SplashScreen from "expo-splash-screen"
 import { useTranslation } from "react-i18next"
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router/react-navigation"
@@ -105,7 +106,7 @@ function RootLayout() {
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="rating" />
           <Stack.Screen name="legal/[id]" />
-          <Stack.Screen name="me" options={{ title: t("sections.profile") }} />
+          <Stack.Screen name="me" options={{ title: t("sections.profile"), headerLargeTitle: Platform.OS === "ios" }} />
         </Stack>
       </AuthProvider>
       </QueryClientProvider>

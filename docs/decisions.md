@@ -347,6 +347,17 @@ don't second-guess them later when the reasons fade.
   and a locale list for twenty lines), and `_other` keys alone (Russian would
   read "2 матчей").
 
+### The system's tab bar, and what was seen stays offline
+- Decided 2026-12-30, after the audit of the app.
+- **Picked**: `unstable-native-tabs` (Liquid Glass, SF Symbols, the system's
+  large text and VoiceOver). «Вызов» becomes a tab with the two options on it:
+  a native bar has no button that opens a sheet. Lists keep their last answer
+  in the cache directory (`mobile/lib/offline.ts`) with a "no connection"
+  banner; it is wiped on every change of token.
+- **Rejected**: keeping the drawn tab bar with a floating button (none of the
+  system behaviour), and React Query's persister with AsyncStorage (two more
+  packages, and games and chats do not go through React Query yet).
+
 ### A challenge sent by hand says when; where is optional
 - Decided 2026-12-30 (the owner let the night's open product questions be
   decided): challenges went out with neither, and the landing promises a time.

@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useState } from "react"
-import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
-import { Pressable } from "../../components/Pressable"
+import { FlatList, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { Pressable } from "../../../components/Pressable"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { type CityOption, listCities } from "../../lib/api"
-import { $api, type Ok, type Schemas } from "../../lib/client"
-import { useAuth } from "../../lib/auth"
-import Glyph from "../../components/Glyph"
-import Avatar from "../../components/Avatar"
-import Ladders from "../../components/Ladders"
-import OfflineBanner from "../../components/OfflineBanner"
-import { cacheEpoch, readCache, writeCache } from "../../lib/offline"
-import { Text } from "../../components/Text"
-import { ntrpText, fmtRating } from "../../lib/ntrp"
-import { fonts, type Palette, usePalette, useStyles } from "../../lib/theme"
-import { useLargeText } from "../../lib/largeText"
+import { type CityOption, listCities } from "../../../lib/api"
+import { $api, type Ok, type Schemas } from "../../../lib/client"
+import { useAuth } from "../../../lib/auth"
+import Glyph from "../../../components/Glyph"
+import Avatar from "../../../components/Avatar"
+import Ladders from "../../../components/Ladders"
+import OfflineBanner from "../../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../../lib/offline"
+import { Text } from "../../../components/Text"
+import { ntrpText, fmtRating } from "../../../lib/ntrp"
+import { fonts, type Palette, usePalette, useStyles } from "../../../lib/theme"
+import { useLargeText } from "../../../lib/largeText"
 
 type Tab = "rating" | "ladder" | "newcomers"
 type PlayerListItem = Schemas["PlayerListItem"]
@@ -120,7 +121,7 @@ export default function Leaderboard() {
 
   if (tab === "ladder") {
     return (
-      <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 24 }}>
+      <ScrollView style={styles.screen} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 24 }}>
         {header}
         <View style={{ paddingHorizontal: 16 }}><Ladders /></View>
       </ScrollView>
@@ -130,9 +131,10 @@ export default function Leaderboard() {
   return (
     <View style={styles.screen}>
       {loading ? (
-        <>{header}<View style={styles.center}><Text style={styles.muted}>{t("common.loading")}</Text></View></>
+        <ScrollView contentInsetAdjustmentBehavior="automatic">{header}<View style={styles.center}><Text style={styles.muted}>{t("common.loading")}</Text></View></ScrollView>
       ) : (
         <FlatList
+          contentInsetAdjustmentBehavior="automatic"
           data={rows}
           keyExtractor={(p) => String(p.user.id)}
           ListHeaderComponent={header}
@@ -159,6 +161,13 @@ export default function Leaderboard() {
       {!large && own}
     </View>
   )
+}
+
+// iOS draws the tab bar over the screen, and tells each tab how tall it is
+// through its safe area; Android keeps the screen above its own bar.
+function useTabBarInset() {
+  const insets = useSafeAreaInsets()
+  return Platform.OS === "ios" ? insets.bottom : 0
 }
 
 function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
@@ -233,8 +242,9 @@ function YouBar({ you, name }: { you: Standing; name: string | null }) {
   const { t } = useTranslation()
   const styles = useStyles(makeStyles)
   const large = useLargeText()
+  const bar = useTabBarInset()
   return (
-    <View style={large ? styles.youInline : styles.youWrap} pointerEvents="box-none">
+    <View style={large ? styles.youInline : [styles.youWrap, { bottom: 12 + bar }]} pointerEvents="box-none">
       <View style={styles.you}>
         <Text style={styles.youRank}>{you.rank}</Text>
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -258,8 +268,9 @@ function CalibratingBar({ count }: { count: number }) {
   const { t } = useTranslation()
   const styles = useStyles(makeStyles)
   const large = useLargeText()
+  const bar = useTabBarInset()
   return (
-    <View style={large ? styles.youInline : styles.youWrap} pointerEvents="box-none">
+    <View style={large ? styles.youInline : [styles.youWrap, { bottom: 12 + bar }]} pointerEvents="box-none">
       <View style={styles.calBar}>
         <Text style={{ fontSize: 13 }}>
           <Text style={{ fontWeight: "700" }}>{t("board.you")}</Text> · {t("rating.calibrating_hint_self", { count })}
@@ -301,7 +312,7 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
   emptyBox: { margin: 16, padding: 20, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, gap: 12, alignItems: "center" },
   cta: { backgroundColor: colors.hot, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
   ctaText: { color: colors.hotInk, fontWeight: "700" },
-  youWrap: { position: "absolute", left: 12, right: 12, bottom: 12 },
+  youWrap: { position: "absolute", left: 12, right: 12 },
   youInline: { marginHorizontal: 12, marginTop: 12 },
   you: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.ball, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 },
   youRank: { fontFamily: fonts.displayHeavy, fontSize: 20, color: colors.ballInk },

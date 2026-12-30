@@ -50,9 +50,9 @@ Site only:
 | Feature | Site (Rails, `api/`) | App (Expo, `mobile/`) |
 |---|---|---|
 | Sign in, terms, onboarding | `/login` (`/kk/login`), `/terms/accept`, `/onboarding` ✅ | `app/(auth)/login.tsx`, `components/TermsGate.tsx`, `app/onboarding.tsx` |
-| Rating, ladder, league | `/rating` (`/rating/how`), `/ladders`, `/league` ✅ | `app/(tabs)/index.tsx`, `app/rating.tsx`, `components/Ladders.tsx`, `app/league.tsx` |
-| Who's free, courts | `/games`, `/games/new` ✅ (following courts: `/me`) | `app/(tabs)/games.tsx`, `app/games/new.tsx`, `components/MyCourts.tsx` |
-| Challenges, matches | `/challenges` ✅ (a result is on its game's card; `/challenges/:id` opens that card) | `app/(tabs)/challenges.tsx`, `components/ChallengeSheet.tsx` |
+| Rating, ladder, league | `/rating` (`/rating/how`), `/ladders`, `/league` ✅ | `app/(tabs)/(home)/index.tsx`, `app/rating.tsx`, `components/Ladders.tsx`, `app/league.tsx` |
+| Who's free, courts | `/games`, `/games/new` ✅ (following courts: `/me`) | `app/(tabs)/games/index.tsx`, `app/games/new.tsx`, `components/MyCourts.tsx` |
+| Challenges, matches | `/challenges` ✅ (a result is on its game's card; `/challenges/:id` opens that card) | `app/(tabs)/challenges/index.tsx`, `components/ChallengeOptions.tsx` |
 | Arenas | `/arenas/:id` ✅ (the list on `/league`, as in the app) | `app/arenas/[id].tsx`, `components/Arenas.tsx` |
 | Player's card | `/players/:id` ✅ (challenge, message, block, report), `/i/:token` | `app/players/[id].tsx`, `app/i/[token].tsx` |
 | Chats | `/chat`, `/chat/:id` ✅ (live over Turbo Streams, the poll when the socket is down) | `app/(tabs)/chat.tsx`, `app/chat/[id].tsx` |
