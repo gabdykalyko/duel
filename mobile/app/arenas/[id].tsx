@@ -66,7 +66,7 @@ export default function ArenaScreen() {
   const open = arena.status !== "finished"
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 12 }}>
+    <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 12 }}>
       <Stack.Screen options={{ title: arena.name }} />
       <View>
         <Text style={styles.muted}>{arenaWhen(arena, i18n.resolvedLanguage)} · {arena.location}</Text>

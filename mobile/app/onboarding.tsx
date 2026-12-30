@@ -111,7 +111,7 @@ export default function OnboardingScreen() {
 
   if (!named && (!user?.first_name || !user?.city)) {
     return (
-      <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 10 }} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 10 }} keyboardShouldPersistTaps="handled">
         <Text style={styles.heading}>{t("onboarding.name_title", { defaultValue: "What should we call you?" })}</Text>
         <Text style={styles.sub}>{t("onboarding.name_hint", { defaultValue: "" })}</Text>
         <TextInput
@@ -165,7 +165,7 @@ export default function OnboardingScreen() {
 
   if (knowsNtrp) {
     return (
-      <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 8 }}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 8 }}>
         <Text style={styles.heading}>{t("onboarding.ntrp_title")}</Text>
         <Text style={styles.sub}>{t("onboarding.ntrp_hint")}</Text>
         <View style={{ gap: 10, marginTop: 12 }}>
@@ -193,7 +193,7 @@ export default function OnboardingScreen() {
   const question = QUESTIONS[step]
 
   return (
-    <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 8 }} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 8 }} keyboardShouldPersistTaps="handled">
       <Text style={styles.step}>{t("onboarding.step", { current: step + 1, total: QUESTIONS.length })}</Text>
       <Text style={styles.heading}>{t("onboarding.title")}</Text>
       <Text style={styles.sub}>{t("onboarding.subtitle")}</Text>

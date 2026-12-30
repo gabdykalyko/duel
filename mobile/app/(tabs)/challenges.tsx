@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import { FlatList, Modal, RefreshControl, StyleSheet, View } from "react-native"
+import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
 import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router } from "expo-router"
@@ -27,6 +27,8 @@ import {
 } from "../../lib/api"
 import { useAuth } from "../../lib/auth"
 import { confirmDestructive } from "../../lib/confirm"
+import BottomSheet from "../../components/BottomSheet"
+import { matchDraft, scoreText } from "../../lib/matchDraft"
 import WhenField from "../../components/WhenField"
 import ShareButtons from "../../components/ShareButtons"
 import Glyph from "../../components/Glyph"
@@ -359,7 +361,6 @@ export default function ChallengesScreen() {
       {correcting && (
         <ReportMatchModal
           challenge={correcting.challenge}
-          currentUserId={user.id}
           correcting={correcting.match}
           onClose={() => setCorrecting(null)}
           onReported={() => { setCorrecting(null); load() }}
@@ -375,7 +376,6 @@ export default function ChallengesScreen() {
       {reportingFor && (
         <ReportMatchModal
           challenge={reportingFor}
-          currentUserId={user.id}
           onClose={() => setReportingFor(null)}
           onReported={() => { setReportingFor(null); load() }}
         />
@@ -470,11 +470,19 @@ function ScheduleModal({ challenge, onClose, onSaved }: { challenge: Challenge; 
   }
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
-      <View style={modalStyles.backdrop}>
-        <View style={modalStyles.sheet}>
+    <BottomSheet
+      onRequestClose={onClose}
+      footer={
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
+          <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text></Pressable>
+          <Pressable style={[styles.primaryBtn, busy && { opacity: 0.5 }]} onPress={save} disabled={busy}>
+            <Text style={styles.primaryBtnText}>{busy ? "…" : t("challenges.schedule_save")}</Text>
+          </Pressable>
+        </View>
+      }
+    >
           <Text style={modalStyles.title}>{t(challenge.scheduled_for ? "challenges.reschedule" : "challenges.schedule")}</Text>
-          <WhenField value={when} onChange={setWhen} />
+          <WhenField value={when} onChange={(d) => { setWhen(d); setError(null) }} />
           <TextInput
             style={[modalStyles.scoreBox, { width: "100%", textAlign: "left", marginTop: 10 }]}
             placeholder={t("challenges.location_placeholder", { defaultValue: "Almaty Arena, court 3" })}
@@ -482,25 +490,17 @@ function ScheduleModal({ challenge, onClose, onSaved }: { challenge: Challenge; 
             onChangeText={setLocation}
             maxLength={200}
           />
-          {error && <Text style={{ color: colors.loss, marginTop: 8 }}>{error}</Text>}
-          <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
-            <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text></Pressable>
-            <Pressable style={[styles.primaryBtn, busy && { opacity: 0.5 }]} onPress={save} disabled={busy}>
-              <Text style={styles.primaryBtnText}>{busy ? "…" : t("challenges.schedule_save")}</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    </Modal>
+          {error && <Text style={{ color: colors.loss, marginTop: 8 }} accessibilityRole="alert">{error}</Text>}
+    </BottomSheet>
   )
 }
 
-function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onReported }: { challenge: Challenge; currentUserId: number; correcting?: Match; onClose: () => void; onReported: () => void }) {
+function ReportMatchModal({ challenge, correcting, onClose, onReported }: { challenge: Challenge; correcting?: Match; onClose: () => void; onReported: () => void }) {
   const colors = usePalette()
   const styles = useStyles(makeStyles)
   const modalStyles = useStyles(makeModalStyles)
   const { t } = useTranslation()
-  const [winnerId, setWinnerId] = useState<number>(correcting?.winner_id ?? currentUserId)
+  const [winnerId, setWinnerId] = useState<number | null>(correcting?.winner_id ?? null)
   const [sets, setSets] = useState<[string, string][]>(
     correcting?.score_data?.sets?.map(([a, b]) => [String(a), String(b)] as [string, string]) ?? [["", ""]],
   )
@@ -512,20 +512,17 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
   const submit = async () => {
     setError(null)
 
-    // Blank rows used to reach the API as nulls, which it now rejects; catch
-    // them here so the player sees a sentence instead of a validation error.
-    const filled = sets.filter(([a, b]) => a.trim() !== "" || b.trim() !== "")
-    const parsed = filled.map(([a, b]) => [parseInt(a, 10), parseInt(b, 10)] as [number, number])
-    if (parsed.length === 0 || !parsed.every(([a, b]) => Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0)) {
-      setError(t("matches.invalid_score", { defaultValue: "Enter at least one set as two whole numbers" }))
+    const draft = matchDraft(winnerId, sets)
+    if ("problem" in draft) {
+      setError(t(draft.problem))
       return
     }
 
     setSubmitting(true)
     try {
-      const score_data = { sets: parsed }
-      if (correcting) await correctMatch(correcting.id, { winner_id: winnerId, score_data })
-      else await reportMatch(challenge.id, { winner_id: winnerId, score_data })
+      const result = { winner_id: draft.winner_id, score_data: { sets: draft.sets } }
+      if (correcting) await correctMatch(correcting.id, result)
+      else await reportMatch(challenge.id, result)
       onReported()
     } catch (err) {
       setError(unwrapError(err).message)
@@ -533,9 +530,21 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
   }
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
-      <View style={modalStyles.backdrop}>
-        <View style={modalStyles.sheet}>
+    <BottomSheet
+      onRequestClose={onClose}
+      footer={
+        <>
+          {/* Beside the buttons: the list above may be scrolled. */}
+          {error && <Text style={{ color: colors.loss, marginTop: 8 }} accessibilityRole="alert">{error}</Text>}
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
+            <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text></Pressable>
+            <Pressable style={[styles.primaryBtn, submitting && { opacity: 0.5 }]} onPress={submit} disabled={submitting}>
+              <Text style={styles.primaryBtnText}>{submitting ? "…" : t("common.save")}</Text>
+            </Pressable>
+          </View>
+        </>
+      }
+    >
           <Text style={modalStyles.title}>{t("matches.report_title", { defaultValue: "Report match" })}</Text>
 
           <Text style={modalStyles.label}>{t("matches.winner", { defaultValue: "Winner" })}</Text>
@@ -543,7 +552,7 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
             {players.map((p) => (
               <Pressable
                 key={p.id}
-                onPress={() => setWinnerId(p.id)}
+                onPress={() => { setWinnerId(p.id); setError(null) }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: winnerId === p.id }}
                 style={[modalStyles.choice, winnerId === p.id && modalStyles.choiceActive]}
@@ -556,25 +565,15 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
           <Text style={modalStyles.label}>{t("matches.score", { defaultValue: "Score (sets)" })}</Text>
           {sets.map((s, i) => (
             <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" value={s[0]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [v, x[1]] : x))} />
+              <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" maxLength={2} accessibilityLabel={t("matches.set_score", { number: i + 1, name: players[0].full_name || "" })} value={s[0]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [scoreText(v), x[1]] : x))} />
               <Text>—</Text>
-              <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" value={s[1]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [x[0], v] : x))} />
+              <TextInput style={modalStyles.scoreBox} keyboardType="number-pad" maxLength={2} accessibilityLabel={t("matches.set_score", { number: i + 1, name: players[1].full_name || "" })} value={s[1]} onChangeText={(v) => setSets(sets.map((x, j) => j === i ? [x[0], scoreText(v)] : x))} />
               {sets.length > 1 && <Pressable onPress={() => setSets(sets.filter((_, j) => j !== i))} hitSlop={10} accessibilityLabel={t("matches.remove_set", { number: i + 1 })}><Text style={{ color: colors.loss }}>×</Text></Pressable>}
             </View>
           ))}
           <Pressable onPress={() => setSets([...sets, ["", ""]])}><Text style={{ color: colors.hotText, marginTop: 4 }}>{t("matches.add_set")}</Text></Pressable>
 
-          {error && <Text style={{ color: colors.loss, marginTop: 8 }}>{error}</Text>}
-
-          <View style={{ flexDirection: "row", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
-            <Pressable style={styles.secondaryBtn} onPress={onClose}><Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text></Pressable>
-            <Pressable style={[styles.primaryBtn, submitting && { opacity: 0.5 }]} onPress={submit} disabled={submitting}>
-              <Text style={styles.primaryBtnText}>{submitting ? "…" : t("common.save")}</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    </Modal>
+    </BottomSheet>
   )
 }
 
@@ -599,8 +598,6 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
 })
 
 const makeModalStyles = (colors: Palette) => StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: colors.surface, padding: 20, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   title: { fontSize: 18, fontWeight: "700", marginBottom: 16 },
   label: { fontSize: 13, fontWeight: "600", color: colors.muted, marginBottom: 6, marginTop: 12 },
   choice: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6, backgroundColor: colors.surface2, flex: 1, alignItems: "center" },
