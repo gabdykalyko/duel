@@ -3,7 +3,7 @@
   <%= turbo_stream_from :inbox, current_player.id %>
   <div class="lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
     <div class="min-w-0">
-      <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.sections.chats") %></h1>
+      <h1 class="m-0 mb-3 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.sections.chats") %></h1>
       <%= render "site/chats/inbox", rows: @inbox.rows %>
     </div>
     <div class="hidden items-center justify-center rounded-lg border border-dashed border-line text-sm text-muted lg:mt-12 lg:flex lg:h-[60vh]">

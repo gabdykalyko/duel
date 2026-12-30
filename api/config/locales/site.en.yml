@@ -20,6 +20,8 @@ en:
         you: "Your move"
         them: "Their move"
         done: "Finished"
+      time_hint: "Required. You can move it later."
+      place_hint: "Optional: agree it in the chat."
       set: "Set %{number}"
     me:
       saved: "Saved"

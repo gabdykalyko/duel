@@ -9,7 +9,7 @@
       <%= avatar(other, size: 40) %>
       <div class="min-w-0 flex-1"><p class="m-0 font-semibold text-muted"><%= player_name(other) %></p>
     <% else %>
-      <a href="<%= site_player_path(other[:id]) %>" class="shrink-0 no-underline"><%= avatar(other, size: 40) %></a>
+      <a href="<%= site_player_path(other[:id]) %>" class="shrink-0 no-underline" tabindex="-1" aria-hidden="true"><%= avatar(other, size: 40) %></a>
       <div class="min-w-0 flex-1"><a href="<%= site_player_path(other[:id]) %>" class="font-semibold text-text no-underline hover:underline"><%= player_name(other) %></a>
     <% end %>
       <p class="m-0 mt-0.5 text-xs text-muted">
@@ -126,7 +126,7 @@
       <% if card.can_report? %>
         <details class="group open:order-last open:basis-full">
           <summary class="<%= button_classes(card.ahead? ? :secondary : :primary, css: "min-h-9 list-none [&::-webkit-details-marker]:hidden group-open:mb-2") %>"><%= t("app.challenges.report_match") %></summary>
-          <%= render "site/challenges/score_form", card: card, url: site_challenge_matches_path(c.id), method: :post, winner_id: current_player.id %>
+          <%= render "site/challenges/score_form", card: card, url: site_challenge_matches_path(c.id), method: :post, winner_id: nil %>
         </details>
       <% end %>
       <% if card.can_schedule? %>

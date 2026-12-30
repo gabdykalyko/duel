@@ -1,7 +1,7 @@
 <% content_for :title, t("app.notifications.title") %>
 <div class="mx-auto max-w-2xl">
   <div class="mb-3 flex items-center justify-between gap-3">
-    <h1 class="m-0 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.notifications.title") %></h1>
+    <h1 class="m-0 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.notifications.title") %></h1>
     <% if @notifications.any?(&:unread?) %>
       <%= button_to t("app.notifications.mark_all_read"), site_notifications_read_all_path,
             form_class: "ml-auto", class: "cursor-pointer bg-transparent p-2 text-sm font-semibold text-hot-text hover:underline" %>

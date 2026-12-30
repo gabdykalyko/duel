@@ -1,6 +1,6 @@
 <% content_for :title, t("app.ladder.title") %>
 <div class="max-w-4xl">
-  <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.ladder.title") %></h1>
+  <h1 class="m-0 mb-3 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.ladder.title") %></h1>
   <%= render "site/rating/tabs", current: :ladder %>
 
   <% if @ladders.empty? %>

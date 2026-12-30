@@ -7,7 +7,7 @@
     <div class="flex items-start gap-4 lg:gap-6">
       <span class="lg:hidden"><%= avatar(u, size: 80) %></span><span class="hidden lg:block"><%= avatar(u, size: 112) %></span>
       <div class="min-w-0 flex-1">
-        <h1 class="m-0 font-display text-xl font-extrabold leading-tight lg:text-[28px]"><%= player_name(u) %></h1>
+        <h1 class="m-0 break-words hyphens-auto font-display text-xl font-extrabold leading-tight lg:text-[28px]"><%= player_name(u) %></h1>
         <% if u[:city].present? %>
           <p class="m-0 mt-0.5 text-sm text-muted"><%= [ u[:city], u[:district] ].compact_blank.join(", ") %></p>
         <% end %>
@@ -71,10 +71,12 @@
             <% end %>
             <div class="grid gap-4 lg:grid-cols-2">
               <label class="grid gap-1 text-[13px] font-semibold text-muted"><%= t("app.challenges.scheduled_for_label") %>
-                <%= render "site/shared/when_field", name: "scheduled_for", id: "scheduled_for", value: @challenge.scheduled_for %>
+                <%= render "site/shared/when_field", name: "scheduled_for", id: "scheduled_for", value: @challenge.scheduled_for, required: true %>
+                <span class="text-xs font-normal"><%= t("site.challenges.time_hint") %></span>
               </label>
               <label class="grid gap-1 text-[13px] font-semibold text-muted"><%= t("app.challenges.location_label") %>
                 <input type="text" name="location" value="<%= @challenge.location %>" maxlength="200" list="courts" autocomplete="off" placeholder="<%= t("app.challenges.location_placeholder") %>" class="min-h-11 w-full rounded-md border border-line bg-surface px-3 text-[15px] font-normal text-text">
+                <span class="text-xs font-normal"><%= t("site.challenges.place_hint") %></span>
               </label>
             </div>
             <%= render "site/shared/courts_list", id: "courts", courts: @courts %>

@@ -1,6 +1,6 @@
 <% content_for :title, t("app.league.title") %>
 <div class="max-w-4xl">
-  <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.league.title") %></h1>
+  <h1 class="m-0 mb-3 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.league.title") %></h1>
   <%= render "site/rating/tabs", current: :league %>
   <p class="mb-0 mt-3 max-w-2xl text-[13px] leading-5 text-muted"><%= t("app.league.lead") %></p>
 

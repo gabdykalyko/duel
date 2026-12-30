@@ -18,9 +18,9 @@ class YearShareController < PublicController
 
   def set_card
     @share = RecapShare.includes(:user).find_by(token: params[:token])
-    return head :not_found unless @share&.visible?
+    return share_gone unless @share&.visible?
 
     @card = YearCard.new(@share)
-    head :not_found if @card.recap[:matches].zero?
+    share_gone if @card.recap[:matches].zero?
   end
 end

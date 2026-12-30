@@ -8,7 +8,7 @@ RSpec.describe "Friendly games", type: :request do
   let(:bob)   { create(:user) }
 
   def challenge(rated:)
-    post "/challenges", params: { challenge: { opponent_id: bob.id, sport_id: sport.id, rated: rated } },
+    post "/challenges", params: { challenge: { opponent_id: bob.id, sport_id: sport.id, rated: rated, scheduled_for: 1.day.from_now.iso8601 } },
                         headers: auth_headers_for(alice), as: :json
     json["challenge"]
   end

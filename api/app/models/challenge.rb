@@ -62,6 +62,10 @@ class Challenge < ApplicationRecord
   validates :location, length: { maximum: 200 }, allow_blank: true
   validate :different_users
   validate :scheduled_for_is_not_in_the_past, on: :create
+  # What a player sends by hand says when (.issue). Not every challenge does:
+  # a ladder's is agreed after accepting, a league or arena pairing is made
+  # without one, and ones sent before this rule are still open.
+  validate :time_is_given, on: :sent, unless: :ladder_id
 
   validate :ladder_allows_it, on: :create, if: :ladder
   # Whether it moves ratings is agreed before the game and stays agreed: a
@@ -116,7 +120,8 @@ class Challenge < ApplicationRecord
     challenge = challenger.challenges_sent.build(attrs)
     challenge.proposed_at = Time.current
     # On a ladder, two challenges at once must not both find a player free.
-    saved = challenge.ladder ? challenge.ladder.with_lock { challenge.save } : challenge.save
+    save = -> { challenge.save(context: %i[create sent]) }
+    saved = challenge.ladder ? challenge.ladder.with_lock(&save) : save.call
     return challenge unless saved
 
     ChallengeExpiryJob.set(wait_until: challenge.expires_at).perform_later(challenge.id)
@@ -335,6 +340,10 @@ class Challenge < ApplicationRecord
 
   def different_users
     errors.add(:opponent, :must_differ_from_challenger) if challenger_id == opponent_id
+  end
+
+  def time_is_given
+    errors.add(:scheduled_for, :time_needed) if scheduled_for.blank?
   end
 
   def scheduled_for_is_not_in_the_past

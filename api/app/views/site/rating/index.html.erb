@@ -8,7 +8,7 @@
 <% filters = { standing: (@standing unless ranked), city: @city, level: ("mine" if @my_level) }.compact %>
 <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
   <div class="min-w-0">
-    <h1 class="m-0 mb-3 hidden font-display text-2xl font-extrabold lg:block"><%= t("app.sections.rating") %></h1>
+    <h1 class="m-0 mb-3 max-lg:sr-only font-display text-2xl font-extrabold"><%= t("app.sections.rating") %></h1>
     <%= render "site/rating/tabs", current: ranked ? :rating : :newcomers, calibrating: meta[:calibrating] %>
 
     <div class="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:overflow-visible lg:px-0">

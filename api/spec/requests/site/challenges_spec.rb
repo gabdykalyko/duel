@@ -33,6 +33,12 @@ RSpec.describe "The site's «Игры»", type: :request do
     expect(body.index("Мадина")).to be < body.index("Ерлан")
     expect(body.index("Ерлан")).to be < body.index("Данияр")
     expect(body).to include(%(id="challenge-#{asked.id}"))
+    # For a screen reader: one level-one heading on a phone too, and the
+    # avatar does not repeat the name's link without a name.
+    page = Nokogiri::HTML5(body)
+    expect(page.css("h1").flat_map { |h| h["class"].split }).to include("max-lg:sr-only").and satisfy { |c| !c.include?("hidden") }
+    links = page.css(%(article a[href="/players/#{asked.challenger_id}"]))
+    expect(links.map { |l| l["aria-hidden"] }).to eq([ "true", nil ])
   end
 
   it "offers «no-show» only for a time the other player agreed to, and says when ratings stayed for a repeat pair" do
@@ -126,6 +132,26 @@ RSpec.describe "The site's «Игры»", type: :request do
     expect(match.reload).to be_status_confirmed
   end
 
+  it "opens the result form empty, and saves nothing without a winner and a score" do
+    game = challenge(challenger: me, opponent: player("Мадина"), status: :accepted, accepted_at: 1.day.ago)
+    sign_in_on_site(me)
+
+    open_page "/challenges"
+
+    form = Nokogiri::HTML5(response.body).at_css(%(form[action="/challenges/#{game.id}/matches"]))
+    expect(form.css('input[type="number"]').map { |i| i["value"].to_s }.uniq).to eq([ "" ])
+    expect(form.css('input[type="number"][required]').map { |i| i["name"] }).to eq([ "sets[0][a]", "sets[0][b]" ])
+    expect(form.css('input[type="radio"][checked]')).to be_empty
+    expect(form.css('input[type="number"]').first(2).map { |i| i["aria-label"] })
+      .to eq([ "Сет 1 · #{me.full_name}", "Сет 1 · #{game.opponent.full_name}" ])
+
+    blank = { "0" => { a: "", b: "" } }
+    expect { post "/challenges/#{game.id}/matches", params: { winner_id: me.id, sets: blank }, headers: SiteHelpers::HTML }
+      .not_to change(Match, :count)
+    expect { post "/challenges/#{game.id}/matches", params: { sets: { "0" => { a: "6", b: "4" } } }, headers: SiteHelpers::HTML }
+      .not_to change(Match, :count)
+  end
+
   it "disputes, lets the reporter correct once, then shares and remembers «again»" do
     other = player("Мадина")
     game = challenge(challenger: me, opponent: other, status: :played)
@@ -171,6 +197,13 @@ RSpec.describe "The site's «Игры»", type: :request do
                                                headers: SiteHelpers::TURBO
     expect(response).to have_http_status(:unprocessable_entity)
     expect(response.body).to include("Где-то", "role=\"alert\"")
+
+    form = Nokogiri::HTML5(response.body)
+    expect(form.at_css('input[name="scheduled_for"][required]')).to be_present
+    expect(response.body).to include("Необязательно: договоритесь в чате.")
+    expect { post "/players/#{opponent.id}/challenges", params: { location: "Где-то" }, headers: SiteHelpers::TURBO }
+      .not_to change(Challenge, :count)
+    expect(response.body).to include("укажите день и час")
   end
 
   it "refuses a challenge to a player one has blocked, and a challenge that is not the viewer's is not found" do

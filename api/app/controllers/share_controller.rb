@@ -20,6 +20,6 @@ class ShareController < PublicController
 
   def set_share
     @share = MatchShare.includes(:user, match: [ :player1, :player2, :sport, :challenge ]).find_by(token: params[:token])
-    head :not_found unless @share&.visible?
+    share_gone unless @share&.visible?
   end
 end

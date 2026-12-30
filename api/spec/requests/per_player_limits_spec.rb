@@ -12,16 +12,16 @@ RSpec.describe "Per-player limits", type: :request do
   it "stops the 21st challenge in an hour, in words, and leaves everyone else alone" do
     opponents = create_list(:user, 21)
     opponents.first(20).each do |o|
-      post "/challenges", params: { challenge: { opponent_id: o.id, sport_id: sport.id } }, headers: headers, as: :json
+      post "/challenges", params: { challenge: { opponent_id: o.id, sport_id: sport.id, scheduled_for: 1.day.from_now.iso8601 } }, headers: headers, as: :json
       expect(response).to have_http_status(:created)
     end
 
-    post "/challenges", params: { challenge: { opponent_id: opponents.last.id, sport_id: sport.id } }, headers: headers, as: :json
+    post "/challenges", params: { challenge: { opponent_id: opponents.last.id, sport_id: sport.id, scheduled_for: 1.day.from_now.iso8601 } }, headers: headers, as: :json
     expect(response).to have_http_status(:too_many_requests)
     expect(json["error"]).to eq "Слишком часто. Подождите немного и попробуйте снова."
 
     someone_else = create(:user)
-    post "/challenges", params: { challenge: { opponent_id: opponents.last.id, sport_id: sport.id } },
+    post "/challenges", params: { challenge: { opponent_id: opponents.last.id, sport_id: sport.id, scheduled_for: 1.day.from_now.iso8601 } },
                         headers: auth_headers_for(someone_else), as: :json
     expect(response).to have_http_status(:created)
   end
