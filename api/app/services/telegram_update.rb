@@ -42,25 +42,39 @@ class TelegramUpdate
       device = login.client_info.present? ? I18n.t("telegram.bot.device", device: login.client_info) : ""
       TelegramBot.send_message(
         chat_id: chat,
-        text: I18n.t("telegram.bot.ask_login", device: device),
-        reply_markup: { inline_keyboard: [ [
-          { text: I18n.t("telegram.bot.confirm"), callback_data: "ok:#{login.token}" },
-          { text: I18n.t("telegram.bot.not_me"), callback_data: "no:#{login.token}" }
-        ] ] }
+        text: ask_text(login, device),
+        reply_markup: { inline_keyboard: buttons(login) }
       )
     end
   end
 
+  def ask_text(login, device)
+    return I18n.t("telegram.bot.ask_login_code", device: device) if login.match_code
+
+    "#{I18n.t('telegram.bot.ask_login', device: device)}\n\n#{I18n.t('telegram.bot.no_code_note')}"
+  end
+
+  # With a code: the right one among two others, in a random order.
+  def buttons(login)
+    not_me = { text: I18n.t("telegram.bot.not_me"), callback_data: "no:#{login.token}" }
+    return [ [ { text: I18n.t("telegram.bot.confirm"), callback_data: "ok:#{login.token}" }, not_me ] ] unless login.match_code
+
+    [ login.code_choices.map { |code| { text: code, callback_data: "ok:#{login.token}:#{code}" } }, [ not_me ] ]
+  end
+
   def on_button(callback)
-    verb, token = callback["data"].to_s.split(":", 2)
+    verb, token, code = callback["data"].to_s.split(":", 3)
     return sign_out_everywhere(callback, token) if verb == "out"
 
     login = TelegramLogin.find_by(token: token)
     return if login.nil? || !%w[ok no].include?(verb)
 
-    outcome = verb == "ok" ? login.confirm_with!(callback["from"]) : login.reject!
+    outcome = verb == "ok" ? login.confirm_with!(callback["from"], code) : login.reject!
+    # :expired also means "answered already": Telegram delivers a press again,
+    # and that must not replace what the message says.
+    outcome = earlier_answer(login.reload, verb, code, callback["from"]) || outcome if outcome == :expired
     text = I18n.t(
-      { confirmed: "signed_in", rejected: "rejected", suspended: "suspended", expired: "link_expired" }.fetch(outcome),
+      { confirmed: "signed_in", rejected: "rejected", suspended: "suspended", expired: "link_expired", wrong_code: "wrong_code" }.fetch(outcome),
       scope: "telegram.bot", locale: login.locale
     )
     # Under a confirmed sign-in, a way out for somebody who confirmed a link
@@ -71,6 +85,18 @@ class TelegramUpdate
     end
 
     answer(callback, text, reply_markup: markup)
+  end
+
+  # What this very press was answered with before, if it was.
+  def earlier_answer(login, verb, code, from)
+    return (:rejected if login.status_rejected?) if verb == "no"
+
+    right = !login.match_code || login.code_matches?(code)
+    return (:wrong_code unless right) if login.status_rejected?
+    return unless right && login.user&.telegram_id == from["id"]
+    return :suspended if login.status_suspended?
+
+    :confirmed if login.status_confirmed? || login.status_used?
   end
 
   # "It was not me — sign out everywhere". Only the Telegram the account is
@@ -88,6 +114,9 @@ class TelegramUpdate
     TelegramBot.call("editMessageText", { chat_id: callback.dig("message", "chat", "id"),
                                           message_id: callback.dig("message", "message_id"), text: text,
                                           reply_markup: reply_markup }.compact)
+  rescue TelegramBot::Failed => e
+    # A press delivered again writes the same words; Telegram calls that an error.
+    raise unless e.message.include?("message is not modified")
   end
 
   def say(chat, text)

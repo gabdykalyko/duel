@@ -33,7 +33,10 @@ class TelegramLoginsController < ApplicationController
     render json: { enabled: prefix.present?, bot: TelegramBot.username, link_prefix: prefix }
   end
 
-  # POST /auth/telegram { token?, secret?, device?, accept_terms }
+  # POST /auth/telegram { token?, secret?, device?, match_code?, accept_terms }
+  #
+  # A client that sends match_code gets `code` back, shows it, and the person
+  # presses it in the bot (TelegramLogin#code).
   def create
     # Consent is asked of everybody at every sign-in, before anything else —
     # asking only new people would tell anyone who has an account.
@@ -55,13 +58,14 @@ class TelegramLoginsController < ApplicationController
     secret ||= SecureRandom.alphanumeric(43)
 
     login = TelegramLogin.start!(token: token.to_s, secret: secret.to_s, locale: I18n.locale,
-                                 client_info: client_device)
+                                 client_info: client_device,
+                                 match_code: ActiveModel::Type::Boolean.new.cast(params[:match_code]) || false)
     render json: {
       url: "#{prefix}#{login.token}",
       token: login.token,
       secret: (secret if made_here),
       expires_in: TelegramLogin::TTL.to_i
-    }, status: :created
+    }.merge(login.match_code ? { code: login.code } : {}), status: :created
   rescue ActiveRecord::RecordInvalid, ArgumentError
     render_bad_request
   end

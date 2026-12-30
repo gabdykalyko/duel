@@ -1,6 +1,17 @@
 # "What's new", in plain words, newest first. One entry per change a player
 # would notice — not every commit. Written by hand when a release goes out;
 # the id only has to grow, so clients can tell what a person has not seen yet.
+- id: 28
+  date: 2026-12-30
+  ru:
+    title: "Код при входе на сайте"
+    body: "Сайт при входе показывает две цифры: нажмите их у бота Duel. Так случайно подтвердить чужой вход сложнее. В приложении на телефоне вход пока без кода."
+  kk:
+    title: "Сайтқа кіргенде код"
+    body: "Сайт кіру кезінде екі цифр көрсетеді: оларды Duel ботында басыңыз. Осылай біреудің кіруін байқамай растап қою қиынырақ. Телефондағы қосымшада әзірге кодсыз кіресіз."
+  en:
+    title: "A code when you sign in on the site"
+    body: "The site now shows two digits when you sign in: press them in the Duel bot. That makes it harder to confirm somebody else's sign-in by accident. The phone app signs in without a code for now."
 - id: 27
   date: 2026-12-30
   ru:

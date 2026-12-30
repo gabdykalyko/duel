@@ -303,6 +303,25 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: copying the sibling app's promise to move the data to
   Kazakhstan before the public launch. That is the owner's commitment to make.
 
+### The site's sign-in asks for a code; the phone app's does not yet
+- Decided 2026-12-30, after the audit: confirming was one tap on a link
+  anybody could have sent. The pattern is mybudget's number matching.
+- **Picked**: a client that sends `match_code` to `POST /auth/telegram` gets
+  two digits to show, and the bot offers them among two others; a wrong press
+  cancels. The site sends it, and opens Telegram by a link under the code
+  rather than by itself, or a phone covers the code before it is read. The
+  other two numbers come from the token, so asking again shows the same three. The installed app does not and signs in as
+  before, with a line in the bot saying a sign-in without a code is the app's.
+- **What this does not stop**: whoever sends somebody a link chooses whether
+  to ask for a code, so a deliberate attacker starts the app's kind. It guards
+  against confirming by habit, not against a determined one.
+- **To close it**: show the code in `mobile/` (`lib/auth.tsx`, the sign-in
+  screen), and once older builds are gone, drop the flag and require the code
+  for everybody.
+- **Rejected**: requiring the code now (the installed app could no longer sign
+  in), and trusting the device label to tell the app apart (the caller writes
+  it).
+
 ### A challenge sent by hand says when; where is optional
 - Decided 2026-12-30 (the owner let the night's open product questions be
   decided): challenges went out with neither, and the landing promises a time.

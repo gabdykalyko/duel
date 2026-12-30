@@ -106,7 +106,7 @@ Signing in is "Войти через Telegram" and a confirmation in the bot
 `TELEGRAM_BOT_TOKEN`, development needs no Telegram at all: the button opens a
 page on the API (`/dev/telegram/<token>`, development only) that stands in for
 the bot. Pick an existing player or type a Telegram user (a new one becomes a
-new account) and press Confirm; the site or the app that started it signs in
+new account) and press Confirm (for the site: the code its page shows); the site or the app that started it signs in
 by itself, through the same code the bot's buttons run.
 
 To try the real bot, create a test bot in @BotFather, put its token in

@@ -4,15 +4,17 @@ import { Controller } from "@hotwired/stimulus"
 // endpoints (TelegramLoginsController, STANDARDS §2), with the session cookie
 // as the credential.
 //
-// 1. Inside the click: a tab is reserved (a popup blocker allows it only
-//    there), the token and the secret are made here, and POST /auth/telegram
-//    answers with the t.me link, which the reserved tab then opens.
+// The answer also carries two digits: shown while waiting, pressed in the bot.
+//
+// 1. The token and the secret are made here, and POST /auth/telegram answers
+//    with the t.me link. It is a link under the code, never opened by itself:
+//    on a phone Telegram would cover the code before anyone had read it.
 // 2. Every 2 s, POST /auth/telegram/session with the secret and this page's
 //    CSRF token; the first poll after "✅ Подтвердить" in the bot gets the
 //    session cookie, once. The secret never leaves this page.
 // 3. Signed in: on to where the visitor was going.
 export default class extends Controller {
-  static targets = ["consent", "start", "waiting", "error"]
+  static targets = ["consent", "start", "waiting", "error", "codeBox", "code", "open"]
   static values = { api: String, next: String, messages: Object }
 
   disconnect() {
@@ -24,7 +26,6 @@ export default class extends Controller {
     this.say(null)
     if (!this.consentTarget.checked) return this.say(this.messagesValue.consent)
 
-    const tab = window.open("", "_blank")
     this.token = randomString(32)
     this.secret = randomString(43)
     try {
@@ -32,30 +33,23 @@ export default class extends Controller {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ token: this.token, secret: this.secret, accept_terms: true }),
+        body: JSON.stringify({ token: this.token, secret: this.secret, accept_terms: true, match_code: true }),
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (tab) tab.close()
         return this.say(body.error || this.messagesValue.failed)
       }
-      this.url = body.url
-      if (tab && !tab.closed) tab.location.href = this.url
-      else window.open(this.url, "_blank")
+      this.openTarget.href = body.url
+      this.codeTarget.textContent = body.code || ""
+      this.codeBoxTarget.hidden = !body.code
     } catch {
-      if (tab) tab.close()
       return this.say(this.messagesValue.failed)
     }
 
     this.startTarget.hidden = true
     this.waitingTarget.hidden = false
+    this.openTarget.focus()
     this.timer = setInterval(() => this.poll(), 2000)
-  }
-
-  // "Open Telegram again": a fresh click, which no blocker refuses.
-  reopen(event) {
-    event.preventDefault()
-    if (this.url) window.open(this.url, "_blank")
   }
 
   cancel(event) {

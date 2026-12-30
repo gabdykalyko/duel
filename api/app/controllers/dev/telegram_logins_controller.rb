@@ -31,7 +31,7 @@ module Dev
       login = TelegramLogin.find_by(token: params[:token])
       return page("Duel · dev", "<p>No such sign-in.</p>") if login.nil?
 
-      outcome = params[:verb] == "no" ? login.reject! : login.confirm_with!(telegram_user)
+      outcome = params[:verb] == "no" ? login.reject! : login.confirm_with!(telegram_user, params[:code])
       page("Duel · dev", "<p><b>#{outcome}</b>. Go back to Duel: the site or the app signs in on its own.</p>")
     end
 
@@ -47,6 +47,13 @@ module Dev
       { "id" => params[:telegram_id].to_i.nonzero? || (FAKE_TELEGRAM_ID_BASE - SecureRandom.random_number(1_000_000)),
         "first_name" => params[:first_name], "last_name" => params[:last_name],
         "username" => params[:username].presence }
+    end
+
+    # As the bot's: the code the screen shows among two others, or one button.
+    def confirm_buttons(login)
+      return %(<button name="verb" value="ok">✅ Confirm</button>) unless login.match_code
+
+      login.code_choices.map { |c| %(<button name="code" value="#{c}">#{c}</button>) }.join(" ")
     end
 
     def form_html(login)
@@ -70,7 +77,7 @@ module Dev
             <label>Username <input name="username" placeholder="optional"></label>
           </fieldset>
           <p>
-            <button name="verb" value="ok">✅ Confirm</button>
+            #{confirm_buttons(login)}
             <button name="verb" value="no">❌ Not me</button>
           </p>
         </form>
