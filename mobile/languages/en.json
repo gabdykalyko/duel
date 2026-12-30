@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Duel opens your photos when you pick a picture for your profile.",
+    "NSLocationWhenInUseUsageDescription": "Duel asks where you are only when you press “Near me”, to show the closest courts with open games. The place is not stored."
+  }
+}

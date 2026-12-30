@@ -82,10 +82,72 @@ RSpec.describe "Signing in with Telegram", type: :request do
     get "/me", headers: { "Authorization" => authorization }, as: :json
     expect(response).to have_http_status(:ok)
 
-    # Handed out once: a second poll, or a replay of the same one, gets nothing.
-    poll
+    # Handed out once: a replay after the minute for a lost answer gets nothing.
+    travel(TelegramLogin::REPEAT_WINDOW + 1.second) { poll }
     expect(response).to have_http_status(:gone)
     expect(response.headers["Authorization"]).to be_nil
+  end
+
+  describe "the answer lost on the way" do
+    before do
+      start
+      press("ok")
+      poll
+      reset!
+    end
+
+    it "comes again to the same secret within a minute, for the same account" do
+      travel 30.seconds do
+        expect { poll }.not_to change(User, :count)
+        expect(json).to include("status" => "confirmed")
+        expect(json["user"]["telegram_username"]).to eq "aigerim"
+        authorization = response.headers["Authorization"]
+        reset!
+        get "/me", headers: { "Authorization" => authorization }, as: :json
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    it "not to another secret" do
+      poll(with: "x" * 43)
+      expect(response).to have_http_status(:gone)
+      expect(response.headers["Authorization"]).to be_nil
+    end
+
+    it "not after the account was signed out everywhere" do
+      travel 2.seconds do
+        User.find_by!(telegram_id: from["id"]).revoke_sessions!
+        poll
+        expect(response).to have_http_status(:gone)
+        expect(response.headers["Authorization"]).to be_nil
+      end
+    end
+
+    it "not for an account suspended since" do
+      User.find_by!(telegram_id: from["id"]).suspend!("spam")
+      poll
+      expect(response).to have_http_status(:gone)
+      expect(response.headers["Authorization"]).to be_nil
+    end
+  end
+
+  describe "TELEGRAM_CODE_REQUIRED" do
+    around do |example|
+      was = ENV["TELEGRAM_CODE_REQUIRED"]
+      ENV["TELEGRAM_CODE_REQUIRED"] = "on"
+      example.run
+    ensure
+      ENV["TELEGRAM_CODE_REQUIRED"] = was
+    end
+
+    it "gives a code to a client that asked for none, and the bot wants it" do
+      post "/auth/telegram", params: { accept_terms: true, device: "Duel, iPhone" }, as: :json
+      expect(json["code"]).to match(/\A\d\d\z/)
+
+      login = TelegramLogin.find_by!(token: json["token"])
+      expect(login.match_code).to be true
+      expect(login.confirm_with!(from)).to eq :wrong_code
+    end
   end
 
   it "shows the bot only a device it can vouch for, never words the starter typed" do

@@ -28,8 +28,10 @@ RSpec.describe "The site's «Кто свободен»", type: :request do
   it "filters by when, by court and by level, and by distance to the court" do
     near = create(:court, name: "Рядом", latitude: 43.25, longitude: 76.93)
     far = create(:court, name: "Далеко", latitude: 43.10, longitude: 76.60)
-    create(:open_game, user: player("Ближний"), court: near, location: near.label, starts_at: 1.day.from_now)
-    create(:open_game, user: player("Дальний"), court: far, location: far.label, starts_at: 1.day.from_now + 1.hour)
+    # Noon, not "a day from now": an hour past 23:00 is the day after tomorrow.
+    noon = (zone.now + 1.day).change(hour: 12)
+    create(:open_game, user: player("Ближний"), court: near, location: near.label, starts_at: noon)
+    create(:open_game, user: player("Дальний"), court: far, location: far.label, starts_at: noon + 1.hour)
     create(:open_game, user: player("Через неделю"), starts_at: 10.days.from_now)
     sign_in_on_site(me)
 

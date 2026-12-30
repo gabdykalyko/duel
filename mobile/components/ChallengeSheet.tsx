@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, View } from "react-native"
+import { Modal, StyleSheet, View } from "react-native"
+import { Pressable } from "./Pressable"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { useSafeAreaInsets } from "react-native-safe-area-context"

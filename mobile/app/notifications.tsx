@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { FlatList, Pressable, StyleSheet, View } from "react-native"
+import { FlatList, StyleSheet, View } from "react-native"
+import { Pressable } from "../components/Pressable"
 import { Text } from "../components/Text"
 import { router, Stack, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -102,6 +103,7 @@ export default function Notifications() {
         </Pressable>
       )}
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={items}
         keyExtractor={(n) => String(n.id)}
         renderItem={({ item }) => (

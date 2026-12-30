@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native"
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { Stack, useLocalSearchParams } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"

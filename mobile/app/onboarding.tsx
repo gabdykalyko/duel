@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../components/Pressable"
 import { Text, TextInput } from "../components/Text"
 import { router } from "expo-router"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 import { listCities, NTRP_LEVELS, setLevel, skipOnboarding, submitSelfAssessment, unwrapError, updateMe, type CityOption, type Level, type SelfAssessment } from "../lib/api"
 import { useAuth } from "../lib/auth"
@@ -17,6 +19,8 @@ const QUESTIONS = [
 export default function OnboardingScreen() {
   const colors = usePalette()
   const styles = useStyles(makeStyles)
+  // No header on this screen: the status bar is ours to stay clear of.
+  const insets = useSafeAreaInsets()
   const { t } = useTranslation()
   const { user, refresh } = useAuth()
   const [step, setStep] = useState(0)
@@ -107,7 +111,7 @@ export default function OnboardingScreen() {
 
   if (!named && (!user?.first_name || !user?.city)) {
     return (
-      <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, gap: 10 }} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 10 }} keyboardShouldPersistTaps="handled">
         <Text style={styles.heading}>{t("onboarding.name_title", { defaultValue: "What should we call you?" })}</Text>
         <Text style={styles.sub}>{t("onboarding.name_hint", { defaultValue: "" })}</Text>
         <TextInput
@@ -129,6 +133,7 @@ export default function OnboardingScreen() {
               key={c.value}
               onPress={() => setProfile({ ...profile, city: c.value })}
               style={[styles.chip, profile.city === c.value && styles.chipActive]}
+              accessibilityState={{ selected: profile.city === c.value }}
             >
               <Text style={[styles.chipText, profile.city === c.value && styles.chipTextActive]}>{c.label}</Text>
             </Pressable>
@@ -160,7 +165,7 @@ export default function OnboardingScreen() {
 
   if (knowsNtrp) {
     return (
-      <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, gap: 8 }}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 8 }}>
         <Text style={styles.heading}>{t("onboarding.ntrp_title")}</Text>
         <Text style={styles.sub}>{t("onboarding.ntrp_hint")}</Text>
         <View style={{ gap: 10, marginTop: 12 }}>
@@ -188,7 +193,7 @@ export default function OnboardingScreen() {
   const question = QUESTIONS[step]
 
   return (
-    <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, gap: 8 }} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: colors.surface }} contentContainerStyle={{ padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 8 }} keyboardShouldPersistTaps="handled">
       <Text style={styles.step}>{t("onboarding.step", { current: step + 1, total: QUESTIONS.length })}</Text>
       <Text style={styles.heading}>{t("onboarding.title")}</Text>
       <Text style={styles.sub}>{t("onboarding.subtitle")}</Text>

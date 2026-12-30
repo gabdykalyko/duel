@@ -1,6 +1,7 @@
 import i18n from "i18next"
 import { initialLanguage } from "./language"
 import { initReactI18next } from "react-i18next"
+import { installPluralRules } from "./plurals"
 
 const resources = {
   en: {
@@ -211,7 +212,7 @@ const resources = {
       auth: {
         first_name: "First name", last_name: "Last name", city: "City",
         telegram_title: "Sign in to Duel",
-        telegram_hint: "With Telegram, no password and no code: our bot asks you to confirm. A Telegram nobody has used here yet becomes a new account.",
+        telegram_hint: "With Telegram, no password: our bot asks you to press the code this screen shows. A Telegram nobody has used here yet becomes a new account.",
         telegram_cta: "Sign in with Telegram",
         telegram_footnote: "We take your name and photo from Telegram; you can change them in your profile. Your phone number stays private.",
         telegram_waiting: "Waiting for Telegram…",
@@ -221,6 +222,11 @@ const resources = {
         telegram_rejected: "Sign-in cancelled in Telegram.",
         telegram_expired: "The sign-in took too long. Press the button again.",
         telegram_failed: "Could not sign in. Try again.",
+        telegram_code_label: "Press this code in the bot",
+        telegram_open: "Open Telegram",
+        telegram_code_hint: "Press Open Telegram, then Start in the Duel bot, then the button with this code. Come back to the app — it signs you in by itself.",
+        telegram_offline: "No connection. Check your internet and try again.",
+        telegram_lost: "The connection dropped and the answer may not have arrived. Check your internet and sign in again.",
         login_title: "Log in", signup_title: "Sign up",
         login_cta: "Log in", signup_cta: "Create account",
         no_account: "No account? Sign up", have_account: "Have an account? Log in",
@@ -262,7 +268,7 @@ const resources = {
         again_thanks_no: "Got it — only you can see this. This player's posts will no longer show in your \"Who's free\". If something was wrong, report it from their profile.",
         share: "Share", share_copy: "Copy link", share_copied: "Link copied", share_more: "More…",
         your_delta: "Your rating {{delta}}",
-        confirm: "Confirm", dispute: "Dispute", report_title: "Report match result", winner: "Who won", score: "Score (sets)", won_by: "{{name}} won", add_set: "+ set",
+        confirm: "Confirm", dispute: "Dispute", report_title: "Report match result", winner: "Who won", score: "Score (sets)", won_by: "{{name}} won", pick_winner: "Choose who won", set_score: "Set {{number}}: {{name}}", add_set: "+ set", remove_set: "Remove set {{number}}",
         reported: "Awaiting confirmation", confirmed: "Confirmed", disputed: "Disputed",
         voided: "Voided",
         correct: "Correct the score",
@@ -322,7 +328,7 @@ const resources = {
         report_it: "Play it, then record the result",
         confirm_it: "Confirm or dispute the result",
         awaiting_confirm: "Waiting for them to confirm",
-        scheduled_for_label: "When", location_label: "Where",
+        place_hint: "Optional: agree it in the chat.", scheduled_for_label: "When", location_label: "Where",
         pick_date: "Pick a date", pick_time: "Time", clear_when: "Clear",
         location_placeholder: "Almaty Arena, court 3",
         today: "Today", tomorrow: "Tomorrow",
@@ -471,7 +477,7 @@ const resources = {
         desc_50: "You build points around strong shots and play high-level tournaments.",
         desc_55: "A top tournament player: serious training, or a former pro.",
       },
-      common: { cancel: "Cancel", save: "Save", loading: "Loading...", error: "Something went wrong", done: "Done", unreachable: "Can't reach Duel", unreachable_hint: "Check your connection — you're still signed in.", retry: "Try again" },
+      common: { back: "Back", cancel: "Cancel", save: "Save", loading: "Loading...", error: "Something went wrong", done: "Done", unreachable: "Can't reach Duel", unreachable_hint: "Check your connection — you're still signed in.", retry: "Try again" },
     },
   },
   ru: {
@@ -682,7 +688,7 @@ const resources = {
       auth: {
         first_name: "Имя", last_name: "Фамилия", city: "Город",
         telegram_title: "Вход в Duel",
-        telegram_hint: "Через Telegram, без пароля и кода: наш бот попросит подтвердить вход. Telegram, с которого сюда ещё не входили, станет новым аккаунтом.",
+        telegram_hint: "Через Telegram, без пароля: в боте нажмите код, который покажет этот экран. Telegram, с которого сюда ещё не входили, станет новым аккаунтом.",
         telegram_cta: "Войти через Telegram",
         telegram_footnote: "Имя и фото возьмём из Telegram — их можно поменять в профиле. Номер телефона мы не видим.",
         telegram_waiting: "Ждём подтверждения в Telegram…",
@@ -692,6 +698,11 @@ const resources = {
         telegram_rejected: "Вход отменён в Telegram.",
         telegram_expired: "Время на вход вышло. Нажмите кнопку ещё раз.",
         telegram_failed: "Не получилось войти. Попробуйте ещё раз.",
+        telegram_code_label: "Нажмите этот код у бота",
+        telegram_open: "Открыть Telegram",
+        telegram_code_hint: "Нажмите «Открыть Telegram», у бота Duel — «Запустить», затем кнопку с этим кодом. Вернитесь в приложение — оно войдёт само.",
+        telegram_offline: "Нет связи. Проверьте интернет и попробуйте ещё раз.",
+        telegram_lost: "Связь прерывалась, и ответ о входе мог не дойти. Проверьте интернет и войдите ещё раз.",
         login_title: "Вход", signup_title: "Регистрация",
         login_cta: "Войти", signup_cta: "Создать аккаунт",
         no_account: "Нет аккаунта? Регистрация", have_account: "Уже есть аккаунт? Войти",
@@ -733,7 +744,7 @@ const resources = {
         again_thanks_no: "Понятно — это видите только вы. Заявки этого игрока больше не будут попадаться вам в «Кто свободен». Если что-то было не так, лучше пожалуйтесь из его профиля.",
         share: "Поделиться", share_copy: "Скопировать ссылку", share_copied: "Ссылка скопирована", share_more: "Ещё…",
         your_delta: "Ваш рейтинг {{delta}}",
-        confirm: "Подтвердить", dispute: "Оспорить", report_title: "Результат матча", winner: "Кто выиграл", score: "Счёт (сеты)", won_by: "Победа: {{name}}", add_set: "+ сет",
+        confirm: "Подтвердить", dispute: "Оспорить", report_title: "Результат матча", winner: "Кто выиграл", score: "Счёт (сеты)", won_by: "Победа: {{name}}", pick_winner: "Выберите, кто выиграл", set_score: "Сет {{number}}: {{name}}", add_set: "+ сет", remove_set: "Убрать сет {{number}}",
         reported: "Ожидает подтверждения", confirmed: "Подтверждено", disputed: "Оспорено",
         voided: "Аннулирован",
         correct: "Исправить счёт",
@@ -760,9 +771,9 @@ const resources = {
         fill_when_where: "Выберите дату, время и место", posted: "Опубликовано",
         empty: "Пока никто не свободен", empty_hint: "Будьте первым — корт сам себя не забронирует. Напишите, когда и где можете играть.",
         respond: "Сыграю", respond_send: "Отправить", respond_placeholder: "Пара слов автору (необязательно)",
-        responses_one: "Уже откликнулся {{count}} игрок", responses_few: "Уже откликнулись {{count}} игрока", responses_many: "Уже откликнулись {{count}} игроков",
+        responses_one: "Уже откликнулся {{count}} игрок", responses_few: "Уже откликнулись {{count}} игрока", responses_many: "Уже откликнулись {{count}} игроков", responses_other: "Уже откликнулись {{count}} игрока",
         you_responded: "Вы откликнулись — ждём ответа", you_are_playing: "Вы играете — см. «Игры»",
-        pick_from_one: "{{count}} отклик — выберите в «Играх»", pick_from_few: "{{count}} отклика — выберите в «Играх»", pick_from_many: "{{count}} откликов — выберите в «Играх»",
+        pick_from_one: "{{count}} отклик — выберите в «Играх»", pick_from_few: "{{count}} отклика — выберите в «Играх»", pick_from_many: "{{count}} откликов — выберите в «Играх»", pick_from_other: "{{count}} отклика — выберите в «Играх»",
         no_responses_yet: "Откликов пока нет", filled: "Партнёр найден — см. «Игры»",
         withdraw: "Снять", withdraw_confirm: "Снять заявку? Тем, кто откликнулся, придёт уведомление.",
       },
@@ -793,7 +804,7 @@ const resources = {
         report_it: "Сыграйте и запишите результат",
         confirm_it: "Подтвердите или оспорьте результат",
         awaiting_confirm: "Ждём подтверждения соперником",
-        scheduled_for_label: "Когда", location_label: "Где",
+        place_hint: "Необязательно: договоритесь в чате.", scheduled_for_label: "Когда", location_label: "Где",
         pick_date: "Выберите дату", pick_time: "Время", clear_when: "Сбросить",
         location_placeholder: "Almaty Arena, корт 3",
         today: "Сегодня", tomorrow: "Завтра",
@@ -818,10 +829,10 @@ const resources = {
         ],
         calibrating_hint_one: "Уровень уточняется — ещё {{count}} подтверждённый матч",
         calibrating_hint_few: "Уровень уточняется — ещё {{count}} подтверждённых матча",
-        calibrating_hint_many: "Уровень уточняется — ещё {{count}} подтверждённых матчей",
+        calibrating_hint_many: "Уровень уточняется — ещё {{count}} подтверждённых матчей", calibrating_hint_other: "Уровень уточняется — ещё {{count}} подтверждённых матча",
         calibrating_hint_self_one: "Ваш уровень уточняется — ещё {{count}} подтверждённый матч",
         calibrating_hint_self_few: "Ваш уровень уточняется — ещё {{count}} подтверждённых матча",
-        calibrating_hint_self_many: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей",
+        calibrating_hint_self_many: "Ваш уровень уточняется — ещё {{count}} подтверждённых матчей", calibrating_hint_self_other: "Ваш уровень уточняется — ещё {{count}} подтверждённых матча",
       },
       welcome: {
         headline: "Найдите соперника по силам",
@@ -944,7 +955,7 @@ const resources = {
         desc_50: "Строите розыгрыш вокруг сильных ударов, играете турниры высокого уровня.",
         desc_55: "Турнирный игрок высокого уровня: серьёзная подготовка или бывший профессионал.",
       },
-      common: { cancel: "Отмена", save: "Сохранить", loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово", unreachable: "Нет связи с Duel", unreachable_hint: "Проверьте интернет — вы по-прежнему в своём аккаунте.", retry: "Повторить" },
+      common: { back: "Назад", cancel: "Отмена", save: "Сохранить", loading: "Загрузка...", error: "Что-то пошло не так", done: "Готово", unreachable: "Нет связи с Duel", unreachable_hint: "Проверьте интернет — вы по-прежнему в своём аккаунте.", retry: "Повторить" },
     },
   },
   kk: {
@@ -1155,7 +1166,7 @@ const resources = {
       auth: {
         first_name: "Аты", last_name: "Тегі", city: "Қала",
         telegram_title: "Duel-ге кіру",
-        telegram_hint: "Telegram арқылы, құпиясөзсіз және кодсыз: біздің бот кіруді растауды сұрайды. Мұнда әлі кірмеген Telegram жаңа аккаунт болады.",
+        telegram_hint: "Telegram арқылы, құпиясөзсіз: ботта осы экран көрсеткен кодты басыңыз. Мұнда әлі кірмеген Telegram жаңа аккаунт болады.",
         telegram_cta: "Telegram арқылы кіру",
         telegram_footnote: "Аты мен суретті Telegram-нан аламыз — оларды профильде өзгертуге болады. Телефон нөміріңізді көрмейміз.",
         telegram_waiting: "Telegram-дағы растауды күтудеміз…",
@@ -1165,6 +1176,11 @@ const resources = {
         telegram_rejected: "Кіру Telegram-да тоқтатылды.",
         telegram_expired: "Кіру уақыты өтті. Батырманы қайта басыңыз.",
         telegram_failed: "Кіру мүмкін болмады. Қайталап көріңіз.",
+        telegram_code_label: "Ботта осы кодты басыңыз",
+        telegram_open: "Telegram-ды ашу",
+        telegram_code_hint: "«Telegram-ды ашу» батырмасын басып, Duel ботында «Бастау», содан кейін осы коды бар батырманы басыңыз. Қолданбаға оралыңыз — ол өзі кіреді.",
+        telegram_offline: "Байланыс жоқ. Интернетті тексеріп, қайталап көріңіз.",
+        telegram_lost: "Байланыс үзіліп, кіру туралы жауап жетпеуі мүмкін. Интернетті тексеріп, қайта кіріңіз.",
         login_title: "Кіру", signup_title: "Тіркелу",
         login_cta: "Кіру", signup_cta: "Аккаунт жасау",
         no_account: "Аккаунт жоқ па? Тіркелу", have_account: "Аккаунтыңыз бар ма? Кіру",
@@ -1206,7 +1222,7 @@ const resources = {
         again_thanks_no: "Түсінікті — мұны тек сіз көресіз. Бұл ойыншының өтінімдері енді «Кім бос» бөлімінде сізге көрінбейді. Бірдеңе дұрыс болмаса, оның профилінен шағым жіберіңіз.",
         share: "Бөлісу", share_copy: "Сілтемені көшіру", share_copied: "Сілтеме көшірілді", share_more: "Тағы…",
         your_delta: "Сіздің рейтингіңіз {{delta}}",
-        confirm: "Растау", dispute: "Дау айту", report_title: "Матч нәтижесі", winner: "Кім жеңді", score: "Есеп (сеттер)", won_by: "Жеңіс: {{name}}", add_set: "+ сет",
+        confirm: "Растау", dispute: "Дау айту", report_title: "Матч нәтижесі", winner: "Кім жеңді", score: "Есеп (сеттер)", won_by: "Жеңіс: {{name}}", pick_winner: "Кім жеңгенін таңдаңыз", set_score: "{{number}}-сет: {{name}}", add_set: "+ сет", remove_set: "{{number}}-сетті алып тастау",
         reported: "Растауды күтуде", confirmed: "Расталған", disputed: "Дауланған",
         voided: "Жойылды",
         correct: "Есепті түзету",
@@ -1266,7 +1282,7 @@ const resources = {
         report_it: "Ойнап, нәтижені жазыңыз",
         confirm_it: "Нәтижені растаңыз немесе дауласыңыз",
         awaiting_confirm: "Қарсыластың растауын күтудеміз",
-        scheduled_for_label: "Қашан", location_label: "Қайда",
+        place_hint: "Міндетті емес: чатта келісіңіз.", scheduled_for_label: "Қашан", location_label: "Қайда",
         pick_date: "Күнді таңдаңыз", pick_time: "Уақыт", clear_when: "Тазалау",
         location_placeholder: "Almaty Arena, 3-корт",
         today: "Бүгін", tomorrow: "Ертең",
@@ -1415,10 +1431,13 @@ const resources = {
         desc_50: "Ойынды күшті соққыларға құрасыз, жоғары деңгейдегі турнирлерде ойнайсыз.",
         desc_55: "Жоғары деңгейдегі турнир ойыншысы: салмақты дайындық немесе бұрынғы кәсіпқой.",
       },
-      common: { cancel: "Болдырмау", save: "Сақтау", loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын", unreachable: "Duel-ге қосылу мүмкін емес", unreachable_hint: "Интернетті тексеріңіз — сіз әлі де аккаунтыңыздасыз.", retry: "Қайталау" },
+      common: { back: "Артқа", cancel: "Болдырмау", save: "Сақтау", loading: "Жүктелуде...", error: "Қате орын алды", done: "Дайын", unreachable: "Duel-ге қосылу мүмкін емес", unreachable_hint: "Интернетті тексеріңіз — сіз әлі де аккаунтыңыздасыз.", retry: "Қайталау" },
     },
   },
 }
+
+// Before init: i18next asks Intl which form a count takes (lib/plurals.ts).
+installPluralRules()
 
 i18n.use(initReactI18next).init({
   resources,

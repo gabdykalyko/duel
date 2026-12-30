@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, View } from "react-native"
+import { RefreshControl, ScrollView, SectionList, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -144,13 +145,14 @@ export default function Games() {
       )}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-        <Pressable style={[styles.chip, city === "" && styles.chipActive]} onPress={() => setCity("")}>
+        <Pressable style={[styles.chip, city === "" && styles.chipActive]} onPress={() => setCity("")} accessibilityState={{ selected: city === "" }}>
           <Text style={city === "" ? styles.chipActiveText : styles.chipText}>{t("games.all_cities")}</Text>
         </Pressable>
         {cities.map((c) => (
           <Pressable
             key={c.value}
             style={[styles.chip, city === c.value && styles.chipActive]}
+            accessibilityState={{ selected: city === c.value }}
             onPress={() => setCity(city === c.value ? "" : c.value)}
           >
             <Text style={city === c.value ? styles.chipActiveText : styles.chipText}>{c.label}</Text>
@@ -168,6 +170,7 @@ export default function Games() {
 
   return (
     <SectionList
+      automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: colors.bg }}
       sections={sections}
       keyExtractor={(g) => String(g.id)}
@@ -249,7 +252,11 @@ function GameCard({ game, onChange, near }: { game: OpenGame; onChange: () => Pr
             {near ? ` · ${new Date(game.starts_at).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" })}` : ""}
           </Text>
           {(game.min_level || game.max_level || game.even_match) && (
-            <Text style={{ fontSize: 12, marginTop: 4, color: game.fits_my_level === false ? colors.muted : colors.muted }}>
+            <Text
+              // Spelled out, without the icon VoiceOver would read as a symbol.
+              accessibilityLabel={[levelRangeText(game, t), game.fits_my_level === false ? t("games.out_of_range") : "", game.even_match ? t("players.even_match") : ""].filter(Boolean).join(", ")}
+              style={{ fontSize: 12, marginTop: 4, color: colors.muted }}
+            >
               {levelRangeText(game, t)}
               {game.fits_my_level === false ? ` · ${t("games.out_of_range")}` : ""}
               {game.even_match ? <Text style={{ color: colors.win, fontWeight: "600" }}>{(game.min_level || game.max_level) ? "   " : ""}<Glyph name="balance" size={12} color={colors.win} /> {t("players.even_match")}</Text> : null}

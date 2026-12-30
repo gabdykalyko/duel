@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../components/Pressable"
 import { Text } from "../components/Text"
 import { router, Stack, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -19,7 +20,7 @@ export default function Faq() {
   }, [i18n.resolvedLanguage]))
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 10 }}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 10 }}>
       <Stack.Screen options={{ title: t("faq.title") }} />
       <Text style={styles.lead}>{t("faq.lead")}</Text>
       {items === null ? (

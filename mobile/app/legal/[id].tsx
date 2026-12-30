@@ -20,7 +20,7 @@ export default function LegalScreen() {
 
   const title = doc?.title ?? t(id === "privacy" ? "legal.privacy" : "legal.terms")
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
       <Stack.Screen options={{ title }} />
       {error && <Text style={{ color: colors.loss }}>{error}</Text>}
       {!doc ? (

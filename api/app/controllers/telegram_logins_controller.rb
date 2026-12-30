@@ -6,7 +6,7 @@
 #    t.me/<bot>?start=login_<token>.
 # 2. The bot asks the person to confirm and shows the device (TelegramUpdate).
 # 3. The client polls with its secret; the first poll after the confirmation
-#    signs in, once. A new Telegram becomes a new account.
+#    signs in (and a repeat within a minute, for a lost answer). A new Telegram becomes a new account.
 #
 # Signing in and signing up are still the same act. The phone app polls
 # POST /auth/telegram/poll, the JWT dispatch request (config/initializers/
@@ -36,7 +36,8 @@ class TelegramLoginsController < ApplicationController
   # POST /auth/telegram { token?, secret?, device?, match_code?, accept_terms }
   #
   # A client that sends match_code gets `code` back, shows it, and the person
-  # presses it in the bot (TelegramLogin#code).
+  # presses it in the bot (TelegramLogin#code). With TELEGRAM_CODE_REQUIRED=on
+  # every sign-in is one of those.
   def create
     # Consent is asked of everybody at every sign-in, before anything else —
     # asking only new people would tell anyone who has an account.
@@ -59,7 +60,7 @@ class TelegramLoginsController < ApplicationController
 
     login = TelegramLogin.start!(token: token.to_s, secret: secret.to_s, locale: I18n.locale,
                                  client_info: client_device,
-                                 match_code: ActiveModel::Type::Boolean.new.cast(params[:match_code]) || false)
+                                 match_code: TelegramLogin.code_required? || ActiveModel::Type::Boolean.new.cast(params[:match_code]) || false)
     render json: {
       url: "#{prefix}#{login.token}",
       token: login.token,
@@ -73,7 +74,8 @@ class TelegramLoginsController < ApplicationController
   # POST /auth/telegram/poll { token, secret }
   #
   # pending → 200; confirmed → 200 with the user and the JWT in Authorization,
-  # once; rejected / expired / unknown / wrong secret → 410; the account is
+  # once and again for a minute after (the answer can be lost, REPEAT_WINDOW);
+  # rejected / expired / unknown / wrong secret → 410; the account is
   # suspended → 403. A wrong secret looks exactly like an unknown token.
   def poll
     answer_poll(cookie: false)
@@ -114,6 +116,7 @@ class TelegramLoginsController < ApplicationController
       return render json: { status: "suspended", error: I18n.t("auth.suspended") }, status: :forbidden
     end
     return signed_in(login, cookie: cookie) if login.status_confirmed? && login.claim!
+    return signed_in(login, cookie: cookie) if login.reload.repeatable?
     return render_status("rejected", :gone) if login.status_rejected?
     return render_status("expired", :gone) unless login.open?
 

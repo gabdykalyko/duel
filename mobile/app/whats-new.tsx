@@ -23,7 +23,7 @@ export default function WhatsNew() {
   }, [i18n.resolvedLanguage]))
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 10 }}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 10 }}>
       <Stack.Screen options={{ title: t("whats_new.title") }} />
       <Text style={styles.lead}>{t("whats_new.lead")}</Text>
       {entries === null ? (

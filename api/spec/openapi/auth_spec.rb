@@ -27,6 +27,7 @@ RSpec.describe "Sign-in", type: :request do
         type: :object,
         properties: {
           accept_terms: { type: :boolean }, device: { type: :string },
+          match_code: { type: :boolean, description: "The client can show a code for the person to press in the bot" },
           token: { type: :string, description: "With secret, when the client makes both itself" }, secret: { type: :string }
         },
         required: %w[accept_terms]
@@ -55,7 +56,7 @@ RSpec.describe "Sign-in", type: :request do
   end
 
   path "/auth/telegram/poll" do
-    post "The phone app's poll: the JWT in Authorization, once" do
+    post "The phone app's poll: the JWT in Authorization" do
       tags "Sign-in"
       operationId "pollTelegramLogin"
       consumes "application/json"

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router, Stack, useFocusEffect, useLocalSearchParams, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -65,7 +66,7 @@ export default function ArenaScreen() {
   const open = arena.status !== "finished"
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 12 }}>
+    <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 12 }}>
       <Stack.Screen options={{ title: arena.name }} />
       <View>
         <Text style={styles.muted}>{arenaWhen(arena, i18n.resolvedLanguage)} · {arena.location}</Text>

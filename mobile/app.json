@@ -7,13 +7,20 @@
     "icon": "./assets/images/icon.png",
     "scheme": "duel",
     "userInterfaceStyle": "automatic",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "kz.duel.app",
       "associatedDomains": [
         "applinks:duel.hokage.dev"
-      ]
+      ],
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ru",
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -126,7 +133,20 @@
           }
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Duel открывает ваши фото, когда вы выбираете снимок для профиля.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "@react-native-community/datetimepicker",
       "expo-font",
       "expo-image",
@@ -135,7 +155,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Duel спрашивает, где вы, только когда вы нажимаете «Рядом со мной», чтобы показать ближайшие корты с заявками. Место не сохраняется."
+          "locationWhenInUsePermission": "Duel спрашивает, где вы, только когда вы нажимаете «Рядом со мной», чтобы показать ближайшие корты с заявками. Место не сохраняется.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "motionUsagePermission": false
         }
       ],
       [
@@ -154,6 +177,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "locales": {
+      "ru": "./languages/ru.json",
+      "kk": "./languages/kk.json",
+      "en": "./languages/en.json"
     }
   }
 }

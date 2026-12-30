@@ -15,6 +15,9 @@ class TelegramLogin < ApplicationRecord
   TTL = 10.minutes
   TOKEN_FORMAT = /\A[A-Za-z0-9_-]{32}\z/
   MIN_SECRET_LENGTH = 32
+  # How long after the first answer the same secret gets the sign-in again:
+  # a phone coming back from Telegram loses that answer often enough.
+  REPEAT_WINDOW = 60.seconds
 
   belongs_to :user, optional: true
 
@@ -26,6 +29,10 @@ class TelegramLogin < ApplicationRecord
   validates :token, format: { with: TOKEN_FORMAT }, uniqueness: true
   validates :poll_secret_digest, presence: true
   validates :locale, inclusion: { in: User::AVAILABLE_LOCALES }
+
+  # Every sign-in asks for the code, whatever the client says. Off while app
+  # builds that cannot show one are installed (docs/decisions.md).
+  def self.code_required? = ENV["TELEGRAM_CODE_REQUIRED"] == "on"
 
   # A day past their expiry the rows say nothing anyone needs (OverdueSweepJob).
   scope :stale, -> { where(expires_at: ...1.day.ago) }
@@ -119,6 +126,14 @@ class TelegramLogin < ApplicationRecord
   # only within its ten minutes: one nobody collected does not wait.
   def claim!
     self.class.where(id: id, status: "confirmed", expires_at: Time.current..).update_all(status: "used", updated_at: Time.current) == 1
+  end
+
+  # A collected login asked for once more: the answer did not arrive. Only
+  # within REPEAT_WINDOW, and never for an account that has since been
+  # suspended, deleted or signed out everywhere. The secret is the caller's to
+  # check, as for the first answer.
+  def repeatable?
+    status_used? && updated_at > REPEAT_WINDOW.ago && !user.gone? && !user.sessions_revoked_since?(created_at.to_f)
   end
 
   private

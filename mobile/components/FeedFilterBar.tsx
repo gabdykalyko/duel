@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, View } from "react-native"
+import { ScrollView, View } from "react-native"
+import { Pressable } from "./Pressable"
 import { Text } from "./Text"
 import { useTranslation } from "react-i18next"
 import type { Court, FeedFilters, FeedWhen } from "../lib/api"

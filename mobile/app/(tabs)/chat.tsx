@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { FlatList, Pressable, StyleSheet, View } from "react-native"
+import { FlatList, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text } from "../../components/Text"
 import { router, useFocusEffect } from "expo-router"
 import { useTranslation } from "react-i18next"

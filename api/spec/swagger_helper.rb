@@ -138,7 +138,8 @@ RSpec.configure do |config|
             properties: {
               url: { type: :string }, token: { type: :string },
               secret: nullable.({ type: :string, description: "Only when the server made it (the client sent none)." }),
-              expires_in: { type: :integer }
+              expires_in: { type: :integer },
+              code: { type: :string, description: "Two digits to show; only with match_code or TELEGRAM_CODE_REQUIRED." }
             },
             required: %w[url token secret expires_in]
           },

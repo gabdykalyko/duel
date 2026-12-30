@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../components/Pressable"
 import { Text } from "../components/Text"
 import { router, Stack, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -40,6 +41,7 @@ export default function LeagueScreen() {
 
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ padding: 12, gap: 12 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false) }} />}

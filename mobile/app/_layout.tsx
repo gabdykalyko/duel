@@ -3,6 +3,7 @@ import type { Href } from "expo-router"
 import { useEffect, useRef } from "react"
 import { StatusBar } from "expo-status-bar"
 import { useFonts } from "expo-font"
+import * as SplashScreen from "expo-splash-screen"
 import { useTranslation } from "react-i18next"
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router/react-navigation"
 import { AuthProvider, useAuth } from "../lib/auth"
@@ -14,6 +15,10 @@ import { queryClient } from "../lib/client"
 import "../lib/i18n"
 import { withSentry } from "../lib/sentry"
 import { fontFiles, fonts, useIsDark, usePalette } from "../lib/theme"
+
+// The splash stays until the fonts are in: drawn in the system font first and
+// swapped a moment later, the first screen came out with clipped text.
+SplashScreen.preventAutoHideAsync().catch(() => {})
 
 function AuthGate() {
   const { user, loading, unreachable } = useAuth()
@@ -59,9 +64,13 @@ function RootLayout() {
   const { t } = useTranslation()
   const colors = usePalette()
   const dark = useIsDark()
-  // Inter and Unbounded ship with the app (assets/fonts, OFL). Until they are
-  // in, the system font stands in rather than holding up the first screen.
-  useFonts(fontFiles)
+  // Inter and Unbounded ship with the app (assets/fonts, OFL). If they fail to
+  // load, the system font stands in.
+  const [fontsLoaded, fontsError] = useFonts(fontFiles)
+  const ready = fontsLoaded || !!fontsError
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {})
+  }, [ready])
   const base = dark ? DarkTheme : DefaultTheme
   // The navigator's own surfaces — headers, tab bar, the space behind a
   // screen — in the same tokens as the screens.
@@ -79,6 +88,7 @@ function RootLayout() {
       heavy: { fontFamily: fonts.bold, fontWeight: "normal" as const },
     },
   }
+  if (!ready) return null
   return (
     <ThemeProvider value={theme}>
       <QueryClientProvider client={queryClient}>
@@ -89,7 +99,9 @@ function RootLayout() {
         <StatusBar style="auto" />
         <Stack>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          {/* The title is what the back button of a pushed screen says; without
+              one iOS shows the group's name, "(tabs)". */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("common.back") }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="rating" />
           <Stack.Screen name="legal/[id]" />

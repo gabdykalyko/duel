@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { Text, TextInput } from "../../components/Text"
 import { router, Stack } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -92,16 +93,16 @@ export default function NewOpenGame() {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: t("games.post") }} />
 
       <Text style={styles.label}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>
-      <WhenField value={when} onChange={setWhen} maxDate={maxDate} />
+      <WhenField value={when} onChange={(d) => { setWhen(d); setError(null) }} maxDate={maxDate} />
 
       <Text style={styles.label}>{t("games.city")}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         {cities.map((c) => (
-          <Pressable key={c.value} style={[styles.chip, city === c.value && styles.chipActive]} onPress={() => setPicked(c.value)}>
+          <Pressable key={c.value} style={[styles.chip, city === c.value && styles.chipActive]} accessibilityState={{ selected: city === c.value }} onPress={() => setPicked(c.value)}>
             <Text style={[styles.chipText, city === c.value && styles.chipTextActive]}>{c.label}</Text>
           </Pressable>
         ))}
@@ -115,6 +116,7 @@ export default function NewOpenGame() {
               key={c.id}
               onPress={() => setLocation(location === c.label ? "" : c.label)}
               style={[styles.chip, location === c.label && styles.chipActive]}
+              accessibilityState={{ selected: location === c.label }}
             >
               <Text style={[styles.chipText, location === c.label && styles.chipTextActive]}>{c.name}</Text>
             </Pressable>
@@ -137,7 +139,7 @@ export default function NewOpenGame() {
           <Text style={styles.chipLead}>{t(`games.${key}`)}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
             {[ null, ...LEVELS ].map((l) => (
-              <Pressable key={l ?? "any"} style={[styles.chip, value === l && styles.chipActive]} onPress={() => set(l)}>
+              <Pressable key={l ?? "any"} style={[styles.chip, value === l && styles.chipActive]} accessibilityState={{ selected: value === l }} onPress={() => set(l)}>
                 <Text style={[styles.chipText, value === l && styles.chipTextActive]}>{l ? t("levels.ntrp", { level: l }) : t("games.level_any")}</Text>
               </Pressable>
             ))}

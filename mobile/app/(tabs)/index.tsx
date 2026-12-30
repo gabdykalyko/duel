@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { Pressable } from "../../components/Pressable"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { type CityOption, listCities } from "../../lib/api"
@@ -11,6 +12,7 @@ import Ladders from "../../components/Ladders"
 import { Text } from "../../components/Text"
 import { ntrpText, fmtRating } from "../../lib/ntrp"
 import { fonts, type Palette, usePalette, useStyles } from "../../lib/theme"
+import { useLargeText } from "../../lib/largeText"
 
 type Tab = "rating" | "ladder" | "newcomers"
 type PlayerListItem = Schemas["PlayerListItem"]
@@ -30,6 +32,9 @@ export default function Leaderboard() {
   const [city, setCity] = useState("")
   const [cities, setCities] = useState<CityOption[]>([])
   const [myLevel, setMyLevel] = useState(false)
+  // Very large system text: three columns of podium and a plaque pinned over
+  // the list leave no room for either, so both become part of the list.
+  const large = useLargeText()
 
   const mine = user?.ratings.find((r) => r.sport_slug === "tennis")
   const level = myLevel ? mine?.ntrp ?? undefined : undefined
@@ -68,8 +73,10 @@ export default function Leaderboard() {
   const players = res?.players ?? []
   const you = res?.meta.you ?? null
   const calibrating = res?.meta.calibrating
-  const podium = tab === "rating" && players.length >= 3 ? players.slice(0, 3) : []
+  const podium = !large && tab === "rating" && players.length >= 3 ? players.slice(0, 3) : []
   const rows = podium.length ? players.slice(3) : players
+
+  const own = tab === "rating" && user ? (you ? <YouBar you={you} name={user.first_name} /> : mine?.provisional ? <CalibratingBar count={mine.matches_to_calibrate} /> : null) : null
 
   const header = (
     <View>
@@ -96,6 +103,7 @@ export default function Leaderboard() {
       )}
       {tab === "newcomers" && <Text style={styles.hint}>{t("board.newcomers_hint")}</Text>}
       {podium.length > 0 && <Podium players={podium} />}
+      {large && own}
     </View>
   )
 
@@ -133,11 +141,11 @@ export default function Leaderboard() {
             )
           }
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          contentContainerStyle={{ paddingBottom: you || mine?.provisional ? 110 : 24 }}
+          contentContainerStyle={{ paddingBottom: !large && (you || mine?.provisional) ? 110 : 24 }}
           renderItem={({ item, index }) => <Row p={item} me={item.user.id === user?.id} first={index === 0} last={index === rows.length - 1} />}
         />
       )}
-      {tab === "rating" && user && (you ? <YouBar you={you} name={user.first_name} /> : mine?.provisional ? <CalibratingBar count={mine.matches_to_calibrate} /> : null)}
+      {!large && own}
     </View>
   )
 }
@@ -181,11 +189,19 @@ function Row({ p, me, first, last }: { p: PlayerListItem; me: boolean; first: bo
   const { t } = useTranslation()
   const styles = useStyles(makeStyles)
   const colors = usePalette()
+  const large = useLargeText()
+  const score = p.provisional ? (
+    <Text style={[styles.calibrating, large && styles.under]}>{t("rating.calibrating")}</Text>
+  ) : (
+    <Text style={[styles.score, large && styles.under]}>{fmtRating(p.score)}</Text>
+  )
   const sub = p.provisional && p.level
     ? [ntrpText(t, p.level, true), t("rating.calibrating_hint", { count: p.matches_to_calibrate })].join(" · ")
     : [p.user.district || p.user.city, t("leaderboard.matches_count", { count: p.matches_played })].filter(Boolean).join(" · ")
+  // Spelled out: built from the children, the label takes in the icon, which
+  // VoiceOver reads as a private-use symbol.
   return (
-    <Pressable style={[styles.row, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
+    <Pressable accessibilityLabel={[p.rank, p.user.full_name, p.even_match ? t("players.even_match") : null, sub, p.provisional ? t("rating.calibrating") : fmtRating(p.score)].filter((part) => part != null && part !== "").join(", ")} style={[styles.row, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
       <Text style={styles.rank}>{p.rank ?? "—"}</Text>
       <Avatar user={p.user} size={40} />
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -196,13 +212,10 @@ function Row({ p, me, first, last }: { p: PlayerListItem; me: boolean; first: bo
             <Text style={styles.evenText}>{t("players.even_match")}</Text>
           </View>
         )}
-        <Text style={styles.sub} numberOfLines={1}>{sub}</Text>
+        <Text style={styles.sub} numberOfLines={large ? undefined : 1}>{sub}</Text>
+        {large && score}
       </View>
-      {p.provisional ? (
-        <Text style={styles.calibrating}>{t("rating.calibrating")}</Text>
-      ) : (
-        <Text style={styles.score}>{fmtRating(p.score)}</Text>
-      )}
+      {!large && score}
     </Pressable>
   )
 }
@@ -210,17 +223,18 @@ function Row({ p, me, first, last }: { p: PlayerListItem; me: boolean; first: bo
 function YouBar({ you, name }: { you: Standing; name: string | null }) {
   const { t } = useTranslation()
   const styles = useStyles(makeStyles)
+  const large = useLargeText()
   return (
-    <View style={styles.youWrap} pointerEvents="box-none">
+    <View style={large ? styles.youInline : styles.youWrap} pointerEvents="box-none">
       <View style={styles.you}>
         <Text style={styles.youRank}>{you.rank}</Text>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.youName} numberOfLines={1}>{[t("board.you"), name].filter(Boolean).join(" · ")}</Text>
+          <Text style={styles.youName} numberOfLines={large ? undefined : 1}>{[t("board.you"), name].filter(Boolean).join(" · ")}</Text>
           <Text style={styles.youLine}>
             {you.ahead ? t("board.to_next", { rank: you.ahead.rank, gap: you.ahead.gap.toFixed(2) }) : t("board.top")}
           </Text>
           {you.behind && (
-            <Text style={styles.youLine} numberOfLines={1}>
+            <Text style={styles.youLine} numberOfLines={large ? undefined : 1}>
               {t("board.chaser", { name: you.behind.user.first_name || you.behind.user.full_name, gap: you.behind.gap.toFixed(2) })}
             </Text>
           )}
@@ -234,8 +248,9 @@ function YouBar({ you, name }: { you: Standing; name: string | null }) {
 function CalibratingBar({ count }: { count: number }) {
   const { t } = useTranslation()
   const styles = useStyles(makeStyles)
+  const large = useLargeText()
   return (
-    <View style={styles.youWrap} pointerEvents="box-none">
+    <View style={large ? styles.youInline : styles.youWrap} pointerEvents="box-none">
       <View style={styles.calBar}>
         <Text style={{ fontSize: 13 }}>
           <Text style={{ fontWeight: "700" }}>{t("board.you")}</Text> · {t("rating.calibrating_hint_self", { count })}
@@ -266,7 +281,8 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
   rowFirst: { borderTopLeftRadius: 18, borderTopRightRadius: 18, marginTop: 8 },
   rowLast: { borderBottomLeftRadius: 18, borderBottomRightRadius: 18 },
   rowLine: { borderTopWidth: 1, borderTopColor: colors.line },
-  rank: { width: 26, textAlign: "center", color: colors.muted, fontFamily: fonts.display, fontSize: 15 },
+  under: { alignSelf: "flex-start", marginTop: 4 },
+  rank: { minWidth: 26, textAlign: "center", color: colors.muted, fontFamily: fonts.display, fontSize: 15 },
   name: { fontSize: 15, fontWeight: "600" },
   even: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", backgroundColor: colors.ballSoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2 },
   evenText: { color: colors.win, fontSize: 11, fontWeight: "700" },
@@ -277,6 +293,7 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
   cta: { backgroundColor: colors.hot, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
   ctaText: { color: colors.hotInk, fontWeight: "700" },
   youWrap: { position: "absolute", left: 12, right: 12, bottom: 12 },
+  youInline: { marginHorizontal: 12, marginTop: 12 },
   you: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.ball, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 },
   youRank: { fontFamily: fonts.displayHeavy, fontSize: 20, color: colors.ballInk },
   youName: { fontSize: 15, fontWeight: "700", color: colors.ballInk },

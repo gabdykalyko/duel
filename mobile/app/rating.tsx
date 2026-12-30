@@ -16,7 +16,7 @@ export default function RatingScreen() {
   const sections = t("rating.sections", { returnObjects: true }) as Section[]
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }}>
       <Stack.Screen options={{ title: t("rating.title") }} />
       <Text style={styles.intro}>{t("rating.intro")}</Text>
       {Array.isArray(sections) &&

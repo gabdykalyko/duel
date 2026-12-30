@@ -58,6 +58,7 @@ Coolify magic variable.
    | Variable | Value | Where it comes from |
    | --- | --- | --- |
    | `TELEGRAM_BOT_TOKEN` | the bot's token | step 1 of "Before you start". **Required** |
+   | `TELEGRAM_CODE_REQUIRED` | empty | Leave empty for now. `on` asks every sign-in for the code on the screen; app builds that show no code then cannot sign in (docs/decisions.md) |
    | `LEGAL_OPERATOR` | your full name (or the legal entity) | shown in the terms and privacy policy; see `docs/legal.md` |
    | `LEGAL_EMAIL` | an address for data requests | same |
    | `SUPPORT_USER_ID` | leave empty for now | filled after the first sign-in, step 9 |

@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { Modal, Pressable, View } from "react-native"
+import { Modal, View } from "react-native"
+import { Pressable } from "./Pressable"
 import { Text } from "./Text"
 import { router, useSegments, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"

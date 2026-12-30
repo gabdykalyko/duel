@@ -64,7 +64,9 @@ RSpec.describe "The web build's cookie session", type: :request do
     sign_in_with_cookie
     reset!
 
-    post "/auth/telegram/session", params: { token: token, secret: secret }, headers: { "X-CSRF-Token" => csrf_token }, as: :json
+    travel(TelegramLogin::REPEAT_WINDOW + 1.second) do
+      post "/auth/telegram/session", params: { token: token, secret: secret }, headers: { "X-CSRF-Token" => csrf_token }, as: :json
+    end
     expect(response).to have_http_status(:gone)
   end
 

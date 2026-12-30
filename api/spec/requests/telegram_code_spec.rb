@@ -109,7 +109,7 @@ RSpec.describe "Sign-in code", type: :request do
 
     press("ok:#{started['token']}:#{started['code']}")
     expect(login_of(started)).to be_status_used
-    poll(started)
+    travel(TelegramLogin::REPEAT_WINDOW + 1.second) { poll(started) }
     expect(response).to have_http_status(:gone)
     expect(response.headers["Authorization"]).to be_blank
   end
