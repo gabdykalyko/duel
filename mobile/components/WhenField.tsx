@@ -20,13 +20,10 @@ function defaultWhen() {
 export default function WhenField({
   value,
   onChange,
-  clearable = false,
   maxDate,
 }: {
   value: Date | null
   onChange: (d: Date | null) => void
-  /** Offer a way back to "no time set" — for forms where that is a real answer. */
-  clearable?: boolean
   maxDate?: Date
 }) {
   const colors = usePalette()
@@ -60,11 +57,6 @@ export default function WhenField({
               : t("challenges.pick_time", { defaultValue: "Time" })}
           </Text>
         </Pressable>
-        {clearable && value && (
-          <Pressable onPress={() => onChange(null)} hitSlop={8}>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>{t("challenges.clear_when", { defaultValue: "Clear" })}</Text>
-          </Pressable>
-        )}
       </View>
 
       {picking !== null && (Platform.OS === "ios" ? (
