@@ -502,7 +502,7 @@ function ReportMatchModal({ challenge, currentUserId, correcting, onClose, onRep
   const { t } = useTranslation()
   const [winnerId, setWinnerId] = useState<number>(correcting?.winner_id ?? currentUserId)
   const [sets, setSets] = useState<[string, string][]>(
-    correcting?.score_data?.sets?.map(([a, b]) => [String(a), String(b)] as [string, string]) ?? [["6", "0"]],
+    correcting?.score_data?.sets?.map(([a, b]) => [String(a), String(b)] as [string, string]) ?? [["", ""]],
   )
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
