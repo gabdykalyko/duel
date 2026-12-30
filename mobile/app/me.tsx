@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Switch, View } from "react-native"
 import { Pressable } from "../components/Pressable"
 import { Text, TextInput } from "../components/Text"
 import * as ImagePicker from "expo-image-picker"
-import { router, useFocusEffect, type Href } from "expo-router"
+import { router, Stack, useFocusEffect, type Href } from "expo-router"
 import { useTranslation } from "react-i18next"
 import Avatar from "../components/Avatar"
 import { useAuth } from "../lib/auth"
@@ -105,7 +105,9 @@ export default function Me() {
   }
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: colors.bg, flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: colors.bg, flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      {/* Set from the screen, so it changes with the language at once. */}
+      <Stack.Screen options={{ title: t("sections.profile") }} />
       <View style={styles.card}>
         <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
           <Avatar user={user} size={72} />
