@@ -31,7 +31,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** The phone app's poll: the JWT in Authorization, once */
+        /** The phone app's poll: the JWT in Authorization */
         post: operations["pollTelegramLogin"];
         delete?: never;
         options?: never;
@@ -260,6 +260,8 @@ export interface components {
             /** @description Only when the server made it (the client sent none). */
             secret: string | null;
             expires_in: number;
+            /** @description Two digits to show; only with match_code or TELEGRAM_CODE_REQUIRED. */
+            code?: string;
         };
         TelegramLoginPoll: {
             /** @enum {string} */
@@ -316,6 +318,8 @@ export interface operations {
                 "application/json": {
                     accept_terms: boolean;
                     device?: string;
+                    /** @description The client can show a code for the person to press in the bot */
+                    match_code?: boolean;
                     /** @description With secret, when the client makes both itself */
                     token?: string;
                     secret?: string;

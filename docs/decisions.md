@@ -303,24 +303,38 @@ don't second-guess them later when the reasons fade.
 - **Rejected**: copying the sibling app's promise to move the data to
   Kazakhstan before the public launch. That is the owner's commitment to make.
 
-### The site's sign-in asks for a code; the phone app's does not yet
+### Sign-in asks for a code; requiring it is a switch
 - Decided 2026-12-30, after the audit: confirming was one tap on a link
-  anybody could have sent. The pattern is mybudget's number matching.
+  anybody could have sent. The pattern is mybudget's number matching, the
+  switch StomDoc's.
 - **Picked**: a client that sends `match_code` to `POST /auth/telegram` gets
   two digits to show, and the bot offers them among two others; a wrong press
-  cancels. The site sends it, and opens Telegram by a link under the code
-  rather than by itself, or a phone covers the code before it is read. The
-  other two numbers come from the token, so asking again shows the same three. The installed app does not and signs in as
-  before, with a line in the bot saying a sign-in without a code is the app's.
-- **What this does not stop**: whoever sends somebody a link chooses whether
-  to ask for a code, so a deliberate attacker starts the app's kind. It guards
-  against confirming by habit, not against a determined one.
-- **To close it**: show the code in `mobile/` (`lib/auth.tsx`, the sign-in
-  screen), and once older builds are gone, drop the flag and require the code
-  for everybody.
+  cancels. The site and the app send it, and open Telegram by a button under
+  the code rather than by themselves, or a phone covers the code before it is
+  read. The other two numbers come from the token, so asking again shows the
+  same three. `TELEGRAM_CODE_REQUIRED=on` asks every sign-in for a code,
+  whatever the client sends; it is off.
+- **What this does not stop while it is off**: whoever sends somebody a link
+  chooses whether to ask for a code, so a deliberate attacker starts the
+  plain kind. It guards against confirming by habit, not against a determined
+  one.
+- **To close it**: once app builds that show no code are gone, set
+  `TELEGRAM_CODE_REQUIRED=on`.
 - **Rejected**: requiring the code now (the installed app could no longer sign
   in), and trusting the device label to tell the app apart (the caller writes
   it).
+
+### A collected sign-in answers again for a minute
+- Decided 2026-12-30, after the audit: a phone coming back from Telegram could
+  lose the one answer that carried the session, and the next poll said the
+  time had run out.
+- **Picked**: for 60 seconds after the first answer, a poll with the same
+  token and secret gets the sign-in again (a new token for the same account).
+  Not for an account suspended, deleted or signed out everywhere since. The
+  secret never leaves the client that started, so the repeat is its own.
+- **Rejected**: an acknowledgement call (installed builds would not send it),
+  and storing the issued token to hand out twice (a token at rest for no
+  gain: the lost one never reached anybody).
 
 ### A challenge sent by hand says when; where is optional
 - Decided 2026-12-30 (the owner let the night's open product questions be

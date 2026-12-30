@@ -321,6 +321,9 @@ components:
           nullable: true
         expires_in:
           type: integer
+        code:
+          type: string
+          description: Two digits to show; only with match_code or TELEGRAM_CODE_REQUIRED.
       required:
       - url
       - token
@@ -406,6 +409,10 @@ paths:
                   type: boolean
                 device:
                   type: string
+                match_code:
+                  type: boolean
+                  description: The client can show a code for the person to press
+                    in the bot
                 token:
                   type: string
                   description: With secret, when the client makes both itself
@@ -415,7 +422,7 @@ paths:
               - accept_terms
   "/auth/telegram/poll":
     post:
-      summary: 'The phone app''s poll: the JWT in Authorization, once'
+      summary: 'The phone app''s poll: the JWT in Authorization'
       tags:
       - Sign-in
       operationId: pollTelegramLogin
