@@ -4,7 +4,7 @@ import { Pressable } from "./Pressable"
 import { Text } from "./Text"
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker"
 import { useTranslation } from "react-i18next"
-import { usePalette, useStyles, type Palette } from "../lib/theme"
+import { useStyles, type Palette } from "../lib/theme"
 
 // A sensible first offer when the picker opens on nothing: tomorrow evening,
 // which is when courts in Almaty actually get booked.
@@ -26,7 +26,6 @@ export default function WhenField({
   onChange: (d: Date | null) => void
   maxDate?: Date
 }) {
-  const colors = usePalette()
   const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage || "ru"

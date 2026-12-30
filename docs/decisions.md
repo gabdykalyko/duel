@@ -336,6 +336,17 @@ don't second-guess them later when the reasons fade.
   and storing the issued token to hand out twice (a token at rest for no
   gain: the lost one never reached anybody).
 
+### The app counts its own plural forms
+- Decided 2026-12-30, after the audit: Hermes has no `Intl.PluralRules`, so on
+  an iPhone i18next asked for `_other` and Russian showed a raw key and an
+  English sentence.
+- **Picked**: `mobile/lib/plurals.ts`, CLDR's rules for ru, kk and en, put in
+  place of `Intl.PluralRules`; `scripts/check-plurals.mjs` holds every ru and
+  kk phrase at 1, 2, 5, 21 and 90 in CI.
+- **Rejected**: `@formatjs/intl-pluralrules` with its locale data (a package
+  and a locale list for twenty lines), and `_other` keys alone (Russian would
+  read "2 матчей").
+
 ### A challenge sent by hand says when; where is optional
 - Decided 2026-12-30 (the owner let the night's open product questions be
   decided): challenges went out with neither, and the landing promises a time.
