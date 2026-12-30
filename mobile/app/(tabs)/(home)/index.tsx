@@ -119,47 +119,42 @@ export default function Leaderboard() {
     </View>
   )
 
-  if (tab === "ladder") {
-    return (
-      <ScrollView style={styles.screen} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 24 }}>
-        {header}
-        <View style={{ paddingHorizontal: 16 }}><Ladders /></View>
-      </ScrollView>
-    )
-  }
-
+  // One list for every state, and nothing around it: iOS ties the header to the
+  // screen's first scroll view, and a view swapped in after loading left the
+  // list sliding under a header that did not know about it.
+  const ladder = tab === "ladder"
   return (
-    <View style={styles.screen}>
-      {loading ? (
-        <ScrollView contentInsetAdjustmentBehavior="automatic">{header}<View style={styles.center}><Text style={styles.muted}>{t("common.loading")}</Text></View></ScrollView>
-      ) : (
-        <FlatList
-          contentInsetAdjustmentBehavior="automatic"
-          data={rows}
-          keyExtractor={(p) => String(p.user.id)}
-          ListHeaderComponent={header}
-          ListEmptyComponent={
-            podium.length ? undefined : (
-              <View style={styles.emptyBox}>
-                <Text style={styles.muted}>
-                  {/* 5 is Rating::PROVISIONAL_AFTER. */}
-                  {tab === "rating" && calibrating ? t("board.ranked_empty", { count: 5 }) : t("leaderboard.empty")}
-                </Text>
-                {tab === "rating" && !!calibrating && (
-                  <Pressable style={styles.cta} onPress={() => setTab("newcomers")} accessibilityRole="button">
-                    <Text style={styles.ctaText}>{t("board.see_newcomers")}</Text>
-                  </Pressable>
-                )}
-              </View>
-            )
-          }
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          contentContainerStyle={{ paddingBottom: !large && (you || mine?.provisional) ? 110 : 24 }}
-          renderItem={({ item, index }) => <Row p={item} me={item.user.id === user?.id} first={index === 0} last={index === rows.length - 1} />}
-        />
-      )}
+    <>
+      <FlatList
+        style={styles.screen}
+        contentInsetAdjustmentBehavior="automatic"
+        data={ladder || loading ? [] : rows}
+        keyExtractor={(p) => String(p.user.id)}
+        ListHeaderComponent={header}
+        ListFooterComponent={ladder ? <View style={{ paddingHorizontal: 16 }}><Ladders /></View> : undefined}
+        ListEmptyComponent={
+          ladder || (!loading && podium.length) ? undefined : loading ? (
+            <View style={styles.center}><Text style={styles.muted}>{t("common.loading")}</Text></View>
+          ) : (
+            <View style={styles.emptyBox}>
+              <Text style={styles.muted}>
+                {/* 5 is Rating::PROVISIONAL_AFTER. */}
+                {tab === "rating" && calibrating ? t("board.ranked_empty", { count: 5 }) : t("leaderboard.empty")}
+              </Text>
+              {tab === "rating" && !!calibrating && (
+                <Pressable style={styles.cta} onPress={() => setTab("newcomers")} accessibilityRole="button">
+                  <Text style={styles.ctaText}>{t("board.see_newcomers")}</Text>
+                </Pressable>
+              )}
+            </View>
+          )
+        }
+        refreshControl={ladder ? undefined : <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        contentContainerStyle={{ paddingBottom: !large && !ladder && (you || mine?.provisional) ? 110 : 24 }}
+        renderItem={({ item, index }) => <Row p={item} me={item.user.id === user?.id} first={index === 0} last={index === rows.length - 1} />}
+      />
       {!large && own}
-    </View>
+    </>
   )
 }
 

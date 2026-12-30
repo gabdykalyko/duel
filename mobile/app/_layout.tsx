@@ -105,6 +105,9 @@ function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("common.back") }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="rating" />
+          {/* An opaque header: with iOS's see-through one the thread, and the
+              "no connection" bar over it, began under the clock. */}
+          <Stack.Screen name="chat/[id]" options={{ headerTransparent: false }} />
           <Stack.Screen name="legal/[id]" />
           <Stack.Screen name="me" options={{ title: t("sections.profile"), headerLargeTitle: Platform.OS === "ios" }} />
         </Stack>

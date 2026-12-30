@@ -110,6 +110,7 @@ export default function ChatThread() {
     // Never read here and no connection: say that rather than spin in silence.
     return (
       <View style={{ flex: 1 }}>
+        <Stack.Screen options={{ title: "" }} />
         <OfflineBanner onRetry={() => setAttempt((n) => n + 1)} />
         <View style={styles.center}><ActivityIndicator /></View>
       </View>

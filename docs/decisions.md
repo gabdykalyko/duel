@@ -354,6 +354,8 @@ don't second-guess them later when the reasons fade.
   a native bar has no button that opens a sheet. Lists keep their last answer
   in the cache directory (`mobile/lib/offline.ts`) with a "no connection"
   banner; it is wiped on every change of token.
+- The rating tab keeps an ordinary title: its large one did not fold on the
+  simulator, and the fix (one list in every state) has not been seen there.
 - **Rejected**: keeping the drawn tab bar with a floating button (none of the
   system behaviour), and React Query's persister with AsyncStorage (two more
   packages, and games and chats do not go through React Query yet).

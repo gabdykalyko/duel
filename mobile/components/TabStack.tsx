@@ -10,17 +10,17 @@ import { fonts, usePalette } from "../lib/theme"
 // One tab's header: the native one (a large title that folds away on iOS),
 // with the bell and the profile. The system tab bar has no header of its own,
 // so every tab is a stack with a single screen.
-export default function TabStack({ title }: { title: string }) {
+export default function TabStack({ title, largeTitle = true }: { title: string; largeTitle?: boolean }) {
   const colors = usePalette()
   const { t } = useTranslation()
   const { user } = useAuth()
   return (
     <Stack
       screenOptions={{
-        headerLargeTitle: Platform.OS === "ios",
+        headerLargeTitle: largeTitle && Platform.OS === "ios",
         headerShadowVisible: false,
         headerLargeTitleShadowVisible: false,
-        // iOS draws its own material behind the bar; a colour would replace it.
+        // No colour on iOS: with a large title, iOS 26 then draws no title at all.
         headerStyle: Platform.OS === "ios" ? undefined : { backgroundColor: colors.bg },
         contentStyle: { backgroundColor: colors.bg },
         headerTitleStyle: { fontFamily: fonts.displayHeavy, color: colors.text },
