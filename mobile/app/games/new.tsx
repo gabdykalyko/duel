@@ -92,7 +92,7 @@ export default function NewOpenGame() {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: t("games.post") }} />
 
       <Text style={styles.label}>{t("challenges.scheduled_for_label", { defaultValue: "When" })}</Text>

@@ -101,7 +101,7 @@ export default function Me() {
   }
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg, flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: colors.bg, flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <View style={styles.card}>
         <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
           <Avatar user={user} size={72} />

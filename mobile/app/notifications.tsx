@@ -102,6 +102,7 @@ export default function Notifications() {
         </Pressable>
       )}
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={items}
         keyExtractor={(n) => String(n.id)}
         renderItem={({ item }) => (

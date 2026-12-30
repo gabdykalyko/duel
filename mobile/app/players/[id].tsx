@@ -173,6 +173,7 @@ export default function PlayerScreen() {
 
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.bg, flex: 1 }}
       contentContainerStyle={{ padding: 16, gap: 16 }}
       // Same reason as the leaderboard: after typing a message, "Send" has to

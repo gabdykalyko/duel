@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "reac
 import { Text } from "../../components/Text"
 import { useTranslation } from "react-i18next"
 import { router, type Href } from "expo-router"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Glyph from "../../components/Glyph"
 import { useAuth } from "../../lib/auth"
 import { getTelegramLogin } from "../../lib/api"
@@ -23,6 +24,7 @@ const PREVIEW = [
 export default function Login() {
   const colors = usePalette()
   const styles = useStyles(makeStyles)
+  const insets = useSafeAreaInsets()
   const { t } = useTranslation()
   const { signInWithTelegram, cancelTelegram, reopenTelegram } = useAuth()
   const [consent, setConsent] = useState(false)
@@ -54,7 +56,7 @@ export default function Login() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.form}>
+    <ScrollView style={styles.container} contentContainerStyle={[styles.form, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
       <Text style={styles.brand}>{t("app_name")}</Text>
 
       <Text style={styles.pitch}>{t("welcome.headline", { defaultValue: "" })}</Text>

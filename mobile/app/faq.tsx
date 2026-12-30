@@ -19,7 +19,7 @@ export default function Faq() {
   }, [i18n.resolvedLanguage]))
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 10 }}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 12, gap: 10 }}>
       <Stack.Screen options={{ title: t("faq.title") }} />
       <Text style={styles.lead}>{t("faq.lead")}</Text>
       {items === null ? (
