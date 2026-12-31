@@ -216,10 +216,14 @@ function Row({ p, me, first, last }: { p: PlayerListItem; me: boolean; first: bo
   // Spelled out: built from the children, the label takes in the icon, which
   // VoiceOver reads as a private-use symbol.
   return (
-    <Pressable accessibilityLabel={[p.rank, p.user.full_name, p.even_match ? t("players.even_match") : null, sub, p.provisional ? t("rating.calibrating") : fmtRating(p.score)].filter((part) => part != null && part !== "").join(", ")} style={[styles.row, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
-      <Text style={styles.rank}>{p.rank ?? "—"}</Text>
-      <Avatar user={p.user} size={40} />
-      <View style={{ flex: 1, minWidth: 0 }}>
+    <Pressable accessibilityLabel={[p.rank, p.user.full_name, p.even_match ? t("players.even_match") : null, sub, p.provisional ? t("rating.calibrating") : fmtRating(p.score)].filter((part) => part != null && part !== "").join(", ")} style={[styles.row, large && styles.stacked, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
+      {/* At the largest sizes the name takes the whole width, under the rank
+          and the face: beside them long words broke in the middle. */}
+      <View style={styles.lead}>
+        <Text style={styles.rank}>{p.rank ?? "—"}</Text>
+        <Avatar user={p.user} size={40} />
+      </View>
+      <View style={large ? styles.full : styles.rest}>
         <Text style={styles.name}>{p.user.full_name || "—"}</Text>
         {p.even_match && (
           <View style={styles.even}>
@@ -242,9 +246,11 @@ function YouBar({ you, name }: { you: Standing; name: string | null }) {
   const bar = useTabBarInset()
   return (
     <View style={large ? styles.youInline : [styles.youWrap, { bottom: 12 + bar }]} pointerEvents="box-none">
-      <View style={styles.you}>
-        <Text style={styles.youRank}>{you.rank}</Text>
-        <View style={{ flex: 1, minWidth: 0 }}>
+      {/* A column at the largest sizes: between the rank and the score the
+          name was left one letter wide. */}
+      <View style={[styles.you, large && styles.stacked]}>
+        <Text style={styles.youRank}>{large ? `#${you.rank}` : you.rank}</Text>
+        <View style={large ? styles.full : styles.rest}>
           <Text style={styles.youName} numberOfLines={large ? undefined : 1}>{[t("board.you"), name].filter(Boolean).join(" · ")}</Text>
           <Text style={styles.youLine}>
             {you.ahead ? t("board.to_next", { rank: you.ahead.rank, gap: you.ahead.gap.toFixed(2) }) : t("board.top")}
@@ -299,10 +305,14 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
   rowLast: { borderBottomLeftRadius: 18, borderBottomRightRadius: 18 },
   rowLine: { borderTopWidth: 1, borderTopColor: colors.line },
   under: { alignSelf: "flex-start", marginTop: 4 },
+  lead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  stacked: { flexDirection: "column", alignItems: "flex-start", gap: 4 },
+  rest: { flex: 1, minWidth: 0 },
+  full: { alignSelf: "stretch" },
   rank: { minWidth: 26, textAlign: "center", color: colors.muted, fontFamily: fonts.display, fontSize: 15 },
   name: { fontSize: 15, fontWeight: "600" },
   even: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", backgroundColor: colors.ballSoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2 },
-  evenText: { color: colors.win, fontSize: 11, fontWeight: "700" },
+  evenText: { color: colors.win, fontSize: 11, fontWeight: "700", flexShrink: 1 },
   sub: { fontSize: 12, color: colors.muted, marginTop: 2 },
   score: { fontFamily: fonts.display, fontSize: 18 },
   calibrating: { fontSize: 12, fontWeight: "600", color: colors.muted, backgroundColor: colors.surface2, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden" },

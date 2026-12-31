@@ -16,6 +16,7 @@ import {
 } from "../lib/api"
 import { confirmDestructive } from "../lib/confirm"
 import { fmtRating } from "../lib/ntrp"
+import { useLargeText } from "../lib/largeText"
 import { usePalette, useStyles, type Palette } from "../lib/theme"
 
 const AWAY_DAYS = [7, 14, 30]
@@ -55,6 +56,9 @@ function LadderCard({ ladder, onChange, setError }: {
   const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const [busy, setBusy] = useState(false)
+  // Very large system text: a rung stacks, or the name is squeezed out
+  // between the number and the button.
+  const large = useLargeText()
   const me = ladder.me
 
   const act = async (fn: () => Promise<unknown>, after?: () => void) => {
@@ -130,10 +134,10 @@ function LadderCard({ ladder, onChange, setError }: {
         {ladder.rungs.map((r) => {
           const mine = me?.position === r.position
           return (
-            <View key={r.user.id} style={[ styles.row, mine && styles.rowMine ]}>
-              <Text style={styles.position}>{r.position}</Text>
-              <Pressable style={{ flex: 1 }} disabled={r.user.deleted} onPress={() => router.push(`/players/${r.user.id}` as Href)}>
-                <Text style={{ fontWeight: mine ? "700" : "500" }} numberOfLines={1}>{r.user.full_name || "—"}</Text>
+            <View key={r.user.id} style={[ styles.row, large && styles.rowStacked, mine && styles.rowMine ]}>
+              <Text style={styles.position}>{large ? `#${r.position}` : r.position}</Text>
+              <Pressable style={large ? styles.rungFull : styles.rungRest} disabled={r.user.deleted} onPress={() => router.push(`/players/${r.user.id}` as Href)}>
+                <Text style={{ fontWeight: mine ? "700" : "500" }} numberOfLines={large ? undefined : 1}>{r.user.full_name || "—"}</Text>
                 <Text style={{ fontSize: 12, color: colors.muted }}>
                   {r.score != null ? fmtRating(r.score) : t("ladder.calibrating")}
                   {r.away_until ? ` · ${t("ladder.away_badge")}` : ""}
@@ -162,7 +166,10 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
   link: { color: colors.hotText, fontWeight: "600" },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line },
   rowMine: { backgroundColor: colors.hotSoft, marginHorizontal: -6, paddingHorizontal: 6, borderRadius: 6 },
-  position: { width: 22, textAlign: "right", color: colors.muted, fontVariant: [ "tabular-nums" ] },
+  rowStacked: { flexDirection: "column", alignItems: "flex-start", gap: 4 },
+  rungRest: { flex: 1 },
+  rungFull: { alignSelf: "stretch" },
+  position: { minWidth: 22, textAlign: "right", color: colors.muted, fontVariant: [ "tabular-nums" ] },
   primaryBtn: { backgroundColor: colors.hot, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6, alignItems: "center" },
   primaryBtnText: { color: colors.hotInk, fontWeight: "600" },
   secondaryBtn: { alignSelf: "flex-start", backgroundColor: colors.surface2, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
