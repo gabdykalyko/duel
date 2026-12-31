@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
-import { Pressable } from "../../components/Pressable"
-import { Text, TextInput } from "../../components/Text"
+import { Pressable } from "../../../components/Pressable"
+import { Text, TextInput } from "../../../components/Text"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -24,16 +24,19 @@ import {
   reportMatch,
   reportNoShow,
   unwrapError,
-} from "../../lib/api"
-import { useAuth } from "../../lib/auth"
-import { confirmDestructive } from "../../lib/confirm"
-import BottomSheet from "../../components/BottomSheet"
-import { matchDraft, scoreText } from "../../lib/matchDraft"
-import WhenField from "../../components/WhenField"
-import ShareButtons from "../../components/ShareButtons"
-import Glyph from "../../components/Glyph"
-import { fmtDelta } from "../../lib/ntrp"
-import { usePalette, useStyles, type Palette } from "../../lib/theme"
+} from "../../../lib/api"
+import { useAuth } from "../../../lib/auth"
+import { confirmDestructive } from "../../../lib/confirm"
+import BottomSheet from "../../../components/BottomSheet"
+import { matchDraft, scoreText } from "../../../lib/matchDraft"
+import WhenField from "../../../components/WhenField"
+import ShareButtons from "../../../components/ShareButtons"
+import Glyph from "../../../components/Glyph"
+import { successHaptic } from "../../../lib/haptics"
+import { fmtDelta } from "../../../lib/ntrp"
+import OfflineBanner from "../../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../../lib/offline"
+import { usePalette, useStyles, type Palette } from "../../../lib/theme"
 
 function formatWhen(iso: string, lang?: string) {
   return new Date(iso).toLocaleString(lang || "ru", {
@@ -49,9 +52,10 @@ export default function ChallengesScreen() {
   const styles = useStyles(makeStyles)
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
-  const [challenges, setChallenges] = useState<Challenge[]>([])
-  const [matches, setMatches] = useState<Match[]>([])
-  const [loading, setLoading] = useState(true)
+  const [kept] = useState(() => readCache<{ challenges: Challenge[]; matches: Match[] }>("challenges"))
+  const [challenges, setChallenges] = useState<Challenge[]>(kept?.challenges ?? [])
+  const [matches, setMatches] = useState<Match[]>(kept?.matches ?? [])
+  const [loading, setLoading] = useState(!kept)
   const [refreshing, setRefreshing] = useState(false)
   const [reportingFor, setReportingFor] = useState<Challenge | null>(null)
   const [correcting, setCorrecting] = useState<{ challenge: Challenge; match: Match } | null>(null)
@@ -63,10 +67,12 @@ export default function ChallengesScreen() {
   const [now, setNow] = useState(() => Date.now())
 
   const load = useCallback(async () => {
+    const asked = cacheEpoch()
     const [c, m] = await Promise.all([listChallenges(), listMatches()])
     setChallenges(c)
     setMatches(m)
     setNow(Date.now())
+    writeCache("challenges", { challenges: c, matches: m }, asked)
     // The league is one more way into games, so its door is here rather than
     // a sixth tab.
     listLeagueSeasons().then(setSeasons).catch(() => setSeasons([]))
@@ -75,12 +81,13 @@ export default function ChallengesScreen() {
   // `loading` starts true; a reload keeps the list on screen until the new one
   // arrives rather than flashing a spinner.
   useEffect(() => {
-    Promise.resolve().then(load).finally(() => setLoading(false))
+    // Offline, what was kept stays on screen and the banner says why.
+    Promise.resolve().then(load).catch(() => {}).finally(() => setLoading(false))
   }, [load])
 
   const onRefresh = async () => {
     setRefreshing(true)
-    try { await load() } finally { setRefreshing(false) }
+    try { await load() } catch { /* the banner says it */ } finally { setRefreshing(false) }
   }
 
   const wrap = async (fn: () => Promise<unknown>) => {
@@ -174,10 +181,17 @@ export default function ChallengesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {error && <Text style={styles.errorBanner}>{error}</Text>}
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={sorted}
-        ListHeaderComponent={<LeagueBanner seasons={seasons} city={user.city} />}
+        ListHeaderComponent={
+          // In the list, so they scroll under the header with everything else.
+          <View style={{ gap: 8 }}>
+            <OfflineBanner onRetry={onRefresh} />
+            {error && <Text style={styles.errorBanner} accessibilityRole="alert">{error}</Text>}
+            <LeagueBanner seasons={seasons} city={user.city} />
+          </View>
+        }
         keyExtractor={(c) => String(c.id)}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -305,7 +319,7 @@ export default function ChallengesScreen() {
                   {m.status === "confirmed" && <PlayAgain match={m} onError={setError} />}
                   {m.status === "reported" && m.reporter_id !== user.id && (
                     <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-                      <Pressable style={styles.primaryBtn} onPress={() => wrap(() => confirmMatch(m.id))}>
+                      <Pressable style={styles.primaryBtn} onPress={() => wrap(() => confirmMatch(m.id).then(successHaptic))}>
                         <Text style={styles.primaryBtnText}>{t("matches.confirm", { defaultValue: "Confirm" })}</Text>
                       </Pressable>
                       <Pressable style={styles.dangerBtn} onPress={() => wrap(() => disputeMatch(m.id))}>
@@ -319,7 +333,7 @@ export default function ChallengesScreen() {
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
                 {item.status === "pending" && !isChallenger && (
                   <>
-                    <Pressable style={styles.primaryBtn} onPress={() => wrap(() => acceptChallenge(item.id))}>
+                    <Pressable style={styles.primaryBtn} onPress={() => wrap(() => acceptChallenge(item.id).then(successHaptic))}>
                       <Text style={styles.primaryBtnText}>{t("challenges.accept", { defaultValue: "Accept" })}</Text>
                     </Pressable>
                     <Pressable style={styles.secondaryBtn} onPress={() => onDecline(item)}>
@@ -523,6 +537,7 @@ function ReportMatchModal({ challenge, correcting, onClose, onReported }: { chal
       const result = { winner_id: draft.winner_id, score_data: { sets: draft.sets } }
       if (correcting) await correctMatch(correcting.id, result)
       else await reportMatch(challenge.id, result)
+      successHaptic()
       onReported()
     } catch (err) {
       setError(unwrapError(err).message)

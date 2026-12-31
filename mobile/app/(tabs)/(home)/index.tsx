@@ -1,18 +1,21 @@
-import { useEffect, useState } from "react"
-import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
-import { Pressable } from "../../components/Pressable"
+import { useEffect, useMemo, useState } from "react"
+import { FlatList, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { Pressable } from "../../../components/Pressable"
 import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
-import { type CityOption, listCities } from "../../lib/api"
-import { $api, type Schemas } from "../../lib/client"
-import { useAuth } from "../../lib/auth"
-import Glyph from "../../components/Glyph"
-import Avatar from "../../components/Avatar"
-import Ladders from "../../components/Ladders"
-import { Text } from "../../components/Text"
-import { ntrpText, fmtRating } from "../../lib/ntrp"
-import { fonts, type Palette, usePalette, useStyles } from "../../lib/theme"
-import { useLargeText } from "../../lib/largeText"
+import { type CityOption, listCities } from "../../../lib/api"
+import { $api, type Ok, type Schemas } from "../../../lib/client"
+import { useAuth } from "../../../lib/auth"
+import Glyph from "../../../components/Glyph"
+import Avatar from "../../../components/Avatar"
+import Ladders from "../../../components/Ladders"
+import OfflineBanner from "../../../components/OfflineBanner"
+import { cacheEpoch, readCache, writeCache } from "../../../lib/offline"
+import { Text } from "../../../components/Text"
+import { ntrpText, fmtRating } from "../../../lib/ntrp"
+import { fonts, type Palette, usePalette, useStyles } from "../../../lib/theme"
+import { useLargeText } from "../../../lib/largeText"
 
 type Tab = "rating" | "ladder" | "newcomers"
 type PlayerListItem = Schemas["PlayerListItem"]
@@ -58,8 +61,16 @@ export default function Leaderboard() {
     },
     { enabled: tab !== "ladder", placeholderData: (previous) => previous },
   )
-  const res = players$.data
-  const loading = players$.isPending && tab !== "ladder"
+  // The table as it was last seen, for when it cannot be fetched.
+  const cacheKey = `rating-${tab}-${city}-${level ?? ""}`
+  const kept = useMemo(() => readCache<Ok<"/players", "get">>(cacheKey), [cacheKey])
+  // While another filter's table is still standing in, this one's own copy wins.
+  const res = (players$.isPlaceholderData ? (kept ?? players$.data) : (players$.data ?? kept)) ?? undefined
+  const loading = players$.isPending && !res && tab !== "ladder"
+  const fresh = players$.isPlaceholderData ? undefined : players$.data
+  useEffect(() => {
+    if (fresh) writeCache(cacheKey, fresh, cacheEpoch())
+  }, [fresh, cacheKey])
 
   useEffect(() => {
     listCities().then((r) => setCities(r.cities)).catch(() => setCities([]))
@@ -80,6 +91,7 @@ export default function Leaderboard() {
 
   const header = (
     <View>
+      <OfflineBanner onRetry={onRefresh} />
       {/* The competitions side by side, chips that scroll sideways: «Жаңадан
           келгендер» does not fit a phone beside three others. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
@@ -107,47 +119,50 @@ export default function Leaderboard() {
     </View>
   )
 
-  if (tab === "ladder") {
-    return (
-      <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 24 }}>
-        {header}
-        <View style={{ paddingHorizontal: 16 }}><Ladders /></View>
-      </ScrollView>
-    )
-  }
-
+  // One list for every state, and nothing around it: iOS ties the header to the
+  // screen's first scroll view, and a view swapped in after loading left the
+  // list sliding under a header that did not know about it.
+  const ladder = tab === "ladder"
   return (
-    <View style={styles.screen}>
-      {loading ? (
-        <>{header}<View style={styles.center}><Text style={styles.muted}>{t("common.loading")}</Text></View></>
-      ) : (
-        <FlatList
-          data={rows}
-          keyExtractor={(p) => String(p.user.id)}
-          ListHeaderComponent={header}
-          ListEmptyComponent={
-            podium.length ? undefined : (
-              <View style={styles.emptyBox}>
-                <Text style={styles.muted}>
-                  {/* 5 is Rating::PROVISIONAL_AFTER. */}
-                  {tab === "rating" && calibrating ? t("board.ranked_empty", { count: 5 }) : t("leaderboard.empty")}
-                </Text>
-                {tab === "rating" && !!calibrating && (
-                  <Pressable style={styles.cta} onPress={() => setTab("newcomers")} accessibilityRole="button">
-                    <Text style={styles.ctaText}>{t("board.see_newcomers")}</Text>
-                  </Pressable>
-                )}
-              </View>
-            )
-          }
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          contentContainerStyle={{ paddingBottom: !large && (you || mine?.provisional) ? 110 : 24 }}
-          renderItem={({ item, index }) => <Row p={item} me={item.user.id === user?.id} first={index === 0} last={index === rows.length - 1} />}
-        />
-      )}
+    <>
+      <FlatList
+        style={styles.screen}
+        contentInsetAdjustmentBehavior="automatic"
+        data={ladder || loading ? [] : rows}
+        keyExtractor={(p) => String(p.user.id)}
+        ListHeaderComponent={header}
+        ListFooterComponent={ladder ? <View style={{ paddingHorizontal: 16 }}><Ladders /></View> : undefined}
+        ListEmptyComponent={
+          ladder || (!loading && podium.length) ? undefined : loading ? (
+            <View style={styles.center}><Text style={styles.muted}>{t("common.loading")}</Text></View>
+          ) : (
+            <View style={styles.emptyBox}>
+              <Text style={styles.muted}>
+                {/* 5 is Rating::PROVISIONAL_AFTER. */}
+                {tab === "rating" && calibrating ? t("board.ranked_empty", { count: 5 }) : t("leaderboard.empty")}
+              </Text>
+              {tab === "rating" && !!calibrating && (
+                <Pressable style={styles.cta} onPress={() => setTab("newcomers")} accessibilityRole="button">
+                  <Text style={styles.ctaText}>{t("board.see_newcomers")}</Text>
+                </Pressable>
+              )}
+            </View>
+          )
+        }
+        refreshControl={ladder ? undefined : <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        contentContainerStyle={{ paddingBottom: !large && !ladder && (you || mine?.provisional) ? 110 : 24 }}
+        renderItem={({ item, index }) => <Row p={item} me={item.user.id === user?.id} first={index === 0} last={index === rows.length - 1} />}
+      />
       {!large && own}
-    </View>
+    </>
   )
+}
+
+// iOS draws the tab bar over the screen, and tells each tab how tall it is
+// through its safe area; Android keeps the screen above its own bar.
+function useTabBarInset() {
+  const insets = useSafeAreaInsets()
+  return Platform.OS === "ios" ? insets.bottom : 0
 }
 
 function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
@@ -201,10 +216,14 @@ function Row({ p, me, first, last }: { p: PlayerListItem; me: boolean; first: bo
   // Spelled out: built from the children, the label takes in the icon, which
   // VoiceOver reads as a private-use symbol.
   return (
-    <Pressable accessibilityLabel={[p.rank, p.user.full_name, p.even_match ? t("players.even_match") : null, sub, p.provisional ? t("rating.calibrating") : fmtRating(p.score)].filter((part) => part != null && part !== "").join(", ")} style={[styles.row, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
-      <Text style={styles.rank}>{p.rank ?? "—"}</Text>
-      <Avatar user={p.user} size={40} />
-      <View style={{ flex: 1, minWidth: 0 }}>
+    <Pressable accessibilityLabel={[p.rank, p.user.full_name, p.even_match ? t("players.even_match") : null, sub, p.provisional ? t("rating.calibrating") : fmtRating(p.score)].filter((part) => part != null && part !== "").join(", ")} style={[styles.row, large && styles.stacked, !first && styles.rowLine, first && styles.rowFirst, last && styles.rowLast, me && { backgroundColor: colors.ballSoft }]} onPress={() => router.push(`/players/${p.user.id}`)}>
+      {/* At the largest sizes the name takes the whole width, under the rank
+          and the face: beside them long words broke in the middle. */}
+      <View style={styles.lead}>
+        <Text style={styles.rank}>{p.rank ?? "—"}</Text>
+        <Avatar user={p.user} size={40} />
+      </View>
+      <View style={large ? styles.full : styles.rest}>
         <Text style={styles.name}>{p.user.full_name || "—"}</Text>
         {p.even_match && (
           <View style={styles.even}>
@@ -224,11 +243,14 @@ function YouBar({ you, name }: { you: Standing; name: string | null }) {
   const { t } = useTranslation()
   const styles = useStyles(makeStyles)
   const large = useLargeText()
+  const bar = useTabBarInset()
   return (
-    <View style={large ? styles.youInline : styles.youWrap} pointerEvents="box-none">
-      <View style={styles.you}>
-        <Text style={styles.youRank}>{you.rank}</Text>
-        <View style={{ flex: 1, minWidth: 0 }}>
+    <View style={large ? styles.youInline : [styles.youWrap, { bottom: 12 + bar }]} pointerEvents="box-none">
+      {/* A column at the largest sizes: between the rank and the score the
+          name was left one letter wide. */}
+      <View style={[styles.you, large && styles.stacked]}>
+        <Text style={styles.youRank}>{large ? `#${you.rank}` : you.rank}</Text>
+        <View style={large ? styles.full : styles.rest}>
           <Text style={styles.youName} numberOfLines={large ? undefined : 1}>{[t("board.you"), name].filter(Boolean).join(" · ")}</Text>
           <Text style={styles.youLine}>
             {you.ahead ? t("board.to_next", { rank: you.ahead.rank, gap: you.ahead.gap.toFixed(2) }) : t("board.top")}
@@ -249,8 +271,9 @@ function CalibratingBar({ count }: { count: number }) {
   const { t } = useTranslation()
   const styles = useStyles(makeStyles)
   const large = useLargeText()
+  const bar = useTabBarInset()
   return (
-    <View style={large ? styles.youInline : styles.youWrap} pointerEvents="box-none">
+    <View style={large ? styles.youInline : [styles.youWrap, { bottom: 12 + bar }]} pointerEvents="box-none">
       <View style={styles.calBar}>
         <Text style={{ fontSize: 13 }}>
           <Text style={{ fontWeight: "700" }}>{t("board.you")}</Text> · {t("rating.calibrating_hint_self", { count })}
@@ -282,17 +305,21 @@ const makeStyles = (colors: Palette) => StyleSheet.create({
   rowLast: { borderBottomLeftRadius: 18, borderBottomRightRadius: 18 },
   rowLine: { borderTopWidth: 1, borderTopColor: colors.line },
   under: { alignSelf: "flex-start", marginTop: 4 },
+  lead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  stacked: { flexDirection: "column", alignItems: "flex-start", gap: 4 },
+  rest: { flex: 1, minWidth: 0 },
+  full: { alignSelf: "stretch" },
   rank: { minWidth: 26, textAlign: "center", color: colors.muted, fontFamily: fonts.display, fontSize: 15 },
   name: { fontSize: 15, fontWeight: "600" },
   even: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", backgroundColor: colors.ballSoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2 },
-  evenText: { color: colors.win, fontSize: 11, fontWeight: "700" },
+  evenText: { color: colors.win, fontSize: 11, fontWeight: "700", flexShrink: 1 },
   sub: { fontSize: 12, color: colors.muted, marginTop: 2 },
   score: { fontFamily: fonts.display, fontSize: 18 },
   calibrating: { fontSize: 12, fontWeight: "600", color: colors.muted, backgroundColor: colors.surface2, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden" },
   emptyBox: { margin: 16, padding: 20, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, gap: 12, alignItems: "center" },
   cta: { backgroundColor: colors.hot, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
   ctaText: { color: colors.hotInk, fontWeight: "700" },
-  youWrap: { position: "absolute", left: 12, right: 12, bottom: 12 },
+  youWrap: { position: "absolute", left: 12, right: 12 },
   youInline: { marginHorizontal: 12, marginTop: 12 },
   you: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.ball, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 },
   youRank: { fontFamily: fonts.displayHeavy, fontSize: 20, color: colors.ballInk },

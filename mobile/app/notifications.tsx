@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react"
-import { FlatList, StyleSheet, View } from "react-native"
+import { FlatList, Platform, RefreshControl, StyleSheet, View } from "react-native"
 import { Pressable } from "../components/Pressable"
 import { Text } from "../components/Text"
 import { router, Stack, useFocusEffect, type Href } from "expo-router"
@@ -53,8 +53,10 @@ export default function Notifications() {
   const [unread, setUnread] = useState(0)
   const [loading, setLoading] = useState(true)
 
+  const [refreshing, setRefreshing] = useState(false)
+
   const refresh = useCallback(() => {
-    listNotifications()
+    return listNotifications()
       .then((res) => {
         setItems(res.notifications)
         setUnread(res.unread_count)
@@ -65,7 +67,12 @@ export default function Notifications() {
       .finally(() => setLoading(false))
   }, [])
 
-  useFocusEffect(refresh)
+  useFocusEffect(useCallback(() => { refresh() }, [refresh]))
+
+  const onRefresh = async () => {
+    setRefreshing(true)
+    try { await refresh() } finally { setRefreshing(false) }
+  }
 
   const open = async (n: Notification) => {
     if (!n.read_at) {
@@ -81,29 +88,30 @@ export default function Notifications() {
     refresh()
   }
 
-  const header = <Stack.Screen options={{ title: t("notifications.title", { defaultValue: "Notifications" }) }} />
+  const header = <Stack.Screen options={{ title: t("notifications.title"), headerLargeTitle: Platform.OS === "ios" }} />
 
   if (loading) return <View style={styles.center}>{header}<Text>{t("common.loading")}</Text></View>
 
-  if (items.length === 0) {
-    return (
-      <View style={styles.center}>
-        {header}
-        <Text style={{ color: colors.muted, textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("notifications.empty")}</Text>
-      </View>
-    )
-  }
-
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <>
       {header}
-      {unread > 0 && (
-        <Pressable style={styles.markAll} onPress={markAll}>
-          <Text style={styles.markAllText}>{t("notifications.mark_all_read", { defaultValue: "Mark all read" })}</Text>
-        </Pressable>
-      )}
       <FlatList
+        style={{ flex: 1, backgroundColor: colors.bg }}
         contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ flexGrow: 1 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        ListHeaderComponent={
+          unread > 0 ? (
+            <Pressable style={styles.markAll} onPress={markAll}>
+              <Text style={styles.markAllText}>{t("notifications.mark_all_read")}</Text>
+            </Pressable>
+          ) : undefined
+        }
+        ListEmptyComponent={
+          <View style={styles.center}>
+            <Text style={{ color: colors.muted, textAlign: "center", lineHeight: 20, paddingHorizontal: 32 }}>{t("notifications.empty")}</Text>
+          </View>
+        }
         data={items}
         keyExtractor={(n) => String(n.id)}
         renderItem={({ item }) => (
@@ -142,7 +150,7 @@ export default function Notifications() {
         )}
         ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: colors.surface2 }} />}
       />
-    </View>
+    </>
   )
 }
 

@@ -7,6 +7,7 @@ import { deleteAccount as apiDeleteAccount, getMe, logout as apiLogout, pollTele
 import { forgetSession, mayBeSignedIn } from "./session"
 import { reserveTelegramWindow } from "./telegramWindow"
 import { queryClient } from "./client"
+import { cacheEpoch, readCache, writeCache } from "./offline"
 import { registerThisDevice, unregisterThisDevice } from "./push"
 import type { User } from "./api"
 
@@ -69,9 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
       return
     }
+    const asked = cacheEpoch()
     try {
-      setUser(await getMe())
+      const me = await getMe()
+      setUser(me)
       setUnreachable(false)
+      writeCache("me", me, asked)
     } catch (e) {
       // Only the API saying the token is no good ends the session. Anything
       // else — no network on the metro, a 429, a deploy — used to wipe the
@@ -82,6 +86,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null)
         setUnreachable(false)
       } else {
+        // Offline with a profile from last time: in, with what was loaded
+        // before (each screen says there is no connection).
+        const kept = readCache<User>("me")
+        if (kept) setUser((current) => current ?? kept)
         setUnreachable(true)
       }
     } finally {
@@ -101,12 +109,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const attempt = useRef(0)
   const wake = useRef<(() => void) | null>(null)
 
+  // Back to the app after being offline: ask who we are again.
+  const stale = useRef(false)
+  useEffect(() => { stale.current = unreachable }, [unreachable])
+
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active" && stale.current) refresh()
       if (state === "active") wake.current?.()
     })
     return () => sub.remove()
-  }, [])
+  }, [refresh])
 
   const cancelTelegram = useCallback(() => {
     attempt.current += 1
@@ -144,6 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (answer?.status === "confirmed" && answer.user) {
           setUnreachable(false)
           setUser(answer.user)
+          writeCache("me", answer.user)
           return { outcome: "signedIn" }
         }
         if (answer?.status === "rejected") return { outcome: "rejected" }

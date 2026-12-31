@@ -1,5 +1,5 @@
 module Site
-  # «Кто свободен» (the app's (tabs)/games.tsx and games/new.tsx): the feed
+  # «Кто свободен» (the app's (tabs)/games/index.tsx and games/new.tsx): the feed
   # under the "I want to play tonight" filters, the viewer's own postings,
   # posting, answering and taking one down. OpenGameFeed, OpenGame#answer and
   # #take_down! and the model's validations, as for the API's /open_games.

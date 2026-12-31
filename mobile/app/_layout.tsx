@@ -3,6 +3,7 @@ import type { Href } from "expo-router"
 import { useEffect, useRef } from "react"
 import { StatusBar } from "expo-status-bar"
 import { useFonts } from "expo-font"
+import { Platform } from "react-native"
 import * as SplashScreen from "expo-splash-screen"
 import { useTranslation } from "react-i18next"
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router/react-navigation"
@@ -35,7 +36,7 @@ function AuthGate() {
 
   useEffect(() => {
     // Signed in but offline: stay put; <Unreachable /> offers a retry.
-    if (loading || unreachable) return
+    if (loading || (unreachable && !user)) return
     const inAuthGroup = segments[0] === "(auth)"
     // The terms and privacy policy are readable before signing in.
     const isPublic = segments[0] === "legal"
@@ -104,8 +105,11 @@ function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("common.back") }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="rating" />
+          {/* An opaque header: with iOS's see-through one the thread, and the
+              "no connection" bar over it, began under the clock. */}
+          <Stack.Screen name="chat/[id]" options={{ headerTransparent: false }} />
           <Stack.Screen name="legal/[id]" />
-          <Stack.Screen name="me" options={{ title: t("sections.profile") }} />
+          <Stack.Screen name="me" options={{ title: t("sections.profile"), headerLargeTitle: Platform.OS === "ios" }} />
         </Stack>
       </AuthProvider>
       </QueryClientProvider>
